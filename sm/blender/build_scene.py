@@ -51,7 +51,11 @@ def build_shot(story: dict, shot: dict) -> tuple[dict, list]:
             if look.get("height"):
                 spec["height"] = look["height"]
             root, focus = kit.model(spec)
-            actors.append((root, None, {**c, "_has_clip": bool(clip)}))
+            limbs = None if clip else kit.rig_limbs(root, c.get("pose", "stand"))
+            if limbs:                              # auto-rigged: kit poses + walk/wave animation drive its bones
+                actors.append((root, limbs, c))
+            else:
+                actors.append((root, None, {**c, "_has_clip": bool(clip)}))
         else:
             root, limbs, focus = kit.character(c, look)
             actors.append((root, limbs, c))

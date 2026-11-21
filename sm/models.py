@@ -80,9 +80,11 @@ def preview(name: str) -> Path:
     entry = load()[name]
     h = float(entry.get("height", 1.8))
     span = max(h, REF_HEIGHT)
+    rigged = entry.get("rig") == "humanoid"
     story = {
         "title": f"preview {name}",
-        "characters": {"ref": {"shirt": "#7f8c8d", "pants": "#4b5563", "skin": "#e8b98a", "hair": "#2a1a10"}},
+        "characters": {"ref": {"shirt": "#7f8c8d", "pants": "#4b5563", "skin": "#e8b98a", "hair": "#2a1a10"},
+                       "it": {"model": name}},
         "shots": [{
             "id": name, "line": "preview",
             "set": {"type": "void", "floor": "#d9dee5", "color": "#eef1f5"},
@@ -94,6 +96,11 @@ def preview(name: str) -> Path:
                        "height": span * 0.75, "move": "static", "lens": 30},
         }],
     }
+    if rigged:                                   # show the rig working: cast it waving instead of as a prop
+        shot = story["shots"][0]
+        shot["props"] = [p for p in shot["props"] if p["type"] != "model"]
+        shot["props"][0]["text"] = f"{name}  {h:g} m  (rigged)"
+        shot["cast"].insert(0, {"who": "it", "id": "m", "pos": [0, 0], "pose": "wave"})
     sdir = MODELS / "_preview" / name
     sdir.mkdir(parents=True, exist_ok=True)
     (sdir / "story.json").write_text(json.dumps(story, indent=1), encoding="utf-8")
@@ -109,11 +116,47 @@ def preview(name: str) -> Path:
     return PREVIEWS / f"{name}.jpg"
 
 
+def rig(name: str, faces: int = 40000, straighten: bool = True, log=print) -> dict:
+    """Auto-rig a humanoid model in Blender (sm/blender/autorig.py): cleans it (ground slab, decimate to
+    `faces`), builds a skeleton the kit's poses drive, saves <name>/rigged.blend and points the catalog at it.
+    The original file is kept (`source_file`) so it can be re-rigged. Returns the rig report."""
+    import subprocess
+    from sm import render
+    entry = load()[name]
+    src = MODELS / entry.get("source_file", entry["file"])
+    src_turn = entry.get("src_turn_fix", 0) if "source_file" in entry else entry.get("turn_fix", 0)
+    out = MODELS / name / "rigged.blend"
+    report = MODELS / name / "rig.json"
+    cmd = [str(render.blender_exe()), "-b", "--factory-startup", "-P", str(ROOT / "sm" / "blender" / "autorig.py"),
+           "--", "--src", str(src), "--out", str(out), "--height", str(entry.get("height", REF_HEIGHT)),
+           "--turn_fix", str(src_turn), "--faces", str(faces), "--report", str(report)]
+    if not straighten:
+        cmd.append("--no_straighten")
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for line in p.stdout.splitlines():
+        if line.startswith("[sm]") or "Error" in line:
+            log("  " + line)
+    if p.returncode != 0 or not out.exists():
+        raise RuntimeError("auto-rig failed:\n" + "\n".join(p.stdout.splitlines()[-25:]))
+    update(name, source_file=str(src.relative_to(MODELS)).replace("\\", "/"), src_turn_fix=src_turn,
+           file=f"{name}/rigged.blend", rig="humanoid", turn_fix=0.0, kind="character")
+    return json.loads(report.read_text(encoding="utf-8"))
+
+
+def unrig(name: str) -> None:
+    """Go back to the original (unrigged) file."""
+    entry = load()[name]
+    if "source_file" in entry:
+        update(name, file=entry["source_file"], turn_fix=entry.get("src_turn_fix", 0), rig="")
+    (MODELS / name / "rigged.blend").unlink(missing_ok=True)
+
+
 def describe_for_writer() -> str:
     """Catalog summary for the script writer prompt."""
     cat = load()
     if not cat:
         return "(no custom models yet)"
     return "\n".join(f"- {k}: {v.get('kind', 'prop')}, {v.get('height', 1.8):g} m tall"
-                     + (f", clips {v['anims']}" if v.get("anims") else ", no animation")
+                     + (", rigged (all poses, walk and wave work)" if v.get("rig") == "humanoid"
+                        else f", clips {v['anims']}" if v.get("anims") else ", no animation")
                      + (f" - {v['description']}" if v.get("description") else "") for k, v in sorted(cat.items()))

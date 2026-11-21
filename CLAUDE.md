@@ -45,7 +45,12 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - `kit.reset()` must clear `_GEARS`, `_BILLBOARDS` and `_FONT` (factory reset frees fonts).
 - Custom models: imported per shot, measured BEFORE parenting (then hung under a `norm` empty that scales/centres
   them). glTF clip names get `.001` suffixes when a file is imported twice; `_play_clip` only matches actions from
-  that import. ComfyUI client tested against a mock server only until the user shares their workflow.
+  that import. ComfyUI: the user's workflow (`config/comfy_workflow_api.json`) is image -> 3D (TRELLIS 2 /
+  Pixal3D, LoadImage node 122, SaveGLB node 272), ~11 min per model on their RTX 3080 Ti, ~40 MB / 700k faces,
+  often with a ground slab and the reference photo's camera angle.
+- Auto-rig (`sm/blender/autorig.py`): Blender bone-heat fails on TRELLIS meshes, so weights are region-masked
+  proximity (arm/torso split at the arms' inner edge, measured at hand height). `kit.BoneLimb` maps kit limb
+  rotations onto bones, so `kit.POSES`/`animate_character` drive rigged models unchanged.
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
 
 ## Status (2026-11-21)
@@ -56,5 +61,6 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   approve/needs changes (`stories/<name>/status.json`). Tested: writer produced a valid lock-and-key explainer.
 - Custom models: `model` prop + model characters, library page (upload / ComfyUI generate / edit / preview).
   `test_robot` in the library is a test asset (delete freely).
-- Next options: connect the user's real ComfyUI 3D workflow (need their API-format export + ComfyUI running); final render + post one test; hand-off to clip-machine queue; more sets (forest, school, elevator,
+- ComfyUI workflow connected and tested; `comfy_test_guy` = generated + auto-rigged test character (poses + walk OK).
+- Next options: final render + post one test; hand-off to clip-machine queue; more sets (forest, school, elevator,
   shop, house interior); more character animation; optional Roblox Studio MCP backend.

@@ -72,6 +72,14 @@ front faces -Y (the camera side).
 - ComfyUI: export your 3D workflow with Workflow ▸ Export (API) and load it on the Models page. The prompt and
   reference image go into the nodes it detects (changeable there); the mesh the workflow saves is downloaded and
   added. Config: `config/comfy.json` (see `sm/comfy.py`). Only your local ComfyUI is contacted.
+- Auto-rig (humanoids without their own animations, e.g. ComfyUI/TRELLIS characters): `python run.py model-rig <name>`,
+  the 🦴 button on the Models page, or `--rig` / the checkbox when generating or uploading. Blender
+  (`sm/blender/autorig.py`) straightens it (shoulders onto X), cuts it to 40k faces, removes a ground slab, finds
+  hips/shoulders/hands/legs from the silhouette, builds a skeleton named like the blocky characters' limbs and
+  skins it, saving `<name>/rigged.blend` (the original stays as `source_file`). Then every pose, `anim: walk` and
+  `anim: wave` drive it like a blocky character. Needs an upright full-body model, arms hanging or out (T/A-pose).
+  Limits: elbows/knees stay straight, the face is part of the texture (no expressions), big arm raises stretch the
+  shoulder on fused meshes.
 - Use your own or properly licensed models only (no ripped game/Roblox assets).
 
 ## Review page

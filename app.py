@@ -235,12 +235,14 @@ if pick == "__models__":
                 g_h = c1.number_input("Height in scenes (m)", 0.1, 100.0, 1.8, 0.1,
                                       help="A blocky person is 2.1 m. The model is scaled to this height.")
                 g_kind = c2.selectbox("Kind", ["prop", "character"])
+                g_rig = st.checkbox("🦴 Auto-rig it (humanoid characters: then story poses, walk and wave move it)",
+                                    help="Best with a full-body front view, arms hanging or out to the sides.")
                 go = st.form_submit_button("✨ Generate", type="primary", disabled=busy or not ok)
             if go:
                 if not g_name.strip() or not (g_prompt.strip() or g_img):
                     st.error("Give it a name and a prompt or image.")
                 else:
-                    argv = ["model-gen", g_name.strip(), "--height", str(g_h), "--kind", g_kind]
+                    argv = ["model-gen", g_name.strip(), "--height", str(g_h), "--kind", g_kind] + (["--rig"] if g_rig else [])
                     if g_prompt.strip():
                         argv += ["--prompt", g_prompt.strip()]
                     if g_img:
@@ -261,6 +263,7 @@ if pick == "__models__":
             u_kind = c2.selectbox("Kind", ["prop", "character"])
             u_desc = st.text_input("Description (helps the script writer)")
             u_lic = st.text_input("Source / licence", placeholder="made by me / CC0 from ...")
+            u_rig = st.checkbox("🦴 Auto-rig it (humanoid character without its own animations)")
             add_it = st.form_submit_button("Add to library", type="primary", disabled=busy)
         if add_it:
             if not up or not u_name.strip():
@@ -270,7 +273,8 @@ if pick == "__models__":
                 fp = incoming / up.name
                 fp.write_bytes(up.getvalue())
                 start_model_job(["model-add", u_name.strip(), "--file", str(fp), "--height", str(u_h),
-                                 "--kind", u_kind, "--desc", u_desc, "--license", u_lic], "upload")
+                                 "--kind", u_kind, "--desc", u_desc, "--license", u_lic] + (["--rig"] if u_rig else []),
+                                "upload")
                 st.rerun()
 
     with tab_lib:
@@ -284,7 +288,8 @@ if pick == "__models__":
                 if pv.exists():
                     st.image(str(pv), width="stretch")
                 st.markdown(f"**{mname}** · {e.get('kind', 'prop')} · {e.get('height', 1.8):g} m")
-                st.caption(" · ".join(x for x in [e.get("description", ""), f"clips: {', '.join(e['anims'])}"
+                st.caption(" · ".join(x for x in [e.get("description", ""), "🦴 rigged: poses, walk, wave"
+                                                  if e.get("rig") == "humanoid" else f"clips: {', '.join(e['anims'])}"
                                                   if e.get("anims") else "no animation",
                                                   f"from {e.get('source', '?')}"] if x))
                 with st.expander("Edit"):
@@ -296,6 +301,17 @@ if pick == "__models__":
                     ds = st.text_input("Description", e.get("description", ""), key=f"d_{mname}")
                     if st.button("Save + re-render preview", key=f"s_{mname}", disabled=busy):
                         models.update(mname, height=h, turn_fix=float(tf), kind=kd, description=ds)
+                        start_model_job(["model-preview", mname], "preview")
+                        st.rerun()
+                    r1, r2 = st.columns(2)
+                    rigged = e.get("rig") == "humanoid"
+                    if r1.button("🦴 Re-rig" if rigged else "🦴 Auto-rig", key=f"r_{mname}", disabled=busy,
+                                 help="Builds a skeleton in Blender so story poses, walk and wave move this "
+                                      "character. Also removes a ground slab and cuts the mesh to 40k faces."):
+                        start_model_job(["model-rig", mname], "rig")
+                        st.rerun()
+                    if rigged and r2.button("Remove rig", key=f"ur_{mname}", disabled=busy):
+                        models.unrig(mname)
                         start_model_job(["model-preview", mname], "preview")
                         st.rerun()
                     if st.checkbox("I want to delete this model", key=f"del_{mname}"):

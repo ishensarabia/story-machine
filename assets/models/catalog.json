@@ -1,4 +1,19 @@
 {
+ "comfy_test_guy": {
+  "added": "2026-11-21 16:48",
+  "anims": [],
+  "description": "blocky guy, green shirt, red hat (ComfyUI test)",
+  "file": "comfy_test_guy/rigged.blend",
+  "height": 2.1,
+  "kind": "character",
+  "license": "own (ComfyUI)",
+  "prompt": "",
+  "rig": "humanoid",
+  "source": "comfyui",
+  "source_file": "comfy_test_guy/1795300641_pixal3d_00001_.glb",
+  "src_turn_fix": 0.0,
+  "turn_fix": 0.0
+ },
  "test_robot": {
   "added": "2026-11-21 15:18",
   "anims": [

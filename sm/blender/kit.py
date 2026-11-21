@@ -7,6 +7,7 @@ import random
 
 import bmesh
 import bpy
+import mathutils
 from mathutils import Vector
 
 _MATS: dict = {}
@@ -712,6 +713,12 @@ def _import_file(path: str):
         bpy.ops.wm.ply_import(filepath=path)
     elif kind == "stl":
         bpy.ops.wm.stl_import(filepath=path)
+    elif ext == ".blend":                              # auto-rigged models (sm/blender/autorig.py)
+        with bpy.data.libraries.load(path, link=False) as (src, dst):
+            dst.objects = list(src.objects)
+        for o in dst.objects:
+            if o is not None:
+                _link(o)
     else:
         raise ValueError(f"unsupported model file type '{ext}' ({path})")
     new = [o for o in bpy.data.objects if o not in before]
@@ -769,6 +776,47 @@ def model(spec, parent=None):
           f"clips={sorted(a.name for a in acts)}", flush=True)
     _play_clip(objs, acts, spec.get("anim"))
     return g, Vector((p.x, p.y, p.z + height * 0.8))
+
+
+class BoneLimb:
+    """Stands in for a kit limb empty on an auto-rigged model: `rotation_euler` means the same as on
+    kit.character's limbs (relative to hanging straight down, in the character's own axes), and
+    keyframe_insert keys the matching pose bone. Works whatever the bone's rest direction or roll is."""
+
+    def __init__(self, rig, name):
+        self.pb = rig.pose.bones[name]
+        self.pb.rotation_mode = "QUATERNION"
+        bone = rig.data.bones[name]
+        self.rest = bone.matrix_local.to_3x3()
+        rest_dir = (bone.tail_local - bone.head_local).normalized()
+        self.to_down = rest_dir.rotation_difference(Vector((0, 0, -1))).to_matrix()
+        self.rotation_euler = mathutils.Euler((0, 0, 0), "XYZ")
+
+    def apply(self):
+        world = self.rotation_euler.to_matrix() @ self.to_down
+        self.pb.rotation_quaternion = (self.rest.inverted() @ world @ self.rest).to_quaternion()
+
+    def keyframe_insert(self, data_path="rotation_euler", frame=1):
+        self.apply()
+        self.pb.keyframe_insert("rotation_quaternion", frame=frame)
+
+
+def rig_limbs(root, pose_name="stand"):
+    """Limbs dict for an auto-rigged model under `root` (None if it has no auto-rig), posed like kit.POSES."""
+    rigs = [o for o in root.children_recursive if o.type == "ARMATURE"]
+    if not rigs or not all(n in rigs[0].pose.bones for n in ("armL", "armR", "legL", "legR")):
+        return None
+    limbs = {n: BoneLimb(rigs[0], n) for n in ("armL", "armR", "legL", "legR")}
+    pose = POSES.get(pose_name, POSES["stand"])
+    limbs["armL"].rotation_euler = mathutils.Euler((math.radians(pose[0]), math.radians(pose[1]), 0))
+    limbs["armR"].rotation_euler = mathutils.Euler((math.radians(pose[2]), math.radians(pose[3]), 0))
+    limbs["legL"].rotation_euler = mathutils.Euler((math.radians(pose[4]), 0, 0))
+    limbs["legR"].rotation_euler = mathutils.Euler((math.radians(pose[5]), 0, 0))
+    for limb in limbs.values():
+        limb.apply()
+    if pose_name == "sit":                         # like kit.character: hips drop from 0.9 to 0.55 of standing
+        rigs[0].location.z -= rigs[0].get("hips_z", 0.9) * (1 - 0.55 / 0.9)
+    return limbs
 
 
 def _play_clip(objs, acts, clip):
