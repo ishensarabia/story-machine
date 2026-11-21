@@ -15,14 +15,31 @@ import kit  # noqa: E402
 FPS = 30
 
 
+def expand_props(story: dict, shot: dict) -> list:
+    """Props with {"use": "<group>"} entries replaced by story["groups"][group] (shared sets for explainers)."""
+    out = []
+    for p in shot.get("props", []):
+        if "use" in p:
+            if p["use"] not in story.get("groups", {}):
+                raise KeyError(f"prop group '{p['use']}' not in story groups {sorted(story.get('groups', {}))}")
+            out += story["groups"][p["use"]]
+        else:
+            out.append(p)
+    return out
+
+
 def build_shot(story: dict, shot: dict) -> tuple[dict, list]:
     targets = {}
     set_spec = shot.get("set", {"type": "street"})
     kit.SETS[set_spec.get("type", "street")](set_spec, story, targets)
-    for p in shot.get("props", []):
-        _, focus = kit.PROPS[p["type"]](p)
+    for p in expand_props(story, shot):
+        if p["type"] not in kit.PROPS:
+            raise KeyError(f"unknown prop type '{p['type']}'; have {sorted(kit.PROPS)}")
+        root, focus = kit.PROPS[p["type"]](p)
         if p.get("id"):
             targets[p["id"]] = focus
+        if p.get("appear") and not (p["type"] == "arrow" and p.get("anim") == "grow"):
+            kit.appear(root, p["appear"])
     actors = []
     for c in shot.get("cast", []):
         look = story.get("characters", {}).get(c["who"], {})
@@ -55,10 +72,12 @@ def main():
             continue
         frames = frames_by_id.get(sid, 90)
         kit.reset()
+        kit.FRAMES, kit.FPS, kit.STILL = frames, FPS, a.still
         targets, actors = build_shot(story, shot)
         for root, limbs, spec in actors:
             kit.animate_character(root, limbs, spec, frames)
-        kit.camera(shot.get("camera", {}), targets, frames)
+        cam = kit.camera(shot.get("camera", {}), targets, frames)
+        kit.face_camera(cam)
         kit.setup_render(a.quality, frames, FPS, story.get("look"))
         sc = bpy.context.scene
         if a.still:

@@ -1,0 +1,892 @@
+{
+ "title": "Why Your Water Lives in the Sky",
+ "format": "explainer",
+ "seed": 11,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+4%",
+ "ambient": "bright",
+ "characters": {
+  "me": {
+   "shirt": "#2f7fd1",
+   "pants": "#2d3b55",
+   "skin": "#e8b98a",
+   "hair": "#2a1a10"
+  }
+ },
+ "groups": {
+  "world": [
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.5,
+     12
+    ],
+    "pos": [
+     -2.2,
+     9.8
+    ],
+    "color": "#8d99a6",
+    "metal": 0.4
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.5,
+     12
+    ],
+    "pos": [
+     -2.2,
+     14.2
+    ],
+    "color": "#8d99a6",
+    "metal": 0.4
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.5,
+     12
+    ],
+    "pos": [
+     2.2,
+     9.8
+    ],
+    "color": "#8d99a6",
+    "metal": 0.4
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.5,
+     12
+    ],
+    "pos": [
+     2.2,
+     14.2
+    ],
+    "color": "#8d99a6",
+    "metal": 0.4
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     4.9,
+     0.25,
+     0.25
+    ],
+    "pos": [
+     0,
+     9.8,
+     6
+    ],
+    "color": "#8d99a6"
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.25,
+     4.9,
+     0.25
+    ],
+    "pos": [
+     -2.2,
+     12,
+     6
+    ],
+    "color": "#8d99a6"
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.25,
+     4.9,
+     0.25
+    ],
+    "pos": [
+     2.2,
+     12,
+     6
+    ],
+    "color": "#8d99a6"
+   },
+   {
+    "type": "cutaway",
+    "id": "tank",
+    "pos": [
+     0,
+     12,
+     12
+    ],
+    "size": [
+     6,
+     6,
+     5
+    ],
+    "open": [
+     "front"
+    ],
+    "color": "#eef1f5",
+    "inner": "#a9b8c8",
+    "wall": 0.2
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "id": "water",
+    "size": [
+     5.55,
+     5.55,
+     3.7
+    ],
+    "pos": [
+     0,
+     12,
+     12.2
+    ],
+    "color": "#2b86ea",
+    "glow": 0.25,
+    "rough": 0.15
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     5.56,
+     5.56,
+     0.08
+    ],
+    "pos": [
+     0,
+     12,
+     15.86
+    ],
+    "color": "#9fd3ff",
+    "glow": 0.3,
+    "rough": 0.1
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 4.5,
+    "height": 2.2,
+    "segs": 4,
+    "rot": [
+     0,
+     0,
+     45
+    ],
+    "pos": [
+     0,
+     12,
+     17
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "cutaway",
+    "id": "pump",
+    "pos": [
+     -9,
+     12,
+     0
+    ],
+    "size": [
+     5,
+     4,
+     3.4
+    ],
+    "open": [
+     "front"
+    ],
+    "color": "#dcc7a6",
+    "inner": "#6f7d8c"
+   },
+   {
+    "type": "gear",
+    "id": "g1",
+    "pos": [
+     -9.9,
+     12.6,
+     1.55
+    ],
+    "radius": 0.9,
+    "teeth": 12,
+    "spin": 0.35
+   },
+   {
+    "type": "gear",
+    "id": "g2",
+    "driven_by": "g1",
+    "teeth": 8,
+    "dir": 25,
+    "color": "#e0e4ea"
+   },
+   {
+    "type": "pipe",
+    "points": [
+     [
+      -6.9,
+      12,
+      2.3
+     ],
+     [
+      -5.5,
+      12,
+      2.3
+     ],
+     [
+      -5.5,
+      12,
+      14
+     ],
+     [
+      -3.0,
+      12,
+      14
+     ]
+    ],
+    "radius": 0.32,
+    "flow": true,
+    "speed": 2.5
+   },
+   {
+    "type": "cutaway",
+    "id": "home",
+    "pos": [
+     10,
+     12,
+     0
+    ],
+    "size": [
+     6,
+     5,
+     5.4
+    ],
+    "open": [
+     "front"
+    ],
+    "color": "#f2dcb6",
+    "inner": "#efe7da"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 4.6,
+    "height": 2.2,
+    "segs": 4,
+    "rot": [
+     0,
+     0,
+     45
+    ],
+    "pos": [
+     10,
+     12,
+     5.4
+    ],
+    "color": "#7a3b2a"
+   },
+   {
+    "type": "pipe",
+    "points": [
+     [
+      0,
+      13,
+      12
+     ],
+     [
+      0,
+      13,
+      0.5
+     ],
+     [
+      8,
+      13,
+      0.5
+     ],
+     [
+      8,
+      13,
+      3.6
+     ],
+     [
+      9.4,
+      13,
+      3.6
+     ]
+    ],
+    "radius": 0.28,
+    "flow": true,
+    "speed": 2.5,
+    "flanges": false
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.38,
+    "height": 0.16,
+    "pos": [
+     9.4,
+     13,
+     3.42
+    ],
+    "color": "#c9d1da",
+    "metal": 0.7
+   },
+   {
+    "type": "pipe",
+    "visible": false,
+    "points": [
+     [
+      9.4,
+      13,
+      3.35
+     ],
+     [
+      9.4,
+      13,
+      0.3
+     ]
+    ],
+    "flow": true,
+    "spacing": 0.32,
+    "blob": 0.09,
+    "speed": 3.2,
+    "radius": 0.1
+   },
+   {
+    "type": "house",
+    "pos": [
+     20,
+     10
+    ],
+    "width": 5.4,
+    "height": 7.6,
+    "seed": 3
+   },
+   {
+    "type": "house",
+    "pos": [
+     -20,
+     10
+    ],
+    "width": 5.0,
+    "height": 8.4,
+    "seed": 5
+   },
+   {
+    "type": "tree",
+    "pos": [
+     6,
+     17
+    ]
+   },
+   {
+    "type": "tree",
+    "pos": [
+     -14,
+     16
+    ]
+   },
+   {
+    "type": "tree",
+    "pos": [
+     15.5,
+     5
+    ]
+   }
+  ]
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Why does your town keep its water in a giant tank in the sky?",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "label",
+     "text": "WHY UP\nTHERE?",
+     "pos": [
+      0,
+      8.6,
+      21.0
+     ],
+     "size": 1.6,
+     "bg": "#c0392b"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     12,
+     12.0
+    ],
+    "distance": 19,
+    "angle": -18,
+    "height": 2.0,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 26
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "At midnight, when power is cheap, pumps push water up the tower.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#0f1640",
+     "horizon": "#43407a"
+    },
+    "night": true
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "light",
+     "pos": [
+      -9,
+      10.5,
+      2.8
+     ],
+     "power": 900,
+     "color": "#ffe2b0"
+    },
+    {
+     "type": "light",
+     "pos": [
+      -4.0,
+      9,
+      9
+     ],
+     "power": 1500,
+     "color": "#bcd0ff"
+    },
+    {
+     "type": "label",
+     "text": "PUMP",
+     "pos": [
+      -9.6,
+      9.4,
+      4.3
+     ],
+     "appear": 0.8,
+     "pointer": true
+    },
+    {
+     "type": "label",
+     "text": "12:00 AM",
+     "pos": [
+      -8.6,
+      9.4,
+      7.6
+     ],
+     "size": 0.5,
+     "bg": "#2a2f5a",
+     "appear": 0.2
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -6.4,
+      11.2,
+      4.4
+     ],
+     "to": [
+      -6.4,
+      11.2,
+      7.6
+     ],
+     "color": "#ffcf33",
+     "width": 0.3
+    }
+   ],
+   "camera": {
+    "target": [
+     -8.2,
+     12,
+     4.4
+    ],
+    "distance": 10,
+    "angle": 4,
+    "height": 4.0,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "By morning, the tank is full, sitting high above every roof.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "label",
+     "text": "FULL TANK",
+     "pos": [
+      0,
+      8.6,
+      20.6
+     ],
+     "size": 0.95,
+     "appear": 0.9,
+     "bg": "#1f5fae"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     12,
+     15.2
+    ],
+    "distance": 15,
+    "angle": -12,
+    "height": 13,
+    "move": "rise",
+    "amount": 2.5,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "All that weight presses down, and pressure builds.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -1.8,
+      8.6,
+      15.4
+     ],
+     "to": [
+      -1.8,
+      8.6,
+      12.7
+     ],
+     "color": "#ff4b3a",
+     "width": 0.42,
+     "period": 0.8
+    },
+    {
+     "type": "arrow",
+     "from": [
+      0,
+      8.6,
+      15.4
+     ],
+     "to": [
+      0,
+      8.6,
+      12.7
+     ],
+     "color": "#ff4b3a",
+     "width": 0.42,
+     "period": 0.8
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1.8,
+      8.6,
+      15.4
+     ],
+     "to": [
+      1.8,
+      8.6,
+      12.7
+     ],
+     "color": "#ff4b3a",
+     "width": 0.42,
+     "period": 0.8
+    },
+    {
+     "type": "label",
+     "text": "PRESSURE",
+     "pos": [
+      0,
+      8.3,
+      16.45
+     ],
+     "size": 0.7,
+     "bg": "#c0392b",
+     "appear": 1.4
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     12,
+     13.0
+    ],
+    "distance": 14,
+    "angle": 6,
+    "height": 12.2,
+    "move": "push_in",
+    "amount": 0.14,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.2
+    },
+    {
+     "type": "pop",
+     "at": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "It forces water through the pipes and into your house.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      2.5,
+      12.2,
+      1.5
+     ],
+     "to": [
+      6.0,
+      12.2,
+      1.5
+     ],
+     "color": "#ffcf33"
+    },
+    {
+     "type": "label",
+     "text": "YOUR HOUSE",
+     "pos": [
+      9.4,
+      9.4,
+      8.4
+     ],
+     "size": 0.7,
+     "appear": 1.6,
+     "bg": "#1f5fae",
+     "pointer": true
+    }
+   ],
+   "camera": {
+    "target": [
+     6.2,
+     12,
+     4.6
+    ],
+    "distance": 18,
+    "angle": -22,
+    "height": 5.5,
+    "move": "pan_right",
+    "amount": 2,
+    "lens": 28
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.6
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "Up the walls. Out of your shower. No pump needed.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      7.3,
+      12.4,
+      1.0
+     ],
+     "to": [
+      7.3,
+      12.4,
+      3.4
+     ],
+     "color": "#ffcf33",
+     "width": 0.28
+    },
+    {
+     "type": "label",
+     "text": "NO PUMP!",
+     "pos": [
+      10.2,
+      9.8,
+      4.75
+     ],
+     "bg": "#1e8e4e",
+     "appear": 2.1
+    }
+   ],
+   "cast": [
+    {
+     "who": "me",
+     "pos": [
+      10.6,
+      12.4
+     ],
+     "turn": -10,
+     "pose": "arms_out",
+     "face": "smile"
+    }
+   ],
+   "camera": {
+    "target": [
+     9.4,
+     12,
+     2.7
+    ],
+    "distance": 9,
+    "angle": 8,
+    "height": 3.2,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 2.1
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "Height does the pushing. Your morning shower climbed that tower at midnight.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "label",
+     "text": "HEIGHT =\nPRESSURE",
+     "pos": [
+      0,
+      8.4,
+      22.4
+     ],
+     "size": 1.45,
+     "appear": 0.4,
+     "bg": "#c0392b"
+    }
+   ],
+   "camera": {
+    "target": [
+     2.5,
+     12,
+     11
+    ],
+    "distance": 25,
+    "angle": 14,
+    "height": 5,
+    "move": "pull_out",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "ding",
+     "at": "end-1.6"
+    }
+   ]
+  }
+ ]
+}

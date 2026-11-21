@@ -29,8 +29,40 @@ Add `--shots s02,s05` to stills/render to redo only some shots.
 
 Street layout: road runs along X, house fronts at y = ±5.4, sidewalk lamps at y = ±4.1.
 
+Story-level options: `title`, `format` (narrated_story / explainer / skit), `seed`, `voice`, `rate` (e.g. `"+4%"`),
+`ambient` (`night`, `room`, `bright` = soft pad for explainers, `none`), `groups` (see below).
+More sfx: `pop` (label pops in), `tick`.
+
+### Explainer kit ("how it works" format)
+Use `set: {"type": "void", "floor": "#86c06c", "sky": {"top": "#5aa7ff", "horizon": "#e8f5ff"}}` (add `"night": true`
+plus a dark sky for night). Explainer props take `pos` `[x, y]` or `[x, y, z]`; any prop can `appear` at N seconds
+(pops in; stills always show everything).
+- `gear`: `pos`, `radius`, `teeth`, `spin` (turns/s), `axis` y (faces camera) | z (flat) | x, `color`.
+  Meshing: a second gear with `driven_by: "<gear id>"`, `teeth`, `dir` (degrees around the driver, 0 = right, 90 = up)
+  gets its size, position, phase and counter-spin worked out. List the driver first.
+- `pipe`: `points` `[[x,y,z], ...]`, `radius`, `color`; `flow: true` sends glowing blobs along it (pipe turns to glass;
+  `speed` m/s, `spacing`, `flow_color`, `blob`); `visible: false` for a bare stream (water from a tap); `flanges: false`.
+- `arrow`: `from`, `to` (`[x,y,z]`), `width`, `color`, `anim` pulse (default) | grow (at `appear`) | none.
+- `label`: `text` (`\n` = new line), `pos`, `size` (letter height, m), `color`, `bg` (plate colour or null),
+  `pointer: true` (tail under the plate). Always turns to face the camera.
+- `cutaway`: hollow box, `size` `[w,d,h]`, `pos` = floor centre, `open` (walls to leave off; default `["front"]`),
+  `color`, `inner`, `cut` (stripe colour around open sides), `wall` thickness.
+- `shape`: `kind` box (`size`) | cyl | cone (`radius`, `height`, `segs`: 4 = pyramid) | sphere (`radius`), `pos` = bottom
+  centre, `color`, `glow`, `alpha` (see-through), `metal`, `rot`.
+- `house` (one blocky house, front at `pos` facing -Y, `width`, `height`), `light` (`pos`, `power`, `color`).
+
+`groups`: reusable prop lists. `"groups": {"world": [...]}` at story level, then a shot's props can start with
+`{"use": "world"}` and add extras. Keeps a shared set consistent across shots.
+
+Framing a 9:16 frame at lens 30: visible half-width ≈ 0.34 × distance, half-height ≈ 0.6 × distance (at the target).
+Vertical frames are narrow: keep each shot about one thing and put labels above/below it, not beside it.
+`sm/validate.py` checks a story against all of this without starting Blender (the review page runs it).
+
+## Review page
+`streamlit run app.py` (or `start_app.bat`): type an idea → Claude writes `story.json` (via the logged-in `claude`
+CLI, no API key) → check script + shot list, edit → render stills → render preview/final → approve or send back.
+Approval is recorded in `stories/<name>/status.json`; nothing is uploaded.
+
 ## Next
-- Streamlit page: idea → script/shot list review → preview → approve
-- Explainer kit (gears, pipes, arrows, labels) for the "how it works" format
 - Handoff into clip-machine's queue/upload
 - Optional Roblox Studio MCP backend

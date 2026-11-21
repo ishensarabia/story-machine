@@ -1,0 +1,115 @@
+"""Idea -> stories/<slug>/story.json, written by Claude through the logged-in Claude Code CLI (`claude -p`),
+so no API key is needed. The result is checked with sm.validate; on errors Claude gets one repair pass."""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+from sm import validate
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = {"explainer": "water-tower", "narrated_story": "last-lamp", "skit": "last-lamp"}
+FORMATS = {
+    "explainer": "a 'how it works' explainer: void set, explainer kit (gears, pipes, arrows, labels, cutaways), "
+                 "one idea per shot, labels pop in as the narrator names things, ambient 'bright'",
+    "narrated_story": "a calm first-person narrated story with a twist: street/room sets, posed characters, "
+                      "slow camera pushes, ambient 'night' or 'room', a sting or ding on the payoff",
+    "skit": "a short funny skit: 2-3 characters, quick shots, expressive poses and faces, a punchline at the end",
+}
+SYSTEM = ("You write story.json files for an automated short-video pipeline. Reply with the JSON object only: "
+          "no prose, no markdown fences.")
+
+
+def _claude(prompt: str, timeout: int = 600) -> str:
+    exe = shutil.which("claude")
+    if not exe:
+        raise RuntimeError("the `claude` CLI is not on PATH (install Claude Code and log in once)")
+    r = subprocess.run([exe, "-p", "--output-format", "json", "--tools", "", "--no-session-persistence",
+                        "--system-prompt", SYSTEM], input=prompt, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout, cwd=ROOT)
+    if r.returncode != 0:
+        raise RuntimeError(f"claude CLI failed ({r.returncode}): {(r.stderr or r.stdout)[-800:]}")
+    try:
+        out = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        return r.stdout
+    if out.get("is_error"):
+        raise RuntimeError(f"claude CLI error: {str(out.get('result', ''))[:800]}")
+    return out.get("result", "")
+
+
+def _extract_json(text: str) -> dict:
+    text = text.strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
+    if fence:
+        text = fence.group(1)
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < 0:
+        raise ValueError("no JSON object in Claude's reply")
+    return json.loads(text[start:end + 1])
+
+
+def slugify(title: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return s[:40].rstrip("-") or "untitled"
+
+
+def build_prompt(idea: str, fmt: str, seconds: int) -> str:
+    example = (ROOT / "stories" / EXAMPLES.get(fmt, "last-lamp") / "story.json").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    words = int(seconds * validate.WORDS_PER_SEC * 0.92)
+    return f"""Write a new story.json for this idea.
+
+IDEA: {idea}
+
+FORMAT: {fmt} ({FORMATS.get(fmt, '')})
+TARGET LENGTH: about {seconds} seconds, so about {words} narration words in total, {max(4, seconds // 5)}-{max(5, seconds // 4)} shots.
+
+Rules:
+- Fully original writing, characters and situations. Do not copy any existing creator, story, show or game.
+- Shot 1's line is the hook: under 14 words, makes the viewer need the answer (question, bold claim or strange fact).
+- Build a curiosity loop and pay it off in the last shot (twist, reveal or satisfying "so that's why").
+- Facts in explainers must be correct and simple; never invent numbers.
+- One idea per shot, 6-16 words per line. Lines are spoken by a TTS narrator: plain words, no symbols or emoji.
+- Use only the sets, props, poses, faces, camera moves and sfx in the schema below. Every string camera target must be
+  the id of a prop or cast member in that same shot (or hero_door/hero_window on a street with hero_house).
+- Frame for a vertical 9:16 phone screen (see the framing rule in the schema). Keep the subject centred, labels
+  above or below it, and the bottom third clear for captions.
+- Include "title", "format": "{fmt}", "seed", "voice": "en-US-AndrewNeural", "rate", "ambient", "characters" (may be
+  empty for explainers), optional "groups", and "shots" with ids s01, s02, ...
+
+SCHEMA (README):
+{readme}
+
+EXAMPLE story.json of a good {fmt} (structure and level of detail only; do not reuse its topic):
+{example}
+
+Reply with the new story.json object only."""
+
+
+def write_story(idea: str, fmt: str = "explainer", seconds: int = 30, log=print) -> tuple[Path, dict, list[str]]:
+    """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story."""
+    log("asking Claude for a script...")
+    story = _extract_json(_claude(build_prompt(idea, fmt, seconds)))
+    errors, warnings = validate.check(story)
+    if errors:
+        log(f"{len(errors)} schema problems, asking Claude to fix them...")
+        fix = ("This story.json has problems:\n- " + "\n- ".join(errors) +
+               "\n\nFix them using only what the schema allows and reply with the full corrected JSON only.\n\n"
+               f"SCHEMA (README):\n{(ROOT / 'README.md').read_text(encoding='utf-8')}\n\nJSON:\n{json.dumps(story)}")
+        story = _extract_json(_claude(fix))
+        errors, warnings = validate.check(story)
+        if errors:
+            raise ValueError("Claude's script still has problems:\n" + "\n".join(errors))
+    story.setdefault("idea", idea)
+    base = slugify(story.get("title", idea))
+    d, n = ROOT / "stories" / base, 2
+    while d.exists():
+        d, n = ROOT / "stories" / f"{base}-{n}", n + 1
+    d.mkdir(parents=True)
+    (d / "story.json").write_text(json.dumps(story, indent=1), encoding="utf-8")
+    log(f"saved {d / 'story.json'}")
+    return d, story, warnings

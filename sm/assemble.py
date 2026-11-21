@@ -14,11 +14,16 @@ SFX = {
               3.0, "lowpass=f=1200"),
     "thud": ("1.0*sin(2*PI*60*t)*exp(-12*t)", 0.6, "lowpass=f=300"),
     "whoosh": ("0.6*(random(0)*2-1)*sin(PI*t/0.8)", 0.8, "bandpass=f=900:w=600"),
+    "pop": ("0.55*sin(2*PI*(520*t+2600*t*t))*exp(-22*t)", 0.22, "anull"),          # label pops in
+    "tick": ("0.5*sin(2*PI*2200*t)*exp(-90*t)", 0.08, "highpass=f=800"),
 }
 AMBIENT = {
     "night": ["anoisesrc=c=brown:a=0.6:d={T},lowpass=f=260,highpass=f=40,volume=0.35",
               "aevalsrc='0.06*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.08*t))':d={T}"],
     "room": ["anoisesrc=c=pink:a=0.2:d={T},lowpass=f=500,volume=0.15"],
+    # explainers: soft major pad that breathes slowly, sits well under the voice
+    "bright": ["aevalsrc='0.035*(sin(2*PI*220*t)+0.8*sin(2*PI*277.18*t)+0.7*sin(2*PI*329.63*t)"
+               "+0.4*sin(2*PI*440*t))*(0.65+0.35*sin(2*PI*0.2*t))':d={T},lowpass=f=1500"],
     "none": [],
 }
 

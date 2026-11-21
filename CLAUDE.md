@@ -37,8 +37,19 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - Income depends on this channel growing; favor what's likely to get views (strong 2-second hook,
   curiosity loop, payoff at the end).
 
+- Blender 5.0 keeps F-curves in action slot channelbags (`Action.fcurves` is gone): use `kit._fcurves(ob)`.
+- Vertical 9:16 frames are narrow (half-width ≈ 0.34 × distance at lens 30). Wide establishing shots make
+  everything tiny; frame one subject per shot, labels above/below. Keep labels out of the caption band
+  (~70% down the frame).
+- Explainer labels are text objects with a Locked Track to the camera (`kit.face_camera` after the camera exists).
+- `kit.reset()` must clear `_GEARS`, `_BILLBOARDS` and `_FONT` (factory reset frees fonts).
+- `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
+
 ## Status (2026-11-21)
-- Working end to end: test story `last-lamp` (8 shots, 32s) → `output/last-lamp_preview.mp4`. Not committed yet.
-- Next options: final render + post as first test; Streamlit review page; explainer kit (gears, pipes, arrows,
-  labels, cutaways); hand-off to clip-machine queue; more sets (forest, school, elevator, shop, house interior);
-  more character animation (head turns, walking cycles, blinking); optional Roblox Studio MCP backend.
+- `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
+- Explainer kit in kit.py: gear (auto-meshing via `driven_by`), pipe (+ flow), arrow, label, cutaway, shape, house,
+  light; story `groups` for shared sets.
+- Review page `app.py` (streamlit): idea → `sm/writer.py` (`claude -p`, no API key) → validate → stills → render →
+  approve/needs changes (`stories/<name>/status.json`). Tested: writer produced a valid lock-and-key explainer.
+- Next options: final render + post one test; hand-off to clip-machine queue; more sets (forest, school, elevator,
+  shop, house interior); more character animation; optional Roblox Studio MCP backend.

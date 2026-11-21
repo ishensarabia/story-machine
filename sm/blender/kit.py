@@ -14,8 +14,12 @@ _MATS: dict = {}
 
 # ---------------------------------------------------------------- basics
 def reset():
+    global _FONT
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _MATS.clear()
+    _GEARS.clear()
+    _BILLBOARDS.clear()
+    _FONT = None                      # factory reset frees loaded fonts
     # Constant-speed camera/character moves (no ease-in at every cut).
     bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
 
@@ -353,8 +357,350 @@ def window(spec, parent=None):
     return g, Vector((x, y - 0.1, z))
 
 
+# ---------------------------------------------------------------- explainer kit
+# Explainer props take pos [x, y] or [x, y, z] (z also via "z"). Any prop can "appear" (seconds) with a pop.
+FPS = 30
+FRAMES = 90          # set by build_scene before each shot (animations loop or run over the whole shot)
+STILL = False        # stills ignore "appear" so every element shows in the preview sheet
+_GEARS: dict = {}    # id -> gear info, so a gear can be "driven_by" another and mesh automatically
+_BILLBOARDS: list = []
+_FONT = None
+FONT_FILES = (r"C:\Windows\Fonts\ariblk.ttf", r"C:\Windows\Fonts\seguibl.ttf", r"C:\Windows\Fonts\arialbd.ttf")
+
+
+def _pos3(spec, z_default=0.0) -> Vector:
+    p = list(spec.get("pos", [0, 0]))
+    return Vector((p[0], p[1], p[2] if len(p) > 2 else spec.get("z", z_default)))
+
+
+def _fcurves(ob):
+    """F-curves of an object's action (Blender 5 keeps them in slot channelbags)."""
+    ad = ob.animation_data
+    if not ad or not ad.action:
+        return []
+    if hasattr(ad.action, "fcurves"):
+        return list(ad.action.fcurves)
+    from bpy_extras import anim_utils
+    cb = anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot)
+    return list(cb.fcurves) if cb else []
+
+
+def _loop(ob, data_path=None):
+    for fc in _fcurves(ob):
+        if data_path is None or fc.data_path == data_path:
+            fc.modifiers.new("CYCLES")
+
+
+def _aim_quat(direction: Vector):
+    """Rotation that points local +Z along direction."""
+    return direction.normalized().to_track_quat("Z", "Y")
+
+
+def glass_mat(color: str, alpha: float = 0.3):
+    key = ("glass", color, alpha)
+    if key in _MATS:
+        return _MATS[key]
+    m = mat(color, 0.1).copy()
+    m.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = alpha
+    if hasattr(m, "surface_render_method"):
+        m.surface_render_method = "BLENDED"
+    else:
+        m.blend_method = "BLEND"
+    _MATS[key] = m
+    return m
+
+
+def appear(ob, at: float, dur: float = 0.25):
+    """Pop an object in at `at` seconds (scale 0 -> 1.08 -> 1)."""
+    if STILL or not at or at <= 0:
+        return
+    f0 = max(1, int(at * FPS))
+    s = ob.scale.copy()
+    for f, k in ((1, 0.0), (f0, 0.0), (f0 + int(dur * FPS * 0.7), 1.08), (f0 + int(dur * FPS), 1.0)):
+        ob.scale = s * k if k else Vector((1e-4, 1e-4, 1e-4))
+        ob.keyframe_insert("scale", frame=f)
+    ob.scale = s
+
+
+def gear(spec, parent=None):
+    """Spinning gear. axis "y" (default) faces the camera, "z" lies flat, "x" faces sideways.
+    spin = turns per second. With driven_by: <gear id>, radius/position/spin/phase are worked out so the
+    teeth mesh: give teeth and dir (degrees around the driver, 0 = right, 90 = up)."""
+    teeth = int(spec.get("teeth", 12))
+    axis = spec.get("axis", "y")
+    drv = _GEARS.get(spec.get("driven_by"))
+    if spec.get("driven_by") and not drv:
+        raise KeyError(f"gear driven_by '{spec['driven_by']}' must come after that gear in props")
+    if drv:
+        axis = drv["axis"]
+        radius = drv["radius"] * teeth / drv["teeth"]
+        th = math.radians(spec.get("dir", 0))
+        dist = drv["radius"] + radius + 0.02
+        centre = drv["centre"] + drv["frame"] @ Vector((math.cos(th) * dist, math.sin(th) * dist, 0))
+        spin = -drv["spin"] * drv["teeth"] / teeth
+        f = ((spec.get("dir", 0) - drv["phase"]) / (360 / drv["teeth"])) % 1.0
+        phase = spec.get("dir", 0) + 180 - (0.5 - f) * (360 / teeth)    # tooth of one sits in a gap of the other
+    else:
+        radius = spec.get("radius", 1.0)
+        centre = _pos3(spec, radius + 0.3)
+        spin = spec.get("spin", 0.25)
+        phase = spec.get("phase", 0.0)
+    rot = {"y": (90, 0, 0), "z": (0, 0, 0), "x": (90, 0, 90)}[axis]
+    g = empty("gear", centre, 0, parent)
+    g.rotation_euler = tuple(math.radians(r) for r in rot)
+    spinner = empty("spin", (0, 0, 0), 0, g)
+    color = mat(spec.get("color", "#f2b134"), 0.45, metal=spec.get("metal", 0.3))
+    thick = spec.get("thickness", 0.35)
+    module = 2 * radius / teeth
+    cyl(radius - 0.6 * module, thick, (0, 0, 0), color, spinner, segs=max(16, teeth * 2))
+    tw = math.pi * module * 0.5
+    for k in range(teeth):
+        a = math.radians(phase + k * 360 / teeth)
+        box((1.15 * module, tw, thick), (math.cos(a) * radius, math.sin(a) * radius, 0), color, spinner,
+            rot=(0, 0, math.degrees(a)), bevel=min(0.03, tw * 0.15))
+    cyl(max(0.12, radius * 0.22), thick * 1.5, (0, 0, 0), mat(spec.get("hub_color", "#5b6470"), 0.4, metal=0.6),
+        spinner, segs=6)
+    hole = mat(spec.get("hole_color", "#c98a1c"), 0.5)
+    for k in range(spec.get("spokes", 0 if radius < 0.8 else 4)):                       # darker windows read as spin
+        a = math.radians(45 + k * 90)
+        box((radius * 0.45, radius * 0.22, thick * 1.02),
+            (math.cos(a) * radius * 0.55, math.sin(a) * radius * 0.55, 0), hole, spinner, rot=(0, 0, math.degrees(a)))
+    if spin:
+        spinner.keyframe_insert("rotation_euler", index=2, frame=1)
+        spinner.rotation_euler.z = 2 * math.pi * spin * FRAMES / FPS
+        spinner.keyframe_insert("rotation_euler", index=2, frame=FRAMES + 1)
+    if spec.get("id"):
+        _GEARS[spec["id"]] = {"teeth": teeth, "radius": radius, "centre": centre.copy(), "axis": axis,
+                              "spin": spin, "phase": phase, "frame": g.matrix_basis.to_3x3()}
+    return g, centre.copy()
+
+
+def pipe(spec, parent=None):
+    """Pipe through points [[x,y,z], ...]. flow: true sends glowing blobs along it (the pipe turns to glass
+    so they show; glass: false keeps it solid). visible: false = only the flow (water streams, sparks)."""
+    pts = [Vector(p if len(p) == 3 else (*p, 0.4)) for p in spec["points"]]
+    r = spec.get("radius", 0.25)
+    g = empty("pipe", (0, 0, 0), 0, parent)
+    flow = spec.get("flow", False)
+    if spec.get("visible", True):
+        m = glass_mat(spec.get("color", "#9fb4c7"), spec.get("alpha", 0.32)) if flow and spec.get("glass", True) \
+            else mat(spec.get("color", "#8a96a3"), 0.35, metal=0.5)
+        rim = mat(spec.get("rim_color", "#5d6875"), 0.35, metal=0.6)
+        for a, b in zip(pts, pts[1:]):
+            seg = cyl(r, (b - a).length, (a + b) / 2, m, g, segs=12)
+            seg.rotation_mode = "QUATERNION"
+            seg.rotation_quaternion = _aim_quat(b - a)
+        for k, p in enumerate(pts):
+            if 0 < k < len(pts) - 1:
+                sphere(r, p, m, g)                                                 # elbow
+            elif spec.get("flanges", True):
+                fl = cyl(r * 1.35, 0.12, p, rim, g, segs=12)
+                fl.rotation_mode = "QUATERNION"
+                fl.rotation_quaternion = _aim_quat((pts[1] - pts[0]) if k == 0 else (pts[-1] - pts[-2]))
+    if flow:
+        _flow(pts, r, spec, g)
+    return g, pts[len(pts) // 2].copy()
+
+
+def _flow(pts, r, spec, parent):
+    lengths = [(b - a).length for a, b in zip(pts, pts[1:])]
+    total = sum(lengths)
+    n = max(1, round(total / spec.get("spacing", 0.9)))
+    spacing = total / n
+    period = max(2, round(spacing / spec.get("speed", 1.5) * FPS))                 # speed in metres per second
+    col = spec.get("flow_color", "#3fa9ff")
+    m = mat(col, 0.3, col, spec.get("glow", 2.5))
+    size = spec.get("blob", r * 0.7)
+
+    def at(s):
+        s %= total
+        for (a, b), L in zip(zip(pts, pts[1:]), lengths):
+            if s <= L:
+                return a.lerp(b, s / L if L else 0)
+            s -= L
+        return pts[-1].copy()
+
+    for i in range(n):          # each blob hops to where the next one started, then loops: looks endless
+        blob = sphere(size, at(i * spacing), m, parent)
+        for f in range(period + 1):
+            blob.location = at(i * spacing + spacing * f / period)
+            blob.keyframe_insert("location", frame=1 + f)
+        _loop(blob)
+
+
+def arrow(spec, parent=None):
+    """Chunky 3D arrow from -> to ([x,y,z]). anim: pulse (default; nudges along its direction, looped),
+    grow (shoots out from the tail at `appear` seconds or the shot start) or none."""
+    a, b = Vector(spec["from"]), Vector(spec["to"])
+    d = b - a
+    L = d.length
+    w = spec.get("width", 0.35)
+    head = min(L * 0.45, w * 2.2)
+    g = empty("arrow", a, 0, parent)
+    g.rotation_mode = "QUATERNION"
+    g.rotation_quaternion = _aim_quat(d)
+    inner = empty("arrow_in", (0, 0, 0), 0, g)
+    col = spec.get("color", "#ff5a36")
+    m = mat(col, 0.5, col, spec.get("glow", 0.4))
+    box((w, w, L - head), (0, 0, (L - head) / 2), m, inner, bevel=w * 0.12)
+    cyl(w * 1.25, head, (0, 0, L - head / 2), m, inner, segs=4, radius2=0.0, rot=(0, 0, 45))
+    anim = spec.get("anim", "pulse")
+    if anim == "pulse":
+        per = int(spec.get("period", 1.0) * FPS)
+        for f, z in ((1, 0.0), (per // 2 + 1, spec.get("nudge", 0.12) * L), (per + 1, 0.0)):
+            inner.location.z = z
+            inner.keyframe_insert("location", index=2, frame=f)
+        _loop(inner, "location")
+    elif anim == "grow" and not STILL:
+        f0 = max(1, int(spec.get("appear", 0) * FPS))
+        for f, k in ((1, 1e-3), (f0, 1e-3), (f0 + 9, 1.0)):
+            inner.scale = (1, 1, k)
+            inner.keyframe_insert("scale", frame=f)
+    return g, (a + b) / 2
+
+
+def _font():
+    global _FONT
+    if _FONT is None:
+        import os
+        for f in FONT_FILES:
+            if os.path.exists(f):
+                _FONT = bpy.data.fonts.load(f)
+                break
+    return _FONT
+
+
+def label(spec, parent=None):
+    """Text sign that turns to face the camera (face_camera: false = fixed, facing -Y).
+    text (\\n for new lines), size (letter height in m), color, bg (plate colour, null = no plate),
+    pointer: true adds a small tail under the plate."""
+    p = _pos3(spec, 2.0)
+    g = empty("label", p, spec.get("turn", 0), parent)
+    size = spec.get("size", 0.6)
+    cu = bpy.data.curves.new("lbl", "FONT")
+    cu.body = spec.get("text", "LABEL").replace("\\n", "\n")
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.size = size
+    cu.extrude = size * 0.06
+    cu.space_line = 0.95
+    if _font():
+        cu.font = _font()
+    tcol = spec.get("color", "#ffffff")
+    cu.materials.append(mat(tcol, 0.5, tcol, spec.get("glow", 0.5)))
+    txt = _link(bpy.data.objects.new("lbl", cu))
+    txt.parent = g
+    txt.rotation_euler = (math.radians(90), 0, 0)                                  # stand up, face -Y
+    txt.location = (0, -0.06, 0)
+    bpy.context.view_layer.update()
+    bg = spec.get("bg", "#1d2b3a")
+    if bg:
+        pad = size * 0.45
+        w, h = txt.dimensions.x + pad * 2, txt.dimensions.y + pad * 1.4
+        plate = mat(bg, 0.6)
+        box((w, 0.1, h), (0, 0.02, 0), plate, g, bevel=min(w, h) * 0.12)
+        if spec.get("pointer"):
+            box((size * 0.5, 0.08, size * 0.5), (0, 0.02, -h / 2), plate, g, rot=(0, 45, 0))
+    if spec.get("face_camera", True):
+        _BILLBOARDS.append(g)
+    return g, p.copy()
+
+
+def face_camera(cam):
+    """Call once the camera exists: labels turn (around Z only, so they stay upright) to face it."""
+    for g in _BILLBOARDS:
+        con = g.constraints.new("LOCKED_TRACK")
+        con.target = cam
+        con.track_axis = "TRACK_NEGATIVE_Y"
+        con.lock_axis = "LOCK_Z"
+
+
+def cutaway(spec, parent=None):
+    """Hollow box with walls removed so you see inside. size [w, d, h]; pos = centre of its floor.
+    open: walls to leave off (front back left right top bottom), default ["front"]. inner = inside colour,
+    cut = colour of the stripe around each open side (classic cutaway look; null for none)."""
+    p = _pos3(spec, 0.0)
+    w, d, h = spec.get("size", [3, 3, 3])
+    t = spec.get("wall", 0.15)
+    g = empty("cutaway", p, spec.get("turn", 0), parent)
+    outer = mat(spec.get("color", "#d8dde3"))
+    inner = mat(spec.get("inner", "#8fa3b8"))
+    is_open = set(spec.get("open", ["front"]))
+    e, iw, idp, ih = 0.01, w - 2 * t, d - 2 * t, h - 2 * t
+    walls = {   # name: (outer size, outer centre, inner skin size, inner skin centre)
+        "front": ((w, t, h), (0, -d / 2 + t / 2, h / 2), (iw, e, ih), (0, -d / 2 + t + e / 2, h / 2)),
+        "back": ((w, t, h), (0, d / 2 - t / 2, h / 2), (iw, e, ih), (0, d / 2 - t - e / 2, h / 2)),
+        "left": ((t, d, h), (-w / 2 + t / 2, 0, h / 2), (e, idp, ih), (-w / 2 + t + e / 2, 0, h / 2)),
+        "right": ((t, d, h), (w / 2 - t / 2, 0, h / 2), (e, idp, ih), (w / 2 - t - e / 2, 0, h / 2)),
+        "bottom": ((w, d, t), (0, 0, t / 2), (iw, idp, e), (0, 0, t + e / 2)),
+        "top": ((w, d, t), (0, 0, h - t / 2), (iw, idp, e), (0, 0, h - t - e / 2)),
+    }
+    for name, (sz, loc, isz, iloc) in walls.items():
+        if name not in is_open:
+            box(sz, loc, outer, g, bevel=0.02)
+            box(isz, iloc, inner, g)
+    cut = spec.get("cut", "#ff6a3d")
+    if cut:
+        cm = mat(cut, 0.5, cut, 0.3)
+        s = t * 1.15
+        for name in is_open:
+            if name in ("front", "back"):
+                y = -d / 2 + s / 2 if name == "front" else d / 2 - s / 2
+                bars = (((0, y, s / 2), (w, s, s)), ((0, y, h - s / 2), (w, s, s)),
+                        ((-w / 2 + s / 2, y, h / 2), (s, s, h)), ((w / 2 - s / 2, y, h / 2), (s, s, h)))
+            elif name == "top":
+                bars = (((0, -d / 2 + s / 2, h - s / 2), (w, s, s)), ((0, d / 2 - s / 2, h - s / 2), (w, s, s)),
+                        ((-w / 2 + s / 2, 0, h - s / 2), (s, d, s)), ((w / 2 - s / 2, 0, h - s / 2), (s, d, s)))
+            else:
+                bars = ()
+            for loc, sz in bars:
+                box(sz, loc, cm, g)
+    return g, p + Vector((0, 0, h / 2))
+
+
+def shape(spec, parent=None):
+    """Plain primitive. kind box (size [x,y,z]) | cyl | cone (radius, height) | sphere (radius);
+    pos = bottom centre (sphere: centre). color, glow, alpha (see-through), metal, rot [deg x,y,z]."""
+    p = _pos3(spec, 0.0)
+    kind = spec.get("kind", "box")
+    color = spec.get("color", "#b0b8c2")
+    if "alpha" in spec:
+        m = glass_mat(color, spec["alpha"])
+    else:
+        m = mat(color, spec.get("rough", 0.7), color if spec.get("glow") else None, spec.get("glow", 0.0),
+                spec.get("metal", 0.0))
+    rot = tuple(spec.get("rot", (0, 0, 0)))
+    if kind == "box":
+        sz = spec.get("size", [1, 1, 1])
+        ob = box(sz, p + Vector((0, 0, sz[2] / 2)), m, parent, rot, bevel=spec.get("bevel", 0.03))
+    elif kind in ("cyl", "cone"):
+        rr, hh = spec.get("radius", 0.5), spec.get("height", 1.0)
+        ob = cyl(rr, hh, p + Vector((0, 0, hh / 2)), m, parent, rot, segs=spec.get("segs", 16),
+                 radius2=0.0 if kind == "cone" else spec.get("radius2"))
+    else:
+        ob = sphere(spec.get("radius", 0.5), p, m, parent)
+    return ob, ob.location.copy()
+
+
+def house_prop(spec, parent=None):
+    """One blocky house (same builder as the street). Front faces -Y; turn rotates it."""
+    x, y = spec["pos"][:2]
+    rng = random.Random(spec.get("seed", int(x * 7 + y * 13)))
+    h = spec.get("height", 7.6)
+    g = house(x, y, spec.get("turn", 0), spec.get("width", 5.0), h, rng, spec.get("night", False), {})
+    return g, Vector((x, y, h / 2))
+
+
+def light_prop(spec, parent=None):
+    """Bare point light: pos [x,y,z], power (W), color, radius."""
+    p = _pos3(spec, 3.0)
+    ob = point_light(p, spec.get("power", 500), spec.get("color", "#ffffff"), spec.get("radius", 0.5), parent)
+    return ob, p.copy()
+
+
 PROPS = {"lamp": lamp, "door": door, "ladder": ladder, "tree": tree, "table": table,
-         "chair": chair, "bed": bed, "window": window}
+         "chair": chair, "bed": bed, "window": window,
+         "gear": gear, "pipe": pipe, "arrow": arrow, "label": label, "cutaway": cutaway, "shape": shape,
+         "house": house_prop, "light": light_prop}
 
 
 # ---------------------------------------------------------------- sets
@@ -449,8 +795,13 @@ def room(spec, story, targets):
 
 
 def void(spec, story, targets):
-    """Clean studio backdrop for explainers."""
-    box((80, 80, 0.2), (0, 20, -0.1), mat(spec.get("floor", "#e9eef3"), 0.9))
+    """Clean studio backdrop for explainers. floor colour, color (flat backdrop) or sky {top, horizon} for a
+    gradient; size = floor extent."""
+    size = spec.get("size", 300)
+    box((size, size, 0.2), (0, size / 2 - 40, -0.1), mat(spec.get("floor", "#e9eef3"), 0.9))
+    if spec.get("sky"):
+        sky(spec.get("night", False), spec["sky"] if isinstance(spec["sky"], dict) else None)
+        return
     world = bpy.data.worlds.new("w")
     bpy.context.scene.world = world
     world.use_nodes = True

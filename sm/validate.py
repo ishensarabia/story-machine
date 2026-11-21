@@ -1,0 +1,100 @@
+"""Check a story.json against what the Blender kit and assembler actually support, without starting Blender.
+Returns human-readable problems (errors stop a render; warnings are advice)."""
+from __future__ import annotations
+
+# Keep in sync with sm/blender/kit.py (it can't be imported outside Blender) and sm/assemble.py.
+SETS = {"street", "room", "void"}
+PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
+         "gear", "pipe", "arrow", "label", "cutaway", "shape", "house", "light"}
+PROP_REQUIRED = {"pipe": ["points"], "arrow": ["from", "to"], "label": ["text"]}
+POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
+FACES = {"neutral", "smile", "sad", "scared", "angry"}
+MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
+WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
+SHOT_PAD = 0.55              # lead + hold added to each shot
+
+
+def estimate_seconds(story: dict) -> float:
+    return sum(len(s.get("line", "").split()) / WORDS_PER_SEC + SHOT_PAD for s in story.get("shots", []))
+
+
+def check(story: dict) -> tuple[list[str], list[str]]:
+    from sm.assemble import AMBIENT, SFX
+    errors, warnings = [], []
+    shots = story.get("shots")
+    if not isinstance(shots, list) or not shots:
+        return ["story has no shots"], []
+    chars = story.get("characters", {})
+    groups = story.get("groups", {})
+    if story.get("ambient", "night") not in AMBIENT:
+        errors.append(f"ambient '{story.get('ambient')}' unknown (have {sorted(AMBIENT)})")
+    seen = set()
+    for i, s in enumerate(shots):
+        sid = s.get("id") or f"#{i + 1}"
+        where = f"shot {sid}"
+        if not s.get("id"):
+            errors.append(f"{where}: missing id")
+        elif sid in seen:
+            errors.append(f"{where}: duplicate id")
+        seen.add(sid)
+        if not s.get("line", "").strip():
+            errors.append(f"{where}: empty narration line")
+        st = (s.get("set") or {}).get("type", "street")
+        if st not in SETS:
+            errors.append(f"{where}: set type '{st}' unknown (have {sorted(SETS)})")
+        ids, props, gear_ids = set(), [], set()
+        for p in s.get("props", []):
+            if "use" in p:
+                if p["use"] not in groups:
+                    errors.append(f"{where}: prop group '{p['use']}' not defined in story groups")
+                props += groups.get(p["use"], [])
+            else:
+                props.append(p)
+        for p in props:
+            t = p.get("type")
+            if t not in PROPS:
+                errors.append(f"{where}: prop type '{t}' unknown (have {sorted(PROPS)})")
+                continue
+            for key in PROP_REQUIRED.get(t, []):
+                if key not in p:
+                    errors.append(f"{where}: {t} needs '{key}'")
+            if t not in ("pipe", "arrow", "light") and "pos" not in p and not (t == "gear" and p.get("driven_by")):
+                errors.append(f"{where}: {t} needs 'pos'")
+            if t == "gear":
+                if p.get("driven_by") and p["driven_by"] not in gear_ids:
+                    errors.append(f"{where}: gear driven_by '{p['driven_by']}' must be listed after that gear")
+                if p.get("id"):
+                    gear_ids.add(p["id"])
+            if t == "pipe" and len(p.get("points", [])) < 2:
+                errors.append(f"{where}: pipe needs at least 2 points")
+            if p.get("id"):
+                ids.add(p["id"])
+        for c in s.get("cast", []):
+            if c.get("who") not in chars:
+                errors.append(f"{where}: cast '{c.get('who')}' not in characters")
+            if c.get("pose", "stand") not in POSES:
+                errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(POSES)})")
+            if c.get("face", "neutral") not in FACES:
+                errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(FACES)})")
+            ids.add(c.get("id", c.get("who")))
+        cam = s.get("camera", {})
+        if cam.get("move", "push_in") not in MOVES:
+            errors.append(f"{where}: camera move '{cam.get('move')}' unknown (have {sorted(MOVES)})")
+        tgt = cam.get("target")
+        hero = tgt in ("hero_door", "hero_window")
+        if isinstance(tgt, str) and not hero and tgt not in ids:
+            errors.append(f"{where}: camera target '{tgt}' is not a prop/cast id in this shot")
+        if hero and not (st == "street" and (s.get("set") or {}).get("hero_house")):
+            errors.append(f"{where}: target '{tgt}' needs a street set with hero_house true")
+        for e in s.get("sfx", []):
+            if e.get("type") not in SFX:
+                errors.append(f"{where}: sfx '{e.get('type')}' unknown (have {sorted(SFX)})")
+        words = len(s.get("line", "").split())
+        if words > 22:
+            warnings.append(f"{where}: {words} words is long for one still shot; consider splitting")
+    if len(shots[0].get("line", "").split()) > 16:
+        warnings.append("hook (first line) is over 16 words; the first 2 seconds should land the hook")
+    secs = estimate_seconds(story)
+    if secs > 75:
+        warnings.append(f"estimated {secs:.0f}s: longer than the current ~30s test length")
+    return errors, warnings
