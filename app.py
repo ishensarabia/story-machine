@@ -12,7 +12,9 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from sm import validate, writer  # noqa: E402
+from sm import comfy, models, validate, writer  # noqa: E402
+
+MODEL_JOB = "__models__"
 
 STORIES = ROOT / "stories"
 OUTPUT = ROOT / "output"
@@ -77,6 +79,40 @@ def start_job(name: str, args: list[str], label: str):
     jobs()[name] = (proc, log, label)
 
 
+def start_model_job(argv: list[str], label: str):
+    """Model jobs (add / generate / preview) share one slot so two Blender/ComfyUI runs never overlap."""
+    log_dir = models.MODELS / "_logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log = log_dir / f"ui_{label}.log"
+    f = open(log, "w", encoding="utf-8")
+    proc = subprocess.Popen([sys.executable, "-u", str(RUN_PY), *argv], cwd=ROOT, stdout=f,
+                            stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    jobs()[MODEL_JOB] = (proc, log, label)
+
+
+def job_panel(key: str):
+    """Live log of a running background job; shows the tail of a failed one."""
+    if running(key):
+        @st.fragment(run_every=2)
+        def _panel():
+            j = running(key)
+            if not j:
+                st.success("Job finished.")
+                if st.button("Refresh page", key=f"refresh_{key}"):
+                    st.rerun()
+                return
+            st.info(f"⏳ {j[2]} running...")
+            lines = j[1].read_text(encoding="utf-8", errors="replace").splitlines() if j[1].exists() else []
+            st.code("\n".join(lines[-12:]) or "(starting)")
+        _panel()
+        return True
+    last = jobs().get(key)
+    if last and last[0].returncode not in (0, None):
+        st.error(f"Last job ({last[2]}) failed, exit {last[0].returncode}.")
+        st.code("\n".join(last[1].read_text(encoding="utf-8", errors="replace").splitlines()[-20:]))
+    return False
+
+
 def shot_rows(story: dict) -> list[dict]:
     groups = story.get("groups", {})
     rows = []
@@ -108,6 +144,8 @@ with st.sidebar:
     st.title("🎞️ Story Machine")
     if st.button("➕ New from idea", width="stretch"):
         st.session_state.pick = "__new__"
+    if st.button(f"🧱 Models ({len(models.load())})", width="stretch"):
+        st.session_state.pick = "__models__"
     st.divider()
     for n in names:
         if st.button(f"{n} · {BADGE.get(status(n)['status'], '')}", key=f"pick_{n}", width="stretch"):
@@ -138,6 +176,135 @@ if pick == "__new__":
     st.stop()
 
 
+# ---------- model library ----------
+if pick == "__models__":
+    st.header("🧱 Model library")
+    st.caption("Custom models for stories: as props (`{\"type\": \"model\", \"model\": \"name\"}`) or as characters "
+               "(`\"characters\": {\"bot\": {\"model\": \"name\"}}`). The script writer sees this list. "
+               "Use your own or properly licensed models only.")
+    busy = job_panel(MODEL_JOB)
+    incoming = models.MODELS / "_incoming"
+    tab_lib, tab_gen, tab_up = st.tabs(["📚 Library", "✨ Generate (ComfyUI)", "⬆️ Upload"])
+
+    with tab_gen:
+        cfg = comfy.load_config()
+        ok, msg = comfy.server_status(cfg)
+        (st.success if ok else st.warning)(f"ComfyUI {msg}")
+        with st.expander("Connection & workflow", expanded=not ok or not comfy._wf_path(cfg).exists()):
+            url = st.text_input("ComfyUI URL", cfg["url"])
+            wf_file = st.file_uploader("Your 3D workflow, exported with Workflow ▸ Export (API)", type=["json"])
+            out_dir = st.text_input("ComfyUI output folder (optional fallback)", cfg.get("output_dir", ""))
+            if st.button("Save connection"):
+                cfg.update(url=url.strip(), output_dir=out_dir.strip())
+                if wf_file:
+                    path = comfy._wf_path(cfg)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(wf_file.getvalue())
+                    cfg.pop("prompt_input", None)
+                    cfg.pop("image_input", None)
+                comfy.save_config(cfg)
+                st.rerun()
+        try:
+            wf = comfy.load_workflow(cfg)
+        except Exception as e:
+            wf = None
+            st.info(str(e))
+        if wf:
+            cand = comfy.candidates(wf)
+            t_in, i_in = comfy.pick_inputs(wf, cfg)
+            st.caption(f"Workflow: {len(wf)} nodes · {comfy._wf_path(cfg).name}")
+            c1, c2 = st.columns(2)
+            t_opts = [None] + [[c["node"], c["field"]] for c in cand["text"]]
+            t_lab = {f"{c['node']}.{c['field']}": f"#{c['node']} {c['title']} · \"{c['value'][:30]}\""
+                     for c in cand["text"]}
+            t_sel = c1.selectbox("Prompt goes into", t_opts, index=t_opts.index(t_in) if t_in in t_opts else 0,
+                                 format_func=lambda o: t_lab.get(f"{o[0]}.{o[1]}", str(o)) if o else "(none)")
+            i_opts = [None] + [[c["node"], c["field"]] for c in cand["image"]]
+            i_sel = c2.selectbox("Reference image goes into", i_opts, index=i_opts.index(i_in) if i_in in i_opts else 0,
+                                 format_func=lambda o: f"#{o[0]} LoadImage" if o else "(none)")
+            if t_sel != t_in or i_sel != i_in:
+                cfg.update(prompt_input=t_sel, image_input=i_sel)
+                comfy.save_config(cfg)
+            with st.form("gen"):
+                g_name = st.text_input("Name", placeholder="e.g. delivery robot")
+                g_prompt = st.text_area("Prompt", placeholder="a cute blocky delivery robot, toy style, bright colours",
+                                        disabled=t_sel is None)
+                g_img = st.file_uploader("Reference image (optional)", type=["png", "jpg", "jpeg", "webp"],
+                                         disabled=i_sel is None)
+                c1, c2 = st.columns(2)
+                g_h = c1.number_input("Height in scenes (m)", 0.1, 100.0, 1.8, 0.1,
+                                      help="A blocky person is 2.1 m. The model is scaled to this height.")
+                g_kind = c2.selectbox("Kind", ["prop", "character"])
+                go = st.form_submit_button("✨ Generate", type="primary", disabled=busy or not ok)
+            if go:
+                if not g_name.strip() or not (g_prompt.strip() or g_img):
+                    st.error("Give it a name and a prompt or image.")
+                else:
+                    argv = ["model-gen", g_name.strip(), "--height", str(g_h), "--kind", g_kind]
+                    if g_prompt.strip():
+                        argv += ["--prompt", g_prompt.strip()]
+                    if g_img:
+                        incoming.mkdir(parents=True, exist_ok=True)
+                        ip = incoming / f"ref_{int(time.time())}{Path(g_img.name).suffix}"
+                        ip.write_bytes(g_img.getvalue())
+                        argv += ["--image", str(ip)]
+                    start_model_job(argv, "generate")
+                    st.rerun()
+
+    with tab_up:
+        with st.form("upload"):
+            up = st.file_uploader("Model file (.glb works best: one file with textures and animations)",
+                                  type=[e.lstrip(".") for e in models.EXTS])
+            u_name = st.text_input("Name")
+            c1, c2 = st.columns(2)
+            u_h = c1.number_input("Height in scenes (m)", 0.1, 100.0, 1.8, 0.1)
+            u_kind = c2.selectbox("Kind", ["prop", "character"])
+            u_desc = st.text_input("Description (helps the script writer)")
+            u_lic = st.text_input("Source / licence", placeholder="made by me / CC0 from ...")
+            add_it = st.form_submit_button("Add to library", type="primary", disabled=busy)
+        if add_it:
+            if not up or not u_name.strip():
+                st.error("Choose a file and give it a name.")
+            else:
+                incoming.mkdir(parents=True, exist_ok=True)
+                fp = incoming / up.name
+                fp.write_bytes(up.getvalue())
+                start_model_job(["model-add", u_name.strip(), "--file", str(fp), "--height", str(u_h),
+                                 "--kind", u_kind, "--desc", u_desc, "--license", u_lic], "upload")
+                st.rerun()
+
+    with tab_lib:
+        cat = models.load()
+        if not cat:
+            st.info("No models yet. Generate one with ComfyUI or upload a file.")
+        cols = st.columns(3)
+        for k, (mname, e) in enumerate(sorted(cat.items())):
+            with cols[k % 3], st.container(border=True):
+                pv = models.PREVIEWS / f"{mname}.jpg"
+                if pv.exists():
+                    st.image(str(pv), width="stretch")
+                st.markdown(f"**{mname}** · {e.get('kind', 'prop')} · {e.get('height', 1.8):g} m")
+                st.caption(" · ".join(x for x in [e.get("description", ""), f"clips: {', '.join(e['anims'])}"
+                                                  if e.get("anims") else "no animation",
+                                                  f"from {e.get('source', '?')}"] if x))
+                with st.expander("Edit"):
+                    h = st.number_input("Height (m)", 0.1, 100.0, float(e.get("height", 1.8)), 0.1, key=f"h_{mname}")
+                    tf = st.select_slider("Turn so the front faces camera", [0, 90, 180, 270],
+                                          int(e.get("turn_fix", 0)) % 360, key=f"tf_{mname}")
+                    kd = st.selectbox("Kind", ["prop", "character"], ["prop", "character"].index(e.get("kind", "prop")),
+                                      key=f"k_{mname}")
+                    ds = st.text_input("Description", e.get("description", ""), key=f"d_{mname}")
+                    if st.button("Save + re-render preview", key=f"s_{mname}", disabled=busy):
+                        models.update(mname, height=h, turn_fix=float(tf), kind=kd, description=ds)
+                        start_model_job(["model-preview", mname], "preview")
+                        st.rerun()
+                    if st.checkbox("I want to delete this model", key=f"del_{mname}"):
+                        if st.button("🗑️ Delete", key=f"x_{mname}", disabled=busy):
+                            models.delete(mname)
+                            st.rerun()
+    st.stop()
+
+
 # ---------- story page ----------
 name = pick
 sdir = STORIES / name
@@ -161,24 +328,7 @@ for w in warns:
     st.warning(w)
 
 job = running(name)
-if job:
-    @st.fragment(run_every=2)
-    def job_panel():
-        j = running(name)
-        if not j:
-            st.success("Job finished.")
-            if st.button("Refresh page"):
-                st.rerun()
-            return
-        st.info(f"⏳ {j[2]} running...")
-        lines = j[1].read_text(encoding="utf-8", errors="replace").splitlines() if j[1].exists() else []
-        st.code("\n".join(lines[-12:]) or "(starting)")
-    job_panel()
-else:
-    last = jobs().get(name)
-    if last and last[0].returncode not in (0, None):
-        st.error(f"Last job ({last[2]}) failed, exit {last[0].returncode}.")
-        st.code("\n".join(last[1].read_text(encoding="utf-8", errors="replace").splitlines()[-20:]))
+job_panel(name)
 
 tab_script, tab_stills, tab_video, tab_approve = st.tabs(["📜 Script & shots", "🖼️ Stills", "🎬 Video", "✅ Approve"])
 

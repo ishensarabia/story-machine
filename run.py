@@ -5,6 +5,9 @@
     python run.py render   <story> [--final]  render all shot frames (preview = half res)
     python run.py assemble <story> [--final]  join shots, mix audio, burn captions -> output/
     python run.py make     <story> [--final]  voice + render + assemble
+    python run.py model-add <name> --file x.glb [--height 1.8 --kind prop|character --desc "..."]
+    python run.py model-gen <name> --prompt "..." [--image ref.png]   (your ComfyUI workflow, see sm/comfy.py)
+    python run.py model-preview <name>
 Options: --shots s01,s03 limits stills/render to some shots.
 """
 import argparse
@@ -24,13 +27,42 @@ def story_dir(name: str) -> Path:
     return d
 
 
+def model_cmd(a) -> int:
+    from sm import comfy, models
+    if a.cmd == "model-add":
+        name = models.add(Path(a.file), a.story, a.height, a.kind, a.desc or "", "upload", a.license or "")
+    elif a.cmd == "model-gen":
+        print(f"  ComfyUI: {comfy.server_status()[1]}", flush=True)
+        mesh = comfy.generate(a.prompt or "", Path(a.image) if a.image else None,
+                              log=lambda m: print("  " + m, flush=True))
+        name = models.add(mesh, a.story, a.height, a.kind, a.desc or a.prompt or "", "comfyui", "own (ComfyUI)",
+                          a.prompt or "")
+        mesh.unlink(missing_ok=True)
+    else:
+        name = a.story
+    print(f"  model '{name}': rendering preview...", flush=True)
+    print(f"  preview -> {models.preview(name)}", flush=True)
+    print(f"MODEL_NAME={name}", flush=True)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
-    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make"])
-    ap.add_argument("story")
+    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make",
+                                    "model-add", "model-gen", "model-preview"])
+    ap.add_argument("story", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
     ap.add_argument("--shots", help="comma list of shot ids")
+    ap.add_argument("--file", help="model-add: mesh file (.glb best)")
+    ap.add_argument("--prompt", help="model-gen: text prompt for the ComfyUI workflow")
+    ap.add_argument("--image", help="model-gen: reference image for the ComfyUI workflow")
+    ap.add_argument("--height", type=float, default=1.8, help="model height in metres")
+    ap.add_argument("--kind", default="prop", choices=["prop", "character"])
+    ap.add_argument("--desc", help="model description (helps the script writer use it)")
+    ap.add_argument("--license", help="where the model comes from / its licence")
     a = ap.parse_args()
+    if a.cmd.startswith("model-"):
+        return model_cmd(a)
     d = story_dir(a.story)
     q = "final" if a.final else "preview"
 

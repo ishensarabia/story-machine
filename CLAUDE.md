@@ -2,7 +2,7 @@
 
 ## What this is
 Makes original vertical shorts from story files: narrated stories, "how it works" explainers and
-small skits, all in blocky primitive-shape 3D (Roblox-like look, built in Blender, no custom models).
+small skits, all in blocky primitive-shape 3D (Roblox-like look, built in Blender; custom models allowed only if they are the user's own or properly licensed).
 Inspired by viral Roblox-style narrated story shorts (2–3 min, slow camera pushes over still posed
 scenes, calm narrator, one-word captions, ambient + SFX). Never copy a specific creator's stories,
 characters or style; always write original material.
@@ -43,6 +43,9 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   (~70% down the frame).
 - Explainer labels are text objects with a Locked Track to the camera (`kit.face_camera` after the camera exists).
 - `kit.reset()` must clear `_GEARS`, `_BILLBOARDS` and `_FONT` (factory reset frees fonts).
+- Custom models: imported per shot, measured BEFORE parenting (then hung under a `norm` empty that scales/centres
+  them). glTF clip names get `.001` suffixes when a file is imported twice; `_play_clip` only matches actions from
+  that import. ComfyUI client tested against a mock server only until the user shares their workflow.
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
 
 ## Status (2026-11-21)
@@ -51,5 +54,7 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   light; story `groups` for shared sets.
 - Review page `app.py` (streamlit): idea → `sm/writer.py` (`claude -p`, no API key) → validate → stills → render →
   approve/needs changes (`stories/<name>/status.json`). Tested: writer produced a valid lock-and-key explainer.
-- Next options: final render + post one test; hand-off to clip-machine queue; more sets (forest, school, elevator,
+- Custom models: `model` prop + model characters, library page (upload / ComfyUI generate / edit / preview).
+  `test_robot` in the library is a test asset (delete freely).
+- Next options: connect the user's real ComfyUI 3D workflow (need their API-format export + ComfyUI running); final render + post one test; hand-off to clip-machine queue; more sets (forest, school, elevator,
   shop, house interior); more character animation; optional Roblox Studio MCP backend.

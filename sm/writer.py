@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from sm import validate
+from sm import models, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = {"explainer": "water-tower", "narrated_story": "last-lamp", "skit": "last-lamp"}
@@ -83,6 +83,9 @@ Rules:
 
 SCHEMA (README):
 {readme}
+
+CUSTOM MODELS available in the model library (use them when they fit the idea; never invent model names):
+{models.describe_for_writer()}
 
 EXAMPLE story.json of a good {fmt} (structure and level of detail only; do not reuse its topic):
 {example}

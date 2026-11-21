@@ -5,8 +5,8 @@ from __future__ import annotations
 # Keep in sync with sm/blender/kit.py (it can't be imported outside Blender) and sm/assemble.py.
 SETS = {"street", "room", "void"}
 PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
-         "gear", "pipe", "arrow", "label", "cutaway", "shape", "house", "light"}
-PROP_REQUIRED = {"pipe": ["points"], "arrow": ["from", "to"], "label": ["text"]}
+         "gear", "pipe", "arrow", "label", "cutaway", "shape", "house", "light", "model"}
+PROP_REQUIRED = {"pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
 POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
 FACES = {"neutral", "smile", "sad", "scared", "angry"}
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
@@ -19,12 +19,17 @@ def estimate_seconds(story: dict) -> float:
 
 
 def check(story: dict) -> tuple[list[str], list[str]]:
+    from sm import models
     from sm.assemble import AMBIENT, SFX
     errors, warnings = [], []
+    catalog = models.load()
     shots = story.get("shots")
     if not isinstance(shots, list) or not shots:
         return ["story has no shots"], []
     chars = story.get("characters", {})
+    for who, look in chars.items():
+        if look.get("model") and look["model"] not in catalog:
+            errors.append(f"character '{who}': model '{look['model']}' not in the model library")
     groups = story.get("groups", {})
     if story.get("ambient", "night") not in AMBIENT:
         errors.append(f"ambient '{story.get('ambient')}' unknown (have {sorted(AMBIENT)})")
@@ -65,6 +70,11 @@ def check(story: dict) -> tuple[list[str], list[str]]:
                     errors.append(f"{where}: gear driven_by '{p['driven_by']}' must be listed after that gear")
                 if p.get("id"):
                     gear_ids.add(p["id"])
+            if t == "model" and p.get("model") and p["model"] not in catalog:
+                errors.append(f"{where}: model '{p['model']}' not in the model library (have {sorted(catalog)})")
+            clips = catalog.get(p.get("model"), {}).get("anims", [])
+            if t == "model" and p.get("anim") and p.get("model") in catalog and p["anim"] not in clips:
+                warnings.append(f"{where}: model '{p['model']}' has no clip '{p['anim']}'")
             if t == "pipe" and len(p.get("points", [])) < 2:
                 errors.append(f"{where}: pipe needs at least 2 points")
             if p.get("id"):

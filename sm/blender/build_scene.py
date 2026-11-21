@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
@@ -43,10 +44,34 @@ def build_shot(story: dict, shot: dict) -> tuple[dict, list]:
     actors = []
     for c in shot.get("cast", []):
         look = story.get("characters", {}).get(c["who"], {})
-        root, limbs, focus = kit.character(c, look)
+        if look.get("model"):                      # custom-model character: clips stand in for poses
+            clips = look.get("clips", {})
+            clip = c.get("clip") or clips.get(c.get("anim") or c.get("pose", "stand"))
+            spec = {"model": look["model"], "pos": c.get("pos", [0, 0]), "turn": c.get("turn", 0), "anim": clip}
+            if look.get("height"):
+                spec["height"] = look["height"]
+            root, focus = kit.model(spec)
+            actors.append((root, None, {**c, "_has_clip": bool(clip)}))
+        else:
+            root, limbs, focus = kit.character(c, look)
+            actors.append((root, limbs, c))
         targets[c.get("id", c["who"])] = focus
-        actors.append((root, limbs, c))
     return targets, actors
+
+
+def animate_model_actor(root, spec, frames):
+    """Walk for a model character: slide to `to`; bob if the model has no walk clip of its own."""
+    if spec.get("anim") != "walk":
+        return
+    start = root.location.copy()
+    to = spec.get("to", [start.x, start.y])
+    root.keyframe_insert("location", frame=1)
+    root.location = (to[0], to[1], start.z)
+    root.keyframe_insert("location", frame=frames)
+    if not spec.get("_has_clip"):
+        for f in range(1, frames + 1, 6):
+            root.location.z = start.z + (0.07 if (f // 6) % 2 else 0.0)
+            root.keyframe_insert("location", index=2, frame=f)
 
 
 def main():
@@ -61,6 +86,10 @@ def main():
     a = ap.parse_args(argv)
 
     story = json.load(open(a.story, encoding="utf-8"))
+    assets = Path(__file__).resolve().parents[2] / "assets" / "models"
+    kit.ASSETS = assets
+    if (assets / "catalog.json").exists():
+        kit.CATALOG = json.load(open(assets / "catalog.json", encoding="utf-8"))
     frames_by_id = {}
     if a.timeline and os.path.exists(a.timeline):
         frames_by_id = {s["id"]: s["frames"] for s in json.load(open(a.timeline, encoding="utf-8"))["shots"]}
@@ -75,7 +104,10 @@ def main():
         kit.FRAMES, kit.FPS, kit.STILL = frames, FPS, a.still
         targets, actors = build_shot(story, shot)
         for root, limbs, spec in actors:
-            kit.animate_character(root, limbs, spec, frames)
+            if limbs is None:
+                animate_model_actor(root, spec, frames)
+            else:
+                kit.animate_character(root, limbs, spec, frames)
         cam = kit.camera(shot.get("camera", {}), targets, frames)
         kit.face_camera(cam)
         kit.setup_render(a.quality, frames, FPS, story.get("look"))

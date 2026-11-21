@@ -1,0 +1,196 @@
+"""ComfyUI bridge: run your own 3D-model workflow (text and/or image in, mesh file out) and add the result to the
+model library. Works with any workflow exported from ComfyUI with "Export (API)" (Hunyuan3D, TRELLIS, etc.).
+
+config/comfy.json:
+  url            ComfyUI server, default http://127.0.0.1:8188
+  workflow       path to the API-format workflow JSON (relative to the project or absolute)
+  prompt_input   [node_id, field] that receives the text prompt (auto-detected if missing)
+  image_input    [node_id, field] that receives an uploaded reference image (auto-detected: LoadImage)
+  output_dir     optional: ComfyUI's output folder, used if the workflow reports no file in its history
+  timeout        seconds to wait for a generation (default 1800)
+Only the local ComfyUI server is contacted; nothing else is sent anywhere."""
+from __future__ import annotations
+
+import json
+import random
+import shutil
+import time
+import uuid
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config" / "comfy.json"
+DEFAULTS = {"url": "http://127.0.0.1:8188", "workflow": "config/comfy_workflow_api.json", "timeout": 1800}
+MESH_EXTS = (".glb", ".gltf", ".obj", ".fbx", ".ply", ".stl")
+TEXT_FIELDS = ("text", "prompt", "positive", "text_prompt", "caption", "string")
+
+
+def load_config() -> dict:
+    try:
+        return {**DEFAULTS, **json.loads(CONFIG.read_text(encoding="utf-8"))}
+    except FileNotFoundError:
+        return dict(DEFAULTS)
+
+
+def save_config(cfg: dict) -> None:
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+
+
+def _wf_path(cfg: dict) -> Path:
+    p = Path(cfg["workflow"])
+    return p if p.is_absolute() else ROOT / p
+
+
+def server_status(cfg: dict | None = None) -> tuple[bool, str]:
+    cfg = cfg or load_config()
+    try:
+        r = requests.get(cfg["url"].rstrip("/") + "/system_stats", timeout=3)
+        r.raise_for_status()
+        devs = r.json().get("devices", [])
+        return True, f"connected ({devs[0].get('name', '?') if devs else 'no device info'})"
+    except Exception as e:
+        return False, f"not reachable at {cfg['url']} ({type(e).__name__})"
+
+
+def load_workflow(cfg: dict | None = None) -> dict:
+    cfg = cfg or load_config()
+    path = _wf_path(cfg)
+    if not path.exists():
+        raise FileNotFoundError(f"no workflow at {path}. In ComfyUI open your 3D workflow, then "
+                                f"Workflow menu > Export (API), and upload that file here.")
+    wf = json.loads(path.read_text(encoding="utf-8"))
+    if "nodes" in wf and "links" in wf:
+        raise ValueError("that is the normal (UI) workflow file. Re-export it with 'Export (API)' instead.")
+    if not wf or not all(isinstance(v, dict) and "class_type" in v for v in wf.values()):
+        raise ValueError("workflow is not in ComfyUI API format (expected {node_id: {class_type, inputs}})")
+    return wf
+
+
+def candidates(wf: dict) -> dict:
+    """Possible inputs: text fields holding a string, and LoadImage-style image fields."""
+    text, image = [], []
+    for nid, node in wf.items():
+        title = node.get("_meta", {}).get("title", node["class_type"])
+        for field, val in node.get("inputs", {}).items():
+            if isinstance(val, str) and field in TEXT_FIELDS:
+                text.append({"node": nid, "field": field, "title": title, "value": val[:80],
+                             "negative": "neg" in title.lower()})
+            if field == "image" and "loadimage" in node["class_type"].lower().replace("_", ""):
+                image.append({"node": nid, "field": field, "title": title, "value": str(val)})
+    return {"text": text, "image": image}
+
+
+def pick_inputs(wf: dict, cfg: dict) -> tuple[list | None, list | None]:
+    c = candidates(wf)
+    t = cfg.get("prompt_input")
+    if not t:
+        pos = [x for x in c["text"] if not x["negative"]]
+        t = [pos[0]["node"], pos[0]["field"]] if pos else None
+    i = cfg.get("image_input") or ([c["image"][0]["node"], c["image"][0]["field"]] if c["image"] else None)
+    return t, i
+
+
+def _find_files(obj, found: list):
+    """Walk a ComfyUI history 'outputs' blob for mesh files: {filename, subfolder, type} dicts or path strings."""
+    if isinstance(obj, dict):
+        fn = obj.get("filename")
+        if isinstance(fn, str) and fn.lower().endswith(MESH_EXTS):
+            found.append({"filename": fn, "subfolder": obj.get("subfolder", ""), "type": obj.get("type", "output")})
+        for v in obj.values():
+            _find_files(v, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            _find_files(v, found)
+    elif isinstance(obj, str) and obj.lower().endswith(MESH_EXTS):
+        found.append({"path": obj})
+
+
+def _download(base: str, params: dict, dest: Path) -> bool:
+    r = requests.get(base + "/view", params=params, timeout=300)
+    if r.status_code == 200 and r.content:
+        dest.write_bytes(r.content)
+        return True
+    return False
+
+
+def generate(prompt: str = "", image: Path | None = None, out_dir: Path | None = None, log=print) -> Path:
+    """Run the workflow; returns the downloaded mesh file."""
+    cfg = load_config()
+    base = cfg["url"].rstrip("/")
+    wf = load_workflow(cfg)
+    t_in, i_in = pick_inputs(wf, cfg)
+    if prompt:
+        if not t_in:
+            raise ValueError("workflow has no text input for the prompt (set prompt_input in config/comfy.json)")
+        wf[t_in[0]]["inputs"][t_in[1]] = prompt
+        log(f"prompt -> node {t_in[0]}.{t_in[1]}")
+    if image:
+        if not i_in:
+            raise ValueError("workflow has no LoadImage node for the reference image (set image_input)")
+        with open(image, "rb") as f:
+            r = requests.post(base + "/upload/image", files={"image": (Path(image).name, f)},
+                              data={"overwrite": "true"}, timeout=60)
+        r.raise_for_status()
+        up = r.json()
+        wf[i_in[0]]["inputs"][i_in[1]] = f"{up['subfolder']}/{up['name']}" if up.get("subfolder") else up["name"]
+        log(f"image -> node {i_in[0]}.{i_in[1]}")
+    if not prompt and not image:
+        log("no prompt or image given: running the workflow as saved")
+    for node in wf.values():                                   # new seed each run so retries differ
+        for k in ("seed", "noise_seed"):
+            if isinstance(node.get("inputs", {}).get(k), int):
+                node["inputs"][k] = random.randint(0, 2**31 - 1)
+    started = time.time()
+    r = requests.post(base + "/prompt", json={"prompt": wf, "client_id": uuid.uuid4().hex}, timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"ComfyUI rejected the workflow: {r.text[:1200]}")
+    pid = r.json()["prompt_id"]
+    log(f"queued in ComfyUI (prompt {pid[:8]}), waiting...")
+    hist, last_note = None, time.time()
+    while time.time() - started < cfg.get("timeout", 1800):
+        h = requests.get(f"{base}/history/{pid}", timeout=10).json()
+        if pid in h:                                           # history only lists finished (or failed) runs
+            hist = h[pid]
+            break
+        if time.time() - last_note > 30:
+            log(f"  still generating ({time.time() - started:.0f}s)")
+            last_note = time.time()
+        time.sleep(2)
+    if hist is None:
+        raise TimeoutError(f"ComfyUI did not finish within {cfg.get('timeout', 1800)}s")
+    st = hist.get("status", {})
+    if st.get("status_str") == "error":
+        msgs = [m for m in st.get("messages", []) if m and m[0] == "execution_error"]
+        detail = msgs[0][1].get("exception_message", "") if msgs else ""
+        raise RuntimeError(f"ComfyUI workflow failed: {detail[:800]}")
+    files: list = []
+    _find_files(hist.get("outputs", {}), files)
+    out_dir = Path(out_dir or ROOT / "assets" / "models" / "_incoming")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        if "filename" in f:
+            dest = out_dir / f"{int(started)}_{Path(f['filename']).name}"
+            if _download(base, f, dest):
+                log(f"downloaded {f['filename']} ({dest.stat().st_size / 1e6:.1f} MB)")
+                return dest
+        else:
+            p = Path(f["path"])
+            dest = out_dir / f"{int(started)}_{p.name}"
+            if p.is_absolute() and p.exists():
+                shutil.copy2(p, dest)
+                return dest
+            sub = "" if str(p.parent) in (".", "") else p.parent.as_posix()
+            if _download(base, {"filename": p.name, "subfolder": sub, "type": "output"}, dest):
+                return dest
+    if cfg.get("output_dir"):                                  # last resort: newest mesh in ComfyUI's output folder
+        newest = sorted((p for p in Path(cfg["output_dir"]).rglob("*") if p.suffix.lower() in MESH_EXTS
+                         and p.stat().st_mtime >= started - 5), key=lambda p: p.stat().st_mtime)
+        if newest:
+            dest = out_dir / f"{int(started)}_{newest[-1].name}"
+            shutil.copy2(newest[-1], dest)
+            return dest
+    raise RuntimeError("the workflow finished but reported no mesh file. Make sure it ends in a node that saves "
+                       ".glb/.obj, or set output_dir in config/comfy.json to ComfyUI's output folder.")

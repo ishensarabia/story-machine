@@ -1,0 +1,16 @@
+{
+ "test_robot": {
+  "added": "2026-11-21 15:18",
+  "anims": [
+   "hop"
+  ],
+  "description": "small blue test robot with a red eye",
+  "file": "test_robot/test_robot.glb",
+  "height": 1.5,
+  "kind": "character",
+  "license": "",
+  "prompt": "",
+  "source": "test",
+  "turn_fix": 0.0
+ }
+}

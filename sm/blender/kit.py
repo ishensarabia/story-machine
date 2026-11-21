@@ -690,6 +690,112 @@ def house_prop(spec, parent=None):
     return g, Vector((x, y, h / 2))
 
 
+# ---------------------------------------------------------------- custom models
+ASSETS = None        # set by build_scene: Path to assets/models
+CATALOG: dict = {}   # name -> {file, height, kind, turn_fix, anims, ...} from assets/models/catalog.json
+_IMPORTERS = {".glb": "gltf", ".gltf": "gltf", ".fbx": "fbx", ".obj": "obj", ".ply": "ply", ".stl": "stl"}
+
+
+def _import_file(path: str):
+    """Import a model file; returns the newly created objects."""
+    import os
+    before = set(bpy.data.objects)
+    ext = os.path.splitext(path)[1].lower()
+    kind = _IMPORTERS.get(ext)
+    if kind == "gltf":
+        bpy.ops.import_scene.gltf(filepath=path)
+    elif kind == "fbx":
+        bpy.ops.import_scene.fbx(filepath=path)
+    elif kind == "obj":
+        bpy.ops.wm.obj_import(filepath=path, forward_axis="NEGATIVE_Y", up_axis="Z")
+    elif kind == "ply":
+        bpy.ops.wm.ply_import(filepath=path)
+    elif kind == "stl":
+        bpy.ops.wm.stl_import(filepath=path)
+    else:
+        raise ValueError(f"unsupported model file type '{ext}' ({path})")
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:                                      # importers link into the active collection; make sure
+        if not o.users_collection:
+            _link(o)
+    return new
+
+
+def _world_bbox(objs):
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in objs if o.type == "MESH" for c in o.bound_box]
+    if not pts:
+        return Vector((0, 0, 0)), Vector((1, 1, 1))
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    return lo, hi
+
+
+def model(spec, parent=None):
+    """Custom model from assets/models (see catalog.json). spec: model (catalog name), pos [x,y(,z)], turn,
+    height (m; default from catalog), anim (clip name, looped), tint (colour multiplied into its materials)."""
+    name = spec.get("model")
+    entry = CATALOG.get(name)
+    if not entry:
+        raise KeyError(f"model '{name}' not in assets/models/catalog.json (have {sorted(CATALOG)})")
+    path = str(ASSETS / entry["file"])
+    p = _pos3(spec, 0.0)
+    g = empty(f"model_{name}", p, spec.get("turn", 0) + entry.get("turn_fix", 0), parent)
+    norm = empty("norm", (0, 0, 0), 0, g)
+    acts_before = set(bpy.data.actions)
+    objs = _import_file(path)
+    acts = [a for a in bpy.data.actions if a not in acts_before]
+    # Measure where the importer put it (unparented, at the world origin), then hang it under `norm`:
+    # scale so it is `height` tall, centre it on X/Y and stand it on the ground.
+    lo, hi = _world_bbox(objs)
+    height = spec.get("height", entry.get("height", 1.8))
+    k = height / max(hi.z - lo.z, 1e-6)
+    centre = (lo + hi) / 2
+    for o in objs:
+        if o.parent is None:
+            o.parent = norm                       # parent inverse stays identity: local == old world transform
+    norm.scale = (k, k, k)
+    norm.location = (-centre.x * k, -centre.y * k, -lo.z * k)
+    if spec.get("tint"):
+        rgb = hex_rgb(spec["tint"])
+        for o in objs:
+            for slot in getattr(o, "material_slots", []):
+                if slot.material and slot.material.use_nodes:
+                    b = slot.material.node_tree.nodes.get("Principled BSDF")
+                    if b and not b.inputs["Base Color"].is_linked:
+                        c = b.inputs["Base Color"].default_value
+                        b.inputs["Base Color"].default_value = (c[0] * rgb[0], c[1] * rgb[1], c[2] * rgb[2], 1)
+    print(f"[sm] model {name}: {len(objs)} objects, size {(hi - lo).x * k:.2f}x{(hi - lo).y * k:.2f}x{height:.2f}m, "
+          f"clips={sorted(a.name for a in acts)}", flush=True)
+    _play_clip(objs, acts, spec.get("anim"))
+    return g, Vector((p.x, p.y, p.z + height * 0.8))
+
+
+def _play_clip(objs, acts, clip):
+    """Give every animated imported object the action named `clip` (glTF names actions after its clips,
+    sometimes with an object suffix) and loop it. No clip: stop imported animation so it doesn't drift.
+    Only this import's actions (`acts`) are considered, so two models can both have a 'walk'."""
+    animated = [o for o in objs if o.animation_data]
+    if not animated:
+        return
+    for o in animated:
+        if not clip:
+            o.animation_data.action = None
+            continue
+        match = None
+        for act in acts:
+            if act.name == clip or act.name.startswith(clip + "_") or act.name.startswith(clip + "."):
+                match = act
+                break
+        if match is None:
+            print(f"[sm] model clip '{clip}' not found; have {[a.name for a in acts]}", flush=True)
+            return
+        o.animation_data.action = match
+        if hasattr(o.animation_data, "action_slot") and o.animation_data.action_slot is None and match.slots:
+            o.animation_data.action_slot = match.slots[0]
+        _loop(o)
+
+
 def light_prop(spec, parent=None):
     """Bare point light: pos [x,y,z], power (W), color, radius."""
     p = _pos3(spec, 3.0)
@@ -700,7 +806,7 @@ def light_prop(spec, parent=None):
 PROPS = {"lamp": lamp, "door": door, "ladder": ladder, "tree": tree, "table": table,
          "chair": chair, "bed": bed, "window": window,
          "gear": gear, "pipe": pipe, "arrow": arrow, "label": label, "cutaway": cutaway, "shape": shape,
-         "house": house_prop, "light": light_prop}
+         "house": house_prop, "light": light_prop, "model": model}
 
 
 # ---------------------------------------------------------------- sets

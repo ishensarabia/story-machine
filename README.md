@@ -58,6 +58,22 @@ Framing a 9:16 frame at lens 30: visible half-width ≈ 0.34 × distance, half-h
 Vertical frames are narrow: keep each shot about one thing and put labels above/below it, not beside it.
 `sm/validate.py` checks a story against all of this without starting Blender (the review page runs it).
 
+### Custom models
+Library in `assets/models/` (`catalog.json` + one folder per model; `.glb` best, also `.gltf .fbx .obj .ply .stl`).
+Each model is scaled to its catalog `height`, centred and stood on the ground; `turn_fix` rotates it so its
+front faces -Y (the camera side).
+- As a prop: `{"type": "model", "model": "<name>", "pos": [x, y], "turn": 0, "height": 2.0, "anim": "<clip>",
+  "tint": "#ffb000"}` (height and anim optional).
+- As a character: `"characters": {"bot": {"model": "<name>", "clips": {"walk": "Run", "wave": "Hello"}}}`, then cast
+  it like any character. Its pose/anim picks a clip through `clips`; `anim: walk` + `to` slides it (with a bob if it
+  has no walk clip).
+- Add models on the review page (🧱 Models: upload, or generate with ComfyUI) or `python run.py model-add <name>
+  --file x.glb --height 1.8`. Every model gets a preview render next to a 2.1 m character for scale.
+- ComfyUI: export your 3D workflow with Workflow ▸ Export (API) and load it on the Models page. The prompt and
+  reference image go into the nodes it detects (changeable there); the mesh the workflow saves is downloaded and
+  added. Config: `config/comfy.json` (see `sm/comfy.py`). Only your local ComfyUI is contacted.
+- Use your own or properly licensed models only (no ripped game/Roblox assets).
+
 ## Review page
 `streamlit run app.py` (or `start_app.bat`): type an idea → Claude writes `story.json` (via the logged-in `claude`
 CLI, no API key) → check script + shot list, edit → render stills → render preview/final → approve or send back.

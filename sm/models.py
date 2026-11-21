@@ -1,0 +1,119 @@
+"""Custom model library: assets/models/<name>/<file> + assets/models/catalog.json.
+
+catalog.json: {name: {file, height (m), kind: prop|character, turn_fix (deg, so the front faces the camera),
+               description, source (upload|comfyui|...), license, prompt, anims: [clip names], added}}
+Stories use a model as a prop ({"type": "model", "model": name, ...}) or as a character look ({"model": name})."""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MODELS = ROOT / "assets" / "models"
+CATALOG = MODELS / "catalog.json"
+PREVIEWS = MODELS / "previews"
+EXTS = (".glb", ".gltf", ".fbx", ".obj", ".ply", ".stl")
+REF_HEIGHT = 2.1        # the blocky characters are ~2.1 m tall; previews show one for scale
+
+
+def load() -> dict:
+    try:
+        return json.loads(CATALOG.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def save(cat: dict) -> None:
+    MODELS.mkdir(parents=True, exist_ok=True)
+    CATALOG.write_text(json.dumps(cat, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:40] or "model"
+
+
+def add(src: Path, name: str, height: float = 1.8, kind: str = "prop", description: str = "",
+        source: str = "upload", license: str = "", prompt: str = "", turn_fix: float = 0.0) -> str:
+    """Copy a model file into the library and register it. Returns the (unique) catalog name."""
+    src = Path(src)
+    if src.suffix.lower() not in EXTS:
+        raise ValueError(f"unsupported file type {src.suffix}; use one of {', '.join(EXTS)} (.glb is best)")
+    cat = load()
+    base = slug(name)
+    key, n = base, 2
+    while key in cat:
+        key, n = f"{base}_{n}", n + 1
+    d = MODELS / key
+    d.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, d / src.name)
+    for sib in src.parent.glob(src.stem + ".*"):          # .obj + .mtl, .gltf + .bin next to it
+        if sib != src and sib.suffix.lower() in (".mtl", ".bin"):
+            shutil.copy2(sib, d / sib.name)
+    cat[key] = {"file": f"{key}/{src.name}", "height": float(height), "kind": kind, "turn_fix": float(turn_fix),
+                "description": description, "source": source, "license": license, "prompt": prompt,
+                "anims": [], "added": time.strftime("%Y-%m-%d %H:%M")}
+    save(cat)
+    return key
+
+
+def update(name: str, **fields) -> None:
+    cat = load()
+    cat[name].update({k: v for k, v in fields.items() if v is not None})
+    save(cat)
+
+
+def delete(name: str) -> None:
+    cat = load()
+    cat.pop(name, None)
+    save(cat)
+    shutil.rmtree(MODELS / name, ignore_errors=True)
+    shutil.rmtree(MODELS / "_preview" / name, ignore_errors=True)
+    (PREVIEWS / f"{name}.jpg").unlink(missing_ok=True)
+
+
+def preview(name: str) -> Path:
+    """Render one still of the model next to a standard character, record its animation clips."""
+    from sm import render
+    entry = load()[name]
+    h = float(entry.get("height", 1.8))
+    span = max(h, REF_HEIGHT)
+    story = {
+        "title": f"preview {name}",
+        "characters": {"ref": {"shirt": "#7f8c8d", "pants": "#4b5563", "skin": "#e8b98a", "hair": "#2a1a10"}},
+        "shots": [{
+            "id": name, "line": "preview",
+            "set": {"type": "void", "floor": "#d9dee5", "color": "#eef1f5"},
+            "props": [{"type": "model", "model": name, "id": "m", "pos": [0, 0]},
+                      {"type": "label", "text": f"{name}  {h:g} m", "pos": [0, -0.6, span * 1.12 + 0.4],
+                       "size": max(0.25, span * 0.08)}],
+            "cast": [{"who": "ref", "pos": [max(1.2, h * 0.45 + 0.9), 0.4], "turn": -15, "face": "smile"}],
+            "camera": {"target": [max(0.5, h * 0.3), 0, span * 0.6], "distance": span * 1.9 + 1.0, "angle": -18,
+                       "height": span * 0.75, "move": "static", "lens": 30},
+        }],
+    }
+    sdir = MODELS / "_preview" / name
+    sdir.mkdir(parents=True, exist_ok=True)
+    (sdir / "story.json").write_text(json.dumps(story, indent=1), encoding="utf-8")
+    PREVIEWS.mkdir(parents=True, exist_ok=True)
+    render.run_blender(sdir, PREVIEWS, "preview", still=True, shots=None)
+    log = (sdir / "build" / "blender.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(rf"\[sm\] model {re.escape(name)}: .*clips=(\[.*\])", log)
+    if m:
+        try:
+            update(name, anims=json.loads(m.group(1).replace("'", '"')))
+        except json.JSONDecodeError:
+            pass
+    return PREVIEWS / f"{name}.jpg"
+
+
+def describe_for_writer() -> str:
+    """Catalog summary for the script writer prompt."""
+    cat = load()
+    if not cat:
+        return "(no custom models yet)"
+    return "\n".join(f"- {k}: {v.get('kind', 'prop')}, {v.get('height', 1.8):g} m tall"
+                     + (f", clips {v['anims']}" if v.get("anims") else ", no animation")
+                     + (f" - {v['description']}" if v.get("description") else "") for k, v in sorted(cat.items()))
