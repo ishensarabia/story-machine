@@ -1,0 +1,81 @@
+"""Blender entry point: build + render shots from a story.
+
+    blender -b --factory-startup -P sm/blender/build_scene.py -- --story S --out DIR
+            [--timeline T] [--quality preview|final] [--shots s01,s02] [--still]
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy  # noqa: E402
+import kit  # noqa: E402
+
+FPS = 30
+
+
+def build_shot(story: dict, shot: dict) -> tuple[dict, list]:
+    targets = {}
+    set_spec = shot.get("set", {"type": "street"})
+    kit.SETS[set_spec.get("type", "street")](set_spec, story, targets)
+    for p in shot.get("props", []):
+        _, focus = kit.PROPS[p["type"]](p)
+        if p.get("id"):
+            targets[p["id"]] = focus
+    actors = []
+    for c in shot.get("cast", []):
+        look = story.get("characters", {}).get(c["who"], {})
+        root, limbs, focus = kit.character(c, look)
+        targets[c.get("id", c["who"])] = focus
+        actors.append((root, limbs, c))
+    return targets, actors
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--story", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--timeline")
+    ap.add_argument("--quality", default="preview")
+    ap.add_argument("--shots")
+    ap.add_argument("--still", action="store_true")
+    a = ap.parse_args(argv)
+
+    story = json.load(open(a.story, encoding="utf-8"))
+    frames_by_id = {}
+    if a.timeline and os.path.exists(a.timeline):
+        frames_by_id = {s["id"]: s["frames"] for s in json.load(open(a.timeline, encoding="utf-8"))["shots"]}
+    only = set(a.shots.split(",")) if a.shots else None
+
+    for shot in story["shots"]:
+        sid = shot["id"]
+        if only and sid not in only:
+            continue
+        frames = frames_by_id.get(sid, 90)
+        kit.reset()
+        targets, actors = build_shot(story, shot)
+        for root, limbs, spec in actors:
+            kit.animate_character(root, limbs, spec, frames)
+        kit.camera(shot.get("camera", {}), targets, frames)
+        kit.setup_render(a.quality, frames, FPS, story.get("look"))
+        sc = bpy.context.scene
+        if a.still:
+            sc.frame_set(max(1, frames // 2))
+            sc.render.filepath = os.path.join(a.out, f"{sid}.jpg")
+            bpy.ops.render.render(write_still=True)
+        else:
+            sc.render.filepath = os.path.join(a.out, sid, "f_")
+            bpy.ops.render.render(animation=True)
+        print(f"[sm] rendered {sid} ({frames} frames)", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        print("[sm] FAILED", flush=True)
+        sys.exit(1)

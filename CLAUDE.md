@@ -1,0 +1,44 @@
+# story-machine: notes for Claude
+
+## What this is
+Makes original vertical shorts from story files: narrated stories, "how it works" explainers and
+small skits, all in blocky primitive-shape 3D (Roblox-like look, built in Blender, no custom models).
+Inspired by viral Roblox-style narrated story shorts (2–3 min, slow camera pushes over still posed
+scenes, calm narrator, one-word captions, ambient + SFX). Never copy a specific creator's stories,
+characters or style; always write original material.
+
+Sister project: `../clip-machine` (clips existing footage; has captions, TikTok safety filter,
+queue + YouTube upload). Finished videos should eventually be handed to it, not duplicated here.
+
+## How it works (see README.md for the full schema)
+- Claude (in-session) writes `stories/<name>/story.json`: characters + shots (line, set, props, cast, camera, sfx).
+- `python run.py stills <name>`: one preview JPG per shot (~1s each). ALWAYS check stills before a full render
+  (tile them with ffmpeg into one sheet and look at it).
+- `python run.py make <name> [--final]`: voice → Blender render → assemble → `output/<name>_<quality>.mp4`.
+- Code: `sm/blender/kit.py` (all primitives, characters, props, sets, camera, render settings, runs inside Blender),
+  `sm/blender/build_scene.py` (Blender entry), `sm/render.py`, `sm/voice.py`, `sm/assemble.py`, `run.py`.
+
+## Gotchas found so far
+- edge-tts `boundary="WordBoundary"` currently returns NO audio. Synth in default mode; word timings come from
+  faster-whisper "base" on CPU (already cached), mapped onto the script's own words.
+- edge-tts randomly drops requests → voice.py retries 4x.
+- Blender 5.0 at `C:\Program Files\Blender Foundation\Blender 5.0\blender.exe` (override with BLENDER_EXE).
+  Eevee; compositor API changed in 5.x (bloom code tries 5.x then falls back).
+- Lamp bulbs sit inside glass, so lantern parts must have `visible_shadow = False` or the lights do nothing.
+- Street: road along X, facades at y=±5.4, auto lamps at y=±4.1 (x = -31 + 11k on +y side, +5.5 offset on -y side).
+  Watch for auto lamp poles blocking the camera.
+
+## User preferences (carry over from clip-machine)
+- Manual runs only: no scheduled tasks, no long background jobs the user didn't ask for; keep RAM/VRAM low;
+  ask before any download over ~500MB.
+- The user reviews every video before upload. Never post anything automatically.
+- Change video length/format limits only when real view/retention data backs it. Start with short
+  (~30s) tests before making 2–3 min stories.
+- Income depends on this channel growing; favor what's likely to get views (strong 2-second hook,
+  curiosity loop, payoff at the end).
+
+## Status (2026-11-21)
+- Working end to end: test story `last-lamp` (8 shots, 32s) → `output/last-lamp_preview.mp4`. Not committed yet.
+- Next options: final render + post as first test; Streamlit review page; explainer kit (gears, pipes, arrows,
+  labels, cutaways); hand-off to clip-machine queue; more sets (forest, school, elevator, shop, house interior);
+  more character animation (head turns, walking cycles, blinking); optional Roblox Studio MCP backend.

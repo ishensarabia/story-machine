@@ -1,0 +1,77 @@
+{
+  "title": "The Last Lamp",
+  "format": "narrated_story",
+  "seed": 7,
+  "voice": "en-US-AndrewNeural",
+  "rate": "-6%",
+  "ambient": "night",
+  "characters": {
+    "me": {"shirt": "#8e3b2f", "pants": "#2d3b55", "skin": "#e8b98a", "hair": "#2a1a10", "hair_style": "short"},
+    "hale": {"shirt": "#4b3b2a", "pants": "#2b2b2b", "skin": "#e0ac7e", "hair": "#e6e6e6", "hair_style": "short",
+             "beard": true, "hat": true, "hat_color": "#1f1f1f"}
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "line": "There's one street lamp in my town that nobody is allowed to turn off.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "props": [{"type": "lamp", "id": "old_lamp", "pos": [-4, 4.1], "height": 5.0, "on": true}],
+      "camera": {"target": "old_lamp", "distance": 8, "angle": -25, "height": 1.4, "move": "push_in", "lens": 26}
+    },
+    {
+      "id": "s02",
+      "line": "Old Mr. Hale has lit it every single night for forty years.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "props": [
+        {"type": "lamp", "id": "old_lamp", "pos": [-4, 4.1], "height": 5.0, "on": true},
+        {"type": "ladder", "pos": [-4, 3.45], "height": 3.6, "lean": 11}
+      ],
+      "cast": [{"who": "hale", "pos": [-5.3, 3.0], "turn": -15, "pose": "stand", "face": "smile"}],
+      "camera": {"target": "hale", "distance": 5, "angle": 15, "height": 2.0, "move": "orbit", "amount": 14, "lens": 30}
+    },
+    {
+      "id": "s03",
+      "line": "Last winter, he got sick... and the lamp went dark.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "props": [{"type": "lamp", "id": "old_lamp", "pos": [-4, 4.1], "height": 5.0, "on": false}],
+      "camera": {"target": "old_lamp", "distance": 7, "angle": 0, "height": 2.2, "move": "pull_out", "lens": 28}
+    },
+    {
+      "id": "s04",
+      "line": "That night, every house on our street heard knocking.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "props": [{"type": "lamp", "id": "old_lamp", "pos": [-4, 4.1], "height": 5.0, "on": false}],
+      "camera": {"target": [-6, 3, 3.5], "distance": 16, "angle": 75, "height": 2.6, "move": "push_in", "amount": 0.15, "lens": 24}
+    },
+    {
+      "id": "s05",
+      "line": "Slow. Patient. Three knocks. Then three more.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "camera": {"target": "hero_door", "distance": 3.0, "angle": 12, "height": 1.3, "move": "push_in", "amount": 0.18, "lens": 30},
+      "sfx": [{"type": "knock", "at": 0.9, "count": 3, "gap": 0.32}, {"type": "knock", "at": 2.9, "count": 3, "gap": 0.32}]
+    },
+    {
+      "id": "s06",
+      "line": "In the morning, the lamp was lit again.",
+      "set": {"type": "street", "night": true, "hero_house": true, "sky": {"top": "#33406e", "horizon": "#e89a62"}},
+      "props": [{"type": "lamp", "id": "old_lamp", "pos": [-4, 4.1], "height": 5.0, "on": true}],
+      "camera": {"target": "old_lamp", "distance": 7, "angle": 20, "height": 1.6, "move": "tilt_up", "amount": 3.5, "lens": 28}
+    },
+    {
+      "id": "s07",
+      "line": "Nobody knows who lit it.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "props": [{"type": "lamp", "id": "old_lamp", "pos": [-4, 4.1], "height": 5.0, "on": true}],
+      "cast": [{"who": "me", "pos": [-0.8, -1.2], "turn": 195, "pose": "stand", "face": "neutral"}],
+      "camera": {"target": "me", "distance": 3.6, "angle": -10, "height": 2.5, "move": "push_in", "amount": 0.12, "lens": 30}
+    },
+    {
+      "id": "s08",
+      "line": "But last night... there was a ladder outside my door.",
+      "set": {"type": "street", "night": true, "hero_house": true},
+      "props": [{"type": "ladder", "pos": [1.4, 4.75], "height": 3.4, "lean": 11}],
+      "camera": {"target": "hero_door", "distance": 4.2, "angle": -18, "height": 1.2, "move": "push_in", "amount": 0.2, "lens": 28},
+      "sfx": [{"type": "sting", "at": "end-1.2"}]
+    }
+  ]
+}

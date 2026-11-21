@@ -1,0 +1,49 @@
+"""Launch headless Blender to render a story's shots (frames or one still per shot)."""
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD_SCRIPT = ROOT / "sm" / "blender" / "build_scene.py"
+DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.0\blender.exe")
+
+
+def blender_exe() -> Path:
+    exe = os.environ.get("BLENDER_EXE")
+    if exe:
+        return Path(exe)
+    if DEFAULT_BLENDER.exists():
+        return DEFAULT_BLENDER
+    found = shutil.which("blender")
+    if found:
+        return Path(found)
+    raise SystemExit("Blender not found. Set BLENDER_EXE to blender.exe.")
+
+
+def run_blender(story_dir: Path, out_dir: Path, quality: str, still: bool, shots: str | None) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    timeline = story_dir / "build" / "timeline.json"
+    cmd = [str(blender_exe()), "-b", "--factory-startup", "-P", str(BUILD_SCRIPT), "--",
+           "--story", str(story_dir / "story.json"), "--out", str(out_dir), "--quality", quality]
+    if timeline.exists():
+        cmd += ["--timeline", str(timeline)]
+    if still:
+        cmd.append("--still")
+    if shots:
+        cmd += ["--shots", shots]
+    log = story_dir / "build" / "blender.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    with open(log, "w", encoding="utf-8", errors="replace") as lf:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                encoding="utf-8", errors="replace")
+        for line in proc.stdout:
+            lf.write(line)
+            if line.startswith("[sm]") or "Error" in line or "Traceback" in line:
+                print("  " + line.rstrip(), flush=True)
+        proc.wait()
+    print(f"  blender finished in {time.time() - t0:.0f}s (log: {log})")
+    if proc.returncode != 0:
+        raise SystemExit(f"Blender failed (exit {proc.returncode}); see {log}")

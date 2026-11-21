@@ -1,0 +1,125 @@
+"""Join rendered shots, mix narration + ambient bed + synthesized SFX, burn one-word captions."""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Synthesized sounds (ffmpeg aevalsrc) so nothing has to be downloaded.
+SFX = {
+    "knock": ("0.9*sin(2*PI*105*t)*exp(-38*t)+0.6*(random(0)*2-1)*exp(-70*t)", 0.3, "lowpass=f=900"),
+    "ding": ("0.5*sin(2*PI*1318*t)*exp(-3*t)+0.2*sin(2*PI*2636*t)*exp(-5*t)", 1.6, "anull"),
+    "sting": ("0.45*(sin(2*PI*55*t)+0.7*sin(2*PI*58.3*t)+0.4*sin(2*PI*110*t))*min(1,t/0.5)*exp(-0.9*t)",
+              3.0, "lowpass=f=1200"),
+    "thud": ("1.0*sin(2*PI*60*t)*exp(-12*t)", 0.6, "lowpass=f=300"),
+    "whoosh": ("0.6*(random(0)*2-1)*sin(PI*t/0.8)", 0.8, "bandpass=f=900:w=600"),
+}
+AMBIENT = {
+    "night": ["anoisesrc=c=brown:a=0.6:d={T},lowpass=f=260,highpass=f=40,volume=0.35",
+              "aevalsrc='0.06*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.08*t))':d={T}"],
+    "room": ["anoisesrc=c=pink:a=0.2:d={T},lowpass=f=500,volume=0.15"],
+    "none": [],
+}
+
+
+def ff(args: list, cwd: Path | None = None) -> None:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], cwd=cwd,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"ffmpeg failed: {r.stderr[-1500:]}")
+
+
+def _sfx_events(story: dict, tl: dict) -> list[tuple[str, float, float]]:
+    shots = {s["id"]: s for s in tl["shots"]}
+    events = []
+    for s in story["shots"]:
+        t = shots[s["id"]]
+        for e in s.get("sfx", []):
+            at = e.get("at", 0)
+            if isinstance(at, str) and at.startswith("end"):
+                at = t["dur"] + float(at[3:] or 0)
+            for k in range(e.get("count", 1)):
+                events.append((e["type"], t["start"] + float(at) + k * e.get("gap", 0.3), e.get("volume", 1.0)))
+    return events
+
+
+def _clean(word: str) -> str:
+    return re.sub(r"[^\w'’-]", "", word)
+
+
+def write_captions(tl: dict, path: Path) -> None:
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n"
+            "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
+            "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, "
+            "Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+            "Style: W,Arial Black,108,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,"
+            "40,40,560,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+
+    def ts(x: float) -> str:
+        cs = int(round(x * 100))
+        return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+    lines = []
+    for s in tl["shots"]:
+        ws = [w for w in s["words"] if _clean(w["word"])]
+        shot_end = s["start"] + s["dur"]
+        for i, w in enumerate(ws):
+            end = ws[i + 1]["start"] if i + 1 < len(ws) else min(w["end"] + 0.35, shot_end)
+            end = max(end, w["start"] + 0.12)
+            text = r"{\fscx82\fscy82\t(0,70,\fscx100\fscy100)}" + _clean(w["word"])
+            lines.append(f"Dialogue: 0,{ts(w['start'])},{ts(end)},W,,0,0,0,,{text}")
+    path.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def assemble(story_dir: Path, quality: str) -> Path:
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    tl = json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))
+    frames_root = story_dir / "build" / quality
+    work = story_dir / "build" / f"assemble_{quality}"
+    work.mkdir(parents=True, exist_ok=True)
+    fps, total = tl["fps"], tl["total"]
+
+    # 1) video: one segment per shot (pad by cloning the last frame if a render came up short)
+    concat = []
+    for s in tl["shots"]:
+        seg = work / f"{s['id']}.mp4"
+        if not (frames_root / s["id"] / "f_0001.jpg").exists():
+            raise SystemExit(f"missing frames for {s['id']} in {frames_root}; run render first")
+        ff(["-framerate", str(fps), "-i", str(frames_root / s["id"] / "f_%04d.jpg"),
+            "-vf", "tpad=stop_mode=clone:stop_duration=2", "-t", f"{s['dur']:.4f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(fps), seg.name],
+           cwd=work)
+        concat.append(f"file '{seg.name}'")
+    (work / "concat.txt").write_text("\n".join(concat) + "\n", encoding="utf-8")
+    ff(["-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "video.mp4"], cwd=work)
+
+    # 2) audio: narration lines at their shot times + ambient bed + sfx, then loudness-normalize
+    inputs, filters, mix = [], [], []
+    for k, s in enumerate(tl["shots"]):
+        inputs += ["-i", s["audio"]]
+        ms = int((s["start"] + s["lead"]) * 1000)
+        filters.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
+        mix.append(f"[n{k}]")
+    for j, (kind, at, vol) in enumerate(_sfx_events(story, tl)):
+        expr, dur, post = SFX[kind]
+        ms = int(at * 1000)
+        filters.append(f"aevalsrc='{expr}':d={dur}:s=44100,{post},aformat=channel_layouts=stereo,"
+                       f"volume={0.7 * vol},adelay={ms}|{ms}[x{j}]")
+        mix.append(f"[x{j}]")
+    for j, src in enumerate(AMBIENT.get(story.get("ambient", "night"), [])):
+        filters.append(src.format(T=f"{total:.2f}") + f",aformat=sample_rates=44100:channel_layouts=stereo[a{j}]")
+        mix.append(f"[a{j}]")
+    filters.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,"
+                   f"atrim=0:{total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[out]")
+    ff([*inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "44100", "mix.wav"], cwd=work)
+
+    # 3) captions + final mux
+    write_captions(tl, work / "captions.ass")
+    out_dir = ROOT / "output"
+    out_dir.mkdir(exist_ok=True)
+    out = out_dir / f"{story_dir.name}_{quality}.mp4"
+    ff(["-i", "video.mp4", "-i", "mix.wav", "-vf", "ass=captions.ass", "-c:v", "libx264", "-preset", "medium",
+        "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+        str(out)], cwd=work)
+    return out
