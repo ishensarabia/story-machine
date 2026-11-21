@@ -154,9 +154,18 @@ def drop_ground_slab(ob, height):
     outside = ((v[:, :2] < flo) | (v[:, :2] > fhi)).any(1)
     keep_v = np.ones(len(v), dtype=bool)
     parts = 0
-    for r in np.unique(roots):
+    ids, counts = np.unique(roots, return_counts=True)
+    # robust body box: where 99% of the vertices are (meshes can be thousands of pieces, so no "main part")
+    mlo = np.percentile(v, 0.5, axis=0) - 0.02 * H
+    mhi = np.percentile(v, 99.5, axis=0) + 0.02 * H
+    for r, cnt in zip(ids, counts):
         m = roots == r
         p = v[m]
+        c = p.mean(0)
+        if cnt < 0.01 * len(v) and ((c < mlo) | (c > mhi)).any():   # small floater outside the main body
+            keep_v[m] = False
+            parts += 1
+            continue
         if p[:, 2].mean() > 0.2 * H:
             continue
         sd = np.sqrt(np.maximum(np.linalg.eigvalsh(np.cov(p.T)) if len(p) > 3 else np.zeros(3), 0))
@@ -175,6 +184,92 @@ def drop_ground_slab(ob, height):
         return 0, 0
     cut = _delete_faces(ob, keep_v[first])
     return parts, cut
+
+
+def drop_floaters(ob, height, res=80):
+    """Keep only what is spatially joined to the body. Generated meshes can be thousands of pieces, so pieces
+    are grouped through a voxel grid (cell = height/res): the largest connected blob of cells is the body;
+    other blobs (background leftovers floating beside it) are deleted unless they are big (>15%)."""
+    v = verts_np(ob)
+    cell = height / res
+    vox = np.floor(v / cell).astype(np.int64)
+    keys, inv = np.unique(vox, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    index = {tuple(k): i for i, k in enumerate(keys.tolist())}
+    comp = -np.ones(len(keys), dtype=np.int64)
+    nbrs = [(dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) if (dx, dy, dz) != (0, 0, 0)]
+    n_comp = 0
+    for s in range(len(keys)):
+        if comp[s] >= 0:
+            continue
+        comp[s] = n_comp
+        stack = [s]
+        while stack:
+            i = stack.pop()
+            x, y, z = keys[i]
+            for dx, dy, dz in nbrs:
+                j = index.get((x + dx, y + dy, z + dz))
+                if j is not None and comp[j] < 0:
+                    comp[j] = n_comp
+                    stack.append(j)
+        n_comp += 1
+    if n_comp == 1:
+        return 0, 0
+    vcomp = comp[inv]
+    sizes = np.bincount(vcomp, minlength=n_comp)
+    keep_c = (sizes == sizes.max()) | (sizes > 0.15 * len(v))
+    keep_v = keep_c[vcomp]
+    fv = np.empty(len(ob.data.loops), dtype=np.int64)
+    ob.data.loops.foreach_get("vertex_index", fv)
+    starts = np.empty(len(ob.data.polygons), dtype=np.int64)
+    ob.data.polygons.foreach_get("loop_start", starts)
+    if keep_v.all():
+        return 0, 0
+    dropped = int((~keep_c).sum())
+    return dropped, _delete_faces(ob, keep_v[fv[starts]])
+
+
+def drop_invisible(ob):
+    """Generators sometimes leave geometry their texture makes fully transparent (a ghost the renderer hides but
+    the measurements see). Delete faces whose base-colour texture alpha at the face centre is < 0.25."""
+    me = ob.data
+    if not me.uv_layers.active or not me.polygons:
+        return 0
+    alpha_imgs = {}
+    for mi, m in enumerate(me.materials):
+        if not m or not m.use_nodes:
+            continue
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED" and n.inputs["Alpha"].is_linked:
+                src = n.inputs["Alpha"].links[0].from_node
+                if src.type == "TEX_IMAGE" and src.image:
+                    alpha_imgs[mi] = src.image
+    if not alpha_imgs:
+        return 0
+    nl, nf = len(me.loops), len(me.polygons)
+    uv = np.empty(nl * 2)
+    me.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    start = np.empty(nf, dtype=np.int64)
+    total = np.empty(nf, dtype=np.int64)
+    mat_i = np.empty(nf, dtype=np.int64)
+    me.polygons.foreach_get("loop_start", start)
+    me.polygons.foreach_get("loop_total", total)
+    me.polygons.foreach_get("material_index", mat_i)
+    centre = np.add.reduceat(uv, start, axis=0) / total[:, None]
+    keep = np.ones(nf, dtype=bool)
+    for mi, img in alpha_imgs.items():
+        w, h = img.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        a = px.reshape(h, w, 4)[:, :, 3]
+        sel = mat_i == mi
+        xs = np.clip((centre[sel, 0] % 1.0) * (w - 1), 0, w - 1).astype(int)
+        ys = np.clip((centre[sel, 1] % 1.0) * (h - 1), 0, h - 1).astype(int)
+        keep[np.nonzero(sel)[0]] = a[ys, xs] >= 0.25
+    if keep.all() or keep.mean() < 0.3:              # nothing to drop, or the alpha looks unreliable
+        return 0
+    return _delete_faces(ob, keep)
 
 
 def decimate(ob, faces):
@@ -201,7 +296,7 @@ def landmarks(ob, height):
     for i in range(bins):
         m = (z >= edges[i]) & (z < edges[i + 1])
         if m.any():
-            width[i] = np.abs(x[m]).max()
+            width[i] = np.percentile(np.abs(x[m]), 99.5) if m.sum() > 200 else np.abs(x[m]).max()
             centre_frac[i] = (np.abs(x[m]) < gap).mean()
     zc = (edges[:-1] + edges[1:]) / 2
     notes = []
@@ -418,13 +513,22 @@ def main():
         ob = import_and_join(a.src)
         normalise(ob, a.height, a.turn_fix)
         before, after = decimate(ob, a.faces)
+        log(f"faces {before} -> {after}")
+        blobs, bf = drop_floaters(ob, a.height)            # before straightening: blobs skew the shoulder line
+        if blobs:
+            log(f"removed {blobs} floating blobs beside the body ({bf} faces)")
+            normalise(ob, a.height, 0)
+        ghost = drop_invisible(ob)
+        if ghost:
+            log(f"removed {ghost} invisible (fully transparent) faces")
+            normalise(ob, a.height, 0)
         turned = 0.0 if a.no_straighten else straighten(ob, a.height)
         if turned:
             log(f"straightened by {turned:.0f} deg (shoulders onto X)")
-        log(f"faces {before} -> {after}")
         parts, cut = drop_ground_slab(ob, a.height)
-        if parts or cut or turned:
+        if parts or cut:
             log(f"removed ground slab ({parts} loose parts, {cut} faces)")
+        if parts or cut or turned:
             normalise(ob, a.height, 0)
         L = landmarks(ob, a.height)
         log(f"landmarks: hips {L['crotch']:.2f} shoulder {L['shoulder']:.2f} hand {L['hand']:.2f} "

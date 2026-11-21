@@ -14,6 +14,21 @@
   "src_turn_fix": 0.0,
   "turn_fix": 0.0
  },
+ "mail_carrier": {
+  "added": "2026-11-21 17:21",
+  "anims": [],
+  "description": "friendly mail carrier, blue uniform and cap, long dark hair",
+  "file": "mail_carrier/rigged.blend",
+  "height": 2.1,
+  "kind": "character",
+  "license": "own (ComfyUI)",
+  "prompt": "",
+  "rig": "humanoid",
+  "source": "comfyui",
+  "source_file": "mail_carrier/1795302716_pixal3d_00002_.glb",
+  "src_turn_fix": 0.0,
+  "turn_fix": 0.0
+ },
  "test_robot": {
   "added": "2026-11-21 15:18",
   "anims": [
