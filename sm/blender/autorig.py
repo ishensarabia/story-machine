@@ -68,6 +68,23 @@ def import_and_join(src):
     return ob
 
 
+def weld(ob, height):
+    """Generated meshes are often triangle soup: neighbouring triangles carry their own copies of shared corners,
+    so half the edges are open. Reducing such a mesh tears holes in it. Merge vertices closer than ~0.03% of the
+    model's height (0.5 mm on a person); UVs live on face corners, so textures are unaffected."""
+    v = verts_np(ob)
+    size = float(np.ptp(v[:, 2])) or 1.0
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    before = len(bm.verts)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=size * 0.00025)
+    bm.to_mesh(ob.data)
+    ob.data.update()
+    after = len(bm.verts)
+    bm.free()
+    return before, after
+
+
 def normalise(ob, height, turn_fix):
     """Rotate so the front faces -Y, scale to `height`, centre on X/Y, stand on z=0. Applied to the mesh."""
     v = verts_np(ob)
@@ -115,7 +132,7 @@ def _delete_faces(ob, keep_face):
     return len(doomed)
 
 
-def drop_ground_slab(ob, height):
+def drop_ground_slab(ob, height, force=False):
     """Image-to-3D models often keep a thin floor plate under the feet. Two cases:
     a separate flat, wide, low part (deleted whole), or a plate fused to the feet (low faces outside the
     footprint of the legs are cut)."""
@@ -141,37 +158,37 @@ def drop_ground_slab(ob, height):
         ra, rb = find(a), find(b)
         if ra != rb:
             parent[ra] = rb
-    roots = np.array([find(i) for i in range(len(v))])
     H = height
-    # footprint of the legs (the body between 12% and 30% of the height), padded
+    # footprint of the legs (the body between 12% and 30% of the height), padded; feet stick out forward/back
     legs = (v[:, 2] > 0.12 * H) & (v[:, 2] < 0.3 * H)
-    if legs.any():
-        flo, fhi = v[legs, :2].min(0), v[legs, :2].max(0)
-        pad = 0.08 * (fhi - flo) + 0.02 * H
-        flo, fhi = flo - pad, fhi + pad
-    else:
-        flo, fhi = np.array([-H, -H]), np.array([H, H])
+    if not legs.any():
+        return 0, 0
+    flo, fhi = v[legs, :2].min(0), v[legs, :2].max(0)
+    pad = 0.08 * (fhi - flo) + np.array([0.03, 0.12]) * H
+    flo, fhi = flo - pad, fhi + pad
+    # Is there a plate at all? Only if the bottom layer spreads well beyond the padded footprint. Without this
+    # check, shoe soles and toes of a clean model would be cut.
+    band = v[:, 2] < 0.04 * H
+    if band.sum() < 20:
+        return 0, 0
+    blo, bhi = np.percentile(v[band, :2], 1, axis=0), np.percentile(v[band, :2], 99, axis=0)
+    band_area = np.prod(np.maximum(bhi - blo, 1e-6))
+    foot_area = np.prod(fhi - flo)
+    if not force and band_area < 1.6 * foot_area and (blo >= flo - 0.05 * H).all() and (bhi <= fhi + 0.05 * H).all():
+        return 0, 0
+    roots = np.array([find(i) for i in range(len(v))])
     outside = ((v[:, :2] < flo) | (v[:, :2] > fhi)).any(1)
     keep_v = np.ones(len(v), dtype=bool)
     parts = 0
-    ids, counts = np.unique(roots, return_counts=True)
-    # robust body box: where 99% of the vertices are (meshes can be thousands of pieces, so no "main part")
-    mlo = np.percentile(v, 0.5, axis=0) - 0.02 * H
-    mhi = np.percentile(v, 99.5, axis=0) + 0.02 * H
-    for r, cnt in zip(ids, counts):
+    for r in np.unique(roots):
         m = roots == r
         p = v[m]
-        c = p.mean(0)
-        if cnt < 0.01 * len(v) and ((c < mlo) | (c > mhi)).any():   # small floater outside the main body
-            keep_v[m] = False
-            parts += 1
-            continue
         if p[:, 2].mean() > 0.2 * H:
             continue
         sd = np.sqrt(np.maximum(np.linalg.eigvalsh(np.cov(p.T)) if len(p) > 3 else np.zeros(3), 0))
-        flat = sd[0] < 0.015 * H and sd[2] > 0.04 * H          # a plate, at any tilt
-        stray = outside[m].mean() > 0.6                         # mostly beside the feet, not under them
-        crumb = p[:, 2].mean() < 0.06 * H and len(p) < 0.005 * len(v)   # leftover bits of a removed plate
+        flat = sd[0] < 0.015 * H and sd[2] > 0.04 * H and outside[m].mean() > 0.3   # plate (any tilt), not a sole
+        stray = outside[m].mean() > 0.8                         # beside the feet, not under them
+        crumb = p[:, 2].mean() < 0.06 * H and len(p) < 0.002 * len(v) and outside[m].mean() > 0.5
         if flat or stray or crumb:
             keep_v[m] = False
             parts += 1
@@ -180,10 +197,26 @@ def drop_ground_slab(ob, height):
     out = low & outside & keep_v
     if out.sum() > 0.001 * len(v):
         keep_v &= ~out
+    # what is left of the plate right around the shoes (it can be tilted, so trace the ankles/shoe tops at 6-12%
+    # of the height on a 1%-of-height grid), grow that outline 3% sideways/back and 8% forward (toes, front = -Y),
+    # and drop everything below 6% that falls outside it
+    cell = 0.01 * H
+    shoes = keep_v & (v[:, 2] > 0.06 * H) & (v[:, 2] < 0.12 * H)
+    floor = keep_v & (v[:, 2] < 0.06 * H)
+    if shoes.sum() > 50 and floor.any():
+        occ = {tuple(c) for c in np.floor(v[shoes, :2] / cell).astype(np.int64).tolist()}
+        grown = {(x + dx, y + dy) for x, y in occ for dx in range(-3, 4) for dy in range(-8, 4)}
+        fc = np.floor(v[floor, :2] / cell).astype(np.int64).tolist()
+        idx = np.nonzero(floor)[0]
+        beside = np.array([tuple(c) not in grown for c in fc])
+        keep_v[idx[beside]] = False
     if keep_v.all():
         return 0, 0
     cut = _delete_faces(ob, keep_v[first])
     return parts, cut
+
+
+FLOOR_BLOBS = False
 
 
 def drop_floaters(ob, height, res=80):
@@ -226,6 +259,8 @@ def drop_floaters(ob, height, res=80):
     if keep_v.all():
         return 0, 0
     dropped = int((~keep_c).sum())
+    global FLOOR_BLOBS
+    FLOOR_BLOBS = bool(((~keep_v) & (v[:, 2] < 0.06 * height)).sum() > 0.002 * len(v))
     return dropped, _delete_faces(ob, keep_v[fv[starts]])
 
 
@@ -274,7 +309,7 @@ def drop_invisible(ob):
 
 def decimate(ob, faces):
     n = len(ob.data.polygons)
-    if n <= faces:
+    if faces <= 0 or n <= faces:                     # 0: keep full detail (reducing can smear textures)
         return n, n
     mod = ob.modifiers.new("dec", "DECIMATE")
     mod.ratio = faces / n
@@ -443,18 +478,22 @@ def proximity_weights(ob, rig, L, only=None):
     for g in names:
         if g not in ob.vertex_groups:
             ob.vertex_groups.new(name=g)
-    groups = {g: ob.vertex_groups[g] for g in names}
-    if only is not None:
-        for g in groups.values():
-            g.remove(idx.tolist())
+    gi = [ob.vertex_groups[g].index for g in names]
+    tot = w[np.arange(len(idx)), keep[:, 0]] + w[np.arange(len(idx)), keep[:, 1]]
+    w0 = w[np.arange(len(idx)), keep[:, 0]] / np.maximum(tot, 1e-12)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    dl = bm.verts.layers.deform.verify()
     for row, vi in enumerate(idx.tolist()):
-        a, b = keep[row]
-        tot = w[row, a] + w[row, b]
-        if w[row, b] <= 0:
-            groups[names[a]].add([vi], 1.0, "REPLACE")
-            continue
-        groups[names[a]].add([vi], float(w[row, a] / tot), "REPLACE")
-        groups[names[b]].add([vi], float(w[row, b] / tot), "REPLACE")
+        d = bm.verts[vi][dl]
+        d.clear()
+        a_, b_ = keep[row]
+        d[gi[a_]] = float(w0[row])
+        if w0[row] < 0.999:
+            d[gi[b_]] = float(1 - w0[row])
+    bm.to_mesh(ob.data)
+    bm.free()
 
 
 def skin(ob, rig, L, heat=True):
@@ -498,6 +537,9 @@ def skin(ob, rig, L, heat=True):
 def cleanup(ob, a):
     """Shared clean-up for every rigger: decimate, drop floaters / invisible faces / ground slab, straighten."""
     normalise(ob, a.height, a.turn_fix)
+    vb, va = weld(ob, a.height)
+    if vb != va:
+        log(f"welded {vb - va} duplicate vertices (triangle soup -> connected surface)")
     before, after = decimate(ob, a.faces)
     log(f"faces {before} -> {after}")
     blobs, bf = drop_floaters(ob, a.height)            # before straightening: blobs skew the shoulder line
@@ -511,7 +553,7 @@ def cleanup(ob, a):
     turned = 0.0 if a.no_straighten else straighten(ob, a.height)
     if turned:
         log(f"straightened by {turned:.0f} deg (shoulders onto X)")
-    parts, cut = drop_ground_slab(ob, a.height)
+    parts, cut = drop_ground_slab(ob, a.height, force=FLOOR_BLOBS)   # floater step saw a plate: clear its remains
     if parts or cut:
         log(f"removed ground slab ({parts} loose parts, {cut} faces)")
     if parts or cut or turned:
@@ -607,7 +649,7 @@ def main():
                          "finish: rigged FBX from MIA/UniRig -> .blend")
     ap.add_argument("--height", type=float, default=2.1)
     ap.add_argument("--turn_fix", type=float, default=0.0)
-    ap.add_argument("--faces", type=int, default=40000)
+    ap.add_argument("--faces", type=int, default=0, help="reduce to this many faces (0 = keep all)")
     ap.add_argument("--report")
     ap.add_argument("--heat", action="store_true", help="try Blender bone-heat weights first")
     ap.add_argument("--no_straighten", action="store_true")

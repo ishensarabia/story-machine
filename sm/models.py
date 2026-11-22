@@ -135,7 +135,7 @@ def _autorig(args: list[str], log) -> None:
         raise RuntimeError("Blender step failed:\n" + "\n".join(p.stdout.splitlines()[-25:]))
 
 
-def rig(name: str, faces: int = 40000, straighten: bool = True, method: str = "blender", log=print) -> dict:
+def rig(name: str, faces: int = 0, straighten: bool = True, method: str = "blender", log=print) -> dict:
     """Rig a model so story poses/walk/wave drive it; saves <name>/rigged.blend and points the catalog at it.
     method: blender (sm/blender/autorig.py does everything) or mia / unirig / unirig_any (Blender cleans the mesh,
     ComfyUI-UniRig rigs it, Blender imports the FBX and maps its Mixamo limbs). The original file is kept

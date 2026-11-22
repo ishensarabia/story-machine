@@ -48,6 +48,10 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   that import. ComfyUI: the user's workflow (`config/comfy_workflow_api.json`) is image -> 3D (TRELLIS 2 /
   Pixal3D, LoadImage node 122, SaveGLB node 272), ~11 min per model on their RTX 3080 Ti, ~40 MB / 700k faces,
   often with a ground slab and the reference photo's camera angle.
+- Mesh cleanup (autorig `cleanup`): TRELLIS meshes are triangle soup (half the edges open): `weld` first. Don't
+  reduce them by default (`--faces 0`): reducing a soup tears holes, reducing a welded mesh merges across UV seams
+  and smears white texture gutter in. The ground-slab step only runs when a plate is detected (bottom layer much
+  wider than the feet) or the floater step removed floor-level pieces; it used to cut feet off clean models.
 - Auto-rig (`sm/blender/autorig.py`): Blender bone-heat fails on TRELLIS meshes, so weights are region-masked
   proximity (arm/torso split at the arms' inner edge, measured at hand height). `kit.BoneLimb` maps kit limb
   rotations onto bones, so `kit.POSES`/`animate_character` drive rigged models unchanged.

@@ -70,7 +70,7 @@ def main() -> int:
     ap.add_argument("--rig", action="store_true", help="model-add/model-gen: auto-rig it as a humanoid character")
     ap.add_argument("--rigger", default="blender", choices=["blender", "mia", "unirig", "unirig_any"],
                     help="model-rig/--rig: blender auto-rig, or MIA / UniRig through ComfyUI")
-    ap.add_argument("--faces", type=int, default=40000, help="model-rig: decimate to this many faces")
+    ap.add_argument("--faces", type=int, default=0, help="model-rig: reduce the mesh to this many faces (0 = keep full detail)")
     ap.add_argument("--license", help="where the model comes from / its licence")
     a = ap.parse_args()
     if a.cmd.startswith("model-"):

@@ -318,7 +318,7 @@ if pick == "__models__":
                                       index=list(models.RIGGERS).index(e.get("rigger", "mia")), key=f"rg_{mname}")
                     r1, r2 = st.columns(2)
                     if r1.button("🦴 Re-rig" if rigged else "🦴 Rig", key=f"r_{mname}", disabled=busy,
-                                 help="Cleans the mesh (ground slab, floating bits, 40k faces), then builds a "
+                                 help="Cleans the mesh (welds it, removes a ground slab and floating bits), then builds a "
                                       "skeleton so story poses, walk and wave move this character."):
                         start_model_job(["model-rig", mname, "--rigger", rg], "rig")
                         st.rerun()

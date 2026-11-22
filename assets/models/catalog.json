@@ -9,6 +9,7 @@
   "license": "own (ComfyUI)",
   "prompt": "",
   "rig": "humanoid",
+  "rigger": "blender",
   "source": "comfyui",
   "source_file": "comfy_test_guy/1795300641_pixal3d_00001_.glb",
   "src_turn_fix": 0.0,

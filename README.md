@@ -74,7 +74,7 @@ front faces -Y (the camera side).
   added. Config: `config/comfy.json` (see `sm/comfy.py`). Only your local ComfyUI is contacted.
 - Auto-rig (humanoids without their own animations, e.g. ComfyUI/TRELLIS characters): `python run.py model-rig <name>`,
   the 🦴 button on the Models page, or `--rig` / the checkbox when generating or uploading. Blender
-  (`sm/blender/autorig.py`) straightens it (shoulders onto X), cuts it to 40k faces, removes a ground slab, finds
+  (`sm/blender/autorig.py`) welds the triangle soup, removes floating blobs and a ground slab (only when there is one), straightens it (shoulders onto X), keeps full detail, finds
   hips/shoulders/hands/legs from the silhouette, builds a skeleton named like the blocky characters' limbs and
   skins it, saving `<name>/rigged.blend` (the original stays as `source_file`). Then every pose, `anim: walk` and
   `anim: wave` drive it like a blocky character. Needs an upright full-body model, arms hanging or out (T/A-pose).
