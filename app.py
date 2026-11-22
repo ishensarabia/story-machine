@@ -92,8 +92,16 @@ def start_model_job(argv: list[str], label: str):
     log_dir.mkdir(parents=True, exist_ok=True)
     log = log_dir / f"ui_{label}.log"
     f = open(log, "w", encoding="utf-8")
-    proc = subprocess.Popen([sys.executable, "-u", str(RUN_PY), *argv], cwd=ROOT, stdout=f,
-                            stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    f.write("job: run.py " + " ".join(argv) + "\n")      # so a job lost with the page can be recovered
+    f.flush()
+    cmd = [sys.executable, "-u", str(RUN_PY), *argv]
+    # Own process group, outside the page's job object: the 15-min generate keeps going if the page dies.
+    base = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    try:
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT,
+                                creationflags=base | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0))
+    except OSError:                                         # job object forbids breakaway
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT, creationflags=base)
     jobs()[MODEL_JOB] = (proc, log, label)
 
 

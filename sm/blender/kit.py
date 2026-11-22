@@ -778,6 +778,18 @@ def model(spec, parent=None):
     return g, Vector((p.x, p.y, p.z + height * 0.8))
 
 
+# Rigged models have elbows and knees. Per pose: upper-arm overrides (x, y like POSES) and the direction the
+# forearm / shin points in the character's own axes (faces -Y, kit "R" side = +X, up = +Z).
+RIG_POSE_ARMS = {
+    "think": {"armR": (-55, -25)},                 # upper arm forward-down, forearm up to the chin
+}
+RIG_BENDS = {
+    "sit": {"legL": (0, -0.08, -1), "legR": (0, -0.08, -1),     # shins hang down
+            "armL": (0.15, -1, -0.3), "armR": (-0.15, -1, -0.3)},  # forearms on the lap
+    "think": {"armR": (-0.55, -0.15, 1)},
+}
+
+
 class BoneLimb:
     """Stands in for a kit limb empty on an auto-rigged model: `rotation_euler` means the same as on
     kit.character's limbs (relative to hanging straight down, in the character's own axes), and
@@ -830,10 +842,28 @@ def rig_limbs(root, pose_name="stand"):
     limbs["armR"].rotation_euler = mathutils.Euler((math.radians(pose[2]), math.radians(pose[3]), 0))
     limbs["legL"].rotation_euler = mathutils.Euler((math.radians(pose[4]), 0, 0))
     limbs["legR"].rotation_euler = mathutils.Euler((math.radians(pose[5]), 0, 0))
+    for n, (ax, ay) in RIG_POSE_ARMS.get(pose_name, {}).items():
+        limbs[n].rotation_euler = mathutils.Euler((math.radians(ax), math.radians(ay), 0))
     for limb in limbs.values():
         limb.apply()
-    if pose_name == "sit":                         # like kit.character: hips drop from 0.9 to 0.55 of standing
-        rigs[0].location.z -= rigs[0].get("hips_z", 0.9) * (1 - 0.55 / 0.9)
+    rig = rigs[0]
+    for n, d in RIG_BENDS.get(pose_name, {}).items():   # real knees/elbows (kit limbs are one piece)
+        bone = rig.data.bones[names[n]]
+        if not bone.children:
+            continue
+        child = max(bone.children, key=lambda c: c.length)
+        parent_rot = limbs[n].rotation_euler.to_matrix() @ limbs[n].to_down   # posed upper bone (armature space)
+        m0 = parent_rot @ child.matrix_local.to_3x3()                          # child with no pose of its own
+        cur = m0 @ Vector((0, 1, 0))
+        rot = cur.rotation_difference(Vector(d).normalized()).to_matrix()
+        pb = rig.pose.bones[child.name]
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (m0.inverted() @ rot @ m0).to_quaternion()
+    if pose_name == "sit":
+        if "legL" in RIG_BENDS.get("sit", {}):      # hip joints just above the kit chair seat (top at 0.51 m)
+            rig.location.z += 0.58 - rig.data.bones[names["legL"]].head_local.z
+        else:                                      # like kit.character: hips drop from 0.9 to 0.55 of standing
+            rig.location.z -= rig.get("hips_z", 0.9) * (1 - 0.55 / 0.9)
     return limbs
 
 

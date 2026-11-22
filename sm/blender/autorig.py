@@ -588,6 +588,41 @@ def fill_unweighted(ob):
     return len(empty)
 
 
+def cut_limb_bridges(ob):
+    """Image-to-3D fuses hands to the hips/thighs they rest against. Once rigged, raising the arm stretches those
+    faces into long spikes from hand to hip. Delete faces that join forearm/hand vertices to hip/spine/leg
+    vertices (and upper arm to hip/leg), judged by each vertex's strongest bone."""
+    names = {g.index: g.name.split(":")[-1] for g in ob.vertex_groups}
+
+    def region(v):
+        best = max(v.groups, key=lambda g: g.weight, default=None)
+        if best is None or best.weight < 1e-4:
+            return None
+        n = names.get(best.group, "")
+        if "ForeArm" in n or "Hand" in n:
+            return "lower_arm"
+        if n.endswith("Arm"):
+            return "upper_arm"
+        if n.startswith("Hips") or "UpLeg" in n or n.endswith("Leg") or "Foot" in n or "Toe" in n:
+            return "hip_leg"
+        if n in ("Spine", "Spine1"):
+            return "lower_spine"
+        return "other"
+    reg = [region(v) for v in ob.data.vertices]
+    bad_pairs = {frozenset(p) for p in (("lower_arm", "hip_leg"), ("lower_arm", "lower_spine"),
+                                        ("upper_arm", "hip_leg"))}
+    keep = [True] * len(ob.data.polygons)
+    n_bad = 0
+    for p in ob.data.polygons:
+        rs = {reg[i] for i in p.vertices}
+        if any(pair <= rs for pair in bad_pairs):
+            keep[p.index] = False
+            n_bad += 1
+    if n_bad:
+        _delete_faces(ob, keep)
+    return n_bad
+
+
 def finish_external(fbx, height):
     """Import a rig made outside (MIA / UniRig in ComfyUI, Mixamo FBX): bake its axis/scale fix into the data,
     scale to `height`, stand it on the ground, record which bones are the kit limbs."""
@@ -619,6 +654,9 @@ def finish_external(fbx, height):
         n_fixed = fill_unweighted(m)
         if n_fixed:
             log(f"gave {n_fixed} unweighted vertices the weights of their nearest neighbour")
+        n_cut = cut_limb_bridges(m)
+        if n_cut:
+            log(f"cut {n_cut} faces fusing hands/arms to the hips and legs")
     names = {b.name for b in rig.data.bones}
     limbs = {}
     for part, pair in MIXAMO_LIMBS.items():

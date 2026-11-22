@@ -73,6 +73,8 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - Mesh faceting on round surfaces is present in the user's original workflow too and survived smoothing, normal
   removal and no-shadow renders: unresolved, parked. Workflow variants in config/ (sharp, sharp_fast, smooth) gave only
   small gains for 3-20 extra minutes; the original workflow stays the default.
+- Rigged models bend real knees/elbows per pose (`kit.RIG_BENDS`, `RIG_POSE_ARMS`; sit seats hip joints at 0.58 m for
+  the kit chair). `autorig.cut_limb_bridges` deletes faces fusing hands/arms to hips/legs (else spikes when arms lift).
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
 
 ## Status (2026-11-21)
