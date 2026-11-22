@@ -133,14 +133,17 @@ def point_light(loc, power, color="#ffb066", radius=0.15, parent=None):
 POSES = {
     #        (L arm x, L arm y, R arm x, R arm y, L leg x, R leg x)
     "stand": (0, 0, 0, 0, 0, 0),
-    "wave": (0, 0, 0, 160, 0, 0),
+    "wave": (0, 0, 0, -150, 0, 0),
     "point": (0, 0, -85, 0, 0, 0),
     "scared": (-120, 20, -120, -20, 0, 0),
-    "arms_out": (0, -80, 0, 80, 0, 0),
+    "arms_out": (0, 80, 0, -80, 0, 0),
     "walk": (25, 0, -25, 0, -25, 25),
     "sit": (-40, 0, -40, 0, -90, -90),
-    "think": (0, 0, -140, -30, 0, 0),
+    "think": (0, 0, -140, -30, 0, 0),             # hand scratching the top of the head
 }
+# Arm y (sideways, applied after x): kit armL hangs at -X, armR at +X, and +y swings a hanging arm toward -X,
+# so outward is +y for armL / -y for armR. Once x has raised the arm past horizontal the direction flips.
+# (2026-11-22 fix: wave/arms_out had it backwards and swung the arm across the body.)
 
 
 def character(spec: dict, look: dict, parent=None):
@@ -234,9 +237,11 @@ def animate_character(root, limbs, spec, frames):
             for name, base in (("armL", 25), ("armR", -25), ("legL", -25), ("legR", 25)):
                 limbs[name].rotation_euler.x = math.radians(base * sgn)
                 limbs[name].keyframe_insert("rotation_euler", frame=f)
+    elif anim == "wave" and hasattr(limbs["armR"], "wave"):     # rigged model: bend the elbow, wave the forearm
+        limbs["armR"].wave(frames)
     elif anim == "wave":
         for f in range(1, frames + 1, 6):
-            limbs["armR"].rotation_euler.y = math.radians(150 if (f // 6) % 2 == 0 else 120)
+            limbs["armR"].rotation_euler.y = math.radians(-150 if (f // 6) % 2 == 0 else -125)
             limbs["armR"].keyframe_insert("rotation_euler", frame=f)
 
 
@@ -782,8 +787,10 @@ def model(spec, parent=None):
 # forearm / shin points in the character's own axes (faces -Y, kit "R" side = +X, up = +Z).
 RIG_POSE_ARMS = {
     "think": {"armR": (-55, -25)},                 # upper arm forward-down, forearm up to the chin
+    "wave": {"armR": (-10, -100)},                 # upper arm out to the side, forearm up (not straight overhead)
 }
 RIG_BENDS = {
+    "wave": {"armR": (0.2, -0.12, 1)},
     "sit": {"legL": (0, -0.08, -1), "legR": (0, -0.08, -1),     # shins hang down
             "armL": (0.15, -1, -0.3), "armR": (-0.15, -1, -0.3)},  # forearms on the lap
     "think": {"armR": (-0.55, -0.15, 1)},
@@ -806,11 +813,43 @@ class BoneLimb:
 
     def apply(self):
         world = self.rotation_euler.to_matrix() @ self.to_down
-        self.pb.rotation_quaternion = (self.rest.inverted() @ world @ self.rest).to_quaternion()
+        q = (self.rest.inverted() @ world @ self.rest).to_quaternion()
+        q.make_compatible(self.pb.rotation_quaternion)   # q and -q are the same pose; keep the near one so
+        self.pb.rotation_quaternion = q                   # keyframes never swing the long way round
 
     def keyframe_insert(self, data_path="rotation_euler", frame=1):
         self.apply()
         self.pb.keyframe_insert("rotation_quaternion", frame=frame)
+
+    def child(self):
+        """The forearm / shin pose bone (longest child), or None."""
+        kids = self.pb.bone.children
+        return self.pb.id_data.pose.bones[max(kids, key=lambda c: c.length).name] if kids else None
+
+    def aim_child(self, d, frame=None):
+        """Bend the elbow/knee so the forearm/shin points along `d` (character axes: faces -Y, kit R = +X,
+        up = +Z), given the upper bone's current rotation_euler. Keys it when `frame` is given."""
+        pb = self.child()
+        if pb is None:
+            return
+        parent_rot = self.rotation_euler.to_matrix() @ self.to_down      # posed upper bone (armature space)
+        m0 = parent_rot @ pb.bone.matrix_local.to_3x3()                  # child with no pose of its own
+        rot = (m0 @ Vector((0, 1, 0))).rotation_difference(Vector(d).normalized()).to_matrix()
+        pb.rotation_mode = "QUATERNION"
+        q = (m0.inverted() @ rot @ m0).to_quaternion()
+        q.make_compatible(pb.rotation_quaternion)
+        pb.rotation_quaternion = q
+        if frame is not None:
+            pb.keyframe_insert("rotation_quaternion", frame=frame)
+
+    def wave(self, frames, side=1):
+        """Natural wave for a real arm: upper arm out to the side, forearm up, the forearm swings ±~18 deg.
+        side=+1 for kit armR (+X), -1 for armL."""
+        self.rotation_euler = mathutils.Euler((math.radians(-10), math.radians(-100 * side), 0))
+        for f in range(1, frames + 1, 6):
+            out = (f // 6) % 2 == 0
+            self.keyframe_insert(frame=f)
+            self.aim_child((side * (0.6 if out else -0.12), -0.25, 1), frame=f)
 
 
 def rig_limbs(root, pose_name="stand"):
@@ -848,17 +887,7 @@ def rig_limbs(root, pose_name="stand"):
         limb.apply()
     rig = rigs[0]
     for n, d in RIG_BENDS.get(pose_name, {}).items():   # real knees/elbows (kit limbs are one piece)
-        bone = rig.data.bones[names[n]]
-        if not bone.children:
-            continue
-        child = max(bone.children, key=lambda c: c.length)
-        parent_rot = limbs[n].rotation_euler.to_matrix() @ limbs[n].to_down   # posed upper bone (armature space)
-        m0 = parent_rot @ child.matrix_local.to_3x3()                          # child with no pose of its own
-        cur = m0 @ Vector((0, 1, 0))
-        rot = cur.rotation_difference(Vector(d).normalized()).to_matrix()
-        pb = rig.pose.bones[child.name]
-        pb.rotation_mode = "QUATERNION"
-        pb.rotation_quaternion = (m0.inverted() @ rot @ m0).to_quaternion()
+        limbs[n].aim_child(d)
     if pose_name == "sit":
         if "legL" in RIG_BENDS.get("sit", {}):      # hip joints just above the kit chair seat (top at 0.51 m)
             rig.location.z += 0.58 - rig.data.bones[names["legL"]].head_local.z

@@ -75,6 +75,9 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   small gains for 3-20 extra minutes; the original workflow stays the default.
 - Rigged models bend real knees/elbows per pose (`kit.RIG_BENDS`, `RIG_POSE_ARMS`; sit seats hip joints at 0.58 m for
   the kit chair). `autorig.cut_limb_bridges` deletes faces fusing hands/arms to hips/legs (else spikes when arms lift).
+  Rigged wave = upper arm out + forearm swinging (`BoneLimb.wave`); keys use `make_compatible` (no long-way swings).
+- Kit arm y sign: armR hangs at +X and +y swings a hanging arm toward -X, so outward = -y for armR, +y for armL
+  (flips once x raises the arm past horizontal). wave/arms_out had it backwards until 2026-11-22.
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
 
 ## Status (2026-11-21)
