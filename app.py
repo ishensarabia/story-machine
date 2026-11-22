@@ -12,7 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from sm import comfy, models, validate, writer  # noqa: E402
+from sm import comfy, models, monitor, validate, writer  # noqa: E402
 
 MODEL_JOB = "__models__"
 
@@ -76,7 +76,7 @@ def start_job(name: str, args: list[str], label: str):
     f = open(log, "w", encoding="utf-8")
     proc = subprocess.Popen([sys.executable, "-u", str(RUN_PY), args[0], name, *args[1:]], cwd=ROOT, stdout=f,
                             stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    jobs()[name] = (proc, log, label)
+    jobs()[name] = (proc, log, label, time.time())
 
 
 RIG_CHOICES = {"none": "Don't rig", **models.RIGGERS}
@@ -102,7 +102,65 @@ def start_model_job(argv: list[str], label: str):
                                 creationflags=base | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0))
     except OSError:                                         # job object forbids breakaway
         proc = subprocess.Popen(cmd, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT, creationflags=base)
-    jobs()[MODEL_JOB] = (proc, log, label)
+    jobs()[MODEL_JOB] = (proc, log, label, time.time())
+
+
+def progress_view(key: str, j, lines: list[str]):
+    """Progress bar + time left for a running job (model stages / story render shots)."""
+    started = j[3] if len(j) > 3 else time.time()
+    elapsed = monitor.fmt_secs(time.time() - started)
+    if key == MODEL_JOB:
+        seen = st.session_state.setdefault(f"seen_{id(j[0])}", {})
+        p = monitor.model_job_progress(lines, seen)
+        st.progress(p["fraction"], text=f"⏳ {j[2]}: {p['stage']} · about {monitor.fmt_secs(p['left'])} left "
+                                         f"· {elapsed} elapsed")
+        icons = {"done": "✅", "running": "🔄", "waiting": "▫️"}
+        st.caption("  ".join(f"{icons[state]} {label}" for label, state in p["stages"]))
+        if p["stage"].startswith(("3D model", "Concept", "Auto-rig")):
+            step = monitor.comfy_step()
+            if step:
+                st.caption(f"ComfyUI: {step['what']} {step['n']}/{step['of']} (this step: {step['left']} left)")
+    elif j[2] in ("preview", "final"):
+        story = load_json(STORIES / key / "story.json", {})
+        p = monitor.render_progress(lines, len(story.get("shots", [])), started)
+        st.progress(p["fraction"], text=f"⏳ {j[2]} render: {p['stage']} · "
+                                         f"{monitor.fmt_secs(p['left'])} left · {elapsed} elapsed")
+    else:
+        st.info(f"⏳ {j[2]} running... ({elapsed})")
+
+
+def learn_timings(j):
+    """After a successful model job, fold the measured stage times into the time-left estimates."""
+    seen = st.session_state.pop(f"seen_{id(j[0])}", None)
+    if seen and j[0].returncode == 0:
+        monitor.learn(monitor.stage_durations(seen, time.time()))
+
+
+def system_panel():
+    """Live load: GPU, PC RAM, ComfyUI in WSL. Local models have no quota; the limits are memory."""
+    @st.fragment(run_every=5)
+    def _sys():
+        g = monitor.gpu()
+        if g:
+            st.progress(min(g["used"] / g["total"], 1.0),
+                        text=f"GPU VRAM {g['used'] / 1024:.1f}/{g['total'] / 1024:.0f} GB · load {g['util']}%")
+        r = monitor.host_ram()
+        if r:
+            st.progress(min(r[0] / r[1], 1.0), text=f"PC RAM {r[0]:.1f}/{r[1]:.0f} GB")
+            if r[0] / r[1] > 0.9:
+                st.warning("PC memory nearly full: close apps or the page may be stopped.")
+        c = monitor.comfy()
+        if c["online"]:
+            st.progress(min(c["ram_used"] / c["ram_total"], 1.0),
+                        text=f"ComfyUI (WSL) RAM {c['ram_used']:.1f}/{c['ram_total']:.0f} GB")
+            q = "idle" if not (c["running"] or c["pending"]) else f"{c['running']} running, {c['pending']} queued"
+            st.caption(f"ComfyUI: {q}")
+        else:
+            st.caption("ComfyUI: offline (start it in WSL to generate/rig)")
+        st.caption("Local models (FLUX, TRELLIS, MIA, Blender, Whisper) have no quota: the limits are the "
+                   "memory bars above. The writer uses your Claude plan via `claude -p`.")
+    with st.expander("🖥️ System", expanded=True):
+        _sys()
 
 
 def job_panel(key: str):
@@ -112,13 +170,17 @@ def job_panel(key: str):
         def _panel():
             j = running(key)
             if not j:
+                done = jobs().get(key)
+                if done:
+                    learn_timings(done)
                 st.success("Job finished.")
                 if st.button("Refresh page", key=f"refresh_{key}"):
                     st.rerun()
                 return
-            st.info(f"⏳ {j[2]} running...")
             lines = j[1].read_text(encoding="utf-8", errors="replace").splitlines() if j[1].exists() else []
-            st.code("\n".join(lines[-12:]) or "(starting)")
+            progress_view(key, j, lines)
+            with st.expander("Log", expanded=False):
+                st.code("\n".join(lines[-12:]) or "(starting)")
         _panel()
         return True
     last = jobs().get(key)
@@ -161,6 +223,7 @@ with st.sidebar:
         st.session_state.pick = "__new__"
     if st.button(f"🧱 Models ({len(models.load())})", width="stretch"):
         st.session_state.pick = "__models__"
+    system_panel()
     st.divider()
     for n in names:
         if st.button(f"{n} · {BADGE.get(status(n)['status'], '')}", key=f"pick_{n}", width="stretch"):
