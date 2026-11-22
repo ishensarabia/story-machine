@@ -6,7 +6,7 @@
     python run.py assemble <story> [--final]  join shots, mix audio, burn captions -> output/
     python run.py make     <story> [--final]  voice + render + assemble
     python run.py model-add <name> --file x.glb [--height 1.8 --kind prop|character --desc "..."]
-    python run.py model-gen <name> --prompt "..." [--image ref.png] [--rig]   (your ComfyUI workflow, sm/comfy.py)
+    python run.py model-gen <name> (--describe "a chubby gardener..." | --image ref.png) [--rig --rigger mia]   (your ComfyUI workflow, sm/comfy.py)
     python run.py model-preview <name>
     python run.py model-rig <name> [--rigger blender|mia|unirig|unirig_any]   auto-rig a humanoid model so story poses/walk/wave drive it
 Options: --shots s01,s03 limits stills/render to some shots.
@@ -34,11 +34,17 @@ def model_cmd(a) -> int:
         name = models.add(Path(a.file), a.story, a.height, a.kind, a.desc or "", "upload", a.license or "")
     elif a.cmd == "model-gen":
         print(f"  ComfyUI: {comfy.server_status()[1]}", flush=True)
-        mesh = comfy.generate(a.prompt or "", Path(a.image) if a.image else None,
-                              log=lambda m: print("  " + m, flush=True))
-        name = models.add(mesh, a.story, a.height, a.kind, a.desc or a.prompt or "", "comfyui", "own (ComfyUI)",
-                          a.prompt or "")
+        image = Path(a.image) if a.image else None
+        if a.describe:                                   # text -> FLUX concept art -> image-to-3D workflow
+            image = comfy.concept_art(a.describe, ROOT / "assets" / "models" / "_incoming" / f"concept_{a.story}.png",
+                                      log=lambda m: print("  " + m, flush=True))
+        mesh = comfy.generate(a.prompt or "", image, log=lambda m: print("  " + m, flush=True))
+        name = models.add(mesh, a.story, a.height, a.kind, a.desc or a.describe or a.prompt or "", "comfyui",
+                          "own (ComfyUI)", a.describe or a.prompt or "")
         mesh.unlink(missing_ok=True)
+        if image:                                        # keep the reference image with the model
+            import shutil
+            shutil.copy2(image, ROOT / "assets" / "models" / name / ("concept" + image.suffix))
     elif a.cmd == "model-rig":
         name = a.story
     else:
@@ -64,6 +70,7 @@ def main() -> int:
     ap.add_argument("--file", help="model-add: mesh file (.glb best)")
     ap.add_argument("--prompt", help="model-gen: text prompt for the ComfyUI workflow")
     ap.add_argument("--image", help="model-gen: reference image for the ComfyUI workflow")
+    ap.add_argument("--describe", help="model-gen: character description -> FLUX concept art -> 3D (no image needed)")
     ap.add_argument("--height", type=float, default=1.8, help="model height in metres")
     ap.add_argument("--kind", default="prop", choices=["prop", "character"])
     ap.add_argument("--desc", help="model description (helps the script writer use it)")

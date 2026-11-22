@@ -234,10 +234,14 @@ if pick == "__models__":
                 comfy.save_config(cfg)
             with st.form("gen"):
                 g_name = st.text_input("Name", placeholder="e.g. delivery robot")
-                g_prompt = st.text_area("Prompt", placeholder="a cute blocky delivery robot, toy style, bright colours",
-                                        disabled=t_sel is None)
-                g_img = st.file_uploader("Reference image (optional)", type=["png", "jpg", "jpeg", "webp"],
-                                         disabled=i_sel is None)
+                g_desc = st.text_area("Describe the character (FLUX makes the concept art, then 3D)",
+                                      placeholder="a chubby cartoon gardener with a red cap, bushy beard, yellow shirt "
+                                                  "and green overalls",
+                                      help="Leave empty when you upload your own reference image below.")
+                g_img = st.file_uploader("…or your own reference image (best: front view, full body, plain background)",
+                                         type=["png", "jpg", "jpeg", "webp"], disabled=i_sel is None)
+                g_prompt = st.text_input("Workflow text prompt (only if your 3D workflow takes text)",
+                                         disabled=t_sel is None)
                 c1, c2 = st.columns(2)
                 g_h = c1.number_input("Height in scenes (m)", 0.1, 100.0, 1.8, 0.1,
                                       help="A blocky person is 2.1 m. The model is scaled to this height.")
@@ -247,12 +251,14 @@ if pick == "__models__":
                                           "and stylised humanoids; the Blender rig suits blocky ones.")
                 go = st.form_submit_button("✨ Generate", type="primary", disabled=busy or not ok)
             if go:
-                if not g_name.strip() or not (g_prompt.strip() or g_img):
-                    st.error("Give it a name and a prompt or image.")
+                if not g_name.strip() or not (g_desc.strip() or g_prompt.strip() or g_img):
+                    st.error("Give it a name and a description or image.")
                 else:
                     argv = ["model-gen", g_name.strip(), "--height", str(g_h), "--kind", g_kind] + rig_args(g_rig)
                     if g_prompt.strip():
                         argv += ["--prompt", g_prompt.strip()]
+                    if g_desc.strip() and not g_img:
+                        argv += ["--describe", g_desc.strip()]
                     if g_img:
                         incoming.mkdir(parents=True, exist_ok=True)
                         ip = incoming / f"ref_{int(time.time())}{Path(g_img.name).suffix}"

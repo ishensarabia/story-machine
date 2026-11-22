@@ -265,3 +265,62 @@ def rig_mesh(mesh: Path, rigger: str, out: Path, name: str = "sm_rig", log=print
         raise RuntimeError(f"couldn't download {rel} from ComfyUI")
     log(f"rigged in {time.time() - t0:.0f}s -> {out.name} ({out.stat().st_size / 1e6:.1f} MB)")
     return out
+
+
+# ---------------------------------------------------------------- concept art (text -> image, FLUX.1 schnell)
+FLUX = {"unet": "flux1-schnell-Q6_K.gguf", "t5": "t5xxl_fp8_e4m3fn.safetensors", "clip_l": "clip_l.safetensors",
+        "vae": "flux_ae.safetensors"}
+CONCEPT_STYLE = ("full body character concept art of {desc}, single character, front view facing the camera, "
+                 "standing straight in a T-pose with both arms stretched out horizontally to the sides, open empty "
+                 "hands, legs slightly apart, "
+                 "whole figure visible from head to feet, centered, plain light grey background, soft even studio "
+                 "lighting, stylized 3D render, clean readable shapes and colors, no text, no props on the ground")
+
+
+def concept_workflow(prompt: str, seed: int, size: int = 1024) -> dict:
+    return {
+        "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": FLUX["unet"]}},
+        "2": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": FLUX["t5"], "clip_name2": FLUX["clip_l"],
+                                                         "type": "flux"}},
+        "3": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},
+        "4": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["3", 0]}},
+        "5": {"class_type": "EmptySD3LatentImage", "inputs": {"width": size, "height": size, "batch_size": 1}},
+        "6": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["3", 0], "negative": ["4", 0],
+                                                   "latent_image": ["5", 0], "seed": seed, "steps": 4, "cfg": 1.0,
+                                                   "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+        "7": {"class_type": "VAELoader", "inputs": {"vae_name": FLUX["vae"]}},
+        "8": {"class_type": "VAEDecode", "inputs": {"samples": ["6", 0], "vae": ["7", 0]}},
+        "9": {"class_type": "SaveImage", "inputs": {"images": ["8", 0], "filename_prefix": "sm_concept"}},
+    }
+
+
+def concept_art(desc: str, out: Path, seed: int | None = None, log=print) -> Path:
+    """Character description -> front-view, full-body concept image (FLUX.1 schnell in ComfyUI), saved to `out`."""
+    cfg = load_config()
+    base = cfg["url"].rstrip("/")
+    seed = random.randint(0, 2**31 - 1) if seed is None else seed
+    prompt = CONCEPT_STYLE.format(desc=desc.strip().rstrip("."))
+    r = requests.post(base + "/prompt", json={"prompt": concept_workflow(prompt, seed), "client_id": uuid.uuid4().hex},
+                      timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"ComfyUI rejected the concept-art workflow (is FLUX installed?): {r.text[:1200]}")
+    pid, t0 = r.json()["prompt_id"], time.time()
+    log(f"concept art queued (FLUX schnell, seed {seed})...")
+    while time.time() - t0 < 900:
+        h = requests.get(f"{base}/history/{pid}", timeout=10).json()
+        if pid in h:
+            break
+        time.sleep(2)
+    else:
+        raise TimeoutError("concept art timed out")
+    if h[pid].get("status", {}).get("status_str") == "error":
+        raise RuntimeError(f"concept art failed: {json.dumps(h[pid]['status'].get('messages'))[:1500]}")
+    imgs = h[pid].get("outputs", {}).get("9", {}).get("images", [])
+    if not imgs:
+        raise RuntimeError("concept art produced no image")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im = imgs[0]
+    if not _download(base, {"filename": im["filename"], "subfolder": im.get("subfolder", ""), "type": "output"}, out):
+        raise RuntimeError("couldn't download the concept image")
+    log(f"concept art ready in {time.time() - t0:.0f}s -> {out.name}")
+    return out

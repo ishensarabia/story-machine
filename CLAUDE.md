@@ -64,6 +64,15 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   cached old mesh is rigged). MIA misreads front/back on boxy blocky meshes and UniRig's Mixamo template rejects
   them (6 bones): use the Blender rig for blocky characters. `test_realistic_male` = the pack's example asset,
   test only, never in videos.
+- WSL memory raised to 14 GB / swap 16 GB on 2026-11-21 (`~/.wslconfig`, backup `.wslconfig.bak-2026-11-21`): at 8 GB
+  ComfyUI was OOM-killed mid-TRELLIS. Applying .wslconfig needs `wsl --shutdown`. User chose to keep ComfyUI in WSL.
+- Concept art: FLUX.1 schnell Q6_K GGUF (ComfyUI-GGUF node) + t5xxl fp8 + clip_l + `vae/flux_ae.safetensors` (from the
+  Comfy-Org mirror; the BFL repo needs a login). `comfy.concept_art()` / `run.py model-gen --describe`. ~20-30 s per
+  image. schnell ignores negatives ("not in pockets"): phrase poses positively (T-pose). Hands in pockets / arms fused
+  to a coat tear when posed.
+- Mesh faceting on round surfaces is present in the user's original workflow too and survived smoothing, normal
+  removal and no-shadow renders: unresolved, parked. Workflow variants in config/ (sharp, sharp_fast, smooth) gave only
+  small gains for 3-20 extra minutes; the original workflow stays the default.
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
 
 ## Status (2026-11-21)
