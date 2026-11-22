@@ -79,6 +79,13 @@ def start_job(name: str, args: list[str], label: str):
     jobs()[name] = (proc, log, label)
 
 
+RIG_CHOICES = {"none": "Don't rig", **models.RIGGERS}
+
+
+def rig_args(choice: str) -> list[str]:
+    return [] if choice == "none" else ["--rig", "--rigger", choice]
+
+
 def start_model_job(argv: list[str], label: str):
     """Model jobs (add / generate / preview) share one slot so two Blender/ComfyUI runs never overlap."""
     log_dir = models.MODELS / "_logs"
@@ -235,14 +242,15 @@ if pick == "__models__":
                 g_h = c1.number_input("Height in scenes (m)", 0.1, 100.0, 1.8, 0.1,
                                       help="A blocky person is 2.1 m. The model is scaled to this height.")
                 g_kind = c2.selectbox("Kind", ["prop", "character"])
-                g_rig = st.checkbox("🦴 Auto-rig it (humanoid characters: then story poses, walk and wave move it)",
-                                    help="Best with a full-body front view, arms hanging or out to the sides.")
+                g_rig = st.selectbox("🦴 Rig it", list(RIG_CHOICES), format_func=RIG_CHOICES.get, index=2,
+                                     help="Rigged humanoids follow story poses, walk and wave. MIA suits realistic "
+                                          "and stylised humanoids; the Blender rig suits blocky ones.")
                 go = st.form_submit_button("✨ Generate", type="primary", disabled=busy or not ok)
             if go:
                 if not g_name.strip() or not (g_prompt.strip() or g_img):
                     st.error("Give it a name and a prompt or image.")
                 else:
-                    argv = ["model-gen", g_name.strip(), "--height", str(g_h), "--kind", g_kind] + (["--rig"] if g_rig else [])
+                    argv = ["model-gen", g_name.strip(), "--height", str(g_h), "--kind", g_kind] + rig_args(g_rig)
                     if g_prompt.strip():
                         argv += ["--prompt", g_prompt.strip()]
                     if g_img:
@@ -263,7 +271,8 @@ if pick == "__models__":
             u_kind = c2.selectbox("Kind", ["prop", "character"])
             u_desc = st.text_input("Description (helps the script writer)")
             u_lic = st.text_input("Source / licence", placeholder="made by me / CC0 from ...")
-            u_rig = st.checkbox("🦴 Auto-rig it (humanoid character without its own animations)")
+            u_rig = st.selectbox("🦴 Rig it", list(RIG_CHOICES), format_func=RIG_CHOICES.get,
+                                 help="For models without their own skeleton/animations.")
             add_it = st.form_submit_button("Add to library", type="primary", disabled=busy)
         if add_it:
             if not up or not u_name.strip():
@@ -273,7 +282,7 @@ if pick == "__models__":
                 fp = incoming / up.name
                 fp.write_bytes(up.getvalue())
                 start_model_job(["model-add", u_name.strip(), "--file", str(fp), "--height", str(u_h),
-                                 "--kind", u_kind, "--desc", u_desc, "--license", u_lic] + (["--rig"] if u_rig else []),
+                                 "--kind", u_kind, "--desc", u_desc, "--license", u_lic] + rig_args(u_rig),
                                 "upload")
                 st.rerun()
 
@@ -288,8 +297,9 @@ if pick == "__models__":
                 if pv.exists():
                     st.image(str(pv), width="stretch")
                 st.markdown(f"**{mname}** · {e.get('kind', 'prop')} · {e.get('height', 1.8):g} m")
-                st.caption(" · ".join(x for x in [e.get("description", ""), "🦴 rigged: poses, walk, wave"
-                                                  if e.get("rig") == "humanoid" else f"clips: {', '.join(e['anims'])}"
+                st.caption(" · ".join(x for x in [e.get("description", ""), f"🦴 rigged ({e.get('rigger', 'blender')}): poses, walk, wave"
+                                                  if e.get("rig") == "humanoid" else f"🦴 rigged ({e.get('rigger')}), "
+                                                  "custom skeleton" if e.get("rig") == "custom" else f"clips: {', '.join(e['anims'])}"
                                                   if e.get("anims") else "no animation",
                                                   f"from {e.get('source', '?')}"] if x))
                 with st.expander("Edit"):
@@ -303,12 +313,14 @@ if pick == "__models__":
                         models.update(mname, height=h, turn_fix=float(tf), kind=kd, description=ds)
                         start_model_job(["model-preview", mname], "preview")
                         st.rerun()
+                    rigged = e.get("rig") in ("humanoid", "custom")
+                    rg = st.selectbox("Rigger", list(models.RIGGERS), format_func=models.RIGGERS.get,
+                                      index=list(models.RIGGERS).index(e.get("rigger", "mia")), key=f"rg_{mname}")
                     r1, r2 = st.columns(2)
-                    rigged = e.get("rig") == "humanoid"
-                    if r1.button("🦴 Re-rig" if rigged else "🦴 Auto-rig", key=f"r_{mname}", disabled=busy,
-                                 help="Builds a skeleton in Blender so story poses, walk and wave move this "
-                                      "character. Also removes a ground slab and cuts the mesh to 40k faces."):
-                        start_model_job(["model-rig", mname], "rig")
+                    if r1.button("🦴 Re-rig" if rigged else "🦴 Rig", key=f"r_{mname}", disabled=busy,
+                                 help="Cleans the mesh (ground slab, floating bits, 40k faces), then builds a "
+                                      "skeleton so story poses, walk and wave move this character."):
+                        start_model_job(["model-rig", mname, "--rigger", rg], "rig")
                         st.rerun()
                     if rigged and r2.button("Remove rig", key=f"ur_{mname}", disabled=busy):
                         models.unrig(mname)

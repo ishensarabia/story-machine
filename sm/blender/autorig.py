@@ -495,56 +495,154 @@ def skin(ob, rig, L, heat=True):
     return method
 
 
+def cleanup(ob, a):
+    """Shared clean-up for every rigger: decimate, drop floaters / invisible faces / ground slab, straighten."""
+    normalise(ob, a.height, a.turn_fix)
+    before, after = decimate(ob, a.faces)
+    log(f"faces {before} -> {after}")
+    blobs, bf = drop_floaters(ob, a.height)            # before straightening: blobs skew the shoulder line
+    if blobs:
+        log(f"removed {blobs} floating blobs beside the body ({bf} faces)")
+        normalise(ob, a.height, 0)
+    ghost = drop_invisible(ob)
+    if ghost:
+        log(f"removed {ghost} invisible (fully transparent) faces")
+        normalise(ob, a.height, 0)
+    turned = 0.0 if a.no_straighten else straighten(ob, a.height)
+    if turned:
+        log(f"straightened by {turned:.0f} deg (shoulders onto X)")
+    parts, cut = drop_ground_slab(ob, a.height)
+    if parts or cut:
+        log(f"removed ground slab ({parts} loose parts, {cut} faces)")
+    if parts or cut or turned:
+        normalise(ob, a.height, 0)
+    return {"faces_before": before, "faces_after": after, "slab_parts": parts, "slab_faces": cut,
+            "blobs": blobs, "turned": turned}
+
+
+# Mixamo bone names -> kit limbs. kit's "L" limbs sit on the -X side, so the side is decided by position.
+MIXAMO_LIMBS = {"arm": ("mixamorig:LeftArm", "mixamorig:RightArm"), "leg": ("mixamorig:LeftUpLeg", "mixamorig:RightUpLeg")}
+
+
+def fill_unweighted(ob):
+    """AI riggers can leave vertices (often fingers) with no weights; those stay frozen in the rest pose and
+    stretch when the limb moves. Copy each one's weights from the nearest weighted vertex."""
+    from mathutils import kdtree
+    vs = ob.data.vertices
+    weighted = [v.index for v in vs if any(g.weight > 1e-4 for g in v.groups)]
+    empty = [v.index for v in vs if not any(g.weight > 1e-4 for g in v.groups)]
+    if not empty or not weighted:
+        return 0
+    tree = kdtree.KDTree(len(weighted))
+    for i in weighted:
+        tree.insert(vs[i].co, i)
+    tree.balance()
+    groups = ob.vertex_groups
+    for i in empty:
+        _, j, _ = tree.find(vs[i].co)
+        for g in vs[j].groups:
+            if g.weight > 1e-4:
+                groups[g.group].add([i], g.weight, "REPLACE")
+    return len(empty)
+
+
+def finish_external(fbx, height):
+    """Import a rig made outside (MIA / UniRig in ComfyUI, Mixamo FBX): bake its axis/scale fix into the data,
+    scale to `height`, stand it on the ground, record which bones are the kit limbs."""
+    objs = kit._import_file(fbx)
+    rigs = [o for o in objs if o.type == "ARMATURE"]
+    meshes = [o for o in objs if o.type == "MESH"]
+    if not rigs or not meshes:
+        raise SystemExit("rigged file has no armature or no mesh")
+    rig = rigs[0]
+    for o in objs:
+        if o.type not in ("ARMATURE", "MESH"):
+            bpy.data.objects.remove(o, do_unlink=True)
+    select_only([rig] + meshes)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    toe, foot = rig.data.bones.get("mixamorig:LeftToeBase"), rig.data.bones.get("mixamorig:LeftFoot")
+    if toe and foot and toe.head_local.y > foot.head_local.y:       # toes point +Y: it faces away from camera
+        rig.rotation_euler.z = math.pi
+        select_only([rig] + meshes)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+        log("turned 180 deg so it faces the camera")
+    lo, hi = kit._world_bbox(meshes)
+    k = height / max(hi.z - lo.z, 1e-6)
+    c = (lo + hi) / 2
+    rig.scale = (k, k, k)
+    rig.location = (-c.x * k, -c.y * k, -lo.z * k)
+    select_only([rig] + meshes)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for m in meshes:
+        n_fixed = fill_unweighted(m)
+        if n_fixed:
+            log(f"gave {n_fixed} unweighted vertices the weights of their nearest neighbour")
+    names = {b.name for b in rig.data.bones}
+    limbs = {}
+    for part, pair in MIXAMO_LIMBS.items():
+        if all(n in names for n in pair):
+            a_, b_ = (rig.data.bones[n] for n in pair)
+            neg, pos = (a_, b_) if a_.head_local.x < b_.head_local.x else (b_, a_)
+            limbs[f"{part}L"], limbs[f"{part}R"] = neg.name, pos.name
+    if len(limbs) == 4:
+        rig["sm_limbs"] = json.dumps(limbs)
+        hips = rig.data.bones.get("mixamorig:Hips")
+        rig["hips_z"] = float(hips.head_local.z) if hips else 0.45 * height
+        log(f"limbs mapped: {limbs}")
+    else:
+        log("note: not a Mixamo humanoid skeleton; story poses won't move it (it stays a rigged prop)")
+    for m in meshes:
+        m.name = "body"
+    rig.name = "rig"
+    return {"bones": len(names), "limbs": limbs, "weights": "external"}
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--mode", default="rig", choices=["rig", "clean", "finish"],
+                    help="rig: full Blender auto-rig -> .blend; clean: clean-up only -> .glb (for MIA/UniRig); "
+                         "finish: rigged FBX from MIA/UniRig -> .blend")
     ap.add_argument("--height", type=float, default=2.1)
     ap.add_argument("--turn_fix", type=float, default=0.0)
     ap.add_argument("--faces", type=int, default=40000)
     ap.add_argument("--report")
     ap.add_argument("--heat", action="store_true", help="try Blender bone-heat weights first")
     ap.add_argument("--no_straighten", action="store_true")
+    ap.add_argument("--face_away", action="store_true", help="clean: export turned 180 deg (front towards +Y)")
     a = ap.parse_args(argv)
     try:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         kit.reset()
-        ob = import_and_join(a.src)
-        normalise(ob, a.height, a.turn_fix)
-        before, after = decimate(ob, a.faces)
-        log(f"faces {before} -> {after}")
-        blobs, bf = drop_floaters(ob, a.height)            # before straightening: blobs skew the shoulder line
-        if blobs:
-            log(f"removed {blobs} floating blobs beside the body ({bf} faces)")
-            normalise(ob, a.height, 0)
-        ghost = drop_invisible(ob)
-        if ghost:
-            log(f"removed {ghost} invisible (fully transparent) faces")
-            normalise(ob, a.height, 0)
-        turned = 0.0 if a.no_straighten else straighten(ob, a.height)
-        if turned:
-            log(f"straightened by {turned:.0f} deg (shoulders onto X)")
-        parts, cut = drop_ground_slab(ob, a.height)
-        if parts or cut:
-            log(f"removed ground slab ({parts} loose parts, {cut} faces)")
-        if parts or cut or turned:
-            normalise(ob, a.height, 0)
-        L = landmarks(ob, a.height)
-        log(f"landmarks: hips {L['crotch']:.2f} shoulder {L['shoulder']:.2f} hand {L['hand']:.2f} "
-            f"leg_x {L['leg_x']:.2f} arm_x {L['arm_root'][0]:.2f} {'T-pose' if L['tpose'] else 'arms down'}")
-        for n in L["notes"]:
-            log("note: " + n)
-        rig = build_armature(L)
-        method = skin(ob, rig, L, a.heat)
-        log(f"weights: {method}")
-        bpy.ops.file.pack_all()
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.out), compress=True)
+        if a.mode == "finish":
+            rep = finish_external(a.src, a.height)
+        else:
+            ob = import_and_join(a.src)
+            rep = cleanup(ob, a)
+        if a.mode == "clean":
+            if a.face_away:                                # MIA/UniRig expect the front at glTF -Z (Blender +Y)
+                ob.data.transform(Matrix.Rotation(math.pi, 4, "Z"))
+                ob.data.update()
+            select_only([ob])
+            bpy.ops.export_scene.gltf(filepath=os.path.abspath(a.out), export_format="GLB", use_selection=True)
+        else:
+            if a.mode == "rig":
+                L = landmarks(ob, a.height)
+                log(f"landmarks: hips {L['crotch']:.2f} shoulder {L['shoulder']:.2f} hand {L['hand']:.2f} "
+                    f"leg_x {L['leg_x']:.2f} arm_x {L['arm_root'][0]:.2f} {'T-pose' if L['tpose'] else 'arms down'}")
+                for n in L["notes"]:
+                    log("note: " + n)
+                rig = build_armature(L)
+                rep.update(L, weights=skin(ob, rig, L, a.heat))
+                log(f"weights: {rep['weights']}")
+            bpy.ops.file.pack_all()
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.out), compress=True)
         if a.report:
             with open(a.report, "w", encoding="utf-8") as f:
-                json.dump({**L, "faces_before": before, "faces_after": after, "slab_parts": parts,
-                           "slab_faces": cut, "weights": method}, f, indent=1)
+                json.dump(rep, f, indent=1, default=str)
         log(f"saved {a.out}")
     except Exception:
         import traceback

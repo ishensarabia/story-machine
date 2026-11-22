@@ -194,3 +194,74 @@ def generate(prompt: str = "", image: Path | None = None, out_dir: Path | None =
             return dest
     raise RuntimeError("the workflow finished but reported no mesh file. Make sure it ends in a node that saves "
                        ".glb/.obj, or set output_dir in config/comfy.json to ComfyUI's output folder.")
+
+
+# ---------------------------------------------------------------- rigging (ComfyUI-UniRig node pack)
+RIG_SLOT = "sm_rig_input.glb"     # fixed file in ComfyUI/input/3d: the pack's mesh loader only lists files that
+                                  # existed when ComfyUI started, so story-machine always overwrites this one
+
+
+def rig_workflow(rigger: str, name: str) -> dict:
+    load = {"class_type": "UniRigLoadMesh", "inputs": {"source_folder": "input", "file_path": f"3d/{RIG_SLOT}"}}
+    if rigger == "mia":                                       # humanoids: Make-It-Animatable, Mixamo skeleton
+        return {"1": load,
+                "2": {"class_type": "MIALoadModel", "inputs": {"precision": "auto", "attn_backend": "auto"}},
+                "3": {"class_type": "MIAAutoRig", "inputs": {"trimesh": ["1", 0], "model": ["2", 0], "fbx_name": name,
+                                                             "no_fingers": True, "use_normal": True,
+                                                             "reset_to_rest": False}},
+                "4": {"class_type": "PreviewAny", "inputs": {"source": ["3", 0]}}}
+    template = "mixamo" if rigger == "unirig" else "articulationxl"   # unirig_any: native skeleton, any shape
+    return {"1": load,
+            "2": {"class_type": "UniRigLoadModel", "inputs": {"precision": "auto", "attn_backend": "auto"}},
+            "3": {"class_type": "UniRigAutoRig", "inputs": {"trimesh": ["1", 0], "model": ["2", 0], "fbx_name": name,
+                                                           "skeleton_template": template}},
+            "4": {"class_type": "PreviewAny", "inputs": {"source": ["3", 0]}}}
+
+
+def rig_mesh(mesh: Path, rigger: str, out: Path, name: str = "sm_rig", log=print) -> Path:
+    """Rig `mesh` in ComfyUI with MIA ("mia", humanoids), UniRig with Mixamo names ("unirig") or UniRig's own
+    skeleton for any shape ("unirig_any"). Downloads the rigged FBX to `out`."""
+    cfg = load_config()
+    base = cfg["url"].rstrip("/")
+    info = requests.get(base + "/object_info/UniRigLoadMesh", timeout=30)
+    if info.status_code != 200 or "UniRigLoadMesh" not in info.json():
+        raise RuntimeError("ComfyUI-UniRig is not installed in this ComfyUI (no UniRigLoadMesh node)")
+    files = info.json()["UniRigLoadMesh"]["input"]["required"]["file_path"][1].get("options", [])
+    if f"3d/{RIG_SLOT}" not in files:
+        raise RuntimeError(f"ComfyUI doesn't list input/3d/{RIG_SLOT} yet: it is uploaded now, restart ComfyUI once "
+                           "and try again")
+    with open(mesh, "rb") as f:
+        r = requests.post(base + "/upload/image", files={"image": (RIG_SLOT, f)},
+                          data={"subfolder": "3d", "overwrite": "true"}, timeout=300)
+    r.raise_for_status()
+    log(f"mesh uploaded to ComfyUI ({mesh.stat().st_size / 1e6:.1f} MB), rigging with {rigger}...")
+    # The slot file keeps its name, and the isolated loader node doesn't report the change, so ComfyUI would reuse
+    # the previous mesh from its cache. Clearing the cache (and models) forces a fresh load.
+    requests.post(base + "/free", json={"free_memory": True, "unload_models": True}, timeout=30)
+    time.sleep(2)
+    r = requests.post(base + "/prompt", json={"prompt": rig_workflow(rigger, name), "client_id": uuid.uuid4().hex},
+                      timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"ComfyUI rejected the rig workflow: {r.text[:1200]}")
+    pid, t0 = r.json()["prompt_id"], time.time()
+    while time.time() - t0 < cfg.get("timeout", 1800):
+        h = requests.get(f"{base}/history/{pid}", timeout=10).json()
+        if pid in h:
+            break
+        time.sleep(3)
+    else:
+        raise TimeoutError("rigging timed out")
+    st = h[pid].get("status", {})
+    if st.get("status_str") == "error":
+        msgs = [m for m in st.get("messages", []) if m[0] == "execution_error"]
+        raise RuntimeError(f"rigging failed in ComfyUI: {json.dumps(msgs)[:1500]}")
+    text = (h[pid].get("outputs", {}).get("4", {}).get("text") or [""])[0]
+    if not text.lower().endswith(".fbx"):
+        raise RuntimeError(f"rig node returned no FBX path: {text!r}")
+    rel = text.replace("\\", "/").split("/output/", 1)[-1]          # path inside ComfyUI's output folder
+    sub, fname = (rel.rsplit("/", 1) if "/" in rel else ("", rel))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not _download(base, {"filename": fname, "subfolder": sub, "type": "output"}, out):
+        raise RuntimeError(f"couldn't download {rel} from ComfyUI")
+    log(f"rigged in {time.time() - t0:.0f}s -> {out.name} ({out.stat().st_size / 1e6:.1f} MB)")
+    return out

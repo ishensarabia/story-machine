@@ -804,9 +804,27 @@ class BoneLimb:
 def rig_limbs(root, pose_name="stand"):
     """Limbs dict for an auto-rigged model under `root` (None if it has no auto-rig), posed like kit.POSES."""
     rigs = [o for o in root.children_recursive if o.type == "ARMATURE"]
-    if not rigs or not all(n in rigs[0].pose.bones for n in ("armL", "armR", "legL", "legR")):
+    if not rigs:
         return None
-    limbs = {n: BoneLimb(rigs[0], n) for n in ("armL", "armR", "legL", "legR")}
+    import json as _json                           # MIA/UniRig/Mixamo rigs store their limb bone names
+    names = _json.loads(rigs[0].get("sm_limbs", "{}")) or {n: n for n in ("armL", "armR", "legL", "legR")}
+    if not all(names.get(n) in rigs[0].pose.bones for n in ("armL", "armR", "legL", "legR")):
+        return None
+    limbs = {n: BoneLimb(rigs[0], names[n]) for n in ("armL", "armR", "legL", "legR")}
+    for n in ("armL", "armR"):                     # AI rigs keep the model's bent elbows/wrists: straighten the
+        bone = rigs[0].data.bones[names[n]]        # forearm + hand onto the upper arm so poses move a whole arm
+        for _ in range(2):
+            if not bone.children:
+                break
+            child = max(bone.children, key=lambda c: c.length)
+            p_dir = (bone.tail_local - bone.head_local).normalized()
+            c_dir = (child.tail_local - child.head_local).normalized()
+            rest = child.matrix_local.to_3x3()
+            pb = rigs[0].pose.bones[child.name]
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = (rest.inverted() @ c_dir.rotation_difference(p_dir).to_matrix()
+                                      @ rest).to_quaternion()
+            bone = child
     pose = POSES.get(pose_name, POSES["stand"])
     limbs["armL"].rotation_euler = mathutils.Euler((math.radians(pose[0]), math.radians(pose[1]), 0))
     limbs["armR"].rotation_euler = mathutils.Euler((math.radians(pose[2]), math.radians(pose[3]), 0))

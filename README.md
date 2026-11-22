@@ -80,6 +80,12 @@ front faces -Y (the camera side).
   `anim: wave` drive it like a blocky character. Needs an upright full-body model, arms hanging or out (T/A-pose).
   Limits: elbows/knees stay straight, the face is part of the texture (no expressions), big arm raises stretch the
   shoulder on fused meshes.
+- AI riggers through ComfyUI (needs the ComfyUI-UniRig node pack in your ComfyUI): `--rigger mia` (humanoids,
+  Mixamo skeleton, ~10 s), `unirig` (UniRig with Mixamo names, ~30 s) or `unirig_any` (UniRig's own skeleton for
+  any shape: animals, creatures; no story poses). Blender cleans the mesh first, ComfyUI rigs it, Blender imports
+  the FBX, fills unweighted vertices, maps the Mixamo arms/legs to the story limbs and straightens bent elbows.
+  The FBX is kept as `<name>/rigged.fbx` (Mixamo-compatible, usable in game engines). MIA/UniRig read the shape
+  only, so they suit realistic and stylised humanoids; boxy blocky characters rig better with `blender`.
 - Use your own or properly licensed models only (no ripped game/Roblox assets).
 
 ## Review page

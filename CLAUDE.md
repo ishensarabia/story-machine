@@ -51,6 +51,15 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - Auto-rig (`sm/blender/autorig.py`): Blender bone-heat fails on TRELLIS meshes, so weights are region-masked
   proximity (arm/torso split at the arms' inner edge, measured at hand height). `kit.BoneLimb` maps kit limb
   rotations onto bones, so `kit.POSES`/`animate_character` drive rigged models unchanged.
+- ComfyUI runs in WSL Ubuntu: `/home/scipunk/apps/ComfyUI` (uv venv, no pip; no ComfyUI Manager), started by its
+  `start.sh` (log /tmp/comfyui.log). Restart only when the queue is idle; kill with
+  `pkill -f "^.venv/bin/python main.py"` (a plain pgrep pattern matches the calling shell too).
+- ComfyUI-UniRig (MIA + UniRig) installed there 2026-11-21. Its mesh loader only lists files present at startup and
+  comfy-env caches node definitions in `~/.ce/envs/unirig-nodes/.pixi/envs/default/.metadata_cache.pkl`, so
+  `sm/comfy.py` always overwrites one slot file `input/3d/sm_rig_input.glb` and POSTs `/free` first (otherwise the
+  cached old mesh is rigged). MIA misreads front/back on boxy blocky meshes and UniRig's Mixamo template rejects
+  them (6 bones): use the Blender rig for blocky characters. `test_realistic_male` = the pack's example asset,
+  test only, never in videos.
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
 
 ## Status (2026-11-21)

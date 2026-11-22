@@ -116,31 +116,56 @@ def preview(name: str) -> Path:
     return PREVIEWS / f"{name}.jpg"
 
 
-def rig(name: str, faces: int = 40000, straighten: bool = True, log=print) -> dict:
-    """Auto-rig a humanoid model in Blender (sm/blender/autorig.py): cleans it (ground slab, decimate to
-    `faces`), builds a skeleton the kit's poses drive, saves <name>/rigged.blend and points the catalog at it.
-    The original file is kept (`source_file`) so it can be re-rigged. Returns the rig report."""
+RIGGERS = {"blender": "Blender auto-rig (blocky humanoids, fast, no AI)",
+           "mia": "MIA in ComfyUI (humanoids, Mixamo skeleton)",
+           "unirig": "UniRig in ComfyUI, Mixamo names (humanoids)",
+           "unirig_any": "UniRig in ComfyUI, own skeleton (any shape: animals, creatures; no story poses)"}
+
+
+def _autorig(args: list[str], log) -> None:
     import subprocess
     from sm import render
-    entry = load()[name]
-    src = MODELS / entry.get("source_file", entry["file"])
-    src_turn = entry.get("src_turn_fix", 0) if "source_file" in entry else entry.get("turn_fix", 0)
-    out = MODELS / name / "rigged.blend"
-    report = MODELS / name / "rig.json"
-    cmd = [str(render.blender_exe()), "-b", "--factory-startup", "-P", str(ROOT / "sm" / "blender" / "autorig.py"),
-           "--", "--src", str(src), "--out", str(out), "--height", str(entry.get("height", REF_HEIGHT)),
-           "--turn_fix", str(src_turn), "--faces", str(faces), "--report", str(report)]
-    if not straighten:
-        cmd.append("--no_straighten")
+    cmd = [str(render.blender_exe()), "-b", "--factory-startup", "-P",
+           str(ROOT / "sm" / "blender" / "autorig.py"), "--", *args]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     for line in p.stdout.splitlines():
         if line.startswith("[sm]") or "Error" in line:
             log("  " + line)
-    if p.returncode != 0 or not out.exists():
-        raise RuntimeError("auto-rig failed:\n" + "\n".join(p.stdout.splitlines()[-25:]))
+    if p.returncode != 0:
+        raise RuntimeError("Blender step failed:\n" + "\n".join(p.stdout.splitlines()[-25:]))
+
+
+def rig(name: str, faces: int = 40000, straighten: bool = True, method: str = "blender", log=print) -> dict:
+    """Rig a model so story poses/walk/wave drive it; saves <name>/rigged.blend and points the catalog at it.
+    method: blender (sm/blender/autorig.py does everything) or mia / unirig / unirig_any (Blender cleans the mesh,
+    ComfyUI-UniRig rigs it, Blender imports the FBX and maps its Mixamo limbs). The original file is kept
+    (`source_file`) so it can be re-rigged. Returns the rig report."""
+    if method not in RIGGERS:
+        raise ValueError(f"unknown rigger '{method}' (have {sorted(RIGGERS)})")
+    entry = load()[name]
+    src = MODELS / entry.get("source_file", entry["file"])
+    src_turn = entry.get("src_turn_fix", 0) if "source_file" in entry else entry.get("turn_fix", 0)
+    d = MODELS / name
+    out, report = d / "rigged.blend", d / "rig.json"
+    h = str(entry.get("height", REF_HEIGHT))
+    common = ["--height", h, "--turn_fix", str(src_turn), "--faces", str(faces)] + ([] if straighten else ["--no_straighten"])
+    if method == "blender":
+        _autorig(["--src", str(src), "--out", str(out), "--report", str(report), *common], log)
+    else:
+        from sm import comfy
+        clean = d / "clean.glb"
+        log("  cleaning the mesh in Blender...")
+        _autorig(["--mode", "clean", "--face_away", "--src", str(src), "--out", str(clean), *common], log)
+        fbx = comfy.rig_mesh(clean, method, d / "rigged.fbx", name=f"sm_{name}", log=lambda m: log("  " + m))
+        _autorig(["--mode", "finish", "--src", str(fbx), "--out", str(out), "--report", str(report),
+                  "--height", h], log)
+        clean.unlink(missing_ok=True)
+    rep = json.loads(report.read_text(encoding="utf-8"))
+    poses = method == "blender" or len(rep.get("limbs", {})) == 4
     update(name, source_file=str(src.relative_to(MODELS)).replace("\\", "/"), src_turn_fix=src_turn,
-           file=f"{name}/rigged.blend", rig="humanoid", turn_fix=0.0, kind="character")
-    return json.loads(report.read_text(encoding="utf-8"))
+           file=f"{name}/rigged.blend", rig="humanoid" if poses else "custom", rigger=method, turn_fix=0.0,
+           kind="character")
+    return rep
 
 
 def unrig(name: str) -> None:

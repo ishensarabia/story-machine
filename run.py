@@ -8,7 +8,7 @@
     python run.py model-add <name> --file x.glb [--height 1.8 --kind prop|character --desc "..."]
     python run.py model-gen <name> --prompt "..." [--image ref.png] [--rig]   (your ComfyUI workflow, sm/comfy.py)
     python run.py model-preview <name>
-    python run.py model-rig <name> [--faces 40000]   auto-rig a humanoid model so story poses/walk/wave drive it
+    python run.py model-rig <name> [--rigger blender|mia|unirig|unirig_any]   auto-rig a humanoid model so story poses/walk/wave drive it
 Options: --shots s01,s03 limits stills/render to some shots.
 """
 import argparse
@@ -45,8 +45,9 @@ def model_cmd(a) -> int:
         name = a.story
     if a.cmd == "model-rig" or (a.rig and a.cmd in ("model-add", "model-gen")):
         print(f"  auto-rigging '{name}' in Blender...", flush=True)
-        rep = models.rig(name, a.faces, log=lambda m: print(m, flush=True))
-        print(f"  rigged: {rep['faces_after']} faces, weights {rep['weights']}", flush=True)
+        rep = models.rig(name, a.faces, method=a.rigger, log=lambda m: print(m, flush=True))
+        print(f"  rigged with {a.rigger}: " + ", ".join(f"{k} {rep[k]}" for k in ("faces_after", "bones", "weights")
+                                                    if k in rep), flush=True)
     print(f"  model '{name}': rendering preview...", flush=True)
     print(f"  preview -> {models.preview(name)}", flush=True)
     print(f"MODEL_NAME={name}", flush=True)
@@ -67,6 +68,8 @@ def main() -> int:
     ap.add_argument("--kind", default="prop", choices=["prop", "character"])
     ap.add_argument("--desc", help="model description (helps the script writer use it)")
     ap.add_argument("--rig", action="store_true", help="model-add/model-gen: auto-rig it as a humanoid character")
+    ap.add_argument("--rigger", default="blender", choices=["blender", "mia", "unirig", "unirig_any"],
+                    help="model-rig/--rig: blender auto-rig, or MIA / UniRig through ComfyUI")
     ap.add_argument("--faces", type=int, default=40000, help="model-rig: decimate to this many faces")
     ap.add_argument("--license", help="where the model comes from / its licence")
     a = ap.parse_args()
