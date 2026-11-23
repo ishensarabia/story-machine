@@ -36,14 +36,16 @@ def run_blender(story_dir: Path, out_dir: Path, quality: str, still: bool, shots
     log = story_dir / "build" / "blender.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
+    crashed = False
     with open(log, "w", encoding="utf-8", errors="replace") as lf:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                 encoding="utf-8", errors="replace")
         for line in proc.stdout:
             lf.write(line)
+            crashed |= line.startswith("Traceback") or line.startswith("[sm] FAILED")
             if line.startswith("[sm]") or "Error" in line or "Traceback" in line:
                 print("  " + line.rstrip(), flush=True)
         proc.wait()
     print(f"  blender finished in {time.time() - t0:.0f}s (log: {log})")
-    if proc.returncode != 0:
+    if proc.returncode != 0 or crashed:      # a script that dies while loading still exits 0
         raise SystemExit(f"Blender failed (exit {proc.returncode}); see {log}")

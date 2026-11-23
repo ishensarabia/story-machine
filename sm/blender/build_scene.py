@@ -29,20 +29,31 @@ def expand_props(story: dict, shot: dict) -> list:
     return out
 
 
-def build_shot(story: dict, shot: dict) -> tuple[dict, list]:
+def _label(spec: dict, i: int) -> str:
+    what = spec.get("id") or spec.get("model") or spec.get("kind") or spec.get("who") or str(spec.get("text", ""))[:14]
+    kind = spec.get("type", "cast")
+    return (f"{kind} '{what}' #{i}" if what else f"{kind} #{i}").replace(chr(10), " ")
+
+
+def build_shot(story: dict, shot: dict, groups: list | None = None) -> tuple[dict, list]:
+    """groups (optional) collects (label, objects) per prop / cast member for the clipping check."""
     targets = {}
     set_spec = shot.get("set", {"type": "street"})
     kit.SETS[set_spec.get("type", "street")](set_spec, story, targets)
-    for p in expand_props(story, shot):
+    groups = [] if groups is None else groups
+    for i, p in enumerate(expand_props(story, shot)):
         if p["type"] not in kit.PROPS:
             raise KeyError(f"unknown prop type '{p['type']}'; have {sorted(kit.PROPS)}")
+        before = set(bpy.data.objects)
         root, focus = kit.PROPS[p["type"]](p)
+        groups.append((_label(p, i), [o for o in bpy.data.objects if o not in before]))
         if p.get("id"):
             targets[p["id"]] = focus
         if p.get("appear") and not (p["type"] == "arrow" and p.get("anim") == "grow"):
             kit.appear(root, p["appear"])
     actors = []
-    for c in shot.get("cast", []):
+    for i, c in enumerate(shot.get("cast", [])):
+        before = set(bpy.data.objects)
         look = story.get("characters", {}).get(c["who"], {})
         if look.get("model"):                      # custom-model character: clips stand in for poses
             clips = look.get("clips", {})
@@ -60,7 +71,59 @@ def build_shot(story: dict, shot: dict) -> tuple[dict, list]:
             root, limbs, focus = kit.character(c, look)
             actors.append((root, limbs, c))
         targets[c.get("id", c["who"])] = focus
+        groups.append((_label({**c, "type": "cast"}, i), [o for o in bpy.data.objects if o not in before]))
     return targets, actors
+
+
+def _surface(objs, tol):
+    """World-space triangles of a group's visible meshes, pulled `tol` inward along the normals so surfaces that
+    merely touch (a cone standing on a box) don't count. Returns (BVHTree, lo, hi) or None."""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    verts, tris, off = [], [], 0
+    for o in objs:
+        if o.type != "MESH" or o.hide_render:
+            continue
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        me.calc_loop_triangles()
+        n = len(me.vertices)
+        if n and len(me.loop_triangles):
+            co = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", co)
+            nr = np.empty(n * 3, np.float32); me.vertices.foreach_get("normal", nr)
+            mw = np.array(ev.matrix_world, np.float64)
+            co = co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
+            nr = nr.reshape(-1, 3) @ np.linalg.inv(mw[:3, :3])        # normals: inverse-transpose
+            nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-9)
+            t = np.empty(len(me.loop_triangles) * 3, np.int64); me.loop_triangles.foreach_get("vertices", t)
+            verts.append(co - nr * tol)
+            tris.append(t.reshape(-1, 3) + off)
+            off += n
+        ev.to_mesh_clear()
+    if not verts:
+        return None
+    v, t = np.concatenate(verts), np.concatenate(tris)
+    lo, hi = v.min(axis=0), v.max(axis=0)
+    if (hi - lo).max() < 0.05:                     # not popped in yet (appear) or too small to matter
+        return None
+    return BVHTree.FromPolygons(v.tolist(), t.tolist(), all_triangles=True), lo, hi
+
+
+def find_clipping(groups, tol=0.03) -> list:
+    """Pairs of props / cast members whose surfaces cut into each other by more than ~2*tol (at the current frame)."""
+    surf = [(name, _surface(objs, tol)) for name, objs in groups]
+    surf = [(n, s) for n, s in surf if s]
+    hits = []
+    for i in range(len(surf)):
+        for j in range(i + 1, len(surf)):
+            (na, (ba, la, ha)), (nb, (bb, lb, hb)) = surf[i], surf[j]
+            if (la > hb).any() or (lb > ha).any():
+                continue
+            n = len(ba.overlap(bb))
+            if n:
+                hits.append({"a": na, "b": nb, "tris": n})
+    return sorted(hits, key=lambda h: -h["tris"])
 
 
 def animate_model_actor(root, spec, frames):
@@ -94,11 +157,19 @@ def main():
     kit.ASSETS = assets
     if (assets / "catalog.json").exists():
         kit.CATALOG = json.load(open(assets / "catalog.json", encoding="utf-8"))
+    sname = Path(a.story).resolve().parent.name           # models generated for this story answer to local names
+    for e in list(kit.CATALOG.values()):
+        if e.get("story") == sname and e.get("local"):
+            kit.CATALOG[e["local"]] = e
+    gone = [m for m in story.get("models", {}) if m not in kit.CATALOG]
+    if gone:
+        raise KeyError(f"story models not generated yet: {gone}. Run: python run.py models {sname}")
     frames_by_id = {}
     if a.timeline and os.path.exists(a.timeline):
         frames_by_id = {s["id"]: s["frames"] for s in json.load(open(a.timeline, encoding="utf-8"))["shots"]}
     only = set(a.shots.split(",")) if a.shots else None
 
+    clip_report = {}
     for shot in story["shots"]:
         sid = shot["id"]
         if only and sid not in only:
@@ -106,7 +177,9 @@ def main():
         frames = frames_by_id.get(sid, 90)
         kit.reset()
         kit.FRAMES, kit.FPS, kit.STILL = frames, FPS, a.still
-        targets, actors = build_shot(story, shot)
+        kit.LOOK = story.get("look") or {}
+        groups = []
+        targets, actors = build_shot(story, shot, groups)
         for root, limbs, spec in actors:
             if limbs is None:
                 animate_model_actor(root, spec, frames)
@@ -118,12 +191,21 @@ def main():
         sc = bpy.context.scene
         if a.still:
             sc.frame_set(max(1, frames // 2))
+            hits = find_clipping(groups)
+            for h in hits[:6]:
+                print(f"[sm] clipping {sid}: {h['a']} cuts into {h['b']} ({h['tris']} triangle pairs)", flush=True)
+            clip_report[sid] = hits
             sc.render.filepath = os.path.join(a.out, f"{sid}.jpg")
             bpy.ops.render.render(write_still=True)
         else:
             sc.render.filepath = os.path.join(a.out, sid, "f_")
             bpy.ops.render.render(animation=True)
         print(f"[sm] rendered {sid} ({frames} frames)", flush=True)
+    if a.still:
+        path = os.path.join(a.out, "clipping.json")
+        old = json.load(open(path, encoding="utf-8")) if only and os.path.exists(path) else {}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({**old, **clip_report}, f, indent=1)
 
 
 if __name__ == "__main__":

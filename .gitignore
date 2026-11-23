@@ -7,3 +7,4 @@ assets/models/*/
 # machine-local ComfyUI connection + your exported workflow
 config/comfy.json
 config/comfy_workflow_api.json
+config/comfy_workflow_*.json

@@ -88,6 +88,35 @@ front faces -Y (the camera side).
   only, so they suit realistic and stylised humanoids; boxy blocky characters rig better with `blender`.
 - Use your own or properly licensed models only (no ripped game/Roblox assets).
 
+### Story models (generated per story, deleted after approval)
+A story can ask for its own hero objects/characters; they're generated with the local ComfyUI workflow (FLUX
+concept art -> image-to-3D, ~12 min each, max ~4) the first time `stills`/`make` runs (or `python run.py models
+<story>`), and deleted when the video is approved (or `python run.py dispose <story>`).
+```json
+"models": {
+  "tractor": {"describe": "a small red farm tractor with big black back wheels", "height": 2.2},
+  "fish":    {"describe": "a round orange cartoon fish", "height": 0.6},
+  "farmer":  {"describe": "a cheerful farmer in blue overalls and a straw hat", "kind": "character"}
+}
+```
+- `describe`: what it looks like (one object, colours, shape; no scene). `height` in metres. `kind`: `prop`
+  (default) or `character` (auto-rigged, `rig`: `mia` default or `blender` for boxy blocky people).
+- Use them by their local name exactly like library models: `{"type": "model", "model": "fish", "pos": [x, y, z],
+  "turn": 90, "tint": "#9aa0a6", "rot": [180, 0, 0]}` (tint greys it out, rot spins it about its centre: a
+  dead fish belly-up). Characters: `"characters": {"farmer": {"model":
+  "farmer"}}`.
+- Models face the camera (-Y) by default; `turn` rotates them. Their width is unknown before generation: allow
+  about their height in every direction.
+
+### Look
+Optional story `"look"`: `{"transform": "AgX", "look": "AgX - High Contrast", "exposure": 0, "sky": 0.45,
+"sun": 1.5, "saturation": 1.18, "contrast": 0}` (these are the defaults; sky = ambient fill strength, sun = multiplier).
+
+### Clipping
+Every stills run checks whether props/cast members cut into each other (surfaces that only touch are fine) and
+lists them (`[sm] clipping s05: ...`, `build/stills/clipping.json`, warnings on the review page). Fix positions
+until the list is empty.
+
 ## Review page
 `streamlit run app.py` (or `start_app.bat`): type an idea → Claude writes `story.json` (via the logged-in `claude`
 CLI, no API key) → check script + shot list, edit → render stills → render preview/final → approve or send back.

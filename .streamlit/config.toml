@@ -1,0 +1,3 @@
+[server]
+# Fixed port so it never collides with clip-machine (which uses 8501).
+port = 8502

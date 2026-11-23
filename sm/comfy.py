@@ -149,18 +149,57 @@ def generate(prompt: str = "", image: Path | None = None, out_dir: Path | None =
         raise RuntimeError(f"ComfyUI rejected the workflow: {r.text[:1200]}")
     pid = r.json()["prompt_id"]
     log(f"queued in ComfyUI (prompt {pid[:8]}), waiting...")
+    return wait_result(pid, started, out_dir, log)
+
+
+def _in_queue(base: str, pid: str) -> bool:
+    q = requests.get(base + "/queue", timeout=10).json()
+    return any(item[1] == pid for key in ("queue_running", "queue_pending") for item in q.get(key, []))
+
+
+def running_prompts() -> list[str]:
+    """Prompt ids ComfyUI is running or has queued (to pick up a job whose client gave up)."""
+    base = load_config()["url"].rstrip("/")
+    q = requests.get(base + "/queue", timeout=10).json()
+    return [item[1] for key in ("queue_running", "queue_pending") for item in q.get(key, [])]
+
+
+def finished_job(image_name: str) -> str | None:
+    """Newest successful job in ComfyUI's history whose LoadImage used this file (a finished job whose client
+    was stopped before it could download the mesh)."""
+    base = load_config()["url"].rstrip("/")
+    hist = requests.get(base + "/history?max_items=50", timeout=10).json()
+    found = None
+    for pid, v in hist.items():                                # oldest first
+        wf = (v.get("prompt") or [None, None, {}])[2] or {}
+        if v.get("status", {}).get("status_str") == "success" and any(
+                n.get("class_type") == "LoadImage" and n.get("inputs", {}).get("image") == image_name
+                for n in wf.values()):
+            found = pid
+    return found
+
+
+def wait_result(pid: str, started: float | None = None, out_dir: Path | None = None, log=print) -> Path:
+    """Wait for a queued workflow and download the mesh it saved. Past `timeout` it keeps waiting as long as
+    ComfyUI still has the job (a busy GPU can make TRELLIS 3x slower), up to 4x `timeout`."""
+    cfg = load_config()
+    base = cfg["url"].rstrip("/")
+    started = started or time.time()
+    limit = cfg.get("timeout", 3600)
     hist, last_note = None, time.time()
-    while time.time() - started < cfg.get("timeout", 1800):
+    while True:
         h = requests.get(f"{base}/history/{pid}", timeout=10).json()
         if pid in h:                                           # history only lists finished (or failed) runs
             hist = h[pid]
             break
+        took = time.time() - started
+        if took > limit and (took > limit * 4 or not _in_queue(base, pid)):
+            raise TimeoutError(f"ComfyUI did not finish within {took:.0f}s"
+                               + ("" if _in_queue(base, pid) else " (the job is no longer queued)"))
         if time.time() - last_note > 30:
-            log(f"  still generating ({time.time() - started:.0f}s)")
+            log(f"  still generating ({took:.0f}s)")
             last_note = time.time()
         time.sleep(2)
-    if hist is None:
-        raise TimeoutError(f"ComfyUI did not finish within {cfg.get('timeout', 1800)}s")
     st = hist.get("status", {})
     if st.get("status_str") == "error":
         msgs = [m for m in st.get("messages", []) if m and m[0] == "execution_error"]
@@ -194,6 +233,8 @@ def generate(prompt: str = "", image: Path | None = None, out_dir: Path | None =
             return dest
     raise RuntimeError("the workflow finished but reported no mesh file. Make sure it ends in a node that saves "
                        ".glb/.obj, or set output_dir in config/comfy.json to ComfyUI's output folder.")
+
+
 
 
 # ---------------------------------------------------------------- rigging (ComfyUI-UniRig node pack)
@@ -294,12 +335,18 @@ def concept_workflow(prompt: str, seed: int, size: int = 1024) -> dict:
     }
 
 
-def concept_art(desc: str, out: Path, seed: int | None = None, log=print) -> Path:
-    """Character description -> front-view, full-body concept image (FLUX.1 schnell in ComfyUI), saved to `out`."""
+PROP_STYLE = ("3D render of {desc}, a single object on its own, front view, the whole object visible and centered "
+              "with space around it, floating on a plain light grey background, no floor, no shadow, soft even studio "
+              "lighting, stylized chunky toy-like shapes, bold clean colors, crisp details, no text, no people")
+
+
+def concept_art(desc: str, out: Path, seed: int | None = None, log=print, style: str | None = None) -> Path:
+    """Description -> concept image (FLUX.1 schnell in ComfyUI), saved to `out`. Default style: front-view,
+    full-body T-pose character; pass style=PROP_STYLE for objects."""
     cfg = load_config()
     base = cfg["url"].rstrip("/")
     seed = random.randint(0, 2**31 - 1) if seed is None else seed
-    prompt = CONCEPT_STYLE.format(desc=desc.strip().rstrip("."))
+    prompt = (style or CONCEPT_STYLE).format(desc=desc.strip().rstrip("."))
     r = requests.post(base + "/prompt", json={"prompt": concept_workflow(prompt, seed), "client_id": uuid.uuid4().hex},
                       timeout=30)
     if r.status_code != 200:

@@ -1,0 +1,159 @@
+{
+ "title": "The Last Letter (rig test)",
+ "format": "narrated_story",
+ "seed": 7,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+0%",
+ "ambient": "night",
+ "idea": "Rig test: a ComfyUI-generated, auto-rigged mail carrier walks, points, waves and gets scared.",
+ "characters": {
+  "carrier": {
+   "model": "mail_carrier"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Every night, I deliver one letter to a house where nobody lives.",
+   "set": {
+    "type": "street",
+    "night": true,
+    "hero_house": true
+   },
+   "cast": [
+    {
+     "who": "carrier",
+     "pos": [
+      -4.2,
+      3.0
+     ],
+     "turn": 90,
+     "pose": "walk",
+     "anim": "walk",
+     "to": [
+      -0.9,
+      3.0
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     -2.2,
+     3.0,
+     1.2
+    ],
+    "distance": 5.0,
+    "angle": -14,
+    "height": 1.6,
+    "move": "pan_right",
+    "lens": 30
+   }
+  },
+  {
+   "id": "s02",
+   "line": "No name. No stamp. Just this address, in perfect handwriting.",
+   "set": {
+    "type": "street",
+    "night": true,
+    "hero_house": true
+   },
+   "cast": [
+    {
+     "who": "carrier",
+     "pos": [
+      -1.3,
+      3.4
+     ],
+     "turn": 125,
+     "pose": "point"
+    }
+   ],
+   "camera": {
+    "target": [
+     -0.7,
+     4.3,
+     1.5
+    ],
+    "distance": 5.2,
+    "angle": -35,
+    "height": 1.7,
+    "move": "push_in",
+    "lens": 30
+   }
+  },
+  {
+   "id": "s03",
+   "line": "Tonight, for the first time, someone in the window waved back.",
+   "set": {
+    "type": "street",
+    "night": true,
+    "hero_house": true
+   },
+   "cast": [
+    {
+     "who": "carrier",
+     "pos": [
+      -0.6,
+      2.9
+     ],
+     "turn": 165,
+     "pose": "wave",
+     "anim": "wave"
+    }
+   ],
+   "camera": {
+    "target": [
+     -0.5,
+     3.5,
+     1.9
+    ],
+    "distance": 5.6,
+    "angle": -30,
+    "height": 2.4,
+    "move": "push_in",
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "ding",
+     "at": "end-1.0"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "So I finally opened the letter. It was addressed to me.",
+   "set": {
+    "type": "street",
+    "night": true,
+    "hero_house": true
+   },
+   "cast": [
+    {
+     "who": "carrier",
+     "id": "c",
+     "pos": [
+      -0.6,
+      2.9
+     ],
+     "turn": 10,
+     "pose": "scared"
+    }
+   ],
+   "camera": {
+    "target": "c",
+    "distance": 4.2,
+    "angle": 0,
+    "height": 1.7,
+    "move": "push_in",
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": "end-1.6"
+    }
+   ]
+  }
+ ]
+}

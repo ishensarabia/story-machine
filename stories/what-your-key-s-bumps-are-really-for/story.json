@@ -1,0 +1,1124 @@
+{
+ "title": "What Your Key's Bumps Are Really For",
+ "format": "explainer",
+ "seed": 23,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+4%",
+ "ambient": "bright",
+ "characters": {},
+ "groups": {
+  "lock": [
+   {
+    "type": "cutaway",
+    "id": "housing",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     8,
+     3,
+     5.6
+    ],
+    "open": [
+     "front"
+    ],
+    "color": "#d9dde3",
+    "inner": "#5a6573",
+    "wall": 0.2
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "id": "body",
+    "size": [
+     7.6,
+     1.4,
+     2.4
+    ],
+    "pos": [
+     0,
+     0.1,
+     3.0
+    ],
+    "color": "#c9ced6",
+    "metal": 0.3
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "id": "plug",
+    "size": [
+     7,
+     1.4,
+     2
+    ],
+    "pos": [
+     0,
+     0.1,
+     1.0
+    ],
+    "color": "#7f93a8",
+    "metal": 0.4
+   }
+  ],
+  "pins_locked": [
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 0.9,
+    "pos": [
+     -2.4,
+     -0.9,
+     1.3
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     -2.4,
+     -0.9,
+     2.2
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 2.0,
+    "pos": [
+     -2.4,
+     -0.9,
+     3.4
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.4,
+    "pos": [
+     -1.2,
+     -0.9,
+     1.3
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     -1.2,
+     -0.9,
+     2.7
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.5,
+    "pos": [
+     -1.2,
+     -0.9,
+     3.9
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 0.7,
+    "pos": [
+     0,
+     -0.9,
+     1.3
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     0,
+     -0.9,
+     2.0
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 2.2,
+    "pos": [
+     0,
+     -0.9,
+     3.2
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     1.2,
+     -0.9,
+     1.3
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     1.2,
+     -0.9,
+     2.5
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.7,
+    "pos": [
+     1.2,
+     -0.9,
+     3.7
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.0,
+    "pos": [
+     2.4,
+     -0.9,
+     1.3
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     2.4,
+     -0.9,
+     2.3
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.9,
+    "pos": [
+     2.4,
+     -0.9,
+     3.5
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   }
+  ],
+  "pins_open": [
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 0.9,
+    "pos": [
+     -2.4,
+     -0.9,
+     2.1
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     -2.4,
+     -0.9,
+     3.0
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.2,
+    "pos": [
+     -2.4,
+     -0.9,
+     4.2
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.4,
+    "pos": [
+     -1.2,
+     -0.9,
+     1.6
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     -1.2,
+     -0.9,
+     3.0
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.2,
+    "pos": [
+     -1.2,
+     -0.9,
+     4.2
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 0.7,
+    "pos": [
+     0,
+     -0.9,
+     2.3
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     0,
+     -0.9,
+     3.0
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.2,
+    "pos": [
+     0,
+     -0.9,
+     4.2
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     1.2,
+     -0.9,
+     1.8
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     1.2,
+     -0.9,
+     3.0
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.2,
+    "pos": [
+     1.2,
+     -0.9,
+     4.2
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.0,
+    "pos": [
+     2.4,
+     -0.9,
+     2.0
+    ],
+    "color": "#e0b040",
+    "metal": 0.6
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.24,
+    "height": 1.2,
+    "pos": [
+     2.4,
+     -0.9,
+     3.0
+    ],
+    "color": "#d8473d"
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.12,
+    "height": 1.2,
+    "pos": [
+     2.4,
+     -0.9,
+     4.2
+    ],
+    "color": "#b8c0c8",
+    "metal": 0.6
+   }
+  ],
+  "key": [
+   {
+    "type": "shape",
+    "kind": "box",
+    "id": "blade",
+    "size": [
+     7.3,
+     0.3,
+     0.4
+    ],
+    "pos": [
+     0.65,
+     -0.9,
+     1.1
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.3,
+     0.6
+    ],
+    "pos": [
+     -2.4,
+     -0.9,
+     1.5
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.3,
+     0.1
+    ],
+    "pos": [
+     -1.2,
+     -0.9,
+     1.5
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.3,
+     0.8
+    ],
+    "pos": [
+     0,
+     -0.9,
+     1.5
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.3,
+     0.3
+    ],
+    "pos": [
+     1.2,
+     -0.9,
+     1.5
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     0.5,
+     0.3,
+     0.5
+    ],
+    "pos": [
+     2.4,
+     -0.9,
+     1.5
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "id": "bow",
+    "size": [
+     1.8,
+     0.3,
+     1.8
+    ],
+    "pos": [
+     5.3,
+     -0.9,
+     0.4
+    ],
+    "color": "#e8c25a",
+    "metal": 0.7
+   },
+   {
+    "type": "shape",
+    "kind": "cyl",
+    "radius": 0.3,
+    "height": 0.34,
+    "pos": [
+     5.7,
+     -0.9,
+     1.2
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ],
+    "color": "#3a3f48"
+   }
+  ],
+  "shear": [
+   {
+    "type": "shape",
+    "kind": "box",
+    "id": "shear_line",
+    "size": [
+     7.4,
+     0.05,
+     0.08
+    ],
+    "pos": [
+     0,
+     -1.2,
+     2.96
+    ],
+    "color": "#ffe14d",
+    "glow": 1.5
+   }
+  ]
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Why does your key need all those jagged little bumps?",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "key"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -2.4,
+      -1.2,
+      3.6
+     ],
+     "to": [
+      -2.4,
+      -1.2,
+      2.4
+     ],
+     "color": "#ffcf33",
+     "width": 0.3
+    },
+    {
+     "type": "arrow",
+     "from": [
+      0,
+      -1.2,
+      3.6
+     ],
+     "to": [
+      0,
+      -1.2,
+      2.5
+     ],
+     "color": "#ffcf33",
+     "width": 0.3
+    },
+    {
+     "type": "arrow",
+     "from": [
+      2.4,
+      -1.2,
+      3.6
+     ],
+     "to": [
+      2.4,
+      -1.2,
+      2.2
+     ],
+     "color": "#ffcf33",
+     "width": 0.3
+    },
+    {
+     "type": "label",
+     "text": "WHY THE\nBUMPS?",
+     "pos": [
+      1.2,
+      -1.6,
+      5.6
+     ],
+     "size": 1.0,
+     "bg": "#c0392b"
+    }
+   ],
+   "camera": {
+    "target": [
+     1.6,
+     -0.9,
+     2.6
+    ],
+    "distance": 13,
+    "angle": -8,
+    "height": 3.0,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "Inside the lock, a cylinder called the plug is trying to turn.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "lock"
+    },
+    {
+     "type": "label",
+     "text": "PLUG",
+     "pos": [
+      0,
+      -1.6,
+      6.6
+     ],
+     "size": 0.7,
+     "bg": "#1f5fae",
+     "appear": 1.8
+    },
+    {
+     "type": "arrow",
+     "from": [
+      0,
+      -1.4,
+      5.9
+     ],
+     "to": [
+      0,
+      -1.4,
+      3.2
+     ],
+     "color": "#ffcf33",
+     "width": 0.3,
+     "appear": 1.8,
+     "anim": "grow"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     2.8
+    ],
+    "distance": 13,
+    "angle": 0,
+    "height": 2.8,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.8
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Springs push pins down into it, jamming it.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "lock"
+    },
+    {
+     "use": "pins_locked"
+    },
+    {
+     "type": "label",
+     "text": "SPRINGS",
+     "pos": [
+      0,
+      -1.6,
+      6.6
+     ],
+     "size": 0.65,
+     "bg": "#1f5fae",
+     "appear": 0.3
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -1.8,
+      -1.5,
+      5.0
+     ],
+     "to": [
+      -1.8,
+      -1.5,
+      3.4
+     ],
+     "color": "#ffcf33",
+     "width": 0.28
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1.8,
+      -1.5,
+      5.0
+     ],
+     "to": [
+      1.8,
+      -1.5,
+      3.4
+     ],
+     "color": "#ffcf33",
+     "width": 0.28
+    },
+    {
+     "type": "label",
+     "text": "JAMMED",
+     "pos": [
+      0,
+      -1.8,
+      2.0
+     ],
+     "size": 0.5,
+     "bg": "#c0392b",
+     "appear": 2.4
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     3.0
+    ],
+    "distance": 11,
+    "angle": 0,
+    "height": 3.2,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.3
+    },
+    {
+     "type": "thud",
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Each pin stack is split, a key pin below, a driver pin above.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "lock"
+    },
+    {
+     "use": "pins_locked"
+    },
+    {
+     "type": "label",
+     "text": "KEY PIN",
+     "pos": [
+      1.3,
+      -2.2,
+      1.5
+     ],
+     "size": 0.32,
+     "bg": "#b8860b",
+     "appear": 1.9
+    },
+    {
+     "type": "label",
+     "text": "DRIVER PIN",
+     "pos": [
+      -1.3,
+      -2.2,
+      2.7
+     ],
+     "size": 0.32,
+     "bg": "#c0392b",
+     "appear": 3.1
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     -0.9,
+     2.4
+    ],
+    "distance": 8,
+    "angle": 0,
+    "height": 2.6,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.9
+    },
+    {
+     "type": "pop",
+     "at": 3.1
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "The right key lifts every stack to its own exact height.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "lock"
+    },
+    {
+     "use": "pins_open"
+    },
+    {
+     "use": "key"
+    },
+    {
+     "type": "label",
+     "text": "RIGHT KEY",
+     "pos": [
+      1.1,
+      -1.6,
+      6.6
+     ],
+     "size": 0.7,
+     "bg": "#1e8e4e",
+     "appear": 0.6
+    }
+   ],
+   "camera": {
+    "target": [
+     1.1,
+     0,
+     2.8
+    ],
+    "distance": 14,
+    "angle": -6,
+    "height": 3.0,
+    "move": "push_in",
+    "amount": 0.14,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    },
+    {
+     "type": "pop",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "Now every split lines up with the plug's edge, the shear line.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "lock"
+    },
+    {
+     "use": "pins_open"
+    },
+    {
+     "use": "key"
+    },
+    {
+     "use": "shear"
+    },
+    {
+     "type": "label",
+     "text": "SHEAR LINE",
+     "pos": [
+      0,
+      -1.6,
+      6.2
+     ],
+     "size": 0.6,
+     "bg": "#c08a00",
+     "pointer": true,
+     "appear": 3.2
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     -0.9,
+     3.0
+    ],
+    "distance": 10,
+    "angle": 0,
+    "height": 3.0,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "tick",
+     "at": 1.0
+    },
+    {
+     "type": "pop",
+     "at": 3.2
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "So it turns. Your key is really a list of heights.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "lock"
+    },
+    {
+     "use": "pins_open"
+    },
+    {
+     "use": "key"
+    },
+    {
+     "use": "shear"
+    },
+    {
+     "type": "label",
+     "text": "OPEN!",
+     "pos": [
+      1.1,
+      -1.6,
+      6.4
+     ],
+     "size": 0.7,
+     "bg": "#1e8e4e",
+     "appear": 0.4
+    },
+    {
+     "type": "label",
+     "text": "A LIST OF\nHEIGHTS",
+     "pos": [
+      1.1,
+      -1.6,
+      8.2
+     ],
+     "size": 0.8,
+     "bg": "#c0392b",
+     "appear": 1.8
+    }
+   ],
+   "camera": {
+    "target": [
+     1.1,
+     0,
+     3.6
+    ],
+    "distance": 14,
+    "angle": 8,
+    "height": 3.4,
+    "move": "pull_out",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 1.8
+    },
+    {
+     "type": "ding",
+     "at": "end-1.4"
+    }
+   ]
+  }
+ ],
+ "idea": "How a lock and key actually work inside (pin tumbler lock)"
+}

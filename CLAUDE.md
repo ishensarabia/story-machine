@@ -21,7 +21,8 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 ## Gotchas found so far
 - edge-tts `boundary="WordBoundary"` currently returns NO audio. Synth in default mode; word timings come from
   faster-whisper "base" on CPU (already cached), mapped onto the script's own words.
-- edge-tts randomly drops requests → voice.py retries 4x.
+- edge-tts randomly drops requests, sometimes for a minute+ (NoAudioReceived) → voice.py backs off ~2 min
+  over 7 tries; finished shots are cached, so a rerun resumes.
 - Blender 5.0 at `C:\Program Files\Blender Foundation\Blender 5.0\blender.exe` (override with BLENDER_EXE).
   Eevee; compositor API changed in 5.x (bloom code tries 5.x then falls back).
 - Lamp bulbs sit inside glass, so lantern parts must have `visible_shadow = False` or the lights do nothing.
@@ -79,6 +80,26 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - Kit arm y sign: armR hangs at +X and +y swings a hanging arm toward -X, so outward = -y for armR, +y for armL
   (flips once x raises the arm past horizontal). wave/arms_out had it backwards until 2026-11-22.
 - `sm/validate.py` mirrors kit/assemble option lists by hand: update it when adding props, sets, poses or sfx.
+- Story models (`sm/story_models.py`, 2026-11-22): story.json `"models"` = hero objects generated per story (FLUX ->
+  TRELLIS, ~12 min each, max 4), filed in the library with {story, local, temp}; build_scene aliases them to their
+  local names; `stills`/`make` generate missing ones; approval on the review page (or `run.py dispose`) deletes them.
+  Props are cleaned with `autorig --mode clean --prop` (weld only: floater/slab/straighten steps would eat wheels/fins).
+  TRELLIS can take 30+ min when the GPU is shared (don't run Blender during generation): `comfy.wait_result` keeps
+  waiting while ComfyUI still has the job (timeout 3600 s, up to 4x), and a rerun of `run.py models` picks up a job
+  ComfyUI is still running (concept image staged in `_incoming`) instead of starting over.
+- Clipping check: stills runs report props/cast that cut into each other (BVH overlap of surfaces pulled 3 cm inward,
+  so resting contact doesn't count) -> `[sm] clipping ...` + `build/stills/clipping.json`. Self-clipping inside one
+  rigged character isn't checked.
+- Length: the writer no longer gets a fixed target by default ("Auto"): one shot per real step, no padding.
+- Shape boxes: `pos` is the bottom centre; spheres: `pos` is the centre. Models take `rot` (about their centre).
+- render.py treats a Traceback in the Blender log as failure (a crashing -P script still exits 0).
+- Disk cleanup (`sm/cleanup.py`): Discard on the review page / `run.py discard <story> --yes` deletes the story folder,
+  output videos and its generated models; approval trims frames + assembly scratch (keeps voice/stills/video);
+  `run.py cleanup -` trims approved stories and sweeps orphaned story models, model-preview build dirs and
+  `_incoming` files older than 3 h; it runs automatically after stills/make (make also trims frames, so a
+  standalone `assemble` later needs a re-render). Only the user's own library models are kept.
+- Look (kit.LOOK_DEFAULTS, overridable per story with `"look": {...}`): AgX High Contrast, sky fill 0.45, sun x1.5,
+  saturation 1.18. The old AgX Punchy + full-strength sky fill read as a grey haze.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

@@ -1,0 +1,920 @@
+{
+ "title": "Why Farm Fields Can Choke the Sea",
+ "format": "explainer",
+ "seed": 21,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+4%",
+ "ambient": "bright",
+ "characters": {},
+ "groups": {
+  "world": [
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     6,
+     4,
+     0.3
+    ],
+    "pos": [
+     -8,
+     12,
+     0
+    ],
+    "color": "#7a4e2d"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 0.3,
+    "height": 0.9,
+    "segs": 6,
+    "pos": [
+     -7.4,
+     11.2,
+     0.3
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 0.3,
+    "height": 0.9,
+    "segs": 6,
+    "pos": [
+     -6.4,
+     11.2,
+     0.3
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 0.3,
+    "height": 0.9,
+    "segs": 6,
+    "pos": [
+     -5.6,
+     11.2,
+     0.3
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 0.3,
+    "height": 0.9,
+    "segs": 6,
+    "pos": [
+     -7.4,
+     12.8,
+     0.3
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 0.3,
+    "height": 0.9,
+    "segs": 6,
+    "pos": [
+     -6.4,
+     12.8,
+     0.3
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "type": "shape",
+    "kind": "cone",
+    "radius": 0.3,
+    "height": 0.9,
+    "segs": 6,
+    "pos": [
+     -5.6,
+     12.8,
+     0.3
+    ],
+    "color": "#3f9b3a"
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     15,
+     1.6,
+     0.12
+    ],
+    "pos": [
+     2.5,
+     12,
+     0
+    ],
+    "color": "#3b8de0",
+    "glow": 0.15
+   },
+   {
+    "type": "cutaway",
+    "id": "sea",
+    "pos": [
+     14,
+     12,
+     0
+    ],
+    "size": [
+     8,
+     5,
+     3.2
+    ],
+    "open": [
+     "front"
+    ],
+    "color": "#e3d3a8",
+    "inner": "#cdbb8c"
+   },
+   {
+    "type": "shape",
+    "kind": "box",
+    "size": [
+     7.5,
+     4.4,
+     2.3
+    ],
+    "pos": [
+     14,
+     12,
+     0.25
+    ],
+    "color": "#2b86ea",
+    "alpha": 0.22,
+    "glow": 0.15
+   },
+   {
+    "type": "model",
+    "model": "tractor",
+    "id": "tractor",
+    "pos": [
+     -9.3,
+     12,
+     0.3
+    ],
+    "turn": 90
+   },
+   {
+    "type": "tree",
+    "pos": [
+     -1,
+     14.6
+    ]
+   },
+   {
+    "type": "tree",
+    "pos": [
+     3.5,
+     14.8
+    ]
+   },
+   {
+    "type": "tree",
+    "pos": [
+     7.5,
+     14.6
+    ]
+   }
+  ]
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Why does a farmer's field create a dead zone in the ocean?",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "label",
+     "text": "DEAD ZONE\nIN THE SEA?",
+     "pos": [
+      -8,
+      9.4,
+      4.2
+     ],
+     "size": 0.8,
+     "bg": "#c0392b"
+    }
+   ],
+   "camera": {
+    "target": [
+     -8,
+     12,
+     0.9
+    ],
+    "distance": 10,
+    "angle": 6,
+    "height": 3,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "Farmers spread fertilizer on fields to help crops grow.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "model",
+     "model": "sack",
+     "id": "sack",
+     "pos": [
+      -8,
+      9.2,
+      0
+     ]
+    },
+    {
+     "type": "label",
+     "text": "FERTILIZER",
+     "pos": [
+      -8,
+      8.9,
+      3.4
+     ],
+     "size": 0.6,
+     "bg": "#1e8e4e",
+     "appear": 1.0,
+     "pointer": true
+    }
+   ],
+   "camera": {
+    "target": [
+     -7.8,
+     10.8,
+     0.8
+    ],
+    "distance": 8,
+    "angle": 6,
+    "height": 3,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Rain washes the extra off the soil and into streams.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#7f95ad",
+     "horizon": "#d5dde6"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -7.3,
+      11,
+      5
+     ],
+     "to": [
+      -7.3,
+      11,
+      1.8
+     ],
+     "color": "#59b4ff",
+     "width": 0.3
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -6.1,
+      11,
+      5
+     ],
+     "to": [
+      -6.1,
+      11,
+      1.8
+     ],
+     "color": "#59b4ff",
+     "width": 0.3
+    },
+    {
+     "type": "pipe",
+     "visible": false,
+     "points": [
+      [
+       -4.8,
+       12,
+       0.35
+      ],
+      [
+       -3,
+       12,
+       0.35
+      ],
+      [
+       2,
+       12,
+       0.35
+      ]
+     ],
+     "radius": 0.15,
+     "flow": true,
+     "spacing": 0.6,
+     "blob": 0.2,
+     "speed": 2.5,
+     "flow_color": "#d6ff4a"
+    },
+    {
+     "type": "label",
+     "text": "RUNOFF",
+     "pos": [
+      -4.5,
+      9.4,
+      4.4
+     ],
+     "size": 0.7,
+     "bg": "#c0392b",
+     "appear": 1.2
+    }
+   ],
+   "camera": {
+    "target": [
+     -4.5,
+     12,
+     1.2
+    ],
+    "distance": 10,
+    "angle": 6,
+    "height": 3,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "tick",
+     "at": 0.2,
+     "count": 5,
+     "gap": 0.25
+    },
+    {
+     "type": "pop",
+     "at": 1.2
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Rivers carry it downstream, all the way to the sea.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "pipe",
+     "visible": false,
+     "points": [
+      [
+       -5,
+       12,
+       0.35
+      ],
+      [
+       4,
+       12,
+       0.35
+      ],
+      [
+       10,
+       12,
+       0.35
+      ]
+     ],
+     "radius": 0.15,
+     "flow": true,
+     "spacing": 0.7,
+     "blob": 0.2,
+     "speed": 3,
+     "flow_color": "#d6ff4a"
+    },
+    {
+     "type": "label",
+     "text": "RIVER",
+     "pos": [
+      3.6,
+      9.4,
+      3.4
+     ],
+     "size": 0.5,
+     "bg": "#1f5fae",
+     "appear": 0.2
+    },
+    {
+     "type": "label",
+     "text": "TO THE SEA",
+     "pos": [
+      10.6,
+      9.4,
+      4.0
+     ],
+     "size": 0.7,
+     "bg": "#1f5fae",
+     "appear": 1.5
+    }
+   ],
+   "camera": {
+    "target": [
+     6.8,
+     12,
+     0.8
+    ],
+    "distance": 11,
+    "angle": 6,
+    "height": 3,
+    "move": "pan_right",
+    "amount": 7,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    },
+    {
+     "type": "pop",
+     "at": 0.3
+    },
+    {
+     "type": "pop",
+     "at": 1.6
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "There, it feeds algae, which bloom into a thick green mat.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      11.9,
+      12,
+      0.6
+     ],
+     "turn": 90,
+     "height": 0.9
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      14.2,
+      11.4,
+      1.1
+     ],
+     "turn": -90,
+     "height": 0.9
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      16.2,
+      12.5,
+      0.5
+     ],
+     "turn": 90,
+     "height": 0.9
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      7.4,
+      4.3,
+      0.2
+     ],
+     "pos": [
+      14,
+      12,
+      2.55
+     ],
+     "color": "#58c23a",
+     "glow": 0.25,
+     "appear": 1.6
+    },
+    {
+     "type": "arrow",
+     "from": [
+      14,
+      8.9,
+      3.75
+     ],
+     "to": [
+      14,
+      8.9,
+      2.9
+     ],
+     "color": "#58c23a",
+     "width": 0.4
+    },
+    {
+     "type": "label",
+     "text": "ALGAE\nBLOOM",
+     "pos": [
+      14,
+      8.9,
+      4.6
+     ],
+     "size": 0.6,
+     "bg": "#1e8e4e",
+     "appear": 1.4
+    }
+   ],
+   "camera": {
+    "target": [
+     14,
+     12,
+     1.4
+    ],
+    "distance": 10,
+    "angle": 4,
+    "height": 3.5,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "Dying algae rot, and the rot uses up the oxygen.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#6b7a8c",
+     "horizon": "#c9d1da"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      12.3,
+      11.6,
+      1.25
+     ],
+     "turn": 90,
+     "height": 0.9
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      15.5,
+      11.5,
+      1.4
+     ],
+     "turn": -90,
+     "height": 0.9
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      7.4,
+      4.3,
+      0.2
+     ],
+     "pos": [
+      14,
+      12,
+      2.55
+     ],
+     "color": "#6b5a2a"
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      7.2,
+      4.1,
+      2.1
+     ],
+     "pos": [
+      14,
+      12,
+      0.3
+     ],
+     "color": "#1b2a55",
+     "alpha": 0.32,
+     "appear": 1.4
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.3,
+     "pos": [
+      12.4,
+      11.8,
+      0.68
+     ],
+     "color": "#6b5a2a"
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.35,
+     "pos": [
+      14.2,
+      12.4,
+      0.68
+     ],
+     "color": "#6b5a2a"
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.3,
+     "pos": [
+      15.6,
+      11.8,
+      0.68
+     ],
+     "color": "#6b5a2a"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      14,
+      8.9,
+      3.45
+     ],
+     "to": [
+      14,
+      8.9,
+      2.8
+     ],
+     "color": "#ff4b3a",
+     "width": 0.4
+    },
+    {
+     "type": "label",
+     "text": "NO\nOXYGEN",
+     "pos": [
+      14,
+      8.9,
+      4.3
+     ],
+     "size": 0.6,
+     "bg": "#c0392b",
+     "appear": 1.5
+    }
+   ],
+   "camera": {
+    "target": [
+     14,
+     12,
+     1.4
+    ],
+    "distance": 9,
+    "angle": 4,
+    "height": 3.2,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 1.4
+    },
+    {
+     "type": "pop",
+     "at": 1.5
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "So fertilizer meant to feed crops ends up suffocating the sea.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#6b7a8c",
+     "horizon": "#c9d1da"
+    }
+   },
+   "props": [
+    {
+     "use": "world"
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      12.2,
+      11.8,
+      1.35
+     ],
+     "turn": 90,
+     "rot": [
+      180,
+      0,
+      0
+     ],
+     "tint": "#8a9096",
+     "height": 0.9
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      14.2,
+      11.3,
+      1.4
+     ],
+     "turn": -70,
+     "rot": [
+      180,
+      0,
+      0
+     ],
+     "tint": "#8a9096",
+     "height": 0.9
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "pos": [
+      16.0,
+      12.3,
+      1.35
+     ],
+     "turn": 110,
+     "rot": [
+      180,
+      0,
+      0
+     ],
+     "tint": "#8a9096",
+     "height": 0.9
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      7.4,
+      4.3,
+      0.2
+     ],
+     "pos": [
+      14,
+      12,
+      2.55
+     ],
+     "color": "#6b5a2a"
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      7.2,
+      4.1,
+      2.1
+     ],
+     "pos": [
+      14,
+      12,
+      0.3
+     ],
+     "color": "#1b2a55",
+     "alpha": 0.32
+    },
+    {
+     "type": "label",
+     "text": "DEAD\nZONE",
+     "pos": [
+      14,
+      8.9,
+      4.6
+     ],
+     "size": 0.75,
+     "bg": "#7a1f1f",
+     "appear": 0.4
+    }
+   ],
+   "camera": {
+    "target": [
+     14,
+     12,
+     1.4
+    ],
+    "distance": 10,
+    "angle": 4,
+    "height": 3.5,
+    "move": "pull_out",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "ding",
+     "at": "end-1.6"
+    }
+   ]
+  }
+ ],
+ "idea": "How agriculture pollutes the earth",
+ "models": {
+  "tractor": {
+   "describe": "a small red farm tractor with big black back wheels, small front wheels and a yellow seed spreader on the back",
+   "height": 1.8
+  },
+  "sack": {
+   "describe": "a plump white fertilizer sack tied at the top with a big green leaf logo on the front",
+   "height": 1.0
+  },
+  "fish": {
+   "describe": "a round orange cartoon fish with big friendly eyes and small fins, seen from the side",
+   "height": 0.9
+  }
+ }
+}

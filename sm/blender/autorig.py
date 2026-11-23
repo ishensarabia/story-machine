@@ -542,7 +542,8 @@ def cleanup(ob, a):
         log(f"welded {vb - va} duplicate vertices (triangle soup -> connected surface)")
     before, after = decimate(ob, a.faces)
     log(f"faces {before} -> {after}")
-    blobs, bf = drop_floaters(ob, a.height)            # before straightening: blobs skew the shoulder line
+    prop = getattr(a, "prop", False)                    # props: wheels/fins are separate pieces, there are no
+    blobs, bf = (0, 0) if prop else drop_floaters(ob, a.height)   # shoulders and their base is not a slab
     if blobs:
         log(f"removed {blobs} floating blobs beside the body ({bf} faces)")
         normalise(ob, a.height, 0)
@@ -550,10 +551,10 @@ def cleanup(ob, a):
     if ghost:
         log(f"removed {ghost} invisible (fully transparent) faces")
         normalise(ob, a.height, 0)
-    turned = 0.0 if a.no_straighten else straighten(ob, a.height)
+    turned = 0.0 if (a.no_straighten or prop) else straighten(ob, a.height)
     if turned:
         log(f"straightened by {turned:.0f} deg (shoulders onto X)")
-    parts, cut = drop_ground_slab(ob, a.height, force=FLOOR_BLOBS)   # floater step saw a plate: clear its remains
+    parts, cut = (0, 0) if prop else drop_ground_slab(ob, a.height, force=FLOOR_BLOBS)   # floater step saw a plate
     if parts or cut:
         log(f"removed ground slab ({parts} loose parts, {cut} faces)")
     if parts or cut or turned:
@@ -692,6 +693,7 @@ def main():
     ap.add_argument("--heat", action="store_true", help="try Blender bone-heat weights first")
     ap.add_argument("--no_straighten", action="store_true")
     ap.add_argument("--face_away", action="store_true", help="clean: export turned 180 deg (front towards +Y)")
+    ap.add_argument("--prop", action="store_true", help="clean a prop: weld + drop invisible faces only")
     a = ap.parse_args(argv)
     try:
         bpy.ops.wm.read_factory_settings(use_empty=True)

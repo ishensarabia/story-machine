@@ -21,8 +21,21 @@ def estimate_seconds(story: dict) -> float:
 def check(story: dict) -> tuple[list[str], list[str]]:
     from sm import models
     from sm.assemble import AMBIENT, SFX
+    from sm.story_models import MAX_MODELS
     errors, warnings = [], []
-    catalog = models.load()
+    own = story.get("models") or {}                 # generated for this story (sm/story_models.py)
+    catalog = {**models.load(), **{k: {"kind": v.get("kind", "prop")} for k, v in own.items()}}
+    for k, v in own.items():
+        if not str(v.get("describe", "")).strip():
+            errors.append(f"story model '{k}': needs a 'describe' (what to generate)")
+        if v.get("kind", "prop") not in ("prop", "character"):
+            errors.append(f"story model '{k}': kind must be prop or character")
+    if len(own) > MAX_MODELS:
+        warnings.append(f"{len(own)} story models: each takes ~12 min to generate (max {MAX_MODELS} suggested)")
+    used = {p.get("model") for s in story.get("shots", []) for p in s.get("props", [])} |            {g.get("model") for grp in story.get("groups", {}).values() for g in grp} |            {c.get("model") for c in story.get("characters", {}).values()}
+    for k in own:
+        if k not in used:
+            warnings.append(f"story model '{k}' is declared but never used (it would be generated for nothing)")
     shots = story.get("shots")
     if not isinstance(shots, list) or not shots:
         return ["story has no shots"], []
@@ -106,5 +119,5 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         warnings.append("hook (first line) is over 16 words; the first 2 seconds should land the hook")
     secs = estimate_seconds(story)
     if secs > 75:
-        warnings.append(f"estimated {secs:.0f}s: longer than the current ~30s test length")
+        warnings.append(f"estimated {secs:.0f}s: long for a short; make sure every shot earns its place")
     return errors, warnings

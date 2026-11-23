@@ -745,7 +745,8 @@ def _world_bbox(objs):
 
 def model(spec, parent=None):
     """Custom model from assets/models (see catalog.json). spec: model (catalog name), pos [x,y(,z)], turn,
-    height (m; default from catalog), anim (clip name, looped), tint (colour multiplied into its materials)."""
+    height (m; default from catalog), anim (clip name, looped), tint (colour multiplied into its materials),
+    rot [x, y, z] degrees about the model's centre (e.g. [180, 0, 0] floats a dead fish belly-up)."""
     name = spec.get("model")
     entry = CATALOG.get(name)
     if not entry:
@@ -753,21 +754,25 @@ def model(spec, parent=None):
     path = str(ASSETS / entry["file"])
     p = _pos3(spec, 0.0)
     g = empty(f"model_{name}", p, spec.get("turn", 0) + entry.get("turn_fix", 0), parent)
-    norm = empty("norm", (0, 0, 0), 0, g)
+    height = spec.get("height", entry.get("height", 1.8))
+    pivot = g
+    if spec.get("rot"):                            # spin about the middle so it stays where `pos` puts it
+        pivot = empty("pivot", (0, 0, height / 2), 0, g)
+        pivot.rotation_euler = tuple(math.radians(v) for v in spec["rot"])
+    norm = empty("norm", (0, 0, 0 if pivot is g else -height / 2), 0, pivot)
     acts_before = set(bpy.data.actions)
     objs = _import_file(path)
     acts = [a for a in bpy.data.actions if a not in acts_before]
     # Measure where the importer put it (unparented, at the world origin), then hang it under `norm`:
     # scale so it is `height` tall, centre it on X/Y and stand it on the ground.
     lo, hi = _world_bbox(objs)
-    height = spec.get("height", entry.get("height", 1.8))
     k = height / max(hi.z - lo.z, 1e-6)
     centre = (lo + hi) / 2
     for o in objs:
         if o.parent is None:
             o.parent = norm                       # parent inverse stays identity: local == old world transform
     norm.scale = (k, k, k)
-    norm.location = (-centre.x * k, -centre.y * k, -lo.z * k)
+    norm.location = (-centre.x * k, -centre.y * k, norm.location.z - lo.z * k)
     if spec.get("tint"):
         rgb = hex_rgb(spec["tint"])
         for o in objs:
@@ -1038,8 +1043,8 @@ def void(spec, story, targets):
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (*hex_rgb(spec.get("color", "#dfe7ef")), 1)
-    bg.inputs[1].default_value = 1.0
-    sun((-45, 0, 30), 3.0, "#ffffff")
+    bg.inputs[1].default_value = _look("sky")
+    sun((-45, 0, 30), 3.0 * _look("sun"), "#ffffff")
 
 
 SETS = {"street": street, "room": room, "void": void}
@@ -1073,11 +1078,11 @@ def sky(night, override=None):
     nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     nt.links.new(sep.outputs["Z"], ramp.inputs[0])
     nt.links.new(ramp.outputs[0], bg.inputs[0])
-    bg.inputs[1].default_value = 1.6 if night else 1.0
+    bg.inputs[1].default_value = 1.6 if night else _look("sky")
     if night:
         sun((55, 0, -35), 0.9, "#9aa8ff")                                        # moonlight fill
     else:
-        sun((50, 0, 35), 3.5, "#fff1d8")
+        sun((50, 0, 35), 3.5 * _look("sun"), "#fff1d8")
 
 
 # ---------------------------------------------------------------- camera
@@ -1143,6 +1148,16 @@ def camera(cam_spec: dict, targets: dict, frames: int):
 
 
 # ---------------------------------------------------------------- render setup
+LOOK: dict = {}      # story["look"], set by build_scene before the set is built (see LOOK_DEFAULTS)
+# Bold toy colours: AgX Punchy + a full-strength sky fill flattened everything into a grey haze (2026-11-22).
+LOOK_DEFAULTS = {"transform": "AgX", "look": "AgX - High Contrast", "exposure": 0.0, "sky": 0.45, "sun": 1.5,
+                 "saturation": 1.18, "contrast": 0.0}
+
+
+def _look(key):
+    return LOOK.get(key, LOOK_DEFAULTS[key])
+
+
 def setup_render(quality: str, frames: int, fps: int, look: dict | None = None):
     sc = bpy.context.scene
     for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
@@ -1166,11 +1181,11 @@ def setup_render(quality: str, frames: int, fps: int, look: dict | None = None):
                 pass
     vs = sc.view_settings
     try:
-        vs.view_transform = "AgX"
-        vs.look = "AgX - Punchy"
+        vs.view_transform = _look("transform")
+        vs.look = _look("look")
     except TypeError:
         pass
-    vs.exposure = (look or {}).get("exposure", 0.0)
+    vs.exposure = _look("exposure")
     sc.render.image_settings.file_format = "JPEG"
     sc.render.image_settings.quality = 92
     _bloom(sc)
@@ -1194,7 +1209,19 @@ def _bloom(sc):
                     except Exception:
                         pass
             tree.links.new(rl.outputs["Image"], gl.inputs["Image"])
-            tree.links.new(gl.outputs["Image"], out.inputs[0])
+            img = gl.outputs["Image"]
+            if _look("saturation") != 1.0 or _look("contrast"):
+                hs = tree.nodes.new("CompositorNodeHueSat")
+                bc = tree.nodes.new("CompositorNodeBrightContrast")
+                for node, name, val in ((hs, "Saturation", _look("saturation")), (bc, "Contrast", _look("contrast"))):
+                    if name in node.inputs:
+                        node.inputs[name].default_value = val
+                    else:
+                        setattr(node, name.lower(), val)
+                tree.links.new(img, hs.inputs["Image"])
+                tree.links.new(hs.outputs["Image"], bc.inputs["Image"])
+                img = bc.outputs["Image"]
+            tree.links.new(img, out.inputs[0])
         else:
             sc.use_nodes = True
             tree = sc.node_tree

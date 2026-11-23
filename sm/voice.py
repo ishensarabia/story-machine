@@ -7,6 +7,7 @@ import subprocess
 import time
 from pathlib import Path
 
+import aiohttp
 import edge_tts
 
 FPS = 30
@@ -83,14 +84,22 @@ def build_voice(story_dir: Path) -> dict:
             words = cached["words"]
         else:
             print(f"  voice {s['id']}: {s['line']}", flush=True)
-            for attempt in range(4):                     # the free TTS service drops requests now and then
+            # The free TTS service drops requests now and then, sometimes for a minute or more:
+            # back off ~2 minutes in total before giving up.
+            waits = [3, 6, 12, 20, 30, 45]
+            for attempt in range(len(waits) + 1):
                 try:
                     asyncio.run(_synth(s["line"], voice, rate, mp3))
                     break
-                except edge_tts.exceptions.NoAudioReceived:
-                    if attempt == 3:
-                        raise
-                    time.sleep(2 + attempt * 2)
+                except (edge_tts.exceptions.EdgeTTSException, aiohttp.ClientError, asyncio.TimeoutError) as e:
+                    mp3.unlink(missing_ok=True)
+                    if attempt == len(waits):
+                        raise RuntimeError(
+                            f"edge-tts gave no audio for shot {s['id']} after {attempt + 1} tries "
+                            f"({type(e).__name__}). Microsoft's free TTS service is probably down for a "
+                            f"while; rerun later (finished shots are cached).") from e
+                    print(f"    TTS failed ({type(e).__name__}), retrying in {waits[attempt]}s", flush=True)
+                    time.sleep(waits[attempt])
             words = word_timings(mp3, s["line"])
             meta.write_text(json.dumps({"key": key, "words": words}, indent=1), encoding="utf-8")
         audio_dur = media_duration(mp3)

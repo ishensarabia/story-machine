@@ -9,6 +9,10 @@
     python run.py model-gen <name> (--describe "a chubby gardener..." | --image ref.png) [--rig --rigger mia]   (your ComfyUI workflow, sm/comfy.py)
     python run.py model-preview <name>
     python run.py model-rig <name> [--rigger blender|mia|unirig|unirig_any]   auto-rig a humanoid model so story poses/walk/wave drive it
+    python run.py models   <story>            generate the story's own "models" (ComfyUI, ~12 min each; stills/make do it too)
+    python run.py dispose  <story>            delete the models generated for a story (the review page does it on approval)
+    python run.py discard  <story> --yes      throw an idea away: its models, story folder and videos
+    python run.py cleanup  -                  trim frames of approved stories, remove orphaned models / stale downloads
 Options: --shots s01,s03 limits stills/render to some shots.
 """
 import argparse
@@ -62,7 +66,7 @@ def model_cmd(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
-    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make",
+    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "models", "dispose", "discard", "cleanup",
                                     "model-add", "model-gen", "model-preview", "model-rig"])
     ap.add_argument("story", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
@@ -79,11 +83,36 @@ def main() -> int:
                     help="model-rig/--rig: blender auto-rig, or MIA / UniRig through ComfyUI")
     ap.add_argument("--faces", type=int, default=0, help="model-rig: reduce the mesh to this many faces (0 = keep full detail)")
     ap.add_argument("--license", help="where the model comes from / its licence")
+    ap.add_argument("--yes", action="store_true", help="discard: confirm deleting the story")
     a = ap.parse_args()
     if a.cmd.startswith("model-"):
         return model_cmd(a)
+    from sm import story_models
+    if a.cmd == "dispose":
+        story_models.dispose(a.story)
+        return 0
+    if a.cmd in ("discard", "cleanup"):
+        from sm import cleanup
+        if a.cmd == "discard":
+            if not a.yes:
+                raise SystemExit(f"this deletes stories/{a.story}, its videos and models; add --yes to confirm")
+            cleanup.discard(a.story)
+        else:
+            import json
+            for sd in (ROOT / "stories").iterdir():
+                st = sd / "status.json"
+                if st.exists() and json.loads(st.read_text(encoding="utf-8")).get("status") == "approved":
+                    cleanup.trim(sd.name)
+        cleanup.sweep()
+        return 0
     d = story_dir(a.story)
     q = "final" if a.final else "preview"
+    if a.cmd in ("models", "stills", "render", "make"):
+        try:
+            story_models.ensure(d, log=lambda m: print("  " + m, flush=True))
+        except (RuntimeError, TimeoutError) as e:
+            raise SystemExit(f"{e}" + chr(10) + f"  (rerun the same command: finished models are kept, a job ComfyUI is still "
+                             f"running is picked up)")
 
     if a.cmd == "stills":
         render.run_blender(d, d / "build" / "stills", "preview", still=True, shots=a.shots)
@@ -97,6 +126,11 @@ def main() -> int:
     if a.cmd in ("assemble", "make"):
         out = assemble.assemble(d, q)
         print(f"\n  done -> {out}")
+    if a.cmd in ("stills", "make", "assemble"):        # always clean up: frames/scratch are re-made by a re-render
+        from sm import cleanup
+        if a.cmd != "stills":
+            cleanup.trim(d.name, log=lambda m: print("  " + m))
+        cleanup.sweep(log=lambda m: None if m.startswith("sweep: 0 MB") else print("  " + m))
     return 0
 
 

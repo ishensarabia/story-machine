@@ -107,6 +107,7 @@ def preview(name: str) -> Path:
     PREVIEWS.mkdir(parents=True, exist_ok=True)
     render.run_blender(sdir, PREVIEWS, "preview", still=True, shots=None)
     log = (sdir / "build" / "blender.log").read_text(encoding="utf-8", errors="replace")
+    shutil.rmtree(sdir / "build", ignore_errors=True)       # frames/log of the preview render: only the jpg matters
     m = re.search(rf"\[sm\] model {re.escape(name)}: .*clips=(\[.*\])", log)
     if m:
         try:
@@ -178,7 +179,7 @@ def unrig(name: str) -> None:
 
 def describe_for_writer() -> str:
     """Catalog summary for the script writer prompt."""
-    cat = load()
+    cat = {k: v for k, v in load().items() if not v.get("story")}     # skip other stories' throwaway models
     if not cat:
         return "(no custom models yet)"
     return "\n".join(f"- {k}: {v.get('kind', 'prop')}, {v.get('height', 1.8):g} m tall"

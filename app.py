@@ -239,7 +239,9 @@ if pick == "__new__":
     idea = st.text_area("Idea", placeholder="e.g. How a fridge stays cold without any ice", height=110)
     c1, c2 = st.columns(2)
     fmt = c1.selectbox("Format", list(writer.FORMATS), format_func=lambda f: f.replace("_", " "))
-    secs = c2.slider("Target length (s)", 20, 90, 30, 5, help="Keep to ~30s until retention data says otherwise.")
+    secs = c2.selectbox("Length", [None, 20, 30, 45, 60, 90],
+                        format_func=lambda v: "Auto (fits the script)" if v is None else f"about {v}s",
+                        help="Auto: the writer uses as many shots as the idea needs, with no padding.")
     st.caption(writer.FORMATS[fmt])
     if st.button("✍️ Write script", type="primary", disabled=not idea.strip()):
         with st.status("Writing script (usually 1-3 minutes)...", expanded=True) as box:
@@ -465,6 +467,15 @@ with tab_stills:
         set_status(name, "stills_ok")
         st.rerun()
     still_dir = sdir / "build" / "stills"
+    from sm import story_models
+    todo = story_models.missing(sdir)
+    if todo:
+        st.info(f"Render stills first generates this story's {len(todo)} model(s) with ComfyUI "
+                f"({', '.join(todo)}, ~{story_models.MIN_PER_MODEL * len(todo)} min). They're deleted on approval.")
+    clips = load_json(still_dir / "clipping.json", {})
+    for sid, hits in clips.items():
+        for h in hits[:3]:
+            st.warning(f"Clipping in **{sid}**: {h['a']} cuts into {h['b']}")
     cols = st.columns(4)
     for i, s in enumerate(story.get("shots", [])):
         img = still_dir / f"{s.get('id')}.jpg"
@@ -506,12 +517,25 @@ with tab_approve:
         c1, c2 = st.columns(2)
         if c1.button("✅ Approve", type="primary", disabled=bool(job)):
             set_status(name, "approved", video=str(vids[q].relative_to(ROOT)), quality=q, note=note)
+            from sm import cleanup, story_models
+            story_models.dispose(name, log=st.toast)       # the story's generated models were only for this video
+            cleanup.trim(name, log=st.toast)               # rendered frames + scratch; the video stays in output/
+            cleanup.sweep(log=lambda m: None)
             st.rerun()
         if c2.button("↩️ Needs changes", disabled=bool(job)):
             set_status(name, "changes_requested", note=note)
             st.rerun()
-        st.caption("Approving only records your decision. Nothing is uploaded; hand-off to clip-machine's queue "
-                   "comes later.")
+        st.caption("Approving records your decision and deletes the models generated for this story. Nothing is "
+                   "uploaded; hand-off to clip-machine's queue comes later.")
+    with st.expander("🗑️ Discard this idea"):
+        st.caption("Deletes the story folder, its videos in output/ and the models generated for it. Can't be undone.")
+        if st.checkbox("Yes, throw this idea away", key=f"discard_{name}"):
+            if st.button("🗑️ Discard", disabled=bool(job), key=f"discard_btn_{name}"):
+                from sm import cleanup
+                cleanup.discard(name, log=st.toast)
+                cleanup.sweep(log=lambda m: None)
+                st.session_state.pick = None
+                st.rerun()
     if stat.get("history"):
         with st.expander("History"):
             st.table([{k: h.get(k, "") for k in ("at", "status", "quality", "note")} for h in stat["history"]][::-1])

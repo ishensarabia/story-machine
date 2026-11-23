@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from sm import models, validate
+from sm import models, story_models, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = {"explainer": "water-tower", "narrated_story": "last-lamp", "skit": "last-lamp"}
@@ -57,16 +57,29 @@ def slugify(title: str) -> str:
     return s[:40].rstrip("-") or "untitled"
 
 
-def build_prompt(idea: str, fmt: str, seconds: int) -> str:
+def _length_rule(fmt: str, seconds: int | None) -> str:
+    if seconds:
+        words = int(seconds * validate.WORDS_PER_SEC * 0.92)
+        return (f"LENGTH: about {seconds} seconds, so about {words} narration words in total, "
+                f"{max(4, seconds // 5)}-{max(5, seconds // 4)} shots.")
+    if fmt == "explainer":
+        return ("LENGTH: let the explanation decide. One shot per real step of the mechanism, plus the hook and the "
+                "payoff; no filler shots, no repeating a step in other words, no step skipped that the payoff "
+                "depends on. A simple idea is often 20-30 seconds, a chain of causes 35-60. Never pad to reach a "
+                f"length. (Narration runs about {validate.WORDS_PER_SEC} words per second.)")
+    return ("LENGTH: as long as the story needs to land its twist and no longer: every shot moves it forward. "
+            f"Usually 25-50 seconds. (Narration runs about {validate.WORDS_PER_SEC} words per second.)")
+
+
+def build_prompt(idea: str, fmt: str, seconds: int | None = None) -> str:
     example = (ROOT / "stories" / EXAMPLES.get(fmt, "last-lamp") / "story.json").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    words = int(seconds * validate.WORDS_PER_SEC * 0.92)
     return f"""Write a new story.json for this idea.
 
 IDEA: {idea}
 
 FORMAT: {fmt} ({FORMATS.get(fmt, '')})
-TARGET LENGTH: about {seconds} seconds, so about {words} narration words in total, {max(4, seconds // 5)}-{max(5, seconds // 4)} shots.
+{_length_rule(fmt, seconds)}
 
 Rules:
 - Fully original writing, characters and situations. Do not copy any existing creator, story, show or game.
@@ -78,8 +91,16 @@ Rules:
   the id of a prop or cast member in that same shot (or hero_door/hero_window on a street with hero_house).
 - Frame for a vertical 9:16 phone screen (see the framing rule in the schema). Keep the subject centred, labels
   above or below it, and the bottom third clear for captions.
+- Make it look high effort, not like generic placeholder shapes: declare the 2-{story_models.MAX_MODELS} hero
+  objects or characters the viewer must recognise in "models" (see "Story models" in the schema): a real tractor,
+  fish, sack, machine or person instead of cones and boxes standing in for them. Each takes ~12 minutes to
+  generate, so pick the ones that matter most and reuse them across shots (turn, tint, height). Keep kit
+  primitives for diagram parts (arrows, labels, flows, cutaways, water, ground).
+- No clipping: objects must not cut into each other. Leave clearance (a model is roughly as wide as it is tall
+  unless described otherwise); things that sit on something rest exactly on its top surface; things inside water
+  or a cutaway stay clear of its walls, floor and top. Blender checks this on every stills run.
 - Include "title", "format": "{fmt}", "seed", "voice": "en-US-AndrewNeural", "rate", "ambient", "characters" (may be
-  empty for explainers), optional "groups", and "shots" with ids s01, s02, ...
+  empty for explainers), optional "groups", optional "models", and "shots" with ids s01, s02, ...
 
 SCHEMA (README):
 {readme}
@@ -93,8 +114,9 @@ EXAMPLE story.json of a good {fmt} (structure and level of detail only; do not r
 Reply with the new story.json object only."""
 
 
-def write_story(idea: str, fmt: str = "explainer", seconds: int = 30, log=print) -> tuple[Path, dict, list[str]]:
-    """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story."""
+def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, log=print) -> tuple[Path, dict, list[str]]:
+    """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story.
+    seconds=None lets the script decide its own length."""
     log("asking Claude for a script...")
     story = _extract_json(_claude(build_prompt(idea, fmt, seconds)))
     errors, warnings = validate.check(story)
