@@ -624,6 +624,205 @@ def cut_limb_bridges(ob):
     return n_bad
 
 
+def name_by_shape(rig, meshes):
+    """UniRig's "Mixamo names" mode can hand out the names in the wrong order (hips called LeftHandThumb1, the
+    legs LeftHandPinky3 / RightHandThumb1...), so nothing matches MIXAMO_LIMBS. Find hips, spine, neck/head,
+    arms (shoulder, arm, forearm, hand) and legs (upleg, leg, foot, toe) from the skeleton's shape instead
+    (rest pose, Z up, armature space = world after transform_apply; skin weights pick between rival chains)
+    and rename those bones and their vertex groups. Returns {new name: old name}, empty if not a humanoid."""
+    bones = list(rig.data.bones)
+    if len(bones) < 8:
+        return {}
+    zs = [(o.matrix_world @ Vector(c)).z for o in meshes for c in o.bound_box]
+    lo_z, H = min(zs), (max(zs) - min(zs)) or 1.0
+    rz = lambda v: (v.z - lo_z) / H                                       # noqa: E731
+    weight = {b.name: 0.0 for b in bones}
+    for o in meshes:
+        gname = {g.index: g.name for g in o.vertex_groups}
+        for v in o.data.vertices:
+            for g in v.groups:
+                n = gname.get(g.group)
+                if n in weight:
+                    weight[n] += g.weight
+
+    def d(b):
+        return (b.tail_local - b.head_local).normalized()
+
+    def aligned_child(b, min_dot=0.0):
+        kids = [c for c in b.children if c.length > 1e-4]
+        if not kids:
+            return None
+        best = max(kids, key=lambda c: d(c).dot(d(b)))
+        return best if d(best).dot(d(b)) > min_dot else None
+
+    def chain(b, n):
+        out = [b]
+        while len(out) < n:
+            c = aligned_child(out[-1], -0.2)
+            if c is None:
+                break
+            out.append(c)
+        return out
+
+    def w(bs):
+        return sum(weight[b.name] for b in bs)
+
+    def side(b):
+        return "p" if (b.head_local.x + b.tail_local.x) > 0 else "n"
+
+    leg_c = {"p": [], "n": []}                     # legs: start of a downward chain around hip height
+    for b in bones:
+        if d(b).z < -0.7 and 0.3 < rz(b.head_local) < 0.75 and abs(b.head_local.x) > 0.02 * H:
+            p = b.parent                           # skip a bone continuing a leg (not one below a down-pointing hips)
+            if p and d(p).z < -0.7 and rz(p.head_local) > rz(b.head_local) and abs(p.head_local.x) > 0.02 * H:
+                continue
+            ch = chain(b, 2)
+            if len(ch) == 2 and d(ch[1]).z < -0.5 and rz(ch[1].tail_local) < 0.25:
+                leg_c[side(b)].append(ch)
+    def arm_like(b):                               # outward (T-pose) or hanging down from the shoulder
+        dd = d(b)
+        if rz(b.head_local) < 0.55 or not (abs(b.head_local.x) > 0.02 * H or abs(b.tail_local.x) > 0.06 * H):
+            return False
+        return abs(dd.x) > 0.6 or (dd.z < -0.6 and abs(b.head_local.x) > 0.1 * H)
+
+    arm_c = {"p": [], "n": []}                     # arms: chains that start at the chest
+    for b in bones:
+        if not arm_like(b) or (b.parent and arm_like(b.parent) and side(b.parent) == side(b)):
+            continue
+        ch = chain(b, 4)
+        shoulder = None
+        if len(ch) >= 3 and ch[0].length < 0.6 * ch[1].length:
+            shoulder, ch = ch[0], ch[1:]
+        if len(ch) >= 2 and ch[0].length + ch[1].length > 0.2 * H:
+            arm_c[side(b)].append((shoulder, ch))
+    if not all(leg_c.values()) or not all(arm_c.values()):
+        log(f"shape match: legs {[len(leg_c[s]) for s in 'pn']} arms {[len(arm_c[s]) for s in 'pn']} "
+            f"(need one each side; model height {H:.2f})")
+        return {}
+    legs = {s: max(leg_c[s], key=w) for s in "pn"}
+    arms = {s: max(arm_c[s], key=lambda sc: w(sc[1][:2])) for s in "pn"}
+
+    def seg_dist(p, b):
+        a, t = b.head_local, b.tail_local
+        ab = t - a
+        k = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+        return (a + ab * k - p).length
+
+    def subtree(b):
+        return [b] + [c for c in b.children_recursive]
+
+    # UniRig can build two parallel chains for one limb and split the skin between them, so posing the chosen
+    # chain moves only part of the arm. Fold a rival chain lying along the chosen one (and its fingers) into the
+    # nearest bone of the chosen chain.
+    merge = {}                                     # rival bone name -> chosen bone name
+    for s in "pn":
+        win = ([arms[s][0]] if arms[s][0] else []) + arms[s][1]
+        win_names = {b.name for b in win}
+        for sh2, ch2 in arm_c[s]:
+            start = sh2 or ch2[0]
+            if start.name in win_names or any(start.name == x.name for x in subtree(win[0])):
+                continue
+            if min(seg_dist(ch2[0].tail_local, b) for b in win) > 0.06 * H:
+                continue                               # a separate limb-like part, not a duplicate
+            for r in subtree(start):
+                if r.name not in win_names:
+                    merge[r.name] = min(win, key=lambda b: seg_dist((r.head_local + r.tail_local) / 2, b)).name
+    if merge:
+        for o in meshes:
+            vg = o.vertex_groups
+            src = {vg[n].index: n for n in merge if n in vg}
+            if not src:
+                continue
+            tgt = {n: (vg.get(merge[n]) or vg.new(name=merge[n])) for n in src.values()}
+            adds = []
+            for v in o.data.vertices:
+                for g in v.groups:
+                    if g.group in src and g.weight > 0:
+                        adds.append((tgt[src[g.group]], v.index, g.weight))
+            for g, i, wt in adds:
+                g.add([i], wt, "ADD")
+            for n in src.values():
+                vg.remove(vg[n])
+        log(f"folded {len(merge)} duplicate arm bones' skin into the main arm chain")
+
+    def ancestors(b):
+        out = []
+        while b:
+            out.append(b)
+            b = b.parent
+        return out
+
+    def common(a, b):
+        anc = ancestors(a)
+        return next((x for x in ancestors(b) if x in anc), None)
+
+    hips = common(legs["p"][0], legs["n"][0])
+    chest = common(arms["p"][0] or arms["p"][1][0], arms["n"][0] or arms["n"][1][0])
+    if hips is None or chest is None or hips not in ancestors(chest):
+        return {}
+    spine = [b for b in ancestors(chest) if b.name != hips.name and hips in ancestors(b)][::-1]
+    used = {b for s in "pn" for b in legs[s] + arms[s][1] + ([arms[s][0]] if arms[s][0] else [])}
+    up = [c for c in chest.children if c not in used and d(c).z > 0.6]
+    neck_head = chain(max(up, key=lambda c: c.length), 2) if up else []
+
+    def foot_of(shin):
+        return aligned_child(shin, -1.0) if shin.children else None
+
+    # Mixamo "Left" = the character's left: +X when it faces -Y (the kit camera side), -X when it faces away.
+    # UniRig keeps the face-away orientation sm sends it (feet point +Y); MIA hands it back facing -Y.
+    f0 = foot_of(legs["p"][1])
+    faces_away = f0 is not None and d(f0).y > 0.3
+    left = "n" if faces_away else "p"
+    names = {"Hips": hips}
+    for i, b in enumerate(spine):
+        names["Spine" if i == 0 else f"Spine{i}"] = b
+    if len(neck_head) == 2:
+        names["Neck"], names["Head"] = neck_head
+    elif neck_head:
+        names["Head"] = neck_head[0]
+    for s in "pn":
+        lr = "Left" if s == left else "Right"
+        sh, ch = arms[s]
+        if sh:
+            names[f"{lr}Shoulder"] = sh
+        for n, b in zip(("Arm", "ForeArm", "Hand"), ch):
+            names[f"{lr}{n}"] = b
+        names[f"{lr}UpLeg"], names[f"{lr}Leg"] = legs[s]
+        f = foot_of(legs[s][1])
+        if f:
+            names[f"{lr}Foot"] = f
+            toe = aligned_child(f, 0.3)            # a toe continues the foot (UniRig adds stray bones there)
+            if toe:
+                names[f"{lr}ToeBase"] = toe
+    final = {b.name: b.name for b in bones}
+    for n, b in names.items():
+        final[b.name] = f"mixamorig:{n}"
+    taken = set(final[b.name] for b in names.values())
+    for i, b in enumerate(bones):                  # other bones keep their name unless it now belongs to a match
+        if b not in names.values() and final[b.name] in taken:
+            final[b.name] = f"bone_extra_{i}"
+    # rename via temporary names (targets may be held by other bones); vertex groups explicitly, in case
+    # Blender doesn't carry them along with the bone
+    groups = [(o, g) for o in meshes for g in o.vertex_groups if g.name in final]
+    tmp = {}
+    for i, b in enumerate(bones):
+        tmp[b.name] = f"__sm_tmp_{i}"
+    for o, g in groups:
+        g.name = tmp[g.name] + "_g"
+    for b in bones:
+        b.name = tmp[b.name]
+    back = {t: final[o] for o, t in tmp.items()}
+    for b in bones:
+        b.name = back[b.name]
+    for o in meshes:
+        for g in o.vertex_groups:
+            if g.name.startswith("__sm_tmp_"):
+                g.name = back[g.name[:-2] if g.name.endswith("_g") else g.name]
+    log(f"bone names didn't match Mixamo; matched {len(names)} bones by shape"
+        + (" (model faced away)" if faces_away else ""))
+    return {new: old for old, new in final.items() if new.startswith("mixamorig:") and new != old}
+
+
 def finish_external(fbx, height):
     """Import a rig made outside (MIA / UniRig in ComfyUI, Mixamo FBX): bake its axis/scale fix into the data,
     scale to `height`, stand it on the ground, record which bones are the kit limbs."""
@@ -638,8 +837,15 @@ def finish_external(fbx, height):
             bpy.data.objects.remove(o, do_unlink=True)
     select_only([rig] + meshes)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    renamed = {}
+    if not all(n in rig.data.bones for pair in MIXAMO_LIMBS.values() for n in pair):
+        renamed = name_by_shape(rig, meshes)
     toe, foot = rig.data.bones.get("mixamorig:LeftToeBase"), rig.data.bones.get("mixamorig:LeftFoot")
-    if toe and foot and toe.head_local.y > foot.head_local.y:       # toes point +Y: it faces away from camera
+    if foot and not toe:
+        toe = foot.children[0] if foot.children else None
+    facing_away = (toe and foot and toe.head_local.y > foot.head_local.y) or \
+                  (foot and not toe and foot.tail_local.y > foot.head_local.y + 0.3 * foot.length)
+    if facing_away:                                                 # toes point +Y: it faces away from camera
         rig.rotation_euler.z = math.pi
         select_only([rig] + meshes)
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
@@ -675,7 +881,8 @@ def finish_external(fbx, height):
     for m in meshes:
         m.name = "body"
     rig.name = "rig"
-    return {"bones": len(names), "limbs": limbs, "weights": "external"}
+    return {"bones": len(names), "limbs": limbs, "weights": "external",
+            **({"renamed_by_shape": renamed} if renamed else {})}
 
 
 def main():

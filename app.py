@@ -12,7 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from sm import comfy, models, monitor, validate, writer  # noqa: E402
+from sm import comfy, model_server, models, monitor, validate, writer  # noqa: E402
 
 MODEL_JOB = "__models__"
 
@@ -79,6 +79,28 @@ def start_job(name: str, args: list[str], label: str):
     jobs()[name] = (proc, log, label, time.time())
 
 
+def stop_job(name: str):
+    """Kill a story's background job and everything it started (Blender, autorig)."""
+    j = running(name)
+    if not j:
+        return
+    subprocess.run(["taskkill", "/PID", str(j[0].pid), "/T", "/F"], capture_output=True,
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        j[0].wait(timeout=15)                     # files must be released before the folder can be deleted
+    except subprocess.TimeoutExpired:
+        j[0].kill()
+
+
+def discard_story(name: str):
+    from sm import cleanup
+    stop_job(name)
+    jobs().pop(name, None)
+    cleanup.discard(name, log=st.toast)
+    cleanup.sweep(log=lambda m: None)
+    st.session_state.pick = None
+
+
 RIG_CHOICES = {"none": "Don't rig", **models.RIGGERS}
 
 
@@ -103,6 +125,57 @@ def start_model_job(argv: list[str], label: str):
     except OSError:                                         # job object forbids breakaway
         proc = subprocess.Popen(cmd, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT, creationflags=base)
     jobs()[MODEL_JOB] = (proc, log, label, time.time())
+
+
+@st.cache_resource
+def viewer_port() -> int:
+    """One read-only file server per app process for the 3D inspector (sm/model_server.py)."""
+    return model_server.start(st.get_option("server.address") or "")
+
+
+VIEW_LABELS = {"rigged": ("Rigged", "rigged.blend exported for the browser: skeleton + skin weights"),
+               "original": ("Original mesh", "the file as generated / uploaded, before rigging"),
+               "model": ("Model", "")}
+
+
+def inspector(mname: str, e: dict, busy: bool):
+    """Interactive 3D view of a library model (three.js page served by sm/model_server.py)."""
+    import urllib.parse
+    srcs = models.views(mname)
+    ready, missing = [], []
+    for which, src in srcs.items():
+        vf = models.view_file(src)
+        label, title = VIEW_LABELS.get(which, (which, ""))
+        if vf is None:
+            missing.append(label)
+        else:
+            ready.append({"label": label, "title": title, "url": model_server.url_for(vf),
+                          "mb": round(vf.stat().st_size / 1e6, 1)})
+    h1, h2 = st.columns([5, 1], vertical_alignment="center")
+    h1.subheader(f"🔍 {mname}")
+    if h2.button("✖ Close", key="insp_close", width="stretch"):
+        st.session_state.inspect = None
+        st.rerun()
+    if missing:
+        c1, c2 = st.columns([4, 1], vertical_alignment="center")
+        c1.info(f"{' and '.join(missing)} needs a one-time export before the browser can show it "
+                "(Blender, ~20-40 s; Draco-compressed GLB kept next to the model, deleted with it).")
+        if c2.button("Prepare 3D view", key="insp_export", disabled=busy, type="primary", width="stretch"):
+            start_model_job(["model-view", mname], "3D view")
+            st.rerun()
+    if not ready:
+        return
+    concept = next((p for p in (models.MODELS / mname).glob("concept.*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")), None)
+    params = {"name": mname, "height": float(e.get("height", 0) or 0), "turn": float(e.get("turn_fix", 0) or 0),
+              "views": ready, "ref": model_server.url_for(concept) if concept else None}
+    host = (st.context.headers.get("host") or "localhost").rsplit(":", 1)[0]
+    if host in ("localhost", "[::1]"):
+        host = "127.0.0.1"
+    url = f"http://{host}:{viewer_port()}/viewer#" + urllib.parse.quote(json.dumps(params))
+    st.iframe(url, height=760)
+    st.caption("Textured / unlit / clay / normals / skin-weight shading, wireframe, open-edge finder, bounding box "
+               "with sizes, 2.1 m kit character for scale, measuring tool and bone sliders for rigged models. "
+               f"[Open full screen]({url})")
 
 
 def progress_view(key: str, j, lines: list[str]):
@@ -223,6 +296,8 @@ with st.sidebar:
         st.session_state.pick = "__new__"
     if st.button(f"🧱 Models ({len(models.load())})", width="stretch"):
         st.session_state.pick = "__models__"
+    if st.button("💾 Storage", width="stretch", help="What takes disk space, biggest first"):
+        st.session_state.pick = "__storage__"
     system_panel()
     st.divider()
     for n in names:
@@ -253,6 +328,80 @@ if pick == "__new__":
             except Exception as e:
                 box.update(label="Script failed", state="error")
                 st.error(str(e))
+    st.stop()
+
+
+# ---------- storage ----------
+def mb(n: int) -> str:
+    return f"{n / 1e9:.2f} GB" if n >= 1e9 else f"{n / 1e6:.0f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
+
+
+if pick == "__storage__":
+    from sm import cleanup
+    st.header("💾 Storage")
+    use = cleanup.usage()
+    tot_s = sum(r["total"] - r["models"] for r in use["stories"])      # story models are counted under Models
+    tot_m = sum(r["total"] for r in use["models"])
+    tot_l = sum(r["total"] for r in use["leftovers"])
+    m = st.columns(4)
+    m[0].metric("Stories + videos", mb(tot_s))
+    m[1].metric("Models", mb(tot_m))
+    m[2].metric("Leftovers", mb(tot_l))
+    m[3].metric("Free on disk", mb(use["free"]))
+    st.caption("Biggest first. **Trim** deletes only rendered frames + scratch (keeps script, voice, stills and "
+               "videos; the next render re-makes them). **Discard** deletes the whole idea and its generated models.")
+
+    biggest = max([r["total"] for r in use["stories"] + use["models"]] or [1]) or 1
+    tab_s, tab_m = st.tabs([f"🎬 Stories ({len(use['stories'])})", f"🧱 Models ({len(use['models'])})"])
+    with tab_s:
+        for r in use["stories"]:
+            n = r["name"]
+            busy_s = bool(running(n))
+            c1, c2, c3 = st.columns([4, 1, 1], vertical_alignment="center")
+            with c1:
+                st.progress(r["total"] / biggest, text=f"**{n}** · {mb(r['total'])} · "
+                                                        f"{BADGE.get(status(n)['status'], '')}")
+                st.caption(" · ".join(f"{label} {mb(r[k])}" for k, label in
+                                      (("frames", "🎞️ frames"), ("videos", "🎬 videos"),
+                                       ("models", "🧱 models"), ("rest", "📄 voice/stills/script")) if r[k]))
+            if c2.button("✂️ Trim", key=f"trim_{n}", disabled=busy_s or r["frames"] == 0, width="stretch",
+                         help=f"Frees {mb(r['frames'])}"):
+                cleanup.trim(n, log=st.toast)
+                st.rerun()
+            with c3.popover("🗑️ Discard", width="stretch"):
+                st.markdown(f"Delete **{n}**, its videos and generated models ({mb(r['total'])})? Can't be undone.")
+                if st.checkbox("Yes, throw it away", key=f"sdiscard_{n}"):
+                    if st.button("🗑️ Discard for good", type="primary", key=f"sdiscard_btn_{n}"):
+                        discard_story(n)
+                        st.session_state.pick = "__storage__"
+                        st.rerun()
+    with tab_m:
+        model_busy = bool(running(MODEL_JOB))
+        for r in use["models"]:
+            n = r["name"]
+            c1, c2 = st.columns([5, 1], vertical_alignment="center")
+            owner = f"made for story **{r['story']}**" if r["story"] else "your library model"
+            with c1:
+                st.progress(r["total"] / biggest, text=f"**{n}** · {mb(r['total'])} · {r['kind']} · {owner}")
+            with c2.popover("🗑️ Delete", width="stretch"):
+                if r["story"]:
+                    st.markdown(f"Delete **{n}**? The story {r['story']} would generate it again (~12 min) "
+                                "on its next stills/render.")
+                else:
+                    st.warning(f"**{n}** is one of your own library models. Deleting it is permanent.")
+                if st.checkbox("Yes, delete it", key=f"mdel_{n}"):
+                    if st.button("🗑️ Delete for good", type="primary", key=f"mdel_btn_{n}", disabled=model_busy):
+                        models.delete(n)
+                        st.toast(f"deleted {n} ({mb(r['total'])})")
+                        st.rerun()
+        if use["leftovers"]:
+            st.divider()
+            st.caption("Leftovers: " + " · ".join(f"{r['name']} {mb(r['total'])}" for r in use["leftovers"])
+                       + " (half-finished downloads, preview scratch, logs)")
+            if st.button("🧹 Sweep leftovers", disabled=model_busy,
+                         help="Removes preview scratch, downloads older than 3 h and models of deleted stories"):
+                cleanup.sweep(log=st.toast)
+                st.rerun()
     st.stop()
 
 
@@ -369,6 +518,10 @@ if pick == "__models__":
         cat = models.load()
         if not cat:
             st.info("No models yet. Generate one with ComfyUI or upload a file.")
+        insp = st.session_state.get("inspect")
+        if insp in cat:
+            with st.container(border=True):
+                inspector(insp, cat[insp], busy)
         cols = st.columns(3)
         for k, (mname, e) in enumerate(sorted(cat.items())):
             with cols[k % 3], st.container(border=True):
@@ -376,6 +529,10 @@ if pick == "__models__":
                 if pv.exists():
                     st.image(str(pv), width="stretch")
                 st.markdown(f"**{mname}** · {e.get('kind', 'prop')} · {e.get('height', 1.8):g} m")
+                if st.button("🔍 Inspect in 3D", key=f"i_{mname}", width="stretch",
+                             type="primary" if insp == mname else "secondary"):
+                    st.session_state.inspect = mname
+                    st.rerun()
                 st.caption(" · ".join(x for x in [e.get("description", ""), f"🦴 rigged ({e.get('rigger', 'blender')}): poses, walk, wave"
                                                   if e.get("rig") == "humanoid" else f"🦴 rigged ({e.get('rigger')}), "
                                                   "custom skeleton" if e.get("rig") == "custom" else f"clips: {', '.join(e['anims'])}"
@@ -420,7 +577,20 @@ story = load_json(story_path, {})
 stat = status(name)
 errors, warns = validate.check(story) if story else (["story.json is missing or not valid JSON"], [])
 
-st.header(story.get("title", name))
+job = running(name)
+h1, h2 = st.columns([5, 1], vertical_alignment="bottom")
+h1.header(story.get("title", name))
+with h2.popover("🗑️ Discard", width="stretch"):
+    n_models = sum(1 for e in models.load().values() if e.get("story") == name and e.get("temp"))
+    st.markdown(f"Throw **{name}** away? Deletes the story folder, its videos in output/"
+                + (f" and the **{n_models} model(s)** generated for it" if n_models else "")
+                + ". Can't be undone.")
+    if job:
+        st.warning(f"This also stops the running {job[2]} job (and its ComfyUI generation).")
+    if st.checkbox("Yes, throw this idea away", key=f"discard_{name}"):
+        if st.button("🗑️ Discard for good", type="primary", key=f"discard_btn_{name}"):
+            discard_story(name)
+            st.rerun()
 m = st.columns(4)
 m[0].metric("Status", BADGE.get(stat["status"], stat["status"]))
 m[1].metric("Format", story.get("format", "?").replace("_", " "))
@@ -434,7 +604,6 @@ for e in errors:
 for w in warns:
     st.warning(w)
 
-job = running(name)
 job_panel(name)
 
 tab_script, tab_stills, tab_video, tab_approve = st.tabs(["📜 Script & shots", "🖼️ Stills", "🎬 Video", "✅ Approve"])
@@ -527,15 +696,7 @@ with tab_approve:
             st.rerun()
         st.caption("Approving records your decision and deletes the models generated for this story. Nothing is "
                    "uploaded; hand-off to clip-machine's queue comes later.")
-    with st.expander("🗑️ Discard this idea"):
-        st.caption("Deletes the story folder, its videos in output/ and the models generated for it. Can't be undone.")
-        if st.checkbox("Yes, throw this idea away", key=f"discard_{name}"):
-            if st.button("🗑️ Discard", disabled=bool(job), key=f"discard_btn_{name}"):
-                from sm import cleanup
-                cleanup.discard(name, log=st.toast)
-                cleanup.sweep(log=lambda m: None)
-                st.session_state.pick = None
-                st.rerun()
+    st.caption("Don't like it? Use 🗑️ Discard at the top of the page.")
     if stat.get("history"):
         with st.expander("History"):
             st.table([{k: h.get(k, "") for k in ("at", "status", "quality", "note")} for h in stat["history"]][::-1])

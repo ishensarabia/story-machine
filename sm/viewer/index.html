@@ -1,0 +1,803 @@
+<!doctype html>
+<!-- story-machine 3D model inspector. Served by sm/model_server.py; the page passes the model as JSON in the
+     URL hash: {name, height, turn, views: [{label, url, mb}], ref}. three.js comes from jsDelivr. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model inspector</title>
+<style>
+  :root { --bg:#1b1e24; --panel:rgba(22,25,31,.92); --line:#323844; --text:#e6e9ef; --dim:#9aa3b2;
+          --accent:#5aa9ff; --warn:#ff6b5a; --ok:#57c785; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+               font:12.5px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  #c.measure { cursor:crosshair; }
+  .panel { position:absolute; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+           padding:10px 12px; }
+  #side { left:10px; top:10px; bottom:10px; width:236px; overflow-y:auto; }
+  #side h3 { margin:12px 0 6px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  #side h3:first-child { margin-top:0; }
+  #stats { right:10px; top:10px; width:250px; max-height:calc(100% - 20px); overflow-y:auto; }
+  #stats table { width:100%; border-collapse:collapse; }
+  #stats td { padding:2px 0; vertical-align:top; }
+  #stats td:first-child { color:var(--dim); padding-right:8px; white-space:nowrap; }
+  #stats td:last-child { text-align:right; font-variant-numeric: tabular-nums; }
+  #stats .title { font-weight:600; font-size:14px; margin-bottom:6px; }
+  .seg { display:flex; flex-wrap:wrap; gap:4px; }
+  button, select { font:inherit; color:var(--text); background:#2a303b; border:1px solid var(--line);
+                   border-radius:5px; padding:4px 8px; cursor:pointer; }
+  button:hover { border-color:#4a5262; }
+  button.on { background:var(--accent); border-color:var(--accent); color:#06121f; font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  select { width:100%; }
+  label.chk { display:flex; align-items:center; gap:6px; margin:3px 0; cursor:pointer; }
+  .row { display:flex; align-items:center; gap:6px; margin:4px 0; }
+  .row > span:first-child { width:52px; color:var(--dim); flex:none; }
+  .row input[type=range] { flex:1; min-width:0; }
+  .row output { width:38px; text-align:right; font-variant-numeric: tabular-nums; color:var(--dim); }
+  .note { color:var(--dim); font-size:11.5px; margin-top:4px; }
+  #status { left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; min-width:260px; }
+  #bar { height:4px; background:#2a303b; border-radius:2px; margin-top:8px; overflow:hidden; }
+  #bar div { height:100%; width:0; background:var(--accent); transition:width .15s; }
+  #tip { left:50%; bottom:10px; transform:translateX(-50%); padding:6px 10px; color:var(--dim); font-size:11.5px;
+         white-space:nowrap; }
+  #readout { left:50%; transform:translateX(-50%); bottom:46px; display:none; font-variant-numeric: tabular-nums; }
+  #ref { right:10px; bottom:10px; width:190px; padding:6px; display:none; }
+  #ref img { width:100%; display:block; border-radius:4px; }
+  #ref .note { margin:4px 2px 0; }
+  .warn { color:var(--warn); } .ok { color:var(--ok); }
+  #hide { position:absolute; left:10px; top:10px; display:none; }
+  body.collapsed #side, body.collapsed #stats, body.collapsed #ref, body.collapsed #tip { display:none !important; }
+  body.collapsed #hide { display:block; }
+  @media (max-width: 760px) { #stats, #tip, #ref { display:none !important; } #side { width:200px; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="side" class="panel">
+  <h3>File</h3>
+  <div class="seg" id="views"></div>
+
+  <h3>Shading</h3>
+  <div class="seg" id="shade">
+    <button data-m="tex" class="on" title="Materials as rendered (lit)">Textured</button>
+    <button data-m="unlit" title="Texture colours only, no lighting">Unlit</button>
+    <button data-m="clay" title="Grey clay: shows the shape without texture">Clay</button>
+    <button data-m="normals" title="Surface normals: faceting and flipped faces show up here">Normals</button>
+    <button data-m="weights" id="mWeights" title="Skin weights of the selected bone (red = moves fully with it)">Weights</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="wire"> Wireframe overlay <span class="note">(W)</span></label>
+  <label class="chk"><input type="checkbox" id="flat"> Flat shading (clay / normals)</label>
+  <label class="chk"><input type="checkbox" id="backface"> Show back faces in red</label>
+
+  <h3>Overlays</h3>
+  <label class="chk"><input type="checkbox" id="grid" checked> Floor grid (1 m)</label>
+  <label class="chk"><input type="checkbox" id="bbox"> Bounding box + size</label>
+  <label class="chk"><input type="checkbox" id="figure"> 2.1 m kit character for scale</label>
+  <label class="chk"><input type="checkbox" id="skel"> Skeleton</label>
+  <label class="chk"><input type="checkbox" id="axes"> Axes (red X, green up, blue front)</label>
+  <div class="row"><button id="openEdges" title="Holes (red) and edges shared by 3+ faces (yellow)">Find open edges</button></div>
+  <div class="note" id="edgeNote"></div>
+
+  <h3>Camera</h3>
+  <div class="seg" id="cams">
+    <button data-v="front" title="1">Front</button><button data-v="back" title="2">Back</button>
+    <button data-v="left" title="3">Left</button><button data-v="right" title="4">Right</button>
+    <button data-v="top" title="5">Top</button><button data-v="three" title="6">¾</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button id="fit" title="F">Fit</button><button id="spin">Turntable</button><button id="measure" title="M">Measure</button>
+  </div>
+
+  <h3>Light</h3>
+  <div class="row"><span>Exposure</span><input type="range" id="expo" min="0.2" max="3" step="0.05" value="1"><output id="expoV">1.00</output></div>
+  <div class="row"><span>Sun</span><input type="range" id="sunA" min="0" max="360" step="5" value="35"><output id="sunAV">35°</output></div>
+  <div class="row"><span>Backdrop</span>
+    <select id="bg"><option value="#1b1e24">Dark</option><option value="#eef1f5">Light (like previews)</option>
+      <option value="#7a8494">Mid grey</option></select></div>
+
+  <div id="animBox" style="display:none">
+    <h3>Animation clips</h3>
+    <select id="clip"></select>
+    <div class="row"><button id="play">Play</button><input type="range" id="scrub" min="0" max="1" step="0.001" value="0"></div>
+  </div>
+
+  <div id="rigBox" style="display:none">
+    <h3>Rig: test poses</h3>
+    <select id="pose" title="P = next pose"></select>
+    <label class="chk"><input type="checkbox" id="animate"> Animate (walk, wave, run, look around…)</label>
+    <div class="note" id="poseNote"></div>
+    <h3>Bend a bone <span class="note">(on top of the pose)</span></h3>
+    <select id="bone"></select>
+    <div class="row"><span>X</span><input type="range" id="rx" min="-180" max="180" step="1" value="0"><output id="rxV">0°</output></div>
+    <div class="row"><span>Y</span><input type="range" id="ry" min="-180" max="180" step="1" value="0"><output id="ryV">0°</output></div>
+    <div class="row"><span>Z</span><input type="range" id="rz" min="-180" max="180" step="1" value="0"><output id="rzV">0°</output></div>
+    <div class="seg"><button id="resetPose">Reset bends</button></div>
+    <div class="note">Bend bones to look for spikes and torn faces. The Weights view shows what the selected bone moves.</div>
+  </div>
+  <div class="row" style="margin-top:12px"><button id="collapse" title="H">Hide panels</button></div>
+</div>
+
+<div id="stats" class="panel"><div class="title" id="mname">…</div><table id="st"></table></div>
+<div id="status" class="panel"><div id="statusText">Loading…</div><div id="bar"><div></div></div></div>
+<div id="readout" class="panel"></div>
+<div id="ref" class="panel"><img alt="Reference image the model was made from"><div class="note">Reference image</div></div>
+<div id="tip" class="panel">Drag: orbit · right-drag: pan · scroll: zoom · double-click: orbit around that point · H: hide panels</div>
+<button id="hide">Show panels</button>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+
+const P = (() => { try { return JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch { return {}; } })();
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("en-US");
+
+// ---------- renderer / scene ----------
+const canvas = $("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#1b1e24");
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.7;
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 500);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004;
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xdfe8ff, 0x3a3328, 0.35));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+let grid = null;
+
+// ---------- state ----------
+const H = +P.height || 0, TURN = +P.turn || 0;
+let root = null, gltf = null, meshes = [], origMats = new Map(), skinned = [], bones = [], restQ = new Map();
+let size = new THREE.Vector3(1, 1, 1), center = new THREE.Vector3();
+let mode = "tex", mixer = null, action = null;
+const clock = new THREE.Clock();
+const overlays = { bbox: null, figure: null, skel: null, axes: null, edges: [] };
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, wireframe: true, transparent: true, opacity: 0.35 });
+const backMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, side: THREE.BackSide });
+let wires = [], backs = [];
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+resize();
+
+// ---------- loading ----------
+const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+const loader = new GLTFLoader().setDRACOLoader(draco);
+
+function setStatus(text, frac) {
+  $("status").style.display = text ? "block" : "none";
+  $("statusText").textContent = text || "";
+  $("bar").firstElementChild.style.width = frac == null ? "0" : `${Math.round(frac * 100)}%`;
+}
+
+const detach = (o) => o && o.parent && o.parent.remove(o);
+function clearModel() {
+  if (!root) return;
+  for (const k of ["bbox", "figure", "skel", "axes"]) { detach(overlays[k]); overlays[k] = null; }
+  overlays.edges.forEach(detach); overlays.edges = [];
+  wires.forEach(detach); wires = []; backs.forEach(detach); backs = [];
+  scene.remove(root);
+  root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+  root = null; roles = null; poseKey = "rest"; meshes = []; skinned = []; bones = []; origMats.clear(); restQ.clear(); boneEuler.clear();
+  mixer = null; action = null;
+  $("edgeNote").textContent = "";
+  if (measuring) $("measure").click();
+  clearMeasure();
+}
+
+function load(view) {
+  clearModel();
+  document.querySelectorAll("#views button").forEach((b) => b.classList.toggle("on", b.dataset.url === view.url));
+  setStatus(`Loading ${view.label} (${view.mb} MB)…`, 0);
+  loader.load(view.url,
+    (g) => { setStatus(`Preparing ${view.label}…`, 1); setTimeout(() => setup(g, view), 20); },
+    (e) => e.total && setStatus(`Loading ${view.label}: ${(e.loaded / 1e6).toFixed(1)} / ${(e.total / 1e6).toFixed(1)} MB`,
+                                e.loaded / e.total),
+    (err) => setStatus(`Could not load ${view.label}: ${err.message || err}`));
+}
+
+function setup(g, view) {
+  gltf = g;
+  root = new THREE.Group();
+  const inner = g.scene;
+  root.add(inner);
+  inner.rotation.y = THREE.MathUtils.degToRad(TURN);
+  inner.traverse((o) => {
+    if (o.isMesh) {
+      meshes.push(o);
+      o.castShadow = o.receiveShadow = true;
+      o.frustumCulled = false;                       // skinned bounds don't follow bent bones
+      origMats.set(o, o.material);
+      if (o.geometry.attributes.color) o.geometry.userData.origColor = o.geometry.attributes.color;
+      if (o.isSkinnedMesh) skinned.push(o);
+    }
+    if (o.isBone) { bones.push(o); restQ.set(o, o.quaternion.clone()); }
+  });
+  // scale to the catalog height (the size stories use), feet on the floor, centred
+  inner.updateMatrixWorld(true);
+  const rawSize = new THREE.Box3().setFromObject(inner, true).getSize(new THREE.Vector3());
+  const k = H > 0 && rawSize.y > 0 ? H / rawSize.y : 1;
+  inner.scale.setScalar(k);
+  inner.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(inner, true);
+  const c = b.getCenter(new THREE.Vector3());
+  inner.position.set(-c.x, -b.min.y, -c.z);
+  scene.add(root);
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root, true);
+  size = box.getSize(new THREE.Vector3());
+  center = box.getCenter(new THREE.Vector3());
+
+  rebuildGrid();
+  placeSun();
+  stats(view, rawSize, k);
+  setupRig();
+  setupPoses();
+  setupAnims();
+  applyMode();
+  refreshOverlays();
+  setView("three");
+  setStatus(null);
+}
+
+// ---------- stats ----------
+const TEX_KEYS = { map: "colour", normalMap: "normal", roughnessMap: "roughness", metalnessMap: "metal",
+                   emissiveMap: "emissive", aoMap: "AO" };
+function stats(view, rawSize, k) {
+  let tris = 0, verts = 0;
+  const mats = new Set(), texs = new Map();
+  for (const m of meshes) {
+    const geo = m.geometry;
+    verts += geo.attributes.position.count;
+    tris += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+    for (const mat of [].concat(origMats.get(m))) {
+      mats.add(mat);
+      for (const [key, label] of Object.entries(TEX_KEYS)) {
+        const t = mat[key];
+        if (t && t.image) texs.set(t.uuid, `${label} ${t.image.width}×${t.image.height}`);
+      }
+    }
+  }
+  const vpt = verts / Math.max(1, tris);
+  const rows = [
+    ["File", `${view.label} · ${view.mb} MB`],
+    ["Size", `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m`],
+    ["Height", H ? `${H} m (catalog)` : `${size.y.toFixed(2)} m (file)`],
+    ["Raw file size", `${rawSize.x.toFixed(2)} × ${rawSize.y.toFixed(2)} × ${rawSize.z.toFixed(2)}` +
+                      (Math.abs(k - 1) > 1e-3 ? ` (scaled ×${k.toFixed(3)})` : "")],
+    ["Turn fix", `${TURN}°`],
+    ["Meshes", fmt(meshes.length) + (skinned.length ? ` (${skinned.length} skinned)` : "")],
+    ["Triangles", fmt(Math.round(tris))],
+    ["Vertices", fmt(verts)],
+    ["Verts per tri", vpt.toFixed(2) + (vpt > 2.5 ? " <span class='warn'>(triangle soup)</span>" : "")],
+    ["Materials", fmt(mats.size)],
+    ["Textures", texs.size ? [...texs.values()].join("<br>") : "none"],
+    ["Bones", bones.length ? fmt(bones.length) : "none (not rigged)"],
+    ["Clips", gltf.animations.length ? gltf.animations.map((a) => a.name).join(", ") : "none"],
+  ];
+  $("mname").textContent = P.name || "model";
+  $("st").innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+}
+
+// ---------- shading ----------
+function weightColors(mesh, boneObj) {
+  const geo = mesh.geometry, n = geo.attributes.position.count;
+  const col = new Float32Array(n * 3);
+  const idx = mesh.skeleton ? mesh.skeleton.bones.indexOf(boneObj) : -1;
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  const lo = new THREE.Color(0x1d3557), mid = new THREE.Color(0xffd166), hi = new THREE.Color(0xff3b30), c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    let w = 0;
+    if (idx >= 0 && si) for (let j = 0; j < 4; j++) if (si.getComponent(i, j) === idx) w += sw.getComponent(i, j);
+    if (w < 0.5) c.lerpColors(lo, mid, w * 2); else c.lerpColors(mid, hi, (w - 0.5) * 2);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+}
+
+const frontClones = new Map();
+function frontOnly(mat) {
+  if (!frontClones.has(mat)) { const c = mat.clone(); c.side = THREE.FrontSide; frontClones.set(mat, c); }
+  return frontClones.get(mat);
+}
+
+function applyMode() {
+  backs.forEach(detach); backs = [];
+  const bone = selectedBone(), showBacks = $("backface").checked;
+  const side = showBacks ? THREE.FrontSide : THREE.DoubleSide;
+  for (const m of meshes) {
+    const orig = origMats.get(m), first = [].concat(orig)[0];
+    const geo = m.geometry;
+    if (mode !== "weights") {             // put the file's own vertex colours back
+      if (geo.userData.origColor) geo.setAttribute("color", geo.userData.origColor);
+      else if (geo.attributes.color) geo.deleteAttribute("color");
+    }
+    if (mode === "tex") m.material = showBacks ? (Array.isArray(orig) ? orig.map(frontOnly) : frontOnly(orig)) : orig;
+    else if (mode === "unlit") m.material = new THREE.MeshBasicMaterial({ map: first.map || null, side,
+      color: first.map ? 0xffffff : (first.color || 0xcccccc), vertexColors: !!first.vertexColors });
+    else if (mode === "clay") m.material = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.85,
+      flatShading: $("flat").checked, side });
+    else if (mode === "normals") m.material = new THREE.MeshNormalMaterial({ flatShading: $("flat").checked, side });
+    else if (mode === "weights") {
+      const ok = !!(m.isSkinnedMesh && bone);
+      if (ok) weightColors(m, bone);
+      m.material = new THREE.MeshLambertMaterial({ vertexColors: ok, color: ok ? 0xffffff : 0x555a63, side });
+    }
+    if (showBacks) {
+      const b = m.isSkinnedMesh ? new THREE.SkinnedMesh(geo, backMat) : new THREE.Mesh(geo, backMat);
+      if (m.isSkinnedMesh) { b.bind(m.skeleton, m.bindMatrix); b.bindMode = m.bindMode; }
+      b.frustumCulled = false;
+      m.add(b); backs.push(b);
+    }
+  }
+  document.querySelectorAll("#shade button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+  refreshWire();
+}
+
+function refreshWire() {
+  wires.forEach(detach); wires = [];
+  if (!$("wire").checked) return;
+  for (const m of meshes) {
+    const w = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, wireMat) : new THREE.Mesh(m.geometry, wireMat);
+    if (m.isSkinnedMesh) { w.bind(m.skeleton, m.bindMatrix); w.bindMode = m.bindMode; }
+    w.frustumCulled = false;
+    m.add(w); wires.push(w);
+  }
+}
+
+// ---------- overlays ----------
+function rebuildGrid() {
+  detach(grid);
+  const n = Math.max(6, Math.ceil(Math.max(size.x, size.z, 2.5) * 2.5 / 2) * 2);
+  const dark = scene.background.getHSL({}).l < 0.5;
+  grid = new THREE.GridHelper(n, n, dark ? 0x56606f : 0x9aa3b2, dark ? 0x363c47 : 0xc6ccd5);
+  grid.position.y = 0.001;
+  grid.visible = $("grid").checked;
+  scene.add(grid);
+}
+
+function textSprite(text) {
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  const font = "600 44px system-ui, sans-serif";
+  ctx.font = font;
+  cv.width = Math.ceil(ctx.measureText(text).width) + 28; cv.height = 64;
+  ctx.font = font;
+  ctx.fillStyle = "rgba(20,22,28,.85)"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#ffd166"; ctx.textBaseline = "middle"; ctx.fillText(text, 14, 34);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
+  const hgt = Math.max(0.09, Math.max(size.x, size.y, size.z) * 0.045);
+  s.scale.set(hgt * cv.width / cv.height, hgt, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+function makeBBox() {
+  const g = new THREE.Group();
+  const b = new THREE.Box3().setFromCenterAndSize(center, size);
+  g.add(new THREE.Box3Helper(b, 0xffd166));
+  const lx = textSprite(`width ${size.x.toFixed(2)} m`); lx.position.set(center.x, b.min.y + 0.05, b.max.z + 0.08);
+  const ly = textSprite(`height ${size.y.toFixed(2)} m`); ly.position.set(b.max.x + 0.1, center.y, b.max.z);
+  const lz = textSprite(`depth ${size.z.toFixed(2)} m`); lz.position.set(b.max.x + 0.1, b.min.y + 0.05, center.z);
+  g.add(lx, ly, lz);
+  return g;
+}
+
+function makeFigure() {                // the kit's blocky character, ~2.1 m (sm/models.REF_HEIGHT)
+  const g = new THREE.Group();
+  const box = (w, h, d, x, y, c) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+    m.position.set(x, y, 0); m.castShadow = true; g.add(m);
+  };
+  box(0.34, 0.95, 0.36, -0.18, 0.475, 0x4b5563); box(0.34, 0.95, 0.36, 0.18, 0.475, 0x4b5563);
+  box(0.72, 0.75, 0.38, 0, 1.325, 0x7f8c8d);
+  box(0.26, 0.72, 0.3, -0.5, 1.33, 0xe8b98a); box(0.26, 0.72, 0.3, 0.5, 1.33, 0xe8b98a);
+  box(0.42, 0.4, 0.4, 0, 1.9, 0xe8b98a);
+  box(0.44, 0.08, 0.42, 0, 2.06, 0x2a1a10);
+  g.position.set(center.x + size.x / 2 + 0.8, 0, 0);
+  const lab = textSprite("kit character 2.1 m"); lab.position.set(0, 2.32, 0); g.add(lab);
+  return g;
+}
+
+function refreshOverlays() {
+  if (!root) return;
+  grid.visible = $("grid").checked;
+  const want = { bbox: $("bbox").checked, figure: $("figure").checked, skel: $("skel").checked && bones.length > 0,
+                 axes: $("axes").checked };
+  for (const k of Object.keys(want)) {
+    if (!want[k] && overlays[k]) { detach(overlays[k]); overlays[k] = null; }
+    if (want[k] && !overlays[k]) {
+      if (k === "bbox") overlays[k] = makeBBox();
+      if (k === "figure") overlays[k] = makeFigure();
+      if (k === "axes") { overlays[k] = new THREE.AxesHelper(Math.max(size.y * 0.6, 0.5)); overlays[k].position.y = 0.002; }
+      if (k === "skel") {
+        const h = new THREE.SkeletonHelper(root);
+        h.material.depthTest = false; h.material.transparent = true;
+        h.renderOrder = 9;
+        overlays[k] = h;
+      }
+      scene.add(overlays[k]);
+    }
+  }
+  $("skel").disabled = !bones.length;
+}
+
+// open edges: weld by position, count the triangles using each edge (1 = hole, 3+ = non-manifold)
+function findOpenEdges() {
+  overlays.edges.forEach(detach); overlays.edges = [];
+  let open = 0, nonManifold = 0, total = 0;
+  for (const m of meshes) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", m.geometry.attributes.position.clone());
+    if (m.geometry.index) g.setIndex(m.geometry.index.clone());
+    const w = mergeVertices(g, 1e-5);
+    const idx = w.index.array, pos = w.attributes.position, nv = pos.count;
+    const count = new Map();
+    for (let t = 0; t < idx.length; t += 3) {
+      for (let e = 0; e < 3; e++) {
+        let a = idx[t + e], b = idx[t + (e + 1) % 3];
+        if (a > b) { const s = a; a = b; b = s; }
+        const key = a * nv + b;
+        count.set(key, (count.get(key) || 0) + 1);
+      }
+    }
+    const openPts = [], nmPts = [];
+    for (const [key, c] of count) {
+      total++;
+      if (c === 2) continue;
+      const a = Math.floor(key / nv), b = key - a * nv;
+      const dst = c === 1 ? openPts : nmPts;
+      dst.push(pos.getX(a), pos.getY(a), pos.getZ(a), pos.getX(b), pos.getY(b), pos.getZ(b));
+      if (c === 1) open++; else nonManifold++;
+    }
+    for (const [pts, color] of [[openPts, 0xff3b30], [nmPts, 0xffd166]]) {
+      if (!pts.length) continue;
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      const l = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }));
+      l.renderOrder = 8; l.frustumCulled = false;
+      m.add(l); overlays.edges.push(l);
+    }
+    g.dispose(); w.dispose();
+  }
+  const pct = total ? (100 * open / total).toFixed(1) : 0;
+  $("edgeNote").innerHTML = open || nonManifold
+    ? `<span class="warn">${fmt(open)} open edges (${pct}% of ${fmt(total)})</span> in red, ` +
+      `${fmt(nonManifold)} non-manifold in yellow.` + (skinned.length ? " Lines follow the rest pose." : "")
+    : `<span class="ok">Closed mesh: no open edges.</span>`;
+}
+
+// ---------- camera / light ----------
+function placeSun() {
+  const a = THREE.MathUtils.degToRad(+$("sunA").value), r = Math.max(size.y, 2) * 3;
+  sun.position.set(Math.sin(a) * r, r * 1.1, Math.cos(a) * r);
+  sun.target.position.set(0, size.y / 2, 0);
+  const s = Math.max(size.x, size.y, size.z) * 1.2 + 1.5;
+  Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 0.1, far: r * 4 });
+  sun.shadow.camera.updateProjectionMatrix();
+}
+
+function setView(v) {
+  const extra = overlays.figure ? 0.9 : 0;
+  const r = 0.5 * Math.hypot(size.x + extra * 2, Math.max(size.y, overlays.figure ? 2.2 : 0), size.z);
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const d = (r / Math.sin(Math.min(vfov, hfov) / 2)) * 1.02;
+  const t = new THREE.Vector3(extra, Math.max(size.y, overlays.figure ? 2.2 : 0) / 2, 0);
+  // glTF front is +Z (Blender's -Y front, which the kit's story cameras look at)
+  const dirs = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0.0001],
+                 three: [0.62, 0.32, 0.72] };
+  controls.target.copy(t);
+  camera.position.copy(t).addScaledVector(new THREE.Vector3(...dirs[v]).normalize(), d);
+  camera.near = d / 300; camera.far = d * 30; camera.updateProjectionMatrix();
+  controls.update();
+}
+
+// ---------- rig ----------
+const boneEuler = new Map();
+const selectedBone = () => bones[+$("bone").value] || null;
+function setupRig() {
+  $("rigBox").style.display = bones.length ? "block" : "none";
+  $("mWeights").disabled = !skinned.length;
+  $("bone").innerHTML = bones.map((b, i) => `<option value="${i}">${b.name}</option>`).join("");
+  const pref = bones.findIndex((b) => /^armR$|leftarm$/i.test(b.name));   // the arm on the model's right (+X)
+  if (pref >= 0) $("bone").value = pref;
+  syncSliders();
+}
+function syncSliders() {
+  const b = selectedBone(), e = (b && boneEuler.get(b)) || [0, 0, 0];
+  ["rx", "ry", "rz"].forEach((id, i) => { $(id).value = e[i]; $(id + "V").textContent = `${e[i]}°`; });
+}
+function onSlider() {
+  const b = selectedBone(); if (!b) return;
+  const e = ["rx", "ry", "rz"].map((id) => +$(id).value);
+  ["rx", "ry", "rz"].forEach((id, i) => ($(id + "V").textContent = `${e[i]}°`));
+  boneEuler.set(b, e);
+  applyPose();
+}
+function resetPose() { boneEuler.clear(); syncSliders(); applyPose(); }
+
+// ---------- test poses ----------
+// Limbs are aimed at directions in the viewer's frame (x = the model's +X side, y = up, z = front), so the same
+// pose works on the Blender auto-rig (armR, armR_low, legR, legR_low) and Mixamo skeletons (LeftArm, LeftForeArm,
+// LeftUpLeg, LeftLeg) whatever their bone axes or rest pose (arms down or T-pose).
+// Each pose: (t) => { arm: [upper, fore] per side "p" (+X) / "n" (-X), leg: [thigh, shin], spine/head: [axis, deg] }.
+const ROLE_RE = {
+  upperArm: /^arm[LR]$|(left|right)arm$|upper_?arm|^arm[._]?[lr]$/i,
+  foreArm: /^arm[LR]_low$|fore_?arm|lower_?arm/i,
+  thigh: /^leg[LR]$|up_?leg$|thigh/i,
+  shin: /^leg[LR]_low$|(left|right)leg$|shin|calf|lower_?leg/i,
+  spine: /^spine$|spine$/i,
+  head: /^head$|[^_]head$/i,
+};
+const S = Math.sin, C = Math.cos, TAU = Math.PI * 2;
+const down = (s, out = 0.08) => [s * out, -1, 0];
+const POSES = {
+  rest: { label: "Rest pose (as rigged)", f: null },
+  stand: { label: "stand", f: (s) => ({ arm: { p: [down(1), down(1)], n: [down(-1), down(-1)] } }) },
+  wave: { label: "wave", anim: true, f: (t) => ({ arm: { p: [[1, 0.15, 0.15], [0.25 + 0.45 * S(t * TAU * 1.5), 1, 0.15]],
+                                                       n: [down(-1), down(-1)] } }) },
+  point: { label: "point", f: () => ({ arm: { p: [[0.15, 0.05, 1], [0.1, 0.05, 1]], n: [down(-1), down(-1)] } }) },
+  scared: { label: "scared (hands up)", f: () => ({ arm: { p: [[0.5, 0.4, 0.75], [0.15, 1, 0.25]],
+                                                           n: [[-0.5, 0.4, 0.75], [-0.15, 1, 0.25]] } }) },
+  arms_out: { label: "arms_out / T-pose", f: () => ({ arm: { p: [[1, 0, 0], [1, 0, 0]], n: [[-1, 0, 0], [-1, 0, 0]] } }) },
+  think: { label: "think (hand to chin)", f: () => ({ arm: { p: [[0.25, -0.55, 0.8], [-0.45, 0.9, 0.25]], n: [down(-1), down(-1)] } }) },
+  sit: { label: "sit", f: () => ({ arm: { p: [[0.1, -1, 0.35], [0, -0.25, 1]], n: [[-0.1, -1, 0.35], [0, -0.25, 1]] },
+                                   leg: { p: [[0.08, -0.05, 1], [0, -1, 0.05]], n: [[-0.08, -0.05, 1], [0, -1, 0.05]] } }) },
+  walk: { label: "walk", anim: true, f: (t) => { const a = S(t * TAU), k = Math.max(0, -C(t * TAU));
+    return { arm: { p: [[0.08, -1, -0.45 * a], [0.05, -1, -0.45 * a + 0.15]], n: [[-0.08, -1, 0.45 * a], [-0.05, -1, 0.45 * a + 0.15]] },
+             leg: { p: [[0, -1, 0.45 * a], [0, -1, 0.45 * a - 0.6 * k]], n: [[0, -1, -0.45 * a], [0, -1, -0.45 * a - 0.6 * Math.max(0, C(t * TAU))]] } }; } },
+  run: { label: "run", anim: true, f: (t) => { const a = S(t * TAU * 1.6), k = 0.5 + 0.5 * C(t * TAU * 1.6);
+    return { spine: [[1, 0, 0], 12],
+             arm: { p: [[0.15, -1, -0.8 * a], [0.1, 0.2, 1]], n: [[-0.15, -1, 0.8 * a], [-0.1, 0.2, 1]] },
+             leg: { p: [[0, -1, 0.9 * a], [0, -1, 0.9 * a - 1.2 * k]], n: [[0, -1, -0.9 * a], [0, -1, -0.9 * a - 1.2 * (1 - k)]] } }; } },
+  arms_up: { label: "stress: both arms straight up", f: () => ({ arm: { p: [[0.2, 1, 0], [0.2, 1, 0]], n: [[-0.2, 1, 0], [-0.2, 1, 0]] } }) },
+  arms_front: { label: "stress: arms forward (zombie)", f: () => ({ arm: { p: [[0.2, 0, 1], [0.2, 0, 1]], n: [[-0.2, 0, 1], [-0.2, 0, 1]] } }) },
+  arms_back: { label: "stress: arms behind", f: () => ({ arm: { p: [[0.25, -0.6, -0.8], [0.25, -0.6, -0.8]], n: [[-0.25, -0.6, -0.8], [-0.25, -0.6, -0.8]] } }) },
+  elbows: { label: "stress: elbows bent 90°", f: () => ({ arm: { p: [down(1), [0, 0, 1]], n: [down(-1), [0, 0, 1]] } }) },
+  squat: { label: "stress: deep squat", f: () => ({ spine: [[1, 0, 0], 25],
+    arm: { p: [[0.15, -0.2, 1], [0.15, -0.1, 1]], n: [[-0.15, -0.2, 1], [-0.15, -0.1, 1]] },
+    leg: { p: [[0.35, -0.15, 1], [0.05, -1, -0.55]], n: [[-0.35, -0.15, 1], [-0.05, -1, -0.55]] } }) },
+  kick: { label: "stress: high kick", f: () => ({ arm: { p: [[0.7, -0.7, 0], down(1)], n: [[-0.7, -0.7, 0], down(-1)] },
+                                                 leg: { p: [[0.05, 0.25, 1], [0.05, 0.3, 1]] } }) },
+  splits: { label: "stress: legs apart", f: () => ({ leg: { p: [[0.75, -0.65, 0], [0.75, -0.65, 0]], n: [[-0.75, -0.65, 0], [-0.75, -0.65, 0]] } }) },
+  bend: { label: "stress: bend over", f: () => ({ spine: [[1, 0, 0], 55], arm: { p: [down(1), down(1)], n: [down(-1), down(-1)] } }) },
+  twist: { label: "stress: twist + look", anim: true, f: (t) => ({ spine: [[0, 1, 0], 35 * S(t * TAU * 0.5)],
+    head: [[0, 1, 0], 45 * S(t * TAU * 0.5)] }) },
+};
+let roles = null, poseKey = "rest", animT = 0, restFootY = 0;
+const V = (a) => new THREE.Vector3(...a).normalize();
+const firstChildBone = (b) => b.children.find((c) => c.isBone) || null;
+
+function findRoles() {
+  root.updateMatrixWorld(true);
+  const side = (b) => (b.getWorldPosition(new THREE.Vector3()).x >= 0 ? "p" : "n");
+  const r = { arm: { p: [null, null], n: [null, null] }, leg: { p: [null, null], n: [null, null] }, spine: null, head: null };
+  for (const b of bones) {
+    const n = b.name;
+    if (ROLE_RE.foreArm.test(n)) r.arm[side(b)][1] = b;
+    else if (ROLE_RE.upperArm.test(n) && !/hand|shoulder/i.test(n)) r.arm[side(b)][0] = b;
+    else if (ROLE_RE.shin.test(n) && !/up_?leg/i.test(n)) r.leg[side(b)][1] = b;
+    else if (ROLE_RE.thigh.test(n)) r.leg[side(b)][0] = b;
+    else if (!r.spine && ROLE_RE.spine.test(n)) r.spine = b;
+    else if (!r.head && ROLE_RE.head.test(n)) r.head = b;
+  }
+  for (const s of ["p", "n"]) for (const k of ["arm", "leg"]) {        // forearm/shin = child of upper if unnamed
+    const [u, l] = r[k][s];
+    if (u && !l) r[k][s][1] = firstChildBone(u);
+  }
+  const found = ["arm", "leg"].flatMap((k) => ["p", "n"].flatMap((s) => r[k][s])).filter(Boolean).length;
+  $("poseNote").textContent = found ? `Found ${found}/8 limb bones` + (r.spine ? ", spine" : "") + (r.head ? ", head" : "") +
+    (found < 8 ? ". Missing limbs stay in the rest pose." : ".") : "No humanoid limbs found: poses need a humanoid rig.";
+  return r;
+}
+
+function boneDir(b) {                 // world direction the bone points: to its first child, else its local +Y
+  const h = b.getWorldPosition(new THREE.Vector3()), c = firstChildBone(b);
+  if (c) return c.getWorldPosition(new THREE.Vector3()).sub(h).normalize();
+  return new THREE.Vector3(0, 1, 0).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion())).normalize();
+}
+function rotWorld(b, q) {             // apply a world-space rotation to bone b
+  const pq = b.parent.getWorldQuaternion(new THREE.Quaternion());
+  b.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));
+  b.updateMatrixWorld(true);
+}
+function aim(b, dir) { if (b) rotWorld(b, new THREE.Quaternion().setFromUnitVectors(boneDir(b), V(dir))); }
+function turn(b, spec) { if (b && spec) rotWorld(b, new THREE.Quaternion().setFromAxisAngle(V(spec[0]), THREE.MathUtils.degToRad(spec[1]))); }
+
+function footY() {                    // lowest ankle: where the shin bone ends
+  let y = Infinity;
+  for (const s of ["p", "n"]) {
+    const [th, sh] = roles.leg[s];
+    if (!sh) continue;
+    const h = sh.getWorldPosition(new THREE.Vector3()), c = firstChildBone(sh);
+    const len = th ? th.getWorldPosition(new THREE.Vector3()).distanceTo(h) : 0.4;
+    y = Math.min(y, c ? c.getWorldPosition(new THREE.Vector3()).y : h.y + boneDir(sh).y * len);
+  }
+  return y;
+}
+
+function applyPose() {
+  if (!root || !bones.length) return;
+  bones.forEach((b) => b.quaternion.copy(restQ.get(b)));
+  root.position.y = 0;
+  root.updateMatrixWorld(true);
+  const P_ = POSES[poseKey];
+  if (P_ && P_.f && roles) {
+    const p = P_.f(animT);
+    turn(roles.spine, p.spine);
+    turn(roles.head, p.head);
+    for (const k of ["arm", "leg"]) for (const s of ["p", "n"]) {
+      const want = p[k] && p[k][s];
+      if (!want) continue;
+      aim(roles[k][s][0], want[0]);
+      aim(roles[k][s][1], want[1]);
+    }
+    const drop = footY() - restFootY;             // bent legs: lower the body so the feet stay on the floor
+    if (roles.leg.p[1] || roles.leg.n[1]) { root.position.y = -drop; root.updateMatrixWorld(true); }
+  }
+  for (const [b, e] of boneEuler) {               // slider bends on top of the pose (bone-local)
+    b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...e.map(THREE.MathUtils.degToRad))));
+  }
+  root.updateMatrixWorld(true);
+}
+
+function setupPoses() {
+  roles = bones.length ? findRoles() : null;
+  if (roles) { root.updateMatrixWorld(true); restFootY = footY(); }
+  $("pose").innerHTML = Object.entries(POSES).map(([k, v]) => `<option value="${k}">${v.label}${v.anim ? " ↻" : ""}</option>`).join("");
+  poseKey = "rest"; animT = 0; $("pose").value = poseKey;
+}
+
+// ---------- animation ----------
+function setupAnims() {
+  const clips = gltf.animations;
+  $("animBox").style.display = clips.length ? "block" : "none";
+  if (!clips.length) return;
+  mixer = new THREE.AnimationMixer(gltf.scene);
+  $("clip").innerHTML = clips.map((c, i) => `<option value="${i}">${c.name} (${c.duration.toFixed(1)} s)</option>`).join("");
+  pickClip();
+}
+function pickClip() {
+  if (action) action.stop();
+  action = mixer.clipAction(gltf.animations[+$("clip").value]);
+  action.play(); action.paused = true;
+  $("play").textContent = "Play";
+}
+
+// ---------- measuring ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let measuring = false, mPts = [], mObjs = [];
+function hit(ev) {
+  const r = canvas.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const h = ray.intersectObjects(meshes, false)[0];
+  return h ? h.point : null;
+}
+function clearMeasure() { mObjs.forEach((o) => scene.remove(o)); mObjs = []; mPts = []; $("readout").style.display = "none"; }
+function onMeasureClick(ev) {
+  const p = hit(ev); if (!p) return;
+  if (mPts.length === 2) clearMeasure();
+  mPts.push(p);
+  const s = new THREE.Mesh(new THREE.SphereGeometry(Math.max(size.y, 0.5) * 0.008, 12, 8),
+                           new THREE.MeshBasicMaterial({ color: 0xffd166, depthTest: false }));
+  s.renderOrder = 11; s.position.copy(p); scene.add(s); mObjs.push(s);
+  const ro = $("readout"); ro.style.display = "block";
+  if (mPts.length === 1) ro.innerHTML = `Point ${p.y.toFixed(3)} m above the floor · click a second point`;
+  else {
+    const [a, b] = mPts;
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]),
+                             new THREE.LineBasicMaterial({ color: 0xffd166, depthTest: false }));
+    l.renderOrder = 11; scene.add(l); mObjs.push(l);
+    ro.innerHTML = `Distance <b>${a.distanceTo(b).toFixed(3)} m</b> · across ${Math.abs(a.x - b.x).toFixed(3)} · ` +
+                   `up ${Math.abs(a.y - b.y).toFixed(3)} · depth ${Math.abs(a.z - b.z).toFixed(3)}`;
+  }
+}
+let downAt = null;
+canvas.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
+canvas.addEventListener("pointerup", (e) => {
+  if (measuring && downAt && e.button === 0 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 4) onMeasureClick(e);
+});
+canvas.addEventListener("dblclick", (e) => { const p = hit(e); if (p) controls.target.copy(p); });
+
+// ---------- UI wiring ----------
+const views = P.views || [];
+$("views").innerHTML = views.map((v, i) => `<button data-i="${i}" data-url="${v.url}" title="${v.title || ""}">${v.label}</button>`).join("")
+  || "<span class='note'>no file</span>";
+document.querySelectorAll("#views button").forEach((b) => (b.onclick = () => load(views[+b.dataset.i])));
+document.querySelectorAll("#shade button").forEach((b) => (b.onclick = () => { if (!b.disabled) { mode = b.dataset.m; applyMode(); } }));
+document.querySelectorAll("#cams button").forEach((b) => (b.onclick = () => setView(b.dataset.v)));
+$("wire").onchange = refreshWire;
+$("flat").onchange = applyMode;
+$("backface").onchange = applyMode;
+["grid", "bbox", "figure", "skel", "axes"].forEach((id) => ($(id).onchange = refreshOverlays));
+$("figure").addEventListener("change", () => setView("front"));
+$("openEdges").onclick = () => {
+  $("edgeNote").textContent = "Counting edges…";
+  setTimeout(() => { try { findOpenEdges(); } catch (e) { $("edgeNote").textContent = `Failed: ${e.message}`; } }, 30);
+};
+$("fit").onclick = () => setView("three");
+$("spin").onclick = () => { controls.autoRotate = !controls.autoRotate; $("spin").classList.toggle("on", controls.autoRotate); };
+$("measure").onclick = () => { measuring = !measuring; $("measure").classList.toggle("on", measuring);
+                               canvas.classList.toggle("measure", measuring); if (!measuring) clearMeasure(); };
+$("expo").oninput = () => { renderer.toneMappingExposure = +$("expo").value; $("expoV").textContent = (+$("expo").value).toFixed(2); };
+$("sunA").oninput = () => { placeSun(); $("sunAV").textContent = `${$("sunA").value}°`; };
+$("bg").onchange = () => { scene.background.set($("bg").value); rebuildGrid(); };
+$("bone").onchange = () => { syncSliders(); if (mode === "weights") applyMode(); };
+["rx", "ry", "rz"].forEach((id) => ($(id).oninput = onSlider));
+$("resetPose").onclick = resetPose;
+$("pose").onchange = () => { poseKey = $("pose").value; animT = 0.25; applyPose(); };   // 1/4 cycle: mid-stride, not neutral
+$("animate").onchange = applyPose;
+$("clip").onchange = pickClip;
+$("play").onclick = () => { if (!action) return; action.paused = !action.paused; $("play").textContent = action.paused ? "Play" : "Pause"; };
+$("scrub").oninput = () => { if (!action) return; action.paused = true; $("play").textContent = "Play";
+                             action.time = +$("scrub").value * action.getClip().duration; mixer.update(0); };
+$("collapse").onclick = () => document.body.classList.add("collapsed");
+$("hide").onclick = () => document.body.classList.remove("collapsed");
+addEventListener("keydown", (e) => {
+  const t = e.target;
+  if ((t.tagName === "INPUT" && t.type !== "checkbox") || t.tagName === "SELECT") return;
+  const k = e.key.toLowerCase();
+  if (k === "w") { $("wire").checked = !$("wire").checked; refreshWire(); }
+  if (k === "f") setView("three");
+  if (k === "m") $("measure").click();
+  if (k === "h") document.body.classList.toggle("collapsed");
+  if (k === "p" && bones.length) { const ks = Object.keys(POSES); $("pose").value = ks[(ks.indexOf(poseKey) + 1) % ks.length];
+                                   $("pose").onchange(); }
+  const vk = { 1: "front", 2: "back", 3: "left", 4: "right", 5: "top", 6: "three" }[k];
+  if (vk) setView(vk);
+});
+if (P.ref) { $("ref").style.display = "block"; $("ref").querySelector("img").src = P.ref; }
+
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = clock.getDelta();
+  if (mixer && action && !action.paused) {
+    mixer.update(dt);
+    $("scrub").value = (action.time % action.getClip().duration) / action.getClip().duration;
+  }
+  const pz = POSES[poseKey];
+  if ($("animate").checked && pz && pz.anim && roles) { animT += dt * 0.75; applyPose(); }
+  controls.update();
+  renderer.render(scene, camera);
+}
+tick();
+if (views.length) load(views[0]); else setStatus("No model file to show.");
+</script>
+</body>
+</html>

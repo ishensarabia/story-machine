@@ -175,6 +175,53 @@ def unrig(name: str) -> None:
     if "source_file" in entry:
         update(name, file=entry["source_file"], turn_fix=entry.get("src_turn_fix", 0), rig="")
     (MODELS / name / "rigged.blend").unlink(missing_ok=True)
+    (MODELS / name / "view.rigged.glb").unlink(missing_ok=True)
+
+
+WEB_EXTS = (".glb", ".gltf")        # the browser viewer loads these directly; anything else is exported once
+
+
+def views(name: str) -> dict[str, Path]:
+    """Model files worth inspecting: {"rigged": rigged.blend, "original": the mesh it came from} (or just one)."""
+    e = load()[name]
+    out = {}
+    if e.get("rig") in ("humanoid", "custom") and e.get("file", "").endswith(".blend"):
+        out["rigged"] = MODELS / e["file"]
+    src = e.get("source_file") if "source_file" in e else e.get("file")
+    if src and (MODELS / src).exists() and not src.endswith(".blend"):
+        out["original"] = MODELS / src
+    if not out and e.get("file"):
+        out["model"] = MODELS / e["file"]
+    return out
+
+
+def view_cache(src: Path) -> Path:
+    """Browser-loadable copy of a non-glTF model file: <model>/view.<stem>.glb (deleted with the model)."""
+    return src.parent / f"view.{src.stem}.glb"
+
+
+def view_file(src: Path) -> Path | None:
+    """The GLB the viewer should load for this file, or None if it still needs `export_view`."""
+    if src.suffix.lower() in WEB_EXTS:
+        return src
+    c = view_cache(src)
+    return c if c.exists() and c.stat().st_mtime >= src.stat().st_mtime else None
+
+
+def export_view(src: Path, log=print) -> Path:
+    """Blender: rigged .blend / fbx / obj / ... -> Draco GLB with skeleton (sm/blender/export_view.py)."""
+    import subprocess
+    from sm import render
+    out = view_cache(src)
+    cmd = [str(render.blender_exe()), "-b", "--factory-startup", "-P",
+           str(ROOT / "sm" / "blender" / "export_view.py"), "--", "--src", str(src), "--out", str(out)]
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for line in p.stdout.splitlines():
+        if line.startswith("[sm]"):
+            log("  " + line)
+    if p.returncode != 0 or "Traceback" in p.stdout or not out.exists():
+        raise RuntimeError("Blender export failed:\n" + "\n".join(p.stdout.splitlines()[-25:]))
+    return out
 
 
 def describe_for_writer() -> str:

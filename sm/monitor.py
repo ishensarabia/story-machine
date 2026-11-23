@@ -20,6 +20,7 @@ MODEL_STAGES = [
     ("rig", "Auto-rig (MIA/UniRig)", "rigging with", 60),
     ("finish", "Weights + limbs (Blender)", "rigged in", 45),
     ("preview", "Preview render", "rendering preview", 30),
+    ("view", "3D view export (Blender)", "for the 3D inspector", 30),
 ]
 
 
@@ -115,8 +116,9 @@ def _planned(lines):
     """Which stages this job will run, from its command (first log line) and what already appeared."""
     head = lines[0] if lines else ""
     rigging = "--rig" in head or "model-rig" in head
+    viewing = "model-view" in head
     want = {"concept": "--describe" in head, "gen3d": "model-gen" in head, "clean": rigging, "rig": rigging,
-            "finish": rigging, "preview": True}
+            "finish": rigging, "preview": not viewing, "view": viewing}
     return [(k, label, pat) for k, label, pat, _ in MODEL_STAGES
             if want[k] or any(pat in x for x in lines)]
 

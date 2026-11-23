@@ -94,7 +94,8 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - Shape boxes: `pos` is the bottom centre; spheres: `pos` is the centre. Models take `rot` (about their centre).
 - render.py treats a Traceback in the Blender log as failure (a crashing -P script still exits 0).
 - Disk cleanup (`sm/cleanup.py`): Discard on the review page / `run.py discard <story> --yes` deletes the story folder,
-  output videos and its generated models; approval trims frames + assembly scratch (keeps voice/stills/video);
+  output videos and its generated models (the 🗑️ button sits in the story header and also kills a running story job +
+  cancels that story's ComfyUI jobs, matched by LoadImage `concept_<story>_*`, and its `_incoming` leftovers); approval trims frames + assembly scratch (keeps voice/stills/video);
   `run.py cleanup -` trims approved stories and sweeps orphaned story models, model-preview build dirs and
   `_incoming` files older than 3 h; it runs automatically after stills/make (make also trims frames, so a
   standalone `assemble` later needs a re-render). Only the user's own library models are kept.
@@ -105,6 +106,36 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   water; nested blended boxes (glass_mat now culls back faces, no transparency overlap).
 - Look (kit.LOOK_DEFAULTS, overridable per story with `"look": {...}`): AgX High Contrast, sky fill 0.45, sun x1.5,
   saturation 1.18. The old AgX Punchy + full-strength sky fill read as a grey haze.
+
+- 3D inspector (Model library -> "Inspect in 3D", 2026-11-23): three.js page `sm/viewer/index.html` (three 0.170 from
+  jsDelivr, needs internet) served by `sm/model_server.py`, a read-only thread server on port 8512 (falls back to a free
+  port) started once per app process. Browsers can't read .blend/.fbx, so `run.py model-view <name>` exports
+  `<model>/view.<stem>.glb` (Draco, skeleton kept, ~20 s, ~16 MB); stale when the source is newer, removed by unrig/delete.
+  Original .glb files are served as they are. three.js strips `:` from bone names (`mixamorig:LeftArm` -> `mixamorigLeftArm`).
+  Test poses (`POSES` in the viewer: story poses + stress poses, some animated) aim limbs at world directions (bone ->
+  first child, else local +Y), so one table drives both the Blender rig and Mixamo; feet are kept on the floor.
+- UniRig "Mixamo names" mode can scramble names (2026-11-23, scipunk: hips = LeftHandThumb1, legs = LeftHandPinky3...)
+  and build two parallel chains for one arm with the skin split between them. `autorig.name_by_shape` (finish step,
+  only when the Mixamo limb names are missing) finds hips/spine/neck/head/arms/legs by shape, folds a duplicate arm
+  chain's weights into the chosen one, and renames to real Mixamo names; a rig made before can be fixed from its kept
+  `rigged.fbx` with `autorig.py --mode finish` (no ComfyUI rerun). Junk bones hanging off a foot are left alone.
+  UniRig returns the model still facing away (feet +Y; the finish step turns it) and DECIMATED (~50k faces from
+  ~700k: texture detail like scipunk's screen face is lost); MIA keeps the full mesh and faces the camera.
+  A/B on the same mesh (scipunk vs scipunk_mia, which reuses scipunk's source glb): MIA is the default for humanoids.
+
+## Next: Roblox Studio backend (decided 2026-11-23)
+Goal: narrated story shorts with REAL Roblox avatars (catalog hair/clothes, face decals, Roblox lighting); Blender
+can't match that look. Same app, second engine: story.json gets `"engine": "roblox" | "blender"`; writer, voice,
+assemble (captions/SFX), review page and clip-machine hand-off are shared; Blender stays for explainers.
+- Studio is driven by Roblox's built-in StudioMCP.exe via `C:\Users\ishen\AppData\Local\Roblox\mcp.bat` (registered
+  for Claude Code with `claude mcp add Roblox_Studio --scope local -- cmd.exe /c <that bat>`; tools load at session start).
+- Build per shot with Luau: avatars from HumanoidDescription (Players:CreateHumanoidModelFromDescription), R6 poses
+  via Motor6D, set + lighting, scripted camera push. Moon Animator (user owns it) = the user's manual polish pass;
+  Claude can't drive it reliably.
+- Capture: Studio has no offline renderer -> screen-record each shot from the Studio window at 9:16 (ffmpeg gdigrab);
+  Studio must stay open/visible while recording.
+- Original stories/characters/sets only (no copying a creator's maps or characters); check Roblox's video terms.
+- First step: 30 s spike: small room, two avatars, poses, camera push, capture, our assembly. Then build the backend.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

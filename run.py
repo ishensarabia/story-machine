@@ -9,6 +9,7 @@
     python run.py model-gen <name> (--describe "a chubby gardener..." | --image ref.png) [--rig --rigger mia]   (your ComfyUI workflow, sm/comfy.py)
     python run.py model-preview <name>
     python run.py model-rig <name> [--rigger blender|mia|unirig|unirig_any]   auto-rig a humanoid model so story poses/walk/wave drive it
+    python run.py model-view <name>           export the model (rigged .blend, fbx, ...) as a GLB for the page's 3D inspector
     python run.py models   <story>            generate the story's own "models" (ComfyUI, ~12 min each; stills/make do it too)
     python run.py dispose  <story>            delete the models generated for a story (the review page does it on approval)
     python run.py discard  <story> --yes      throw an idea away: its models, story folder and videos
@@ -34,6 +35,13 @@ def story_dir(name: str) -> Path:
 
 def model_cmd(a) -> int:
     from sm import comfy, models
+    if a.cmd == "model-view":
+        for which, src in models.views(a.story).items():
+            if models.view_file(src) is None:
+                print(f"  exporting the {which} model for the 3D inspector (Blender)...", flush=True)
+                models.export_view(src, log=lambda m: print(m, flush=True))
+        print(f"MODEL_NAME={a.story}", flush=True)
+        return 0
     if a.cmd == "model-add":
         name = models.add(Path(a.file), a.story, a.height, a.kind, a.desc or "", "upload", a.license or "")
     elif a.cmd == "model-gen":
@@ -67,7 +75,7 @@ def model_cmd(a) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
     ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "models", "dispose", "discard", "cleanup",
-                                    "model-add", "model-gen", "model-preview", "model-rig"])
+                                    "model-add", "model-gen", "model-preview", "model-rig", "model-view"])
     ap.add_argument("story", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
     ap.add_argument("--shots", help="comma list of shot ids")
