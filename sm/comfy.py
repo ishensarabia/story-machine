@@ -164,6 +164,30 @@ def running_prompts() -> list[str]:
     return [item[1] for key in ("queue_running", "queue_pending") for item in q.get(key, [])]
 
 
+def cancel_story(story_name: str, log=print) -> int:
+    """Stop ComfyUI work for one story's models: its image-to-3D jobs load `concept_<story>_*.png`. Pending ones are
+    removed from the queue, a running one is interrupted. Other jobs (library models) are left alone."""
+    base = load_config()["url"].rstrip("/")
+    prefix = f"concept_{story_name}_"
+    q = requests.get(base + "/queue", timeout=10).json()
+
+    def ours(item) -> bool:
+        wf = item[2] if len(item) > 2 and isinstance(item[2], dict) else {}
+        return any(n.get("class_type") == "LoadImage" and str(n.get("inputs", {}).get("image", "")).rsplit("/", 1)[-1]
+                   .startswith(prefix) for n in wf.values() if isinstance(n, dict))
+
+    pending = [it[1] for it in q.get("queue_pending", []) if ours(it)]
+    if pending:
+        requests.post(base + "/queue", json={"delete": pending}, timeout=10)
+    running = [it[1] for it in q.get("queue_running", []) if ours(it)]
+    for pid in running:
+        requests.post(base + "/interrupt", json={"prompt_id": pid}, timeout=10)
+    n = len(pending) + len(running)
+    if n:
+        log(f"cancelled {n} ComfyUI job(s) for {story_name}")
+    return n
+
+
 def finished_job(image_name: str) -> str | None:
     """Newest successful job in ComfyUI's history whose LoadImage used this file (a finished job whose client
     was stopped before it could download the mesh)."""
