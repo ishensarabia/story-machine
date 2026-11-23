@@ -5,8 +5,9 @@ from __future__ import annotations
 # Keep in sync with sm/blender/kit.py (it can't be imported outside Blender) and sm/assemble.py.
 SETS = {"street", "room", "void"}
 PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
-         "gear", "pipe", "arrow", "label", "cutaway", "shape", "house", "light", "model"}
-PROP_REQUIRED = {"pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
+         "gear", "pipe", "arrow", "label", "cutaway", "shape", "house", "light", "model",
+         "river", "field", "water"}
+PROP_REQUIRED = {"river": ["points"], "pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
 POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
 FACES = {"neutral", "smile", "sad", "scared", "angry"}
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
@@ -76,7 +77,7 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             for key in PROP_REQUIRED.get(t, []):
                 if key not in p:
                     errors.append(f"{where}: {t} needs '{key}'")
-            if t not in ("pipe", "arrow", "light") and "pos" not in p and not (t == "gear" and p.get("driven_by")):
+            if t not in ("pipe", "arrow", "light", "river") and "pos" not in p and not (t == "gear" and p.get("driven_by")):
                 errors.append(f"{where}: {t} needs 'pos'")
             if t == "gear":
                 if p.get("driven_by") and p["driven_by"] not in gear_ids:

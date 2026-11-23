@@ -412,6 +412,9 @@ def glass_mat(color: str, alpha: float = 0.3):
         m.surface_render_method = "BLENDED"
     else:
         m.blend_method = "BLEND"
+    m.use_backface_culling = True                     # one layer per object: no self-sorting flicker
+    if hasattr(m, "use_transparency_overlap"):
+        m.use_transparency_overlap = False
     _MATS[key] = m
     return m
 
@@ -631,23 +634,30 @@ def cutaway(spec, parent=None):
     outer = mat(spec.get("color", "#d8dde3"))
     inner = mat(spec.get("inner", "#8fa3b8"))
     is_open = set(spec.get("open", ["front"]))
-    e, iw, idp, ih = 0.01, w - 2 * t, d - 2 * t, h - 2 * t
+    e = 0.01
+    iw, idp, ih = w - 2 * t - 2 * e, d - 2 * t - 2 * e, h - 2 * t - 2 * e
+    # Walls stack instead of overlapping (overlapping walls share outer faces at every edge: they flicker):
+    # bottom/top slabs are full size, side walls stand between them, front/back stand between the sides.
+    z0 = 0 if "bottom" in is_open else t
+    z1 = h if "top" in is_open else h - t
+    zc, zh = (z0 + z1) / 2, z1 - z0
     walls = {   # name: (outer size, outer centre, inner skin size, inner skin centre)
-        "front": ((w, t, h), (0, -d / 2 + t / 2, h / 2), (iw, e, ih), (0, -d / 2 + t + e / 2, h / 2)),
-        "back": ((w, t, h), (0, d / 2 - t / 2, h / 2), (iw, e, ih), (0, d / 2 - t - e / 2, h / 2)),
-        "left": ((t, d, h), (-w / 2 + t / 2, 0, h / 2), (e, idp, ih), (-w / 2 + t + e / 2, 0, h / 2)),
-        "right": ((t, d, h), (w / 2 - t / 2, 0, h / 2), (e, idp, ih), (w / 2 - t - e / 2, 0, h / 2)),
+        "front": ((w - 2 * t, t, zh), (0, -d / 2 + t / 2, zc), (iw, e, ih), (0, -d / 2 + t + e / 2, h / 2)),
+        "back": ((w - 2 * t, t, zh), (0, d / 2 - t / 2, zc), (iw, e, ih), (0, d / 2 - t - e / 2, h / 2)),
+        "left": ((t, d, zh), (-w / 2 + t / 2, 0, zc), (e, idp, ih), (-w / 2 + t + e / 2, 0, h / 2)),
+        "right": ((t, d, zh), (w / 2 - t / 2, 0, zc), (e, idp, ih), (w / 2 - t - e / 2, 0, h / 2)),
         "bottom": ((w, d, t), (0, 0, t / 2), (iw, idp, e), (0, 0, t + e / 2)),
         "top": ((w, d, t), (0, 0, h - t / 2), (iw, idp, e), (0, 0, h - t - e / 2)),
     }
     for name, (sz, loc, isz, iloc) in walls.items():
         if name not in is_open:
-            box(sz, loc, outer, g, bevel=0.02)
+            box(sz, loc, outer, g)
             box(isz, iloc, inner, g)
     cut = spec.get("cut", "#ff6a3d")
     if cut:
         cm = mat(cut, 0.5, cut, 0.3)
         s = t * 1.15
+        w, d, h = w + 0.04, d + 0.04, h + 0.04          # bars: proud of every wall face (they used to z-fight)
         for name in is_open:
             if name in ("front", "back"):
                 y = -d / 2 + s / 2 if name == "front" else d / 2 - s / 2
@@ -1034,7 +1044,9 @@ def void(spec, story, targets):
     """Clean studio backdrop for explainers. floor colour, color (flat backdrop) or sky {top, horizon} for a
     gradient; size = floor extent."""
     size = spec.get("size", 300)
-    box((size, size, 0.2), (0, size / 2 - 40, -0.1), mat(spec.get("floor", "#e9eef3"), 0.9))
+    import terrain                                  # lazy: terrain imports kit
+    fm = terrain.varied_mat(spec.get("floor", "#e9eef3"), 0.12, 0.14, 0.9) if spec.get("ground", "varied") == "varied"         else mat(spec.get("floor", "#e9eef3"), 0.9)
+    box((size, size, 0.2), (0, size / 2 - 40, -0.1), fm)
     if spec.get("sky"):
         sky(spec.get("night", False), spec["sky"] if isinstance(spec["sky"], dict) else None)
         return

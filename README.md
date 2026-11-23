@@ -108,6 +108,24 @@ concept art -> image-to-3D, ~12 min each, max ~4) the first time `stills`/`make`
 - Models face the camera (-Y) by default; `turn` rotates them. Their width is unknown before generation: allow
   about their height in every direction.
 
+### Set pieces (use these instead of boxes/cones for land and water)
+- `{"type": "river", "points": [[x, y], ...], "width": 1.4, "bank": 0.35}`: smooth channel, glossy rippling water
+  (4 cm up) between sandy banks (8 cm). `flow: true` (+ `flow_color`, `spacing`, `blob`, `speed`) carries glowing
+  blobs on it (runoff, pollution). Don't also add a second river in the same place.
+- `{"type": "field", "pos": [x, y], "size": [w, d], "crop": "sprout|corn|none", "rows": 5, "ridges": true}`:
+  ploughed soil with furrow ridges and rows of blocky crops. Soil top z 0.32 (ridged) / 0.22 (`ridges: false`):
+  stand a tractor or person on a `ridges: false, crop: none` patch.
+- `{"type": "water", "pos": [x, y], "size": [w, d, h], "level": 0.85, "murk": 0, "surface": {"color": "#58c23a",
+  "appear": 1.6}}`: cross-section of a sea/lake/tank (open front, sand bed, one clean water volume). `murk` 0-1
+  turns it cloudy green-brown (pollution, dead zone); `surface` floats a layer on top (algae, oil, ice). Water top
+  z = level*h, bed top z = wall + 0.12: keep things inside 3 cm clear of walls, bed and top.
+- The void set's floor has soft colour patches (`"ground": "flat"` for a plain one).
+
+### Flicker
+Faces of different objects lying in the same plane z-fight (flicker) in the video. Every stills run reports them
+(`[sm] flicker s05: ...`, `build/stills/flicker.json`): never lay one shape exactly on another's face (a mat on
+water, a strip on the floor); lift it 1-2 cm or use the set pieces above, which are built to avoid it.
+
 ### Look
 Optional story `"look"`: `{"transform": "AgX", "look": "AgX - High Contrast", "exposure": 0, "sky": 0.45,
 "sun": 1.5, "saturation": 1.18, "contrast": 0}` (these are the defaults; sky = ambient fill strength, sun = multiplier).

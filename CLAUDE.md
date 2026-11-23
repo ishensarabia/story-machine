@@ -98,6 +98,11 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   `run.py cleanup -` trims approved stories and sweeps orphaned story models, model-preview build dirs and
   `_incoming` files older than 3 h; it runs automatically after stills/make (make also trims frames, so a
   standalone `assemble` later needs a re-render). Only the user's own library models are kept.
+- Set pieces in `sm/blender/terrain.py` (river, field, water tank; registered into kit.PROPS by build_scene),
+  built so no two visible faces share a plane. Flicker check (`find_flicker`, stills): samples surface points,
+  flags another object's face within 4 mm in the same plane (same facing, or opposite with one see-through).
+  Old causes fixed: cutaway walls overlapped at every edge + flush inner skins/stripes; layers laid exactly on
+  water; nested blended boxes (glass_mat now culls back faces, no transparency overlap).
 - Look (kit.LOOK_DEFAULTS, overridable per story with `"look": {...}`): AgX High Contrast, sky fill 0.45, sun x1.5,
   saturation 1.18. The old AgX Punchy + full-strength sky fill read as a grey haze.
 

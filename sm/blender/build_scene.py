@@ -12,6 +12,9 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import kit  # noqa: E402
+import terrain  # noqa: E402
+
+kit.PROPS.update(terrain.PROPS)
 
 FPS = 30
 
@@ -110,6 +113,89 @@ def _surface(objs, tol):
     return BVHTree.FromPolygons(v.tolist(), t.tolist(), all_triangles=True), lo, hi
 
 
+def _is_clear(material) -> bool:
+    if material is None:
+        return False
+    if getattr(material, "surface_render_method", "") == "BLENDED" or getattr(material, "blend_method", "") == "BLEND":
+        return True
+    b = material.node_tree.nodes.get("Principled BSDF") if material.use_nodes else None
+    return bool(b and b.inputs["Alpha"].default_value < 0.999)
+
+
+def _faces(objs):
+    """World triangles of a group: (verts, tris, normals, areas, clear-per-tri, BVHTree) or None."""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    V, T, C, off = [], [], [], 0
+    for o in objs:
+        if o.type != "MESH" or o.hide_render:
+            continue
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        me.calc_loop_triangles()
+        n, nt = len(me.vertices), len(me.loop_triangles)
+        if n and nt:
+            co = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", co)
+            mw = np.array(ev.matrix_world, np.float64)
+            V.append(co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3])
+            t = np.empty(nt * 3, np.int64); me.loop_triangles.foreach_get("vertices", t)
+            T.append(t.reshape(-1, 3) + off)
+            mi = np.empty(nt, np.int64); me.loop_triangles.foreach_get("material_index", mi)
+            clear = np.array([_is_clear(s.material) for s in ev.material_slots] or [False])
+            C.append(clear[np.clip(mi, 0, len(clear) - 1)])
+            off += n
+        ev.to_mesh_clear()
+    if not V:
+        return None
+    v, t, c = np.concatenate(V), np.concatenate(T), np.concatenate(C)
+    cr = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    area = np.linalg.norm(cr, axis=1) / 2
+    keep = area > 1e-6
+    if not keep.any() or (v.max(0) - v.min(0)).max() < 0.05:
+        return None
+    t, c, cr, area = t[keep], c[keep], cr[keep], area[keep]
+    nrm = cr / (2 * area[:, None])
+    return v, t, nrm, area, c, BVHTree.FromPolygons(v.tolist(), t.tolist(), all_triangles=True)
+
+
+def find_flicker(groups, samples=1500, eps=0.004) -> list:
+    """Pairs of props / cast members with faces in the same plane that the camera can see fighting: both facing
+    the same way, or facing each other with one see-through (water + a layer lying on it). Sampled on the surface,
+    area-weighted. Those z-fight and flicker in the video."""
+    import numpy as np
+    from mathutils import Vector
+    rng = np.random.default_rng(1)
+    data = [(name, _faces(objs)) for name, objs in groups]
+    data = [(n, f) for n, f in data if f]
+    hits = []
+    for i in range(len(data)):
+        for j in range(i + 1, len(data)):
+            (na, A), (nb, B) = data[i], data[j]
+            if (A[0].min(0) > B[0].max(0) + eps).any() or (B[0].min(0) > A[0].max(0) + eps).any():
+                continue
+            bad = 0
+            for (X, Y) in ((A, B), (B, A)):
+                v, t, nrm, area, clear, _ = X
+                pick = rng.choice(len(t), size=min(samples, len(t) * 4), p=area / area.sum())
+                r1, r2 = rng.random(len(pick)), rng.random(len(pick))
+                flip = r1 + r2 > 1
+                r1[flip], r2[flip] = 1 - r1[flip], 1 - r2[flip]
+                tri = t[pick]
+                pts = v[tri[:, 0]] + (v[tri[:, 1]] - v[tri[:, 0]]) * r1[:, None] + (v[tri[:, 2]] - v[tri[:, 0]]) * r2[:, None]
+                bvh, yclear = Y[5], Y[4]
+                for k, pt in enumerate(pts):
+                    loc, n2, idx, dist = bvh.find_nearest(Vector(pt), eps)
+                    if loc is None:
+                        continue
+                    dot = float(np.dot(nrm[pick[k]], (n2.x, n2.y, n2.z)))
+                    if abs(dot) > 0.995 and (dot > 0 or clear[pick[k]] or bool(yclear[idx])):
+                        bad += 1
+            if bad >= 4:
+                hits.append({"a": na, "b": nb, "samples": bad})
+    return sorted(hits, key=lambda h: -h["samples"])
+
+
 def find_clipping(groups, tol=0.03) -> list:
     """Pairs of props / cast members whose surfaces cut into each other by more than ~2*tol (at the current frame)."""
     surf = [(name, _surface(objs, tol)) for name, objs in groups]
@@ -169,7 +255,7 @@ def main():
         frames_by_id = {s["id"]: s["frames"] for s in json.load(open(a.timeline, encoding="utf-8"))["shots"]}
     only = set(a.shots.split(",")) if a.shots else None
 
-    clip_report = {}
+    clip_report, flicker_report = {}, {}
     for shot in story["shots"]:
         sid = shot["id"]
         if only and sid not in only:
@@ -195,6 +281,10 @@ def main():
             for h in hits[:6]:
                 print(f"[sm] clipping {sid}: {h['a']} cuts into {h['b']} ({h['tris']} triangle pairs)", flush=True)
             clip_report[sid] = hits
+            flick = find_flicker(groups)
+            for h in flick[:6]:
+                print(f"[sm] flicker {sid}: {h['a']} and {h['b']} share a plane ({h['samples']} spots)", flush=True)
+            flicker_report[sid] = flick
             sc.render.filepath = os.path.join(a.out, f"{sid}.jpg")
             bpy.ops.render.render(write_still=True)
         else:
@@ -206,6 +296,10 @@ def main():
         old = json.load(open(path, encoding="utf-8")) if only and os.path.exists(path) else {}
         with open(path, "w", encoding="utf-8") as f:
             json.dump({**old, **clip_report}, f, indent=1)
+        path = os.path.join(a.out, "flicker.json")
+        old = json.load(open(path, encoding="utf-8")) if only and os.path.exists(path) else {}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({**old, **flicker_report}, f, indent=1)
 
 
 if __name__ == "__main__":

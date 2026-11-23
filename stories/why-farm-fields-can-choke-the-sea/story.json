@@ -7,160 +7,42 @@
  "ambient": "bright",
  "characters": {},
  "groups": {
-  "world": [
+  "land": [
    {
-    "type": "shape",
-    "kind": "box",
-    "size": [
-     6,
-     4,
-     0.3
-    ],
+    "type": "field",
+    "id": "patch",
     "pos": [
-     -8,
-     12,
-     0
-    ],
-    "color": "#7a4e2d"
-   },
-   {
-    "type": "shape",
-    "kind": "cone",
-    "radius": 0.3,
-    "height": 0.9,
-    "segs": 6,
-    "pos": [
-     -7.4,
-     11.2,
-     0.3
-    ],
-    "color": "#3f9b3a"
-   },
-   {
-    "type": "shape",
-    "kind": "cone",
-    "radius": 0.3,
-    "height": 0.9,
-    "segs": 6,
-    "pos": [
-     -6.4,
-     11.2,
-     0.3
-    ],
-    "color": "#3f9b3a"
-   },
-   {
-    "type": "shape",
-    "kind": "cone",
-    "radius": 0.3,
-    "height": 0.9,
-    "segs": 6,
-    "pos": [
-     -5.6,
-     11.2,
-     0.3
-    ],
-    "color": "#3f9b3a"
-   },
-   {
-    "type": "shape",
-    "kind": "cone",
-    "radius": 0.3,
-    "height": 0.9,
-    "segs": 6,
-    "pos": [
-     -7.4,
-     12.8,
-     0.3
-    ],
-    "color": "#3f9b3a"
-   },
-   {
-    "type": "shape",
-    "kind": "cone",
-    "radius": 0.3,
-    "height": 0.9,
-    "segs": 6,
-    "pos": [
-     -6.4,
-     12.8,
-     0.3
-    ],
-    "color": "#3f9b3a"
-   },
-   {
-    "type": "shape",
-    "kind": "cone",
-    "radius": 0.3,
-    "height": 0.9,
-    "segs": 6,
-    "pos": [
-     -5.6,
-     12.8,
-     0.3
-    ],
-    "color": "#3f9b3a"
-   },
-   {
-    "type": "shape",
-    "kind": "box",
-    "size": [
-     15,
-     1.6,
-     0.12
-    ],
-    "pos": [
-     2.5,
-     12,
-     0
-    ],
-    "color": "#3b8de0",
-    "glow": 0.15
-   },
-   {
-    "type": "cutaway",
-    "id": "sea",
-    "pos": [
-     14,
-     12,
-     0
+     -10.1,
+     12
     ],
     "size": [
-     8,
-     5,
-     3.2
+     2.6,
+     4
     ],
-    "open": [
-     "front"
-    ],
-    "color": "#e3d3a8",
-    "inner": "#cdbb8c"
+    "ridges": false,
+    "crop": "none"
    },
    {
-    "type": "shape",
-    "kind": "box",
-    "size": [
-     7.5,
-     4.4,
-     2.3
-    ],
+    "type": "field",
+    "id": "crops",
     "pos": [
-     14,
-     12,
-     0.25
+     -6.6,
+     12
     ],
-    "color": "#2b86ea",
-    "alpha": 0.22,
-    "glow": 0.15
+    "size": [
+     4.0,
+     4
+    ],
+    "crop": "sprout"
    },
    {
     "type": "model",
     "model": "tractor",
     "id": "tractor",
     "pos": [
-     -9.3,
+     -10.1,
      12,
-     0.3
+     0.22
     ],
     "turn": 90
    },
@@ -185,6 +67,50 @@
      14.6
     ]
    }
+  ],
+  "river": [
+   {
+    "type": "river",
+    "id": "river",
+    "points": [
+     [
+      -4.3,
+      12
+     ],
+     [
+      -0.5,
+      12.35
+     ],
+     [
+      3.5,
+      11.7
+     ],
+     [
+      7.5,
+      12.05
+     ],
+     [
+      9.8,
+      12
+     ]
+    ]
+   }
+  ],
+  "sea": [
+   {
+    "type": "water",
+    "id": "sea",
+    "pos": [
+     14,
+     12,
+     0
+    ],
+    "size": [
+     8,
+     5,
+     3.2
+    ]
+   }
   ]
  },
  "shots": [
@@ -201,7 +127,13 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
+    },
+    {
+     "use": "river"
+    },
+    {
+     "use": "sea"
     },
     {
      "type": "label",
@@ -217,7 +149,7 @@
    ],
    "camera": {
     "target": [
-     -8,
+     -8.4,
      12,
      0.9
     ],
@@ -248,7 +180,13 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
+    },
+    {
+     "use": "river"
+    },
+    {
+     "use": "sea"
     },
     {
      "type": "model",
@@ -276,7 +214,7 @@
    ],
    "camera": {
     "target": [
-     -7.8,
+     -8.4,
      10.8,
      0.8
     ],
@@ -307,64 +245,71 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
     },
     {
-     "type": "arrow",
-     "from": [
-      -7.3,
-      11,
-      5
-     ],
-     "to": [
-      -7.3,
-      11,
-      1.8
-     ],
-     "color": "#59b4ff",
-     "width": 0.3
+     "use": "sea"
     },
     {
-     "type": "arrow",
-     "from": [
-      -6.1,
-      11,
-      5
-     ],
-     "to": [
-      -6.1,
-      11,
-      1.8
-     ],
-     "color": "#59b4ff",
-     "width": 0.3
-    },
-    {
-     "type": "pipe",
-     "visible": false,
+     "type": "river",
+     "id": "river",
      "points": [
       [
-       -4.8,
-       12,
-       0.35
+       -4.3,
+       12
       ],
       [
-       -3,
-       12,
-       0.35
+       -0.5,
+       12.35
       ],
       [
-       2,
-       12,
-       0.35
+       3.5,
+       11.7
+      ],
+      [
+       7.5,
+       12.05
+      ],
+      [
+       9.8,
+       12
       ]
      ],
-     "radius": 0.15,
      "flow": true,
-     "spacing": 0.6,
-     "blob": 0.2,
+     "spacing": 0.7,
+     "blob": 0.15,
      "speed": 2.5,
      "flow_color": "#d6ff4a"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -7.3,
+      11,
+      5
+     ],
+     "to": [
+      -7.3,
+      11,
+      1.8
+     ],
+     "color": "#59b4ff",
+     "width": 0.3
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -6.1,
+      11,
+      5
+     ],
+     "to": [
+      -6.1,
+      11,
+      1.8
+     ],
+     "color": "#59b4ff",
+     "width": 0.3
     },
     {
      "type": "label",
@@ -387,7 +332,7 @@
     ],
     "distance": 10,
     "angle": 6,
-    "height": 3,
+    "height": 4.5,
     "move": "push_in",
     "amount": 0.1,
     "lens": 30
@@ -418,33 +363,40 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
     },
     {
-     "type": "pipe",
-     "visible": false,
+     "use": "sea"
+    },
+    {
+     "type": "river",
+     "id": "river",
      "points": [
       [
-       -5,
-       12,
-       0.35
+       -4.3,
+       12
       ],
       [
-       4,
-       12,
-       0.35
+       -0.5,
+       12.35
       ],
       [
-       10,
-       12,
-       0.35
+       3.5,
+       11.7
+      ],
+      [
+       7.5,
+       12.05
+      ],
+      [
+       9.8,
+       12
       ]
      ],
-     "radius": 0.15,
      "flow": true,
      "spacing": 0.7,
-     "blob": 0.2,
-     "speed": 3,
+     "blob": 0.15,
+     "speed": 2.5,
      "flow_color": "#d6ff4a"
     },
     {
@@ -480,7 +432,7 @@
     ],
     "distance": 11,
     "angle": 6,
-    "height": 3,
+    "height": 5.5,
     "move": "pan_right",
     "amount": 7,
     "lens": 30
@@ -513,7 +465,29 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
+    },
+    {
+     "use": "river"
+    },
+    {
+     "type": "water",
+     "id": "sea",
+     "pos": [
+      14,
+      12,
+      0
+     ],
+     "size": [
+      8,
+      5,
+      3.2
+     ],
+     "surface": {
+      "color": "#58c23a",
+      "appear": 1.6
+     },
+     "murk": 0.0
     },
     {
      "type": "model",
@@ -549,23 +523,6 @@
      "height": 0.9
     },
     {
-     "type": "shape",
-     "kind": "box",
-     "size": [
-      7.4,
-      4.3,
-      0.2
-     ],
-     "pos": [
-      14,
-      12,
-      2.55
-     ],
-     "color": "#58c23a",
-     "glow": 0.25,
-     "appear": 1.6
-    },
-    {
      "type": "arrow",
      "from": [
       14,
@@ -575,7 +532,7 @@
      "to": [
       14,
       8.9,
-      2.9
+      3.0
      ],
      "color": "#58c23a",
      "width": 0.4
@@ -626,7 +583,28 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
+    },
+    {
+     "use": "river"
+    },
+    {
+     "type": "water",
+     "id": "sea",
+     "pos": [
+      14,
+      12,
+      0
+     ],
+     "size": [
+      8,
+      5,
+      3.2
+     ],
+     "surface": {
+      "color": "#6b5a2a"
+     },
+     "murk": 0.55
     },
     {
      "type": "model",
@@ -649,38 +627,6 @@
      ],
      "turn": -90,
      "height": 0.9
-    },
-    {
-     "type": "shape",
-     "kind": "box",
-     "size": [
-      7.4,
-      4.3,
-      0.2
-     ],
-     "pos": [
-      14,
-      12,
-      2.55
-     ],
-     "color": "#6b5a2a"
-    },
-    {
-     "type": "shape",
-     "kind": "box",
-     "size": [
-      7.2,
-      4.1,
-      2.1
-     ],
-     "pos": [
-      14,
-      12,
-      0.3
-     ],
-     "color": "#1b2a55",
-     "alpha": 0.32,
-     "appear": 1.4
     },
     {
      "type": "shape",
@@ -720,12 +666,12 @@
      "from": [
       14,
       8.9,
-      3.45
+      3.55
      ],
      "to": [
       14,
       8.9,
-      2.8
+      3.0
      ],
      "color": "#ff4b3a",
      "width": 0.4
@@ -780,7 +726,28 @@
    },
    "props": [
     {
-     "use": "world"
+     "use": "land"
+    },
+    {
+     "use": "river"
+    },
+    {
+     "type": "water",
+     "id": "sea",
+     "pos": [
+      14,
+      12,
+      0
+     ],
+     "size": [
+      8,
+      5,
+      3.2
+     ],
+     "surface": {
+      "color": "#5a4a22"
+     },
+     "murk": 0.8
     },
     {
      "type": "model",
@@ -788,7 +755,7 @@
      "pos": [
       12.2,
       11.8,
-      1.35
+      1.72
      ],
      "turn": 90,
      "rot": [
@@ -805,7 +772,7 @@
      "pos": [
       14.2,
       11.3,
-      1.4
+      1.72
      ],
      "turn": -70,
      "rot": [
@@ -822,7 +789,7 @@
      "pos": [
       16.0,
       12.3,
-      1.35
+      1.72
      ],
      "turn": 110,
      "rot": [
@@ -832,37 +799,6 @@
      ],
      "tint": "#8a9096",
      "height": 0.9
-    },
-    {
-     "type": "shape",
-     "kind": "box",
-     "size": [
-      7.4,
-      4.3,
-      0.2
-     ],
-     "pos": [
-      14,
-      12,
-      2.55
-     ],
-     "color": "#6b5a2a"
-    },
-    {
-     "type": "shape",
-     "kind": "box",
-     "size": [
-      7.2,
-      4.1,
-      2.1
-     ],
-     "pos": [
-      14,
-      12,
-      0.3
-     ],
-     "color": "#1b2a55",
-     "alpha": 0.32
     },
     {
      "type": "label",
