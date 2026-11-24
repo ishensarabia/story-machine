@@ -72,6 +72,11 @@ def model_cmd(a) -> int:
     return 0
 
 
+def _engine(d: Path) -> str:
+    import json
+    return json.loads((d / "story.json").read_text(encoding="utf-8")).get("engine", "blender")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
     ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "models", "dispose", "discard", "cleanup",
@@ -122,15 +127,24 @@ def main() -> int:
             raise SystemExit(f"{e}" + chr(10) + f"  (rerun the same command: finished models are kept, a job ComfyUI is still "
                              f"running is picked up)")
 
+    roblox = _engine(d) == "roblox"
     if a.cmd == "stills":
-        render.run_blender(d, d / "build" / "stills", "preview", still=True, shots=a.shots)
+        if roblox:
+            from sm import roblox_render
+            roblox_render.render(d, d / "build" / "stills", still=True, shots=a.shots)
+        else:
+            render.run_blender(d, d / "build" / "stills", "preview", still=True, shots=a.shots)
         print(f"  stills in {d / 'build' / 'stills'}")
     if a.cmd in ("voice", "make"):
         voice.build_voice(d)
     if a.cmd in ("render", "make"):
         if not (d / "build" / "timeline.json").exists():
             voice.build_voice(d)
-        render.run_blender(d, d / "build" / q, q, still=False, shots=a.shots)
+        if roblox:                     # Studio records native 1080x1920, so preview and final are the same capture
+            from sm import roblox_render
+            roblox_render.render(d, d / "build" / q, still=False, shots=a.shots)
+        else:
+            render.run_blender(d, d / "build" / q, q, still=False, shots=a.shots)
     if a.cmd in ("assemble", "make"):
         out = assemble.assemble(d, q)
         print(f"\n  done -> {out}")

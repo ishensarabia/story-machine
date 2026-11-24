@@ -143,20 +143,61 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
     attribute; per-shot poses are set on the client during the playtest.
   - Catalog: `AvatarEditorService:SearchCatalog` (CLIENT, playtest only) finds hair/shirt/pants ids; it rate-limits
     (HTTP 429) after ~6 quick searches. http_get only reaches the docs. Prefer items made by Roblox. Modern (R15-sized)
-    hair covers the eyes on the small R6 head: use classic hair for R6 (Roblox "Long Brown Hair" 12819292 fits).
+    hair can cover an eye on the small R6 head; the user is fine with both classic and modern hair (2026-11-23), so
+    pick hair for the character, not the era (Roblox "Long Brown Hair" 12819292 is a classic option that fits).
     No Roblox-made faces found: plan our own face decals for expressions (the default face always smiles).
   - Playtest: set `Players.CharacterAutoLoads=false` and `workspace.StreamingEnabled=false` (else the client gets an
     empty set), hide CoreGui, and re-assert `CameraType=Scriptable` every frame (the camera module resets it).
-  - Capture = MCP `video_capture` (Client): ~1056x592 @ ~30 fps (variable), 8.5 Mbit/s. Camera rolled -90 deg gives a
-    full 592x1056 portrait (`transpose=1` back); Roblox FieldOfView is then the portrait's HORIZONTAL fov. Upscaled
-    to 1080x1920 it's soft: a bigger Studio viewport (maximize, hide panels) should raise it - untested.
+  - Capture (sharpness test 2026-11-23): MCP `video_capture` records the device simulator's DISPLAYED viewport; the
+    spike's 1056x592 was the "HD 720" device letterboxed in a small panel (maximizing Studio doesn't help). Fix: custom
+    device "SM Portrait 1080" (1920x1080, DeviceForm Phone - orientation only works on phone/tablet; persisted in
+    Studio) + Portrait + ScalingMode ActualResolution, set in EDIT before the playtest (setters fail on PlayServer):
+    viewport 1080x1900, recording 1616x2880 portrait @ 30 fps, 0 drops, native detail, no camera roll (FieldOfView is
+    vertical again). Afterwards restore the user's view: ScalingMode FitToWindow (it persists forever), LandscapeLeft,
+    device "hd_720". `frames_from_capture` now defaults to rolled=False and centre-crops to 9:16.
+    The old way (camera rolled -90 deg, `rolled=True`) still works. ffmpeg `gfxcapture` (Windows Graphics Capture) can
+    also grab the Studio window natively even when covered: fallback only.
+  - Face decals show texel steps only in extreme face-filling close-ups at this resolution (1024 px faces would fix).
   - `sm/roblox.py`: client flashes magenta before / green after each move; `frames_from_capture` keeps the frames
     between (probe with `-fps_mode passthrough` or indices drift by the VFR) -> build/<q>/<shot>/f_%04d.jpg; then the
     normal `run.py assemble`. Recordings land in `%LOCALAPPDATA%\Roblox\tmp-capture-storage\mcp\` (delete after).
   - Neon parts bloom into an icon-like glow at night; dim their colour. A cool PointLight outside a window lights faces.
-  - User reviewed the spike video 2026-11-23: "this looks best". NEXT = expressions: our own original face decals
-    (worried, scared, shocked, sad, neutral, ...) swapped per shot on the R6 head's `face` Decal; then classic R6 hair,
-    the maximized-viewport sharpness test, and the full `engine: roblox` backend (story.json -> Luau -> capture).
+  - User reviewed the spike video 2026-11-23: "this looks best".
+- Expressions DONE 2026-11-23 (tested in `stories/roblox-test/scene.rbxl`, Edit + playtest client):
+  - Our own faces (neutral, worried, sad, scared, shocked) drawn by `sm/roblox_faces.py` (PIL, 512 px) ->
+    `assets/roblox_faces/`. NOT uploaded: `install()` copies them into Studio's `Versions/<v>/content/textures/sm_faces/<hash>/`
+    and Luau uses `rbxasset://` paths. Studio caches rbxasset files per path for the session, so each redraw gets a new
+    hash folder; ReplicatedStorage.SM_Faces (source `sm/roblox_luau/faces.luau`) reads it from its `Root` attribute.
+    A Studio update makes a new version folder without our files: run `python -m sm.roblox_faces` again (the hash stays
+    the same unless the art changed).
+  - story.json: shot `cast: [{"who", "face"}]` (same field as Blender; `validate.ROBLOX_FACES` when `engine: roblox`,
+    plus "default" = the avatar's own face); characters name their Studio model with `"studio": "SM_Mira"`.
+    `roblox_faces.shot_faces(story)` -> {shot: {model: face}}; the client calls `Faces.apply(model, face)` before each move.
+  - Dead ends: EditableImage on a Decal (`TextureContent = Content.fromObject`) draws nothing in an unpublished place;
+    a flat SurfaceGui plate in front of the head floats off the curved R6 head at 3/4 views (the head is round across the
+    whole front). Decals wrap the mesh correctly. Faces sit lower than the built-in face (eyes at texture y ~226 of 512)
+    so brows clear fringe hair.
+- Backend DONE 2026-11-23: `run.py stills|render|make <story>` dispatch on story.json `engine` (`run._engine`).
+  `sm/roblox_render.py` drives Studio from Python through `sm/studio_mcp.py` (own stdio MCP client to StudioMCP.exe via
+  mcp.bat; works alongside Claude's connection, but don't call Studio tools while a render runs). Flow: find the open
+  place (`story.place`, default scene.rbxl) whose workspace attribute SM_Story = story name -> push SM_Faces + SM_Shot
+  (`sm/roblox_luau/shot.luau`) + faces Root -> portrait device on -> playtest -> 8 s light warm-up (lights fade in;
+  without it everything is near black) -> per shot `Shot.still` + screen_capture (607x1080 stills) or record +
+  `Shot.run` (magenta, eased move, green) -> frames_from_capture (exactly the timeline's frame count) -> recording
+  deleted -> playtest stopped, user's device view restored (always, in finally).
+  - Shot schema: `cast: [{who, face, pose}]` (pose optional: stand/sit/point/arms_out/scared/wave; unposed characters
+    keep their pose from the place, e.g. a hand-made/Moon Animator pose); `camera: {move, target (character key or
+    Workspace path), angle (deg around the target's facing, 0 = in front), dist, height, aim (head|torso), aim_up,
+    amount, fov (vertical, default 50), fov_end (lens zoom)}` or `{from: [x,y,z], look: [x,y,z], ...}`. A push toward
+    something far away goes through walls: use static + fov_end for reveals.
+  - R6 poses: rest C0 * Angles(0,0,deg), right joints +deg = forward/up, left -deg (verified on Mira's sit).
+  - Script edits via execute_luau sometimes don't mark the place dirty (save_place said NotNeeded after setting
+    SM_Story). After a ChangeHistoryService TryBeginRecording/FinishRecording attempt (it returned nil) the next save
+    went through; which step made it dirty is unverified. .rbxl chunks are compressed: grep can't confirm contents.
+  - Verified on roblox-test: stills, then make -> output/roblox-test_preview.mp4 (1080x1920, 20.3 s, no marker leaks).
+  - Sets are still built per story in Studio (by Claude in-session or the user); the writer doesn't know the roblox
+    schema yet. NEXT options: writer prompt for roblox stories, a set/character builder (story.json -> Luau),
+    1024 px faces, review-page support.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

@@ -1,0 +1,189 @@
+"""Roblox Studio engine for `engine: "roblox"` stories: stills and shot frames from a playtest, driven over Studio's MCP.
+
+The story's set lives in a Studio place (`stories/<name>/scene.rbxl`, or story.json "place"), open in Studio and stamped
+with workspace attribute SM_Story = <story name>. Characters are R6 models in Workspace (story.json characters name
+them with "studio"). Per shot: faces (cast[].face), poses (cast[].pose, optional: unposed characters keep the pose
+they have in the place) and the camera (shot "camera") are applied on the playtest client by
+sm/roblox_luau/shot.luau; the move is recorded with Studio's video_capture on the portrait device "SM Portrait 1080"
+and cut to frames by sm.roblox.frames_from_capture. Studio must stay open; don't use it while this runs.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import shutil
+import time
+from pathlib import Path
+
+from sm import roblox, roblox_faces
+from sm.studio_mcp import Studio, StudioError
+
+LUAU = Path(__file__).resolve().parent / "roblox_luau"
+DEVICE = "SM Portrait 1080"
+WARMUP = 8.0                                                           # s after the playtest starts
+POSES = {"stand", "sit", "point", "arms_out", "scared", "wave"}       # keep in sync with shot.luau POSES
+
+
+def studio_names(story: dict) -> dict[str, str]:
+    return {k: v.get("studio", f"SM_{k.capitalize()}") for k, v in story.get("characters", {}).items()}
+
+
+def shot_plan(story: dict, shot: dict) -> dict:
+    """What the client needs for one shot (faces/poses by Studio model name, camera with the target resolved)."""
+    names = studio_names(story)
+    faces = roblox_faces.shot_faces({"characters": story.get("characters", {}), "shots": [shot]})[shot["id"]]
+    poses = {names[c["who"]]: c["pose"] for c in shot.get("cast", []) if c.get("pose") and c.get("who") in names}
+    cam = dict(shot.get("camera") or {})
+    tgt = cam.get("target")
+    if tgt in names:
+        cam["target"] = names[tgt]
+    if not tgt and not cam.get("from"):
+        cast = [c["who"] for c in shot.get("cast", []) if c.get("who") in names]
+        if not cast:
+            raise SystemExit(f"{shot['id']}: camera needs a target (a character or a Workspace path) or from/look")
+        cam["target"] = names[cast[0]]
+    return {"faces": faces, "poses": poses, "camera": cam}
+
+
+def _long(src: str) -> str:
+    """src as a Luau long-bracket string literal."""
+    n = 1
+    while ("]" + "=" * n + "]") in src:
+        n += 1
+    return "[" + "=" * n + "[\n" + src + "]" + "=" * n + "]"
+
+
+def _push_modules(s: Studio, sid: str, root: str) -> None:
+    code = "local RS = game:GetService('ReplicatedStorage')\n"
+    for name, file in (("SM_Faces", "faces.luau"), ("SM_Shot", "shot.luau")):
+        src = (LUAU / file).read_text(encoding="utf-8")
+        code += (f"do local m = RS:FindFirstChild('{name}') or Instance.new('ModuleScript')\n"
+                 f"m.Name = '{name}'; m.Source = {_long(src)}; m.Parent = RS end\n")
+    code += f"RS.SM_Faces:SetAttribute('Root', '{root}')\nreturn 'ok'"
+    s.luau(sid, code)
+
+
+DEVICE_ON = """
+local svc = game:GetService("StudioDeviceSimulatorService")
+local HS = game:GetService("HttpService")
+local prev = {device = svc:GetDeviceAsync(), orient = svc:GetOrientationAsync().Name}
+if prev.device ~= "default" then prev.scaling = svc:GetScalingModeAsync().Name end
+local have = false
+for _, id in svc:GetDeviceListAsync() do if id == "%(dev)s" then have = true end end
+local spec = {Name = "%(dev)s", Width = 1920, Height = 1080, PixelDensity = 96, DeviceForm = Enum.DeviceForm.Phone}
+if not have then svc:CreateDeviceAsync(spec) end
+svc:SetDeviceAsync("%(dev)s"); task.wait(0.3)
+svc:SetOrientationAsync(Enum.ScreenOrientation.Portrait); task.wait(0.3)
+svc:SetScalingModeAsync(Enum.DeviceSimulatorScalingMode.ActualResolution); task.wait(0.3)
+prev.viewport = tostring(workspace.CurrentCamera.ViewportSize)
+return HS:JSONEncode(prev)
+"""
+
+DEVICE_OFF = """
+local svc = game:GetService("StudioDeviceSimulatorService")
+pcall(function() svc:SetScalingModeAsync(Enum.DeviceSimulatorScalingMode["%(scaling)s"]) end)
+task.wait(0.2)
+pcall(function() svc:SetOrientationAsync(Enum.ScreenOrientation["%(orient)s"]) end)
+task.wait(0.2)
+if "%(device)s" == "default" then svc:StopSimulationAsync() else svc:SetDeviceAsync("%(device)s") end
+task.wait(0.3)
+return svc:GetDeviceAsync()
+"""
+
+
+def _find_studio(s: Studio, story_dir: Path, story: dict) -> str:
+    place = story.get("place", "scene.rbxl")
+    open_ = s.studios()
+    cands = [x for x in open_ if x.get("file") == Path(place).name]
+    if not cands:
+        raise SystemExit(f"open {story_dir / place} in Roblox Studio first (open now: "
+                         f"{[x.get('file') or x.get('name') for x in open_]})")
+    for c in cands:
+        if c.get("mode") != "Edit":
+            s.play(c["id"], False)
+        if s.luau(c["id"], "return tostring(workspace:GetAttribute('SM_Story'))").strip() == story_dir.name:
+            return c["id"]
+    raise SystemExit(f"the open {place} isn't stamped for '{story_dir.name}': run "
+                     f"workspace:SetAttribute('SM_Story', '{story_dir.name}') in that place and save it")
+
+
+def _wait_client(s: Studio, sid: str, timeout: float = 60) -> None:
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            if s.luau(sid, "return game:IsLoaded() and 'ready' or 'wait'", "Client").strip() == "ready":
+                return
+        except StudioError:
+            pass
+        time.sleep(1)
+    raise SystemExit("the playtest client didn't come up")
+
+
+def _client(s: Studio, sid: str, call: str, timeout: float = 120) -> str:
+    return s.luau(sid, "local Shot = require(game:GetService('ReplicatedStorage'):WaitForChild('SM_Shot'))\n"
+                       "local HS = game:GetService('HttpService')\n" + call, "Client", timeout)
+
+
+def _plan_arg(plan: dict) -> str:
+    return f"HS:JSONDecode({_long(json.dumps(plan))})"
+
+
+def _screenshot(s: Studio, sid: str, path: Path) -> None:
+    res = s._request("tools/call", {"name": "screen_capture", "arguments": {"studio_id": sid, "capture_id": path.stem}})
+    for c in res.get("content", []):
+        if c.get("type") == "image":
+            path.write_bytes(base64.b64decode(c["data"]))
+            return
+    raise StudioError(f"screen_capture returned no image: {str(res)[:300]}")
+
+
+def _recording(text: str) -> Path:
+    info = json.loads(text[text.index("{"):])
+    return Path(info["artifacts"]["video"])
+
+
+def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None, log=print) -> None:
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    want = set(shots.split(",")) if shots else None
+    todo = [sh for sh in story["shots"] if not want or sh["id"] in want]
+    plans = {sh["id"]: shot_plan(story, sh) for sh in todo}
+    tl, fps = {}, 30
+    if not still:
+        t = json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))
+        tl, fps = {x["id"]: x for x in t["shots"]}, t["fps"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    root = roblox_faces.install()
+    with Studio(timeout=180) as s:
+        sid = _find_studio(s, story_dir, story)
+        _push_modules(s, sid, root)
+        prev = json.loads(s.luau(sid, DEVICE_ON % {"dev": DEVICE}))
+        log(f"  [roblox] capture viewport {prev.pop('viewport')}")
+        try:
+            s.play(sid, True)
+            _wait_client(s, sid)
+            _client(s, sid, "return Shot.setup()")
+            time.sleep(WARMUP)                     # lights fade in over the first seconds of a playtest
+            for sh in todo:
+                plan = plans[sh["id"]]
+                if still:
+                    _client(s, sid, f"return Shot.still({_plan_arg(plan)}, 0.5)")
+                    _screenshot(s, sid, out_dir / f"{sh['id']}.jpg")
+                    log(f"  [roblox] still {sh['id']}")
+                    continue
+                n = tl[sh["id"]]["frames"]
+                s.record(sid, True)
+                try:
+                    took = _client(s, sid, f"return Shot.run({_plan_arg(plan)}, {n / fps:.4f})", timeout=n / fps + 90)
+                finally:
+                    video = _recording(s.record(sid, False))
+                try:
+                    src = roblox.frames_from_capture(video, out_dir / sh["id"], n)
+                finally:
+                    shutil.rmtree(video.parent, ignore_errors=True)     # recordings are big; frames are what we keep
+                log(f"  [roblox] {sh['id']}: {n} frames from {src} recorded ({took} s move)")
+        finally:
+            try:
+                s.play(sid, False)
+            finally:
+                s.luau(sid, DEVICE_OFF % {"scaling": prev.get("scaling", "FitToWindow"),
+                                          "orient": prev.get("orient", "LandscapeLeft"), "device": prev["device"]})

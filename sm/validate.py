@@ -10,6 +10,8 @@ PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
 PROP_REQUIRED = {"river": ["points"], "pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
 POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
 FACES = {"neutral", "smile", "sad", "scared", "angry"}
+ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "default"}   # sm/roblox_faces.py (+ avatar's own)
+ROBLOX_POSES = {"stand", "sit", "point", "arms_out", "scared", "wave"}         # sm/roblox_luau/shot.luau POSES
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
 WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
 SHOT_PAD = 0.55              # lead + hold added to each shot
@@ -24,6 +26,8 @@ def check(story: dict) -> tuple[list[str], list[str]]:
     from sm.assemble import AMBIENT, SFX
     from sm.story_models import MAX_MODELS
     errors, warnings = [], []
+    rbx = story.get("engine") == "roblox"
+    faces, poses = (ROBLOX_FACES, ROBLOX_POSES) if rbx else (FACES, POSES)
     own = story.get("models") or {}                 # generated for this story (sm/story_models.py)
     catalog = {**models.load(), **{k: {"kind": v.get("kind", "prop")} for k, v in own.items()}}
     for k, v in own.items():
@@ -96,12 +100,14 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         for c in s.get("cast", []):
             if c.get("who") not in chars:
                 errors.append(f"{where}: cast '{c.get('who')}' not in characters")
-            if c.get("pose", "stand") not in POSES:
-                errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(POSES)})")
-            if c.get("face", "neutral") not in FACES:
-                errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(FACES)})")
+            if c.get("pose", "stand") not in poses:
+                errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(poses)})")
+            if c.get("face", "neutral") not in faces:
+                errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(faces)})")
             ids.add(c.get("id", c.get("who")))
         cam = s.get("camera", {})
+        if rbx and not cam.get("target") and not cam.get("from") and not s.get("cast"):
+            errors.append(f"{where}: roblox camera needs a target (character or Workspace path like SM_Set/LitWindow)")
         if cam.get("move", "push_in") not in MOVES:
             errors.append(f"{where}: camera move '{cam.get('move')}' unknown (have {sorted(MOVES)})")
         tgt = cam.get("target")

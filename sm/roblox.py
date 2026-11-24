@@ -1,9 +1,9 @@
 """Roblox Studio engine: turn Studio playtest recordings into the shot frames assembly expects.
 
-Shots are recorded in Studio (the Roblox Studio MCP's video_capture) with the camera rolled 90 degrees, so the
-landscape viewport's long side becomes the portrait video's height (no cropping). The client flashes a full-screen
+Shots are recorded in Studio (the Roblox Studio MCP's video_capture) with the device simulator on the custom portrait
+device "SM Portrait 1080" (1:1 pixels), which records ~1616x2880 portrait video. The client flashes a full-screen
 MAGENTA frame just before the camera move and a GREEN frame right after it; `frames_from_capture` keeps exactly the
-frames between the markers, turns them upright, scales to 1080x1920 and writes build/<quality>/<shot>/f_%04d.jpg
+frames between the markers, crops to 9:16, scales to 1080x1920 and writes build/<quality>/<shot>/f_%04d.jpg
 with the frame count the timeline asks for."""
 from __future__ import annotations
 
@@ -45,13 +45,16 @@ def marker_span(video: Path) -> tuple[int, int]:
     return start, grn[0]
 
 
-def frames_from_capture(video: Path, out_dir: Path, n_frames: int, rolled: bool = True, size=(1080, 1920)) -> int:
+def frames_from_capture(video: Path, out_dir: Path, n_frames: int, rolled: bool = False, size=(1080, 1920)) -> int:
     """Write exactly n_frames upright portrait JPGs (f_0001.jpg...) from the marked part of a recording, picked
     evenly across the move so it lasts exactly n_frames at the story fps (the capture rate wobbles a little).
+    rolled=True is the old landscape capture with the camera rolled 90 deg; the default is a portrait recording
+    (custom device simulator device, see CLAUDE.md). The picture is centre-cropped to exactly 9:16 first.
     Returns how many source frames the move had."""
     start, end = marker_span(video)
+    w, h = size
     vf = f"select='between(n\\,{start}\\,{end - 1})'" + (",transpose=1" if rolled else "") + \
-         f",scale={size[0]}:{size[1]}:flags=lanczos"
+         f",crop='min(iw\\,ih*{w}/{h})':'min(ih\\,iw*{h}/{w})',scale={w}:{h}:flags=lanczos"
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("f_*.jpg"):
         old.unlink()
