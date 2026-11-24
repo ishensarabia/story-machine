@@ -21,13 +21,52 @@ def estimate_seconds(story: dict) -> float:
     return sum(len(s.get("line", "").split()) / WORDS_PER_SEC + SHOT_PAD for s in story.get("shots", []))
 
 
+def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
+    """Roblox shots (docs/roblox-story-schema.md): sets are built in Studio, so no kit sets/props here."""
+    chars = story.get("characters", {})
+    scene = story.get("scene") or {}
+    if s.get("props") or isinstance(s.get("set"), dict):
+        errors.append(f"{where}: roblox stories have no kit sets/props; describe places and objects in 'scene'")
+    if scene and s.get("location") not in scene:
+        errors.append(f"{where}: location '{s.get('location')}' not in scene (have {sorted(scene)})")
+    for c in s.get("cast", []):
+        if c.get("who") not in chars:
+            errors.append(f"{where}: cast '{c.get('who')}' not in characters")
+        if c.get("face", "neutral") not in ROBLOX_FACES:
+            errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(ROBLOX_FACES)})")
+        if c.get("pose", "stand") not in ROBLOX_POSES:
+            errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(ROBLOX_POSES)})")
+    cam = s.get("camera", {})
+    if cam.get("move", "push_in") not in MOVES:
+        errors.append(f"{where}: camera move '{cam.get('move')}' unknown (have {sorted(MOVES)})")
+    tgt = cam.get("target")
+    if not tgt and not cam.get("from") and not s.get("cast"):
+        errors.append(f"{where}: roblox camera needs a target (character or Workspace path like SM_Set/LitWindow)")
+    elif tgt and tgt not in chars and "/" not in tgt:
+        warnings.append(f"{where}: camera target '{tgt}' is neither a character nor a Workspace path (SM_Set/Part)")
+    if cam.get("from") and not cam.get("look") and not tgt:
+        errors.append(f"{where}: camera 'from' needs 'look' or a target")
+    for e in s.get("sfx", []):
+        from sm.assemble import SFX
+        if e.get("type") not in SFX:
+            errors.append(f"{where}: sfx '{e.get('type')}' unknown (have {sorted(SFX)})")
+
+
 def check(story: dict) -> tuple[list[str], list[str]]:
     from sm import models
     from sm.assemble import AMBIENT, SFX
     from sm.story_models import MAX_MODELS
     errors, warnings = [], []
     rbx = story.get("engine") == "roblox"
-    faces, poses = (ROBLOX_FACES, ROBLOX_POSES) if rbx else (FACES, POSES)
+    faces, poses = FACES, POSES
+    if rbx:
+        if not story.get("scene"):
+            warnings.append("roblox story has no 'scene': describe each location so it can be built in Studio")
+        if story.get("models"):
+            errors.append("roblox stories don't use generated 'models' (the set and avatars are built in Studio)")
+        for k, v in story.get("characters", {}).items():
+            if not str(v.get("note", "")).strip():
+                warnings.append(f"character '{k}': add a 'note' describing the avatar to build")
     own = story.get("models") or {}                 # generated for this story (sm/story_models.py)
     catalog = {**models.load(), **{k: {"kind": v.get("kind", "prop")} for k, v in own.items()}}
     for k, v in own.items():
@@ -62,6 +101,9 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         seen.add(sid)
         if not s.get("line", "").strip():
             errors.append(f"{where}: empty narration line")
+        if rbx:
+            _check_roblox_shot(story, s, where, errors, warnings)
+            continue
         st = (s.get("set") or {}).get("type", "street")
         if st not in SETS:
             errors.append(f"{where}: set type '{st}' unknown (have {sorted(SETS)})")
@@ -106,8 +148,6 @@ def check(story: dict) -> tuple[list[str], list[str]]:
                 errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(faces)})")
             ids.add(c.get("id", c.get("who")))
         cam = s.get("camera", {})
-        if rbx and not cam.get("target") and not cam.get("from") and not s.get("cast"):
-            errors.append(f"{where}: roblox camera needs a target (character or Workspace path like SM_Set/LitWindow)")
         if cam.get("move", "push_in") not in MOVES:
             errors.append(f"{where}: camera move '{cam.get('move')}' unknown (have {sorted(MOVES)})")
         tgt = cam.get("target")

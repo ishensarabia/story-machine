@@ -195,9 +195,14 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
     SM_Story). After a ChangeHistoryService TryBeginRecording/FinishRecording attempt (it returned nil) the next save
     went through; which step made it dirty is unverified. .rbxl chunks are compressed: grep can't confirm contents.
   - Verified on roblox-test: stills, then make -> output/roblox-test_preview.mp4 (1080x1920, 20.3 s, no marker leaks).
-  - Sets are still built per story in Studio (by Claude in-session or the user); the writer doesn't know the roblox
-    schema yet. NEXT options: writer prompt for roblox stories, a set/character builder (story.json -> Luau),
-    1024 px faces, review-page support.
+  - Sets are still built per story in Studio (by Claude in-session or the user).
+- Writer knows roblox (2026-11-23): `writer.write_story(..., engine="roblox")` / review page "Engine" select (default
+  Blender) -> `build_prompt_roblox` with `docs/roblox-story-schema.md` (+ README for shared parts) and roblox-test as
+  the example; formats narrated_story/skit only. Roblox stories carry `scene` {location: build description, objects
+  named as parts -> camera target "SM_Set/<Part>"} and shot `location`. validate.py routes roblox shots to
+  `_check_roblox_shot` (no kit sets/props/models). Blender prompts were verified byte-identical before/after and all
+  Blender stories validate exactly as with the old validator. A test run wrote a valid 9-shot story first try.
+  NEXT options: a set/character builder (story.json scene/characters -> Luau in Studio), 1024 px faces.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

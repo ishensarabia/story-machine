@@ -312,16 +312,18 @@ if pick == "__new__":
     st.caption("Claude writes an original script + shot list (through your logged-in `claude` CLI, no API key). "
                "You review everything before anything is rendered or approved.")
     idea = st.text_area("Idea", placeholder="e.g. How a fridge stays cold without any ice", height=110)
-    c1, c2 = st.columns(2)
-    fmt = c1.selectbox("Format", list(writer.FORMATS), format_func=lambda f: f.replace("_", " "))
+    c0, c1, c2 = st.columns(3)
+    engine = c0.selectbox("Engine", list(writer.ENGINES), format_func=str.capitalize,
+                          help="Blender: built automatically. Roblox: real avatars; the set is built in Studio first.")
+    fmt = c1.selectbox("Format", writer.formats_for(engine), format_func=lambda f: f.replace("_", " "))
     secs = c2.selectbox("Length", [None, 20, 30, 45, 60, 90],
                         format_func=lambda v: "Auto (fits the script)" if v is None else f"about {v}s",
                         help="Auto: the writer uses as many shots as the idea needs, with no padding.")
-    st.caption(writer.FORMATS[fmt])
+    st.caption(writer.FORMATS[fmt] + (f" · {writer.ENGINES[engine]}" if engine != "blender" else ""))
     if st.button("✍️ Write script", type="primary", disabled=not idea.strip()):
         with st.status("Writing script (usually 1-3 minutes)...", expanded=True) as box:
             try:
-                d, story, warns = writer.write_story(idea.strip(), fmt, secs, log=box.write)
+                d, story, warns = writer.write_story(idea.strip(), fmt, secs, log=box.write, engine=engine)
                 box.update(label=f"Script ready: {d.name}", state="complete")
                 st.session_state.pick = d.name
                 st.rerun()

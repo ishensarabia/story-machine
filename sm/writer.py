@@ -21,6 +21,25 @@ FORMATS = {
 }
 SYSTEM = ("You write story.json files for an automated short-video pipeline. Reply with the JSON object only: "
           "no prose, no markdown fences.")
+# Engines: "blender" (default, everything above) or "roblox" (docs/roblox-story-schema.md: real Roblox avatars filmed in
+# Studio; sets and avatars are built by hand, so only story formats with characters)
+ENGINES = {"blender": "blocky 3D built automatically in Blender (all formats)",
+           "roblox": "real Roblox avatars filmed in Roblox Studio (set and avatars are built in Studio first)"}
+ROBLOX_FORMATS = ("narrated_story", "skit")
+ROBLOX_SCHEMA = ROOT / "docs" / "roblox-story-schema.md"
+ROBLOX_EXAMPLE = ROOT / "stories" / "roblox-test" / "story.json"
+
+
+def formats_for(engine: str) -> list[str]:
+    return list(ROBLOX_FORMATS) if engine == "roblox" else list(FORMATS)
+
+
+def _schema(engine: str) -> str:
+    """The schema text the writer and its repair pass follow."""
+    if engine == "roblox":
+        return (f"{ROBLOX_SCHEMA.read_text(encoding='utf-8')}\n\nShared parts (narration, voice, ambient, sfx) from "
+                f"README:\n{(ROOT / 'README.md').read_text(encoding='utf-8')}")
+    return (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def _claude(prompt: str, timeout: int = 600) -> str:
@@ -71,8 +90,48 @@ def _length_rule(fmt: str, seconds: int | None) -> str:
             f"Usually 25-50 seconds. (Narration runs about {validate.WORDS_PER_SEC} words per second.)")
 
 
-def build_prompt(idea: str, fmt: str, seconds: int | None = None) -> str:
-    example = (ROOT / "stories" / EXAMPLES.get(fmt, "last-lamp") / "story.json").read_text(encoding="utf-8")
+def build_prompt_roblox(idea: str, fmt: str, seconds: int | None = None) -> str:
+    if fmt not in ROBLOX_FORMATS:
+        raise ValueError(f"the roblox engine films characters: use one of {ROBLOX_FORMATS}, not {fmt}")
+    return f"""Write a new story.json for this idea, for the ROBLOX engine.
+
+IDEA: {idea}
+
+FORMAT: {fmt} ({FORMATS[fmt]})
+{_length_rule(fmt, seconds)}
+
+Rules:
+- Fully original writing, characters and situations. Do not copy any existing creator, story, show, game or Roblox
+  experience, and no real people or brands.
+- Shot 1's line is the hook: under 14 words, makes the viewer need the answer (question, bold claim or strange fact).
+- Build a curiosity loop and pay it off in the last shot (twist, reveal or punchline).
+- One idea per shot, 6-16 words per line. Lines are spoken by a TTS narrator: plain words, no symbols or emoji.
+- The set and avatars are built by hand in Roblox Studio from your descriptions, so keep production small: 1-4
+  characters, 1-2 locations in "scene", described concretely (layout, key objects, light, where everyone is).
+  Name every object a camera aims at as a part in the description, e.g. "a lit window (part LitWindow)", and target
+  it as "SM_Set/LitWindow".
+- Faces are the main acting tool: give each character in "cast" a face whenever their mood changes. Poses only from
+  the list; leave "pose" out to keep the pose a character was built in.
+- Use only the faces, poses, camera moves, camera keys and sfx in the schema below. No kit sets, props or "models".
+- Frame for a vertical 9:16 phone screen: one subject per shot, close-ups for emotion, at most one wide shot; reveal
+  something far away with "fov_end", never by pushing through walls.
+- Include "engine": "roblox", "title", "format": "{fmt}", "seed", "voice": "en-US-AndrewNeural", "rate", "ambient",
+  "characters" (each with "note" and "studio"), "scene", and "shots" with ids s01, s02, ... (each with "location",
+  "note", "cast", "camera").
+
+SCHEMA:
+{_schema("roblox")}
+
+EXAMPLE roblox story.json (structure and level of detail only; do not reuse its topic):
+{ROBLOX_EXAMPLE.read_text(encoding="utf-8")}
+
+Reply with the new story.json object only."""
+
+
+def build_prompt(idea: str, fmt: str, seconds: int | None = None, engine: str = "blender") -> str:
+    if engine == "roblox":
+        return build_prompt_roblox(idea, fmt, seconds)
+    example =(ROOT / "stories" / EXAMPLES.get(fmt, "last-lamp") / "story.json").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     return f"""Write a new story.json for this idea.
 
@@ -114,18 +173,23 @@ EXAMPLE story.json of a good {fmt} (structure and level of detail only; do not r
 Reply with the new story.json object only."""
 
 
-def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, log=print) -> tuple[Path, dict, list[str]]:
+def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, log=print,
+                engine: str = "blender") -> tuple[Path, dict, list[str]]:
     """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story.
-    seconds=None lets the script decide its own length."""
+    seconds=None lets the script decide its own length. engine="roblox" writes for the Roblox Studio backend."""
     log("asking Claude for a script...")
-    story = _extract_json(_claude(build_prompt(idea, fmt, seconds)))
+    story = _extract_json(_claude(build_prompt(idea, fmt, seconds, engine)))
+    if engine == "roblox":
+        story["engine"] = "roblox"                 # validation and rendering key off this
     errors, warnings = validate.check(story)
     if errors:
         log(f"{len(errors)} schema problems, asking Claude to fix them...")
         fix = ("This story.json has problems:\n- " + "\n- ".join(errors) +
                "\n\nFix them using only what the schema allows and reply with the full corrected JSON only.\n\n"
-               f"SCHEMA (README):\n{(ROOT / 'README.md').read_text(encoding='utf-8')}\n\nJSON:\n{json.dumps(story)}")
+               f"SCHEMA{'' if engine == 'roblox' else ' (README)'}:\n{_schema(engine)}\n\nJSON:\n{json.dumps(story)}")
         story = _extract_json(_claude(fix))
+        if engine == "roblox":
+            story["engine"] = "roblox"
         errors, warnings = validate.check(story)
         if errors:
             raise ValueError("Claude's script still has problems:\n" + "\n".join(errors))

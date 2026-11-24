@@ -9,10 +9,13 @@
     "me": {"note": "narrator, Mira: long brown hair, sweater, jeans", "studio": "SM_Mira"},
     "jules": {"note": "roommate, orange messy hair", "studio": "SM_Jules"}
   },
+  "scene": {
+    "living_room": "Small apartment living room at 3 a.m.: warm floor lamp (part LampShade) beside a grey couch, rug, low table with a mug, framed picture on the wall, door at the back. The front wall is a big window (part Glass); across the street stands a dark apartment building with one lit yellow window (part LitWindow) where a dark figure (SM_Stranger) stands. Mira sits on the couch facing the window; Jules stands at the window, facing out."
+  },
   "shots": [
-    {"id": "s01", "line": "My roommate Jules hasn't slept in three weeks.", "camera": {"move": "push_in", "from": [-9, 8.5, 9], "look": [-0.5, 4.2, -4], "fov": 55, "amount": 0.15}, "note": "living room at night, Jules at the window, Mira on the couch", "cast": [{"who": "me", "face": "worried"}, {"who": "jules", "face": "neutral"}]},
-    {"id": "s02", "line": "Every night at three a.m., he stands at the window, staring at the building across the street.", "camera": {"move": "push_in", "target": "jules", "angle": -50, "dist": 5, "height": 0.3}, "note": "close on Jules at the window, side view", "cast": [{"who": "jules", "face": "neutral"}]},
-    {"id": "s03", "line": "Last night, I finally asked him why.", "camera": {"move": "push_in", "target": "me", "angle": 12, "dist": 4.5, "height": 0.3}, "note": "close on Mira, worried", "cast": [{"who": "me", "face": "worried"}]},
-    {"id": "s04", "line": "He didn't answer. He just pointed... at the window across from ours, where someone was staring right back.", "camera": {"move": "static", "from": [5.6, 6.3, -3.6], "look": [4, 8, -54.9], "fov": 40, "fov_end": 16}, "sfx": [{"type": "sting", "at": 0.6}], "note": "reveal: lit window across the street, a figure standing in it", "cast": [{"who": "jules", "pose": "point"}, {"who": "me", "face": "shocked"}]}
+    {"id": "s01", "line": "My roommate Jules hasn't slept in three weeks.", "camera": {"move": "push_in", "from": [-9, 8.5, 9], "look": [-0.5, 4.2, -4], "fov": 55, "amount": 0.15}, "note": "living room at night, Jules at the window, Mira on the couch", "cast": [{"who": "me", "face": "worried"}, {"who": "jules", "face": "neutral"}], "location": "living_room"},
+    {"id": "s02", "line": "Every night at three a.m., he stands at the window, staring at the building across the street.", "camera": {"move": "push_in", "target": "jules", "angle": -50, "dist": 5, "height": 0.3}, "note": "close on Jules at the window, side view", "cast": [{"who": "jules", "face": "neutral"}], "location": "living_room"},
+    {"id": "s03", "line": "Last night, I finally asked him why.", "camera": {"move": "push_in", "target": "me", "angle": 12, "dist": 4.5, "height": 0.3}, "note": "close on Mira, worried", "cast": [{"who": "me", "face": "worried"}], "location": "living_room"},
+    {"id": "s04", "line": "He didn't answer. He just pointed... at the window across from ours, where someone was staring right back.", "camera": {"move": "static", "from": [5.6, 6.3, -3.6], "look": [4, 8, -54.9], "fov": 40, "fov_end": 16}, "sfx": [{"type": "sting", "at": 0.6}], "note": "reveal: lit window across the street, a figure standing in it", "cast": [{"who": "jules", "pose": "point"}, {"who": "me", "face": "shocked"}], "location": "living_room"}
   ]
 }
