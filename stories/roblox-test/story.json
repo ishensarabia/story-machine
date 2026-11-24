@@ -1,0 +1,23 @@
+{
+  "title": "The Window Across",
+  "format": "narrated_story",
+  "engine": "roblox",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-6%",
+  "ambient": "night",
+  "characters": {
+    "me": {"note": "narrator, Mira: long brown hair, sweater, jeans"},
+    "jules": {"note": "roommate, orange messy hair"}
+  },
+  "shots": [
+    {"id": "s01", "line": "My roommate Jules hasn't slept in three weeks.",
+     "camera": {"move": "push_in"}, "note": "living room at night, Jules at the window, Mira on the couch"},
+    {"id": "s02", "line": "Every night at three a.m., he stands at the window, staring at the building across the street.",
+     "camera": {"move": "push_in"}, "note": "close on Jules at the window, side view"},
+    {"id": "s03", "line": "Last night, I finally asked him why.",
+     "camera": {"move": "push_in"}, "note": "close on Mira, worried"},
+    {"id": "s04", "line": "He didn't answer. He just pointed... at the window across from ours, where someone was staring right back.",
+     "camera": {"move": "push_in"}, "sfx": [{"type": "sting", "at": 0.6}],
+     "note": "reveal: lit window across the street, a figure standing in it"}
+  ]
+}

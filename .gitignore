@@ -8,3 +8,6 @@ assets/models/*/
 config/comfy.json
 config/comfy_workflow_api.json
 config/comfy_workflow_*.json
+
+# Roblox Studio lock files
+*.rbxl.lock

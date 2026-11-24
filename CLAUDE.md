@@ -136,6 +136,27 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
   Studio must stay open/visible while recording.
 - Original stories/characters/sets only (no copying a creator's maps or characters); check Roblox's video terms.
 - First step: 30 s spike: small room, two avatars, poses, camera push, capture, our assembly. Then build the backend.
+- Spike DONE 2026-11-23 (`stories/roblox-test`, `output/roblox-test_preview.mp4`, 20 s, 1080x1920). Findings:
+  - `Players:CreateHumanoidModelFromDescription(desc, R6)` works in Edit. Delete its `Animate` script, anchor only
+    the HumanoidRootPart, place by the ROOT (`want * root.CFrame:Inverse() * GetPivot()`): its pivot sits 1.5 studs low.
+  - Poses: R6 Motor6D `C0 * CFrame.Angles(0,0,rad)` (hips +/-90 = sit, Right Shoulder +100 = point). Keep rest C0 in an
+    attribute; per-shot poses are set on the client during the playtest.
+  - Catalog: `AvatarEditorService:SearchCatalog` (CLIENT, playtest only) finds hair/shirt/pants ids; it rate-limits
+    (HTTP 429) after ~6 quick searches. http_get only reaches the docs. Prefer items made by Roblox. Modern (R15-sized)
+    hair covers the eyes on the small R6 head: use classic hair for R6 (Roblox "Long Brown Hair" 12819292 fits).
+    No Roblox-made faces found: plan our own face decals for expressions (the default face always smiles).
+  - Playtest: set `Players.CharacterAutoLoads=false` and `workspace.StreamingEnabled=false` (else the client gets an
+    empty set), hide CoreGui, and re-assert `CameraType=Scriptable` every frame (the camera module resets it).
+  - Capture = MCP `video_capture` (Client): ~1056x592 @ ~30 fps (variable), 8.5 Mbit/s. Camera rolled -90 deg gives a
+    full 592x1056 portrait (`transpose=1` back); Roblox FieldOfView is then the portrait's HORIZONTAL fov. Upscaled
+    to 1080x1920 it's soft: a bigger Studio viewport (maximize, hide panels) should raise it - untested.
+  - `sm/roblox.py`: client flashes magenta before / green after each move; `frames_from_capture` keeps the frames
+    between (probe with `-fps_mode passthrough` or indices drift by the VFR) -> build/<q>/<shot>/f_%04d.jpg; then the
+    normal `run.py assemble`. Recordings land in `%LOCALAPPDATA%\Roblox\tmp-capture-storage\mcp\` (delete after).
+  - Neon parts bloom into an icon-like glow at night; dim their colour. A cool PointLight outside a window lights faces.
+  - User reviewed the spike video 2026-11-23: "this looks best". NEXT = expressions: our own original face decals
+    (worried, scared, shocked, sad, neutral, ...) swapped per shot on the R6 head's `face` Decal; then classic R6 hair,
+    the maximized-viewport sharpness test, and the full `engine: roblox` backend (story.json -> Luau -> capture).
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
