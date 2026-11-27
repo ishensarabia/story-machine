@@ -30,7 +30,7 @@
   "cafe": "a small neighborhood cafe in the early evening, warm ceiling lights, wooden tables, a window to the street"
  },
  "shots": [
-  {"id": "s01", "flow": true, "line": "Ten years married. Then I found a receipt for a ring I never got.",
+  {"id": "s01", "flow": true, "text": "GOLDLEAF JEWELERS. EMERALD RING. PAID IN CASH", "line": "Ten years married. Then I found a receipt for a ring I never got.",
    "location": "kitchen", "shot": "insert", "cast": [],
    "image": "a woman's hands with deep brown skin slowly unfolding a crumpled jewelry store receipt over a white marble kitchen counter",
    "camera": {"move": "push_in", "amount": 0.16, "focus": [0.5, 0.5]}},

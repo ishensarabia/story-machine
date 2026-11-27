@@ -85,7 +85,13 @@ def shot_prompt(story: dict, shot: dict) -> str:
         parts.append("setting: " + _clean(locs[shot["location"]]))
     if story.get("look"):
         parts.append(_clean(story["look"]))
-    parts.append(NO_TEXT)
+    if shot.get("text"):
+        # Readable text only when asked for, spelled out exactly (Z-Image renders short quoted text well). Before
+        # 2026-11-27 every prompt said "no text", so a receipt came out as gibberish scribbles.
+        parts.append(f'the printed text is sharp, correctly spelled and reads exactly: "{_clean(shot["text"])}"')
+        parts.append("no watermark, no logo, no captions")
+    else:
+        parts.append(NO_TEXT)
     return ". ".join(p for p in parts if p) + "."
 
 
@@ -290,6 +296,10 @@ def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -
     size = OUT.get(quality, OUT["preview"])
     from sm import flow, talk
     mode = talk.mode_for(story)
+    if mode == "local" and not talk.local_ready():
+        log("[drama] talking clips are set to 'local' but the local video models aren't installed (removed "
+            "2026-11-27): those shots stay pictures. Use 🌊 Flow for speaking shots, or set talking clips to 'off'.")
+        mode = "off"
     talking = [s for _, s in _picked(story, shots)
                if mode != "off" and is_talking(s) and not flow.clip_for(story_dir, s["id"])]
     if talking:

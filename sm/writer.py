@@ -164,8 +164,9 @@ Rules:
   people DO (walking in, standing up, putting something down), not only faces; cover dialogue as shot/reverse-shot
   and use "react" so the listener's face appears while the line plays; inserts of key objects; 1.5-4 s per shot
   (split long speeches into several shots); "handheld" camera for tense moments; "ambient": "tension".
-- Pictures: 0-2 people per picture, no readable text, signs or screens in any picture. Use only the shot kinds,
-  camera moves and sfx in the schema below.
+- Pictures: 0-2 people per picture. Readable text only where the story needs it (a receipt, a note, a phone message):
+  put the exact words in the shot's "text" (max 6 words, no dashes); never signs or screens otherwise. Use only
+  the shot kinds, camera moves and sfx in the schema below.
 - Mark the 1-2 most spectacular shots (the hook and the climax: big motion or a reveal) with "flow": true; the user
   makes those few in Google Flow by hand. Every other shot must work without Flow.
 - Include "engine": "drama", "title", "format": "drama", "seed", "voice" (the narrator, usually the lead's voice),

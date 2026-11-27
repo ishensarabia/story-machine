@@ -71,6 +71,16 @@ def make_clip(image: Path, audio: Path, prompt: str, out_dir: Path, mode: str = 
     return talk_clip(image, audio, prompt, out_dir, seed=seed, log=log)
 
 
+def local_ready() -> bool:
+    """Are the InfiniteTalk models in the local ComfyUI? (deleted 2026-11-27: local mode then falls back to 'off')"""
+    from sm import comfy
+    try:
+        r = requests.get(comfy.load_config()["url"].rstrip("/") + "/object_info/ModelPatchLoader", timeout=10)
+        return MODELS["patch"] in str(r.json())
+    except (requests.RequestException, ValueError):
+        return False
+
+
 def cloud_target() -> tuple[str, dict]:
     """(ComfyUI base URL, auth headers) for cloud mode, or a clear error saying what to set up."""
     import os

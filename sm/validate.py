@@ -96,6 +96,9 @@ def _check_drama_shot(story: dict, s: dict, where: str, errors: list, warnings: 
     if kind == "insert" and cast:
         warnings.append(f"{where}: insert shots show objects or hands, not faces; leave 'cast' empty and describe "
                         f"the hands in 'image'")
+    if s.get("text") and (len(str(s["text"]).split()) > 7 or "-" in str(s["text"])):
+        warnings.append(f"{where}: picture text over 7 words or with dashes comes out garbled; keep it short, "
+                        f"separate lines with periods")
     react = s.get("react")
     if react:
         if react.get("who") not in chars:

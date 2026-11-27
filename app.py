@@ -293,6 +293,9 @@ def talk_panel():
         if mode != cfg["mode"] or url != cfg.get("cloud_url", ""):
             talk.save_config({**cfg, "mode": mode, "cloud_url": url.strip()})
             st.rerun()
+        if mode == "local" and not talk.local_ready():
+            st.warning("The local talking-clip models were removed (too slow on this laptop), so 'Local' renders "
+                       "pictures. Choose 'Off' and make speaking shots in 🌊 Flow.")
         if mode == "cloud" and st.button("Check cloud", key="talk_check"):
             ok, msg = talk.check_cloud()
             (st.success if ok else st.error)(f"Cloud ComfyUI: {msg}")
@@ -677,6 +680,57 @@ for e in errors:
 for w in warns:
     st.warning(w)
 
+
+def episode_steps():
+    """Where this episode stands and the one thing to do next, with its button (so nobody has to hunt the tabs)."""
+    shots = story.get("shots", [])
+    drama = story.get("engine") == "drama"
+    stills = [s for s in shots if (sdir / "build" / "stills" / f"{s.get('id')}.jpg").exists()]
+    vids = videos(name)
+    newest_vid = max((p.stat().st_mtime for p in vids.values()), default=0)
+    inputs = [story_path, *(sdir / "build" / "flow").glob("*.mp4"), *(sdir / "build" / "images").glob("*.png")]
+    video_fresh = bool(vids) and newest_vid >= max((p.stat().st_mtime for p in inputs if p.exists()), default=0)
+    heroes = [s for s in shots if s.get("flow")]
+    flow_done = sum(1 for s in shots if (sdir / "build" / "flow" / f"{s.get('id')}.mp4").exists())
+    per_pic = "~2 min" if drama else "~1 s" if story.get("engine", "blender") == "blender" else "~10 s"
+    steps = [("📜 Script", not errors, "Read the script and shot list in **📜 Script & shots**. Edit story.json there "
+                                       "if something should change, then make the pictures.", None),
+             ("🖼️ Pictures", len(stills) == len(shots) and bool(shots),
+              f"Make one picture per shot ({len(stills)}/{len(shots)} done, {per_pic} each). Check them in **🖼️ "
+              f"Stills**; to redo one, give that shot a new \"seed\" in story.json and make pictures again.",
+              ("Make pictures", ["stills"], "stills"))]
+    if drama:
+        steps.append(("🌊 Flow (optional)", flow_done >= len(heroes) and bool(heroes) or flow_done > 0,
+                      f"Optional, by hand: in **🌊 Flow**, make the ⭐ shots in Google Flow and drop the clips back "
+                      f"({flow_done} imported, {len(heroes)} ⭐ suggested). Skip it and every shot stays a picture "
+                      f"with a camera move.", None))
+    steps += [("🎬 Video", video_fresh, "Render the video (voices, cuts, subtitles, music). Takes a few minutes; it "
+                                        "appears in **🎬 Video**." + (" Out of date: something changed since the last "
+                                                                      "render." if vids and not video_fresh else ""),
+               ("Render video", ["make"], "preview")),
+              ("✅ Approve", stat["status"] == "approved", "Watch it in **🎬 Video**, then approve it or note what to "
+                                                         "change in **✅ Approve**.", None)]
+    required = [i for i, s in enumerate(steps) if not s[0].startswith("🌊")]
+    nxt = next((i for i in required if not steps[i][1]), None)
+    flow_tip = drama and nxt is not None and steps[nxt][0] == "🎬 Video" and not steps[2][1] and bool(heroes)
+    cols = st.columns(len(steps))
+    for i, (label, done, _, _) in enumerate(steps):
+        icon = "✅" if done else ("👉" if i == nxt else ("➖" if label.startswith("🌊") else "⬜"))
+        cols[i].markdown(f"{icon} **{label}**")
+    if nxt is None:
+        st.success("This episode is done and approved.")
+        return
+    label, _, hint, action = steps[nxt]
+    box = st.container(border=True)
+    box.markdown(f"**Next: {label}** · {hint}")
+    if flow_tip:
+        box.caption("Tip: before rendering you can still make the ⭐ hero shots in 🌊 Flow (optional).")
+    if action and box.button(f"▶ {action[0]}", type="primary", disabled=bool(job or errors), key=f"step_{nxt}"):
+        start_job(name, action[1], action[2])
+        st.rerun()
+
+
+episode_steps()
 job_panel(name)
 
 tab_names = ["📜 Script & shots", "🖼️ Stills", "🎬 Video", "✅ Approve"]

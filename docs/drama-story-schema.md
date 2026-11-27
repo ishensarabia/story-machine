@@ -66,6 +66,7 @@ More shot keys:
 | `react` | `{"who": listener key, "expression": "...", "at": 0.55}`: TV cutaway. The shot cuts to the listener's close-up at `at` (share of the shot, 0.2-0.85) while the line keeps playing. Only the part before the cut is lip-synced, so it also saves render time |
 | `flow` | `true` on the 1-2 hero shots (hook, climax) worth making by hand in Google Flow; listed first in the Flow tab |
 | `talk` | `false` keeps a speaker-on-screen shot as a picture instead of a talking clip |
+| `text` | exact words that must be readable in the picture (receipt, note, phone message), max 6 words, no dashes; separate lines with periods. Without it, pictures are asked for no text |
 
 Camera move `handheld`: a slow push with a small, uneven sway, for tense scenes. Ambient `tension`: a synthesized dark
 drone with a soft heartbeat pulse for dramas.
