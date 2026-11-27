@@ -298,7 +298,7 @@ def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -
     mode = talk.mode_for(story)
     if mode == "local" and not talk.local_ready():
         log("[drama] talking clips are set to 'local' but the local video models aren't installed (removed "
-            "2026-11-27): those shots stay pictures. Use 🌊 Flow for speaking shots, or set talking clips to 'off'.")
+            "2026-11-27): those shots stay pictures. Use the Flow tab for speaking shots, or set talking clips to 'off'.")
         mode = "off"
     talking = [s for _, s in _picked(story, shots)
                if mode != "off" and is_talking(s) and not flow.clip_for(story_dir, s["id"])]

@@ -25,6 +25,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+# The review page runs this with stdout going to a log file, which Windows opens as cp1252: any emoji or accent in a
+# log line (Spanish lines, "🌊") then crashed the whole job. Always write UTF-8 and never fail on a character.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 from sm import assemble, engines, voice  # noqa: E402
 
