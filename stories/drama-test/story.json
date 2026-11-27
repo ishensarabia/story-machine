@@ -50,7 +50,7 @@
    "camera": {"move": "handheld", "amount": 0.1}},
   {"id": "s06", "line": "Straight to a cafe. And a woman, waiting for him.",
    "location": "street", "shot": "wide",
-   "image": "seen from the dark rainy street through a lit cafe window, a man and a woman sit at a small table inside, leaning toward each other",
+   "image": "exterior night shot from the wet dark sidewalk, looking in through a rain-streaked cafe window: inside, a man and a woman sit at a small table leaning toward each other, raindrops on the glass, dark street in the foreground",
    "cast": [{"who": "daniel", "expression": "smiling eagerly"}, {"who": "priya", "expression": "warm smile"}],
    "camera": {"move": "push_in", "amount": 0.18, "focus": [0.5, 0.45]}, "sfx": [{"type": "sting", "at": 0.3}]},
   {"id": "s07", "line": "With a little velvet box.",

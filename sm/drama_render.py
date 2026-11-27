@@ -35,6 +35,8 @@ STYLE = ("a real still frame from a live-action vertical short drama series, rea
          "true-to-life neutral colors, realistic skin texture with pores, fine lines and slight imperfections, "
          "natural hair flyaways, candid unposed moment, slight handheld framing, sharp focus on the face, "
          "realistic photo, not CGI, not a 3D render, not an illustration, no heavy color grading, no neon")
+STYLE_INSERT = ("a real macro still frame from a live-action drama series, close detail of an object on a surface, "
+                "shallow depth of field, soft natural light, true-to-life colors, realistic photo, not CGI")
 NO_TEXT = "no text, no captions, no watermark, no logo"
 FRAMING = {
     "close": "close-up portrait, the face and shoulders fill the upper frame, eyes in focus",
@@ -43,7 +45,7 @@ FRAMING = {
     "over_shoulder": "over-the-shoulder shot, the near person's shoulder and back of the head blurred in the "
                      "foreground, the other person facing the camera in focus",
     "wide": "wide establishing shot, people small in the scene",
-    "insert": "extreme close-up detail shot of an object or hands, no faces",
+    "insert": "tabletop macro detail shot seen from above, the object fills the frame, fingertips at the edge of frame",
 }
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "drift", "static", "handheld"}
 REACT_AT = 0.55                              # a reaction cutaway starts at this share of the shot by default
@@ -73,7 +75,9 @@ def shot_prompt(story: dict, shot: dict) -> str:
             bits.append(_clean(c["action"]))
         where = f"{sides[k]}: " if sides else ""
         people.append(where + ", ".join(b for b in bits if b))
-    parts = [STYLE, FRAMING.get(frame_kind, FRAMING["medium"])]
+    # Inserts get their own style: STYLE's "real actors ... focus on the face" made Z-Image add a (random) person to
+    # every object close-up, and it ignores "no face" (negatives don't work with cfg 1).
+    parts = [STYLE_INSERT if frame_kind == "insert" else STYLE, FRAMING.get(frame_kind, FRAMING["medium"])]
     if shot.get("image"):
         parts.append(_clean(shot["image"]))
     parts += people
