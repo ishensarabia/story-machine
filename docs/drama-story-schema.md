@@ -66,6 +66,11 @@ Picture rules (what the image model does well and badly):
 - End on a twist that recolours everything before it, or a cliffhanger line.
 - Original stories and characters only; no real people, brands or copied shows.
 
+Talking and Flow: a shot whose `speaker` is on screen (close/medium/over_shoulder) becomes a lip-synced InfiniteTalk
+clip (`"talk": false` keeps it a picture). Any shot can instead use a clip made by hand in Google Flow (review page
+"🌊 Flow" tab: copy the prompt + picture, import the download); then Veo's own voice replaces our TTS for dialogue
+(`"flow_audio": false` at story level keeps our voices). See sm/flow.py.
+
 Production notes: pictures are cached in `build/images/` (prompt + seed, so only changed shots are redone).
 Planned upgrade: an identity-reference model (PuLID / FLUX Kontext / Qwen-Image-Edit) so each character's face is
 locked from a reference portrait.
