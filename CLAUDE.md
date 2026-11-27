@@ -251,6 +251,16 @@ subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slo
   (`comfy.fit_reserve`). Mid-generation helps from the next job. User said: don't close apps without asking; `auto`
   is off by default.
 
+- Talking shots wired (2026-11-26): `drama_render.is_talking` (speaker on screen in close/medium/over_shoulder,
+  `"talk": false` opts out) -> `_talk_frames` (cached in build/talk/<id>/, audio = lead + line + hold so lips match the
+  mix, 25 -> 30 fps). Modes (`talk.mode_for`: story `talk_mode`, else config/talk.json, app "🎙️ Talking clips"
+  panel): local = own ComfyUI; cloud = the SAME workflow on a rented ComfyUI (cloud_url; token only via env
+  SM_CLOUD_TOKEN), docs/cloud-gpu.md. fal.ai's hosted InfiniteTalk is deprecated (~$0.20/s): not used.
+- Preview `stories/drama-preview` (s02 still, s06 Amara talks, s07 Daniel talks): Z-Image pictures ~1 min each;
+  s06 clip done and convincing (output/drama-preview_s06_talking.mp4); the job was killed by Claude Code's low-memory
+  guard during s07 (Windows 2.4 GB free: WSL 13 GB, Brave 3.4 GB). Don't rerun it unasked; local talking clips
+  need the RAM freed first (or cloud mode).
+
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
 - Explainer kit in kit.py: gear (auto-meshing via `driven_by`), pipe (+ flow), arrow, label, cutaway, shape, house,
