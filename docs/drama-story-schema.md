@@ -59,6 +59,26 @@ Picture rules (what the image model does well and badly):
   gibberish), keep hands simple (holding one thing).
 - Same character, same outfit: the `look` carries it. A new outfit = a different `look`, so avoid it.
 
+More shot keys:
+
+| key | meaning |
+|---|---|
+| `react` | `{"who": listener key, "expression": "...", "at": 0.55}`: TV cutaway. The shot cuts to the listener's close-up at `at` (share of the shot, 0.2-0.85) while the line keeps playing. Only the part before the cut is lip-synced, so it also saves render time |
+| `flow` | `true` on the 1-2 hero shots (hook, climax) worth making by hand in Google Flow; listed first in the Flow tab |
+| `talk` | `false` keeps a speaker-on-screen shot as a picture instead of a talking clip |
+
+Camera move `handheld`: a slow push with a small, uneven sway, for tense scenes. Ambient `tension`: a synthesized dark
+drone with a soft heartbeat pulse for dramas.
+
+## TV coverage (what makes it feel like a series, not a slideshow)
+- Establish every new place: a wide or medium shot of the room with the people in it, then cut in closer.
+- Change framing on every cut: close -> over_shoulder -> insert -> two_shot. Never two identical close-ups in a row.
+- Show actions, not only faces: someone walks in, stands up, slides an object across a table (as `image`/`action`).
+- Dialogue = shot/reverse-shot: A speaks (close or over_shoulder), B answers (reverse angle); use `react` to show the
+  listener's face during a line, especially after a reveal.
+- Inserts of the objects the story turns on (a receipt, a ring box, a phone face down).
+- Pace: 1.5-4 s per shot; split long speeches into several shots.
+
 ## Story shape (micro-drama)
 - Shot 1 lands the conflict in under 14 words (betrayal, secret, humiliation, mystery), from the lead's point of view.
 - Alternate narration (inner voice, what we can't see) with dialogue (confrontations). Close-ups for every emotional

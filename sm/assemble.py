@@ -28,6 +28,12 @@ AMBIENT = {
     # explainers: soft major pad that breathes slowly, sits well under the voice
     "bright": ["aevalsrc='0.035*(sin(2*PI*220*t)+0.8*sin(2*PI*277.18*t)+0.7*sin(2*PI*329.63*t)"
                "+0.4*sin(2*PI*440*t))*(0.65+0.35*sin(2*PI*0.2*t))':d={T},lowpass=f=1500"],
+    # dramas: dark dissonant drone that swells slowly + a soft heartbeat pulse + air; sits under dialogue
+    "tension": ["aevalsrc='0.05*(sin(2*PI*73.4*t)+0.6*sin(2*PI*77.8*t)+0.4*sin(2*PI*146.8*t))"
+                "*(0.55+0.45*sin(2*PI*0.07*t))':d={T},lowpass=f=700",
+                "aevalsrc='0.09*sin(2*PI*52*t)*(exp(-11*mod(t,1.3))+0.6*exp(-11*mod(t-0.28,1.3)))':d={T},"
+                "lowpass=f=160",
+                "anoisesrc=c=pink:a=0.05:d={T},highpass=f=2500,volume=0.05"],
     "none": [],
 }
 

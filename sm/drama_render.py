@@ -45,7 +45,8 @@ FRAMING = {
     "wide": "wide establishing shot, people small in the scene",
     "insert": "extreme close-up detail shot of an object or hands, no faces",
 }
-MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "drift", "static"}
+MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "drift", "static", "handheld"}
+REACT_AT = 0.55                              # a reaction cutaway starts at this share of the shot by default
 DEFAULT_AMOUNT = 0.10                        # zoom / travel as a share of the frame over the whole shot
 
 
@@ -84,6 +85,14 @@ def shot_prompt(story: dict, shot: dict) -> str:
     return ". ".join(p for p in parts if p) + "."
 
 
+def reaction_shot(shot: dict) -> dict:
+    """The cutaway inside a shot: the listener's close-up while the line keeps playing (TV shot/reverse-shot)."""
+    r = shot["react"]
+    return {"id": f"{shot['id']}_r", "shot": r.get("shot", "close"), "location": shot.get("location"),
+            "image": "listening to someone speak off camera, not talking, lips closed",
+            "cast": [{"who": r["who"], "expression": r.get("expression", "listening, reacting silently")}]}
+
+
 def shot_seed(story: dict, shot: dict, index: int) -> int:
     """A shot of one character uses that character's own seed: with the same seed FLUX draws a much more similar face
     across different prompts (tested: Amara matched in kitchen and cafe). Other shots get a per-shot seed."""
@@ -118,7 +127,12 @@ def ensure_images(story_dir: Path, shots: str | None = None, log=print) -> dict[
     idir = story_dir / "build" / "images"
     idir.mkdir(parents=True, exist_ok=True)
     out, todo = {}, []
+    wanted = []
     for i, s in _picked(story, shots):
+        wanted.append((i, s))
+        if s.get("react"):                     # the listener's face for a reaction cutaway: its own picture
+            wanted.append((i, reaction_shot(s)))
+    for i, s in wanted:
         png, meta = idir / f"{s['id']}.png", idir / f"{s['id']}.json"
         key = _key(shot_prompt(story, s), shot_seed(story, s, i))
         cached = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
@@ -176,6 +190,12 @@ def crop_at(move: str, t: float, amount: float, focus: tuple[float, float]) -> t
         d = (e - 0.5) * 2 * room
         cx, cy = {"pan_left": (0.5 - d, fy), "pan_right": (0.5 + d, fy),
                   "tilt_up": (fx, 0.5 - d), "tilt_down": (fx, 0.5 + d)}[move]
+    elif move == "handheld":                    # camera operator feel: a slow push plus small, uneven sway
+        a = max(a, 0.06)
+        z = 1 + a * (0.55 + 0.35 * e)
+        sway = 0.012 * a / 0.1
+        cx = fx + sway * (math.sin(2 * math.pi * 1.3 * t) + 0.5 * math.sin(2 * math.pi * 3.1 * t + 1.7))
+        cy = fy + sway * (0.7 * math.sin(2 * math.pi * 0.9 * t + 0.4) + 0.4 * math.sin(2 * math.pi * 2.3 * t))
     elif move == "drift":                       # slow diagonal float with a gentle push
         z = 1 + a * (0.6 + 0.4 * e)
         cx, cy = 0.5 + 0.25 * a * (e - 0.5) * 2, 0.5 - 0.15 * a * (e - 0.5) * 2
@@ -239,10 +259,10 @@ def _talk_frames(story_dir: Path, story: dict, shot: dict, tl_shot: dict, pictur
         y = max(0, (H - th) // 2)
         im.crop((0, y, W, y + min(th, H))).resize((talk.W, talk.H), Image.LANCZOS).save(tdir / "start.png")
     wav = tdir / "line.wav"
-    ms = int(tl_shot["lead"] * 1000)
+    ms = int(tl_shot["lead"] * 1000)               # dur may be cut short by a reaction cutaway: only that part is lip-synced
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", tl_shot["audio"], "-af",
-                    f"adelay={ms}|{ms},apad=whole_dur={tl_shot['dur']:.3f}", "-ar", "16000", "-ac", "1", str(wav)],
-                   check=True)
+                    f"adelay={ms}|{ms},apad=whole_dur={tl_shot['dur']:.3f},atrim=0:{tl_shot['dur']:.3f}",
+                    "-ar", "16000", "-ac", "1", str(wav)], check=True)
     log(f"[drama] {shot['id']}: talking clip ({mode}) for '{shot['line'][:50]}'")
     frames = talk.make_clip(tdir / "start.png", wav, key["prompt"], tdir, mode=mode,
                             seed=shot_seed(story, shot, 0), log=lambda m: log("  " + m))
@@ -264,12 +284,12 @@ def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -
     tl = {s["id"]: s for s in json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))["shots"]}
     pics = ensure_images(story_dir, shots, log)
     size = OUT.get(quality, OUT["preview"])
-    from sm import flow
-    talking = [s for _, s in _picked(story, shots) if is_talking(s) and not flow.clip_for(story_dir, s["id"])]
-    mode = "local"
+    from sm import flow, talk
+    mode = talk.mode_for(story)
+    talking = [s for _, s in _picked(story, shots)
+               if mode != "off" and is_talking(s) and not flow.clip_for(story_dir, s["id"])]
     if talking:
-        from sm import sysfree, talk
-        mode = talk.mode_for(story)
+        from sm import sysfree
         log(f"[drama] {len(talking)} talking shot(s), {mode} mode")
         if mode == "local" and sysfree.load_config().get("auto"):
             sysfree.free(log=log, reason="talking clips")
@@ -281,29 +301,41 @@ def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -
             flow.clip_frames(clip, fdir, n, size)
             log(f"[drama] {s['id']}: {n} frames from the Flow clip")
             continue
-        if is_talking(s):
-            from sm import talk
-            clip = _talk_frames(story_dir, story, s, tl[s["id"]], pics[s["id"]], mode, log)
-            fdir.mkdir(parents=True, exist_ok=True)
-            for old in fdir.glob("f_*.jpg"):
-                old.unlink()
-            for k in range(n):                          # 25 fps clip -> 30 fps timeline (hold the last frame)
-                src = clip[min(len(clip) - 1, int(k * talk.FPS / 30))]
-                with Image.open(src) as im:
-                    _fit(im.convert("RGB"), size).save(fdir / f"f_{k + 1:04d}.jpg", quality=92)
-            log(f"[drama] {s['id']}: {n} frames, talking")
-            continue
-        cam = s.get("camera") or {}
-        move = cam.get("move", "push_in")
-        amount = float(cam.get("amount", DEFAULT_AMOUNT))
-        face_high = s.get("shot", "medium") in ("close", "medium", "over_shoulder")
-        focus = tuple(cam.get("focus") or ((0.5, 0.38) if face_high else (0.5, 0.5)))
         fdir.mkdir(parents=True, exist_ok=True)
         for old in fdir.glob("f_*.jpg"):
             old.unlink()
-        with Image.open(pics[s["id"]]) as im:
-            src = im.convert("RGB")
-        for k in range(n):
-            z, cx, cy = crop_at(move, k / max(1, n - 1), amount, focus)
-            frame(src, z, cx, cy, size).save(fdir / f"f_{k + 1:04d}.jpg", quality=92)
-        log(f"[drama] {s['id']}: {n} frames, {move}")
+        react = s.get("react")                          # TV cutaway: the listener's face for the rest of the line
+        m = n if not react else max(1, min(n - 1, round(n * float(react.get("at", REACT_AT)))))
+        if mode != "off" and is_talking(s):
+            tls = dict(tl[s["id"]])
+            if react:                                   # only the part before the cut needs lips (fewer chunks)
+                tls["dur"] = m / 30
+            clip = _talk_frames(story_dir, story, s, tls, pics[s["id"]], mode, log)
+            for k in range(m):                          # 25 fps clip -> 30 fps timeline (hold the last frame)
+                src = clip[min(len(clip) - 1, int(k * talk.FPS / 30))]
+                with Image.open(src) as im:
+                    _fit(im.convert("RGB"), size).save(fdir / f"f_{k + 1:04d}.jpg", quality=92)
+            what = "talking"
+        else:
+            _move_frames(pics[s["id"]], s, size, fdir, 0, m)
+            what = (s.get("camera") or {}).get("move", "push_in")
+        if react:
+            r = reaction_shot(s)
+            r["camera"] = {"move": react.get("move", "handheld"), "amount": react.get("amount", 0.07)}
+            _move_frames(pics[r["id"]], r, size, fdir, m, n - m)
+            what += f" + reaction ({react['who']}) from frame {m + 1}"
+        log(f"[drama] {s['id']}: {n} frames, {what}")
+
+
+def _move_frames(picture: Path, shot: dict, size: tuple[int, int], fdir: Path, start: int, count: int) -> None:
+    """Write `count` frames of the shot's camera move over a picture, numbered from start + 1."""
+    cam = shot.get("camera") or {}
+    move = cam.get("move", "push_in")
+    amount = float(cam.get("amount", DEFAULT_AMOUNT))
+    face_high = shot.get("shot", "medium") in ("close", "medium", "over_shoulder")
+    focus = tuple(cam.get("focus") or ((0.5, 0.38) if face_high else (0.5, 0.5)))
+    with Image.open(picture) as im:
+        src = im.convert("RGB")
+    for k in range(count):
+        z, cx, cy = crop_at(move, k / max(1, count - 1), amount, focus)
+        frame(src, z, cx, cy, size).save(fdir / f"f_{start + k + 1:04d}.jpg", quality=92)

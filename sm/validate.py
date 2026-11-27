@@ -96,6 +96,14 @@ def _check_drama_shot(story: dict, s: dict, where: str, errors: list, warnings: 
     if kind == "insert" and cast:
         warnings.append(f"{where}: insert shots show objects or hands, not faces; leave 'cast' empty and describe "
                         f"the hands in 'image'")
+    react = s.get("react")
+    if react:
+        if react.get("who") not in chars:
+            errors.append(f"{where}: react.who '{react.get('who')}' not in characters")
+        elif react["who"] == s.get("speaker"):
+            warnings.append(f"{where}: the reaction cutaway shows the speaker; it should show the listener")
+        if not 0.2 <= float(react.get("at", drama_render.REACT_AT)) <= 0.85:
+            errors.append(f"{where}: react.at must be between 0.2 and 0.85 (share of the shot before the cut)")
     move = (s.get("camera") or {}).get("move", "push_in")
     if move not in drama_render.MOVES:
         errors.append(f"{where}: camera move '{move}' unknown (have {sorted(drama_render.MOVES)})")

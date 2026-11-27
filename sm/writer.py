@@ -159,8 +159,15 @@ Rules:
   cliffhanger line.
 - Lines are SPOKEN: narration in the lead's inner voice (no speaker) mixed with dialogue (speaker = the character).
   3-16 words per line, plain words, no symbols, emoji or stage directions in the line.
-- Pictures: mostly close-ups for emotion, a reaction shot after every reveal, 0-2 people per picture, no readable
-  text, signs or screens in any picture. Use only the shot kinds, camera moves and sfx in the schema below.
+- Shoot it like TV, not a slideshow of portraits (see "TV coverage" in the schema): open each new place with a wide
+  or medium establishing shot; vary framing every cut (close, over_shoulder, two_shot, insert, wide); show what
+  people DO (walking in, standing up, putting something down), not only faces; cover dialogue as shot/reverse-shot
+  and use "react" so the listener's face appears while the line plays; inserts of key objects; 1.5-4 s per shot
+  (split long speeches into several shots); "handheld" camera for tense moments; "ambient": "tension".
+- Pictures: 0-2 people per picture, no readable text, signs or screens in any picture. Use only the shot kinds,
+  camera moves and sfx in the schema below.
+- Mark the 1-2 most spectacular shots (the hook and the climax: big motion or a reveal) with "flow": true; the user
+  makes those few in Google Flow by hand. Every other shot must work without Flow.
 - Include "engine": "drama", "title", "format": "drama", "seed", "voice" (the narrator, usually the lead's voice),
   "rate", "ambient", "look", "characters" (each with "name", "look", "voice"), "locations", and "shots" with ids
   s01, s02, ... (each with "line", "location", "shot", "cast", "camera"; "speaker" on dialogue lines; "image" when

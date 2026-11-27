@@ -37,7 +37,7 @@ STEPS = 6                           # with the lightx2v distill LoRA: cfg 1, neg
 # one, only in the environment variable named by cloud_token_env (never in a file).
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "talk.json"
 DEFAULTS = {"mode": "local", "cloud_url": "", "cloud_token_env": "SM_CLOUD_TOKEN"}
-MODES = ("local", "cloud")
+MODES = ("local", "cloud", "off")   # off = animatic: talking shots stay pictures (check cuts/pacing in minutes)
 
 
 def load_config() -> dict:
@@ -53,8 +53,9 @@ def save_config(cfg: dict) -> None:
 
 
 def mode_for(story: dict | None = None) -> str:
-    """Story "talk_mode" wins, else config/talk.json (the app's toggle)."""
-    m = (story or {}).get("talk_mode") or load_config()["mode"]
+    """SM_TALK_MODE env var (one-off runs, e.g. an animatic) wins, then story "talk_mode", else config/talk.json."""
+    import os
+    m = os.environ.get("SM_TALK_MODE") or (story or {}).get("talk_mode") or load_config()["mode"]
     return m if m in MODES else "local"
 
 

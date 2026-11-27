@@ -284,7 +284,8 @@ def talk_panel():
     with st.expander(f"🎙️ Talking clips: {cfg['mode']}", expanded=False):
         mode = st.radio("Make talking clips", list(talk.MODES), index=list(talk.MODES).index(cfg["mode"]),
                         horizontal=True, key="talk_mode",
-                        format_func=lambda m: {"local": "💻 Local (free, slow)", "cloud": "☁️ Cloud GPU (fast)"}[m])
+                        format_func=lambda m: {"local": "💻 Local (free, slow)", "cloud": "☁️ Cloud GPU (fast)",
+                                               "off": "🖼️ Off (animatic: pictures only, minutes)"}[m])
         url = st.text_input("Cloud ComfyUI address", value=cfg.get("cloud_url", ""), key="talk_url",
                             placeholder="https://<your-pod>-8188.proxy.runpod.net",
                             help="A ComfyUI you run on a rented GPU with the InfiniteTalk models (docs/cloud-gpu.md). "
@@ -695,11 +696,13 @@ if is_drama:
                     "Good for trailers or the key moments; the other shots stay local.")
         have = flow.status(sdir)
         st.caption(f"{sum(have.values())} of {len(have)} shot(s) use a Flow clip. Re-render the video after importing.")
-        for s in story.get("shots", []):
+        for s in sorted(story.get("shots", []), key=lambda x: not x.get("flow")):   # hero shots first
             sid = s["id"]
             with st.container(border=True):
                 c1, c2 = st.columns([1, 3])
                 pic = flow.start_picture(sdir, sid)
+                if s.get("flow"):
+                    st.markdown("⭐ **Hero shot**: worth one of your Flow credits")
                 clip = flow.clip_for(sdir, sid)
                 with c1:
                     if clip:
