@@ -146,6 +146,27 @@ def _upload(base: str, path: Path, headers: dict | None = None) -> str:
     return f"{up['subfolder']}/{up['name']}" if up.get("subfolder") else up["name"]
 
 
+def _existing_job(base: str, headers: dict, prompt: str, seed: int, n: int) -> str | None:
+    """A job for this exact clip (same text prompt, seed and chunk count) that ComfyUI is running, has queued, or
+    finished successfully: reuse it instead of paying another ~30 min."""
+    def same(wf: dict) -> bool:
+        return (isinstance(wf, dict) and wf.get("pos", {}).get("inputs", {}).get("text") == prompt
+                and wf.get("noise0", {}).get("inputs", {}).get("noise_seed") == seed and f"save{n - 1}" in wf
+                and f"save{n}" not in wf)
+    try:
+        q = requests.get(base + "/queue", headers=headers, timeout=10).json()
+        for item in q.get("queue_running", []) + q.get("queue_pending", []):
+            if len(item) > 2 and same(item[2]):
+                return item[1]
+        hist = requests.get(base + "/history?max_items=30", headers=headers, timeout=10).json()
+        for pid, v in reversed(list(hist.items())):
+            if v.get("status", {}).get("status_str") == "success" and same((v.get("prompt") or [None] * 3)[2]):
+                return pid
+    except (requests.RequestException, ValueError):
+        pass
+    return None
+
+
 def talk_clip(image: Path, audio: Path, prompt: str, out_dir: Path, seed: int | None = None, log=print,
               timeout: float = 7200, base: str | None = None, headers: dict | None = None) -> list[Path]:
     """Generate the talking clip on a ComfyUI (default: the local one; cloud mode passes the rented one's URL);
@@ -157,13 +178,18 @@ def talk_clip(image: Path, audio: Path, prompt: str, out_dir: Path, seed: int | 
                                 str(audio)], capture_output=True, text=True, check=True).stdout.strip())
     n = chunks_for(dur)
     seed = random.randint(0, 2**31 - 1) if seed is None else seed
-    wf = workflow(_upload(base, image, headers), _upload(base, audio, headers), prompt, n, seed)
-    r = requests.post(base + "/prompt", json={"prompt": wf, "client_id": uuid.uuid4().hex}, headers=headers,
-                      timeout=30)
-    if r.status_code != 200:
-        raise RuntimeError(f"ComfyUI rejected the InfiniteTalk workflow: {r.text[:1500]}")
-    pid, t0, last = r.json()["prompt_id"], time.time(), time.time()
-    log(f"talking clip queued: {dur:.1f}s of audio -> {n} chunk(s) of {CHUNK} frames")
+    pid = _existing_job(base, headers, prompt, seed, n)
+    t0, last = time.time(), time.time()
+    if pid:            # the same clip is already running/finished there (e.g. our process was stopped mid-clip)
+        log(f"picking up the talking clip ComfyUI already has ({pid[:8]}) instead of starting over")
+    else:
+        wf = workflow(_upload(base, image, headers), _upload(base, audio, headers), prompt, n, seed)
+        r = requests.post(base + "/prompt", json={"prompt": wf, "client_id": uuid.uuid4().hex}, headers=headers,
+                          timeout=30)
+        if r.status_code != 200:
+            raise RuntimeError(f"ComfyUI rejected the InfiniteTalk workflow: {r.text[:1500]}")
+        pid = r.json()["prompt_id"]
+        log(f"talking clip queued: {dur:.1f}s of audio -> {n} chunk(s) of {CHUNK} frames")
     h: dict = {}
     while time.time() - t0 < timeout:
         try:

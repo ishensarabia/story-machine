@@ -89,7 +89,32 @@ def build_voice(story_dir: Path) -> dict:
     vdir = story_dir / "build" / "voice"
     vdir.mkdir(parents=True, exist_ok=True)
     t, shots = 0.0, []
+    from sm import flow
     for i, s in enumerate(story["shots"]):
+        if flow.uses_flow_audio(story, s, story_dir):
+            # A clip made in Google Flow for this shot: its lips match Veo's own voice, so that voice IS the line,
+            # the shot lasts as long as the clip, and the captions are timed to it (sm/flow.py).
+            clip = flow.clip_for(story_dir, s["id"])
+            mp3, meta = vdir / f"{s['id']}.flow.mp3", vdir / f"{s['id']}.flow.json"
+            stt = clip.stat()
+            key = {"flow": [stt.st_size, int(stt.st_mtime)], "line": s["line"]}
+            cached = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
+            if mp3.exists() and cached and cached.get("key") == key:
+                words = cached["words"]
+            else:
+                print(f"  voice {s['id']}: from the Flow clip", flush=True)
+                subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(clip), "-vn",
+                                "-ac", "2", "-ar", "44100", str(mp3)], check=True)
+                words = word_timings(mp3, s["line"], languages.of(story))
+                meta.write_text(json.dumps({"key": key, "words": words}, indent=1), encoding="utf-8")
+            audio_dur = media_duration(mp3)
+            frames = math.ceil(max(MIN_DUR, audio_dur) * FPS)
+            shots.append({"id": s["id"], "start": round(t, 4), "dur": frames / FPS, "frames": frames, "lead": 0.0,
+                          "audio": str(mp3), "audio_dur": audio_dur, "flow": True,
+                          "words": [{"word": w["word"], "start": round(t + w["start"], 3),
+                                     "end": round(t + w["end"], 3)} for w in words]})
+            t += frames / FPS
+            continue
         voice, rate = shot_voice(story, s)
         mp3, meta = vdir / f"{s['id']}.mp3", vdir / f"{s['id']}.json"
         key = {"line": s["line"], "voice": voice, "rate": rate}

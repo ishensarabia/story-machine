@@ -261,6 +261,15 @@ subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slo
   guard during s07 (Windows 2.4 GB free: WSL 13 GB, Brave 3.4 GB). Don't rerun it unasked; local talking clips
   need the RAM freed first (or cloud mode).
 
+- Money rule (user, 2026-11-26): nothing that costs money now. Veo/Gemini API (no free tier) was NOT added. Free
+  routes only: local generation + Google Flow BY HAND (no Flow API; never automate its website).
+- Flow workflow (`sm/flow.py`, review page "🌊 Flow" tab on drama stories): per shot a Veo prompt (spoken line in
+  quotes, 9:16, no subtitles) + picture download; the user imports the clip they made in Flow -> build/flow/<id>.mp4.
+  render uses its frames; voice uses its audio for speaker shots (Veo's voice, `.flow.mp3`, captions re-timed;
+  story `flow_audio: false` keeps TTS). Tested end to end with a stand-in clip (import -> voice -> frames -> assemble).
+- `talk._existing_job`: a rerun picks up a talking clip ComfyUI is still running/finished (same prompt, seed, chunks)
+  instead of starting over (needed after the low-memory guard killed the preview job mid-clip).
+
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
 - Explainer kit in kit.py: gear (auto-meshing via `driven_by`), pipe (+ flow), arrow, label, cutaway, shape, house,

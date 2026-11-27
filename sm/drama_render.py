@@ -264,7 +264,8 @@ def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -
     tl = {s["id"]: s for s in json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))["shots"]}
     pics = ensure_images(story_dir, shots, log)
     size = OUT.get(quality, OUT["preview"])
-    talking = [s for _, s in _picked(story, shots) if is_talking(s)]
+    from sm import flow
+    talking = [s for _, s in _picked(story, shots) if is_talking(s) and not flow.clip_for(story_dir, s["id"])]
     mode = "local"
     if talking:
         from sm import sysfree, talk
@@ -275,6 +276,11 @@ def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -
     for _, s in _picked(story, shots):
         fdir = story_dir / "build" / quality / s["id"]
         n = tl[s["id"]]["frames"]
+        clip = flow.clip_for(story_dir, s["id"])
+        if clip:                                        # made by hand in Google Flow: use it as is (sm/flow.py)
+            flow.clip_frames(clip, fdir, n, size)
+            log(f"[drama] {s['id']}: {n} frames from the Flow clip")
+            continue
         if is_talking(s):
             from sm import talk
             clip = _talk_frames(story_dir, story, s, tl[s["id"]], pics[s["id"]], mode, log)

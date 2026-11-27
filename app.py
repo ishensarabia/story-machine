@@ -678,7 +678,56 @@ for w in warns:
 
 job_panel(name)
 
-tab_script, tab_stills, tab_video, tab_approve = st.tabs(["📜 Script & shots", "🖼️ Stills", "🎬 Video", "✅ Approve"])
+tab_names = ["📜 Script & shots", "🖼️ Stills", "🎬 Video", "✅ Approve"]
+is_drama = story.get("engine") == "drama"
+if is_drama:
+    tab_names.insert(2, "🌊 Flow")
+tabs = st.tabs(tab_names)
+tab_script, tab_stills, tab_video, tab_approve = tabs[0], tabs[1], tabs[-2], tabs[-1]
+
+if is_drama:
+    with tabs[2]:
+        from sm import flow
+        st.markdown("Make some shots in **Google Flow** by hand (your free/plan credits): open "
+                    "[labs.google/flow](https://labs.google/fx/tools/flow), choose **Frames to Video**, upload the "
+                    "shot's picture, paste its prompt, set **portrait 9:16**, generate, download the clip and drop it "
+                    "below. That shot then uses the Flow clip, and Veo's own voice for dialogue (captions follow it). "
+                    "Good for trailers or the key moments; the other shots stay local.")
+        have = flow.status(sdir)
+        st.caption(f"{sum(have.values())} of {len(have)} shot(s) use a Flow clip. Re-render the video after importing.")
+        for s in story.get("shots", []):
+            sid = s["id"]
+            with st.container(border=True):
+                c1, c2 = st.columns([1, 3])
+                pic = flow.start_picture(sdir, sid)
+                clip = flow.clip_for(sdir, sid)
+                with c1:
+                    if clip:
+                        st.video(str(clip))
+                    elif pic:
+                        st.image(str(pic), width="stretch")
+                    else:
+                        st.caption("(render stills first)")
+                with c2:
+                    who = (story.get("characters") or {}).get(s.get("speaker") or "", {}).get("name")
+                    st.markdown(f"**{sid}** · {(who + ': ') if who else ''}{s.get('line', '')}")
+                    st.code(flow.veo_prompt(story, s), language=None, wrap_lines=True)
+                    b1, b2 = st.columns(2)
+                    if pic:
+                        b1.download_button("⬇️ Picture for Flow", pic.read_bytes(), file_name=f"{name}_{sid}{pic.suffix}",
+                                           key=f"flow_pic_{sid}")
+                    if clip and b2.button("Remove Flow clip", key=f"flow_rm_{sid}"):
+                        flow.remove_clip(sdir, sid)
+                        st.rerun()
+                    up = st.file_uploader("Flow clip (.mp4)", type=["mp4", "mov", "webm"], key=f"flow_up_{sid}",
+                                          label_visibility="collapsed")
+                    if up is not None and st.session_state.get(f"flow_done_{sid}") != up.file_id:
+                        try:
+                            flow.import_clip(sdir, sid, up.getvalue())
+                            st.session_state[f"flow_done_{sid}"] = up.file_id
+                            st.rerun()
+                        except ValueError as e:
+                            st.error(str(e))
 
 with tab_script:
     st.subheader("Script")
