@@ -270,6 +270,16 @@ subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slo
 - `talk._existing_job`: a rerun picks up a talking clip ComfyUI is still running/finished (same prompt, seed, chunks)
   instead of starting over (needed after the low-memory guard killed the preview job mid-clip).
 
+- Local video models ABANDONED 2026-11-27 (user: "they don't talk at all, this is very inefficient"). LTX-2.3
+  image+audio->video (sm/ltx.py, GGUF Q4_K_S + gemma QAT, official ia2v template wiring, no KJNodes needed: core
+  VAELoader loads the split VAEs) gave the best local result (576x1024, real lip sync with OUR voice, crying, head
+  shake) but took 31 min for 3.3 s, same as InfiniteTalk (~30 min / 3 s): a 16 GB laptop GPU + 14 GB WSL RAM streams
+  these 14-22B models every step. User chose to delete both: ~50 GB removed from WSL ComfyUI/models (InfiniteTalk set +
+  LTX set; Z-Image, FLUX, TRELLIS/rig models kept). talk mode now defaults to "off" (pictures + camera moves); sm/talk.py
+  and sm/ltx.py stay as reference (re-download to use, or a cloud GPU). Direction: Google Flow by hand (sm/flow.py,
+  "🌊 Flow" tab) for motion/dialogue shots; our pipeline = TV shot list, consistent Z-Image start frames, prompts,
+  editing, subtitles, music. Don't propose more local video models on this laptop.
+
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
 - Explainer kit in kit.py: gear (auto-meshing via `driven_by`), pipe (+ flow), arrow, label, cutaway, shape, house,

@@ -1,0 +1,5 @@
+{
+ "mode": "off",
+ "cloud_url": "",
+ "cloud_token_env": "SM_CLOUD_TOKEN"
+}
