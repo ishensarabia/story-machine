@@ -1,0 +1,71 @@
+# story.json for the drama engine (`"engine": "drama"`)
+
+Short vertical dramas in the style of trending "micro-drama" shorts: photoreal people, emotional close-ups, a hook
+in the first seconds, a reveal at the end. Each shot is ONE generated picture (FLUX.1 schnell in ComfyUI, from a
+prompt built out of the story's text) with a slow camera move over it; lines are spoken in each character's own
+voice, and captions are drama-style subtitles. No sets, props, poses or models: you describe what the picture shows.
+
+The cast can come from anywhere: give every character a heritage, look and accent of their own (Nigerian, Filipino,
+Indian, Irish, Kenyan, Mexican-American, ...). Write people as individuals, never as stereotypes, and never as a
+real or famous person.
+
+## Top level
+
+| key | meaning |
+|---|---|
+| `engine` | `"drama"` (required) |
+| `title`, `format` (`"drama"`), `seed`, `idea` | as in README |
+| `voice`, `rate` | the NARRATOR (lines with no `speaker`). Often the lead's inner voice, so usually the lead's voice. |
+| `ambient` | `room` (indoors), `night`, `none` (see README) |
+| `look` | optional mood added to every picture. Keep it natural ("overcast daylight", "bright morning"); strong colour grades and neon make it look like AI art, not live action |
+| `characters` | `{key: {"name", "look", "voice", "rate"?}}` (below) |
+| `locations` | `{key: "description"}`: every place, described once (room type, time of day, light, key furniture). Repeated in each shot's prompt so backgrounds match. |
+| `captions` | optional: `subtitles` (default for drama) or `words` (one-word pop captions) |
+| `language` | `en` (default) or `es`: lines in Spanish with `es-` voices (see docs/engines.md); looks, locations and `image` stay in English |
+| `shots` | list, ids `s01`, `s02`, ... |
+
+**character `look`** is the most important text in the story: it is repeated word for word in every picture of
+that character, and it is the only thing keeping them recognisable. Make it specific and fixed: age, heritage,
+skin tone, hair (colour, length, style), face (glasses, beard, freckles), build, and ONE outfit they keep wearing.
+Don't put moods or actions in `look`; those go in the shot.
+
+**character `voice`**: an English edge-tts voice whose accent fits the character, e.g. `en-NG-EzinneNeural` /
+`en-NG-AbeoNeural` (Nigeria), `en-KE-AsiliaNeural` / `en-KE-ChilembaNeural` (Kenya), `en-ZA-LeahNeural` /
+`en-ZA-LukeNeural` (South Africa), `en-TZ-ImaniNeural` / `en-TZ-ElimuNeural` (Tanzania), `en-IN-NeerjaNeural` /
+`en-IN-PrabhatNeural` (India), `en-PH-RosaNeural` / `en-PH-JamesNeural` (Philippines), `en-SG-LunaNeural` /
+`en-SG-WayneNeural` (Singapore), `en-HK-YanNeural` / `en-HK-SamNeural` (Hong Kong), `en-GB-SoniaNeural` /
+`en-GB-RyanNeural` (UK), `en-IE-EmilyNeural` / `en-IE-ConnorNeural` (Ireland), `en-AU-NatashaNeural` /
+`en-AU-WilliamMultilingualNeural` (Australia), `en-NZ-MollyNeural` / `en-NZ-MitchellNeural`, `en-CA-ClaraNeural` /
+`en-CA-LiamNeural`, US: `en-US-AvaNeural`, `en-US-EmmaNeural`, `en-US-JennyNeural`, `en-US-AndrewNeural`,
+`en-US-BrianNeural`, `en-US-GuyNeural`. `rate` like `"-4%"`. Two characters in one story should not share a voice.
+
+## Shot
+
+| key | meaning |
+|---|---|
+| `id`, `line`, `sfx`, `hold` | as in README. `line` is what is SAID in this shot (dialogue or narration), 3-16 words |
+| `speaker` | character key who says the line (their voice); leave out for the narrator |
+| `location` | a key of `locations` |
+| `shot` | framing: `close` (face, for emotion: the default choice), `medium` (waist up, for actions), `two_shot` (two people), `over_shoulder`, `wide` (establishing, at most once or twice), `insert` (object or hands close up, no faces) |
+| `cast` | `[{"who": key, "expression": "...", "action": "..."}]`: who is visible. `expression` = the acting (be specific: "eyes glistening, lips pressed together"); `action` = what they do / hold. 0-2 people per picture. |
+| `image` | optional one sentence: what the picture shows beyond the cast (objects, composition, "seen through a rainy window"). Required when `cast` is empty. |
+| `camera` | `{"move": push_in \| pull_out \| pan_left \| pan_right \| tilt_up \| tilt_down \| drift \| static, "amount": 0.06-0.2 (default 0.1), "focus": [x, y] (0..1 of the picture, where a push ends; default the face area)}` |
+| `seed` | optional: change it to reroll just this picture |
+
+Picture rules (what the image model does well and badly):
+- One person per picture is most reliable; two at most, described left/right in a `two_shot`. Crowds blur faces.
+- The speaker doesn't have to be on screen: cut to the listener's reaction for strong moments.
+- Hands, text and small objects are weak spots: no readable signs, letters or phone screens (text comes out as
+  gibberish), keep hands simple (holding one thing).
+- Same character, same outfit: the `look` carries it. A new outfit = a different `look`, so avoid it.
+
+## Story shape (micro-drama)
+- Shot 1 lands the conflict in under 14 words (betrayal, secret, humiliation, mystery), from the lead's point of view.
+- Alternate narration (inner voice, what we can't see) with dialogue (confrontations). Close-ups for every emotional
+  beat, a reaction shot after every reveal.
+- End on a twist that recolours everything before it, or a cliffhanger line.
+- Original stories and characters only; no real people, brands or copied shows.
+
+Production notes: pictures are cached in `build/images/` (prompt + seed, so only changed shots are redone).
+Planned upgrade: an identity-reference model (PuLID / FLUX Kontext / Qwen-Image-Edit) so each character's face is
+locked from a reference portrait.

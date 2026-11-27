@@ -1,0 +1,28 @@
+{
+ "auto": false,
+ "countdown": 15,
+ "min_vram_mb": 100,
+ "min_ram_mb": 400,
+ "apps": [
+  "brave",
+  "chrome",
+  "msedge",
+  "firefox",
+  "opera",
+  "Discord",
+  "Spotify",
+  "steam",
+  "steamwebhelper",
+  "EpicGamesLauncher",
+  "Teams",
+  "ms-teams",
+  "slack",
+  "Zoom",
+  "WhatsApp",
+  "Telegram",
+  "NVIDIA Overlay",
+  "obs64",
+  "Battle.net",
+  "RiotClientServices"
+ ]
+}

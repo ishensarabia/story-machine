@@ -1,5 +1,8 @@
 """Narration: one TTS clip per shot (free Microsoft neural voices via edge-tts), exact word timings,
-and the timeline every other stage follows (shot length = its narration + a short hold)."""
+and the timeline every other stage follows (shot length = its narration + a short hold).
+
+Voices: the story's `voice`/`rate` read every line, unless a shot names a `speaker` (a character key) whose character
+has its own `voice` (and optional `rate`): dialogue then switches voices line by line (any engine)."""
 import asyncio
 import json
 import math
@@ -9,6 +12,8 @@ from pathlib import Path
 
 import aiohttp
 import edge_tts
+
+from sm import languages
 
 FPS = 30
 LEAD = 0.12      # silence before the line starts (not on shot 1: the hook starts instantly)
@@ -32,14 +37,14 @@ def _letters(s: str) -> str:
     return "".join(c for c in s.lower() if c.isalnum())
 
 
-def word_timings(mp3: Path, text: str) -> list[dict]:
+def word_timings(mp3: Path, text: str, language: str = "en") -> list[dict]:
     """Time the SCRIPT's words (exact spelling) using whisper's word timestamps. Each script word is
     mapped by its letter position onto whisper's letter timeline, so small mishearings don't matter."""
     global _whisper
     if _whisper is None:
         from faster_whisper import WhisperModel
         _whisper = WhisperModel("base", device="cpu", compute_type="int8")   # ~140MB, already cached
-    segs, _ = _whisper.transcribe(str(mp3), language="en", word_timestamps=True, vad_filter=False)
+    segs, _ = _whisper.transcribe(str(mp3), language=language, word_timestamps=True, vad_filter=False)
     heard = [w for s in segs for w in (s.words or [])]
     timeline = []                                   # one (time) per heard letter
     for w in heard:
@@ -70,13 +75,22 @@ def media_duration(path: Path) -> float:
     return float(out.strip())
 
 
+def shot_voice(story: dict, shot: dict) -> tuple[str, str]:
+    """(voice, rate) for one shot's line: the speaking character's own voice, else the story narrator's."""
+    voice, rate = story.get("voice") or languages.default_voice(story), story.get("rate", "+0%")
+    who = (story.get("characters") or {}).get(shot.get("speaker") or "", {})
+    if not who.get("voice"):
+        return voice, rate
+    return who["voice"], who.get("rate", rate)
+
+
 def build_voice(story_dir: Path) -> dict:
     story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
     vdir = story_dir / "build" / "voice"
     vdir.mkdir(parents=True, exist_ok=True)
-    voice, rate = story.get("voice", "en-US-AndrewNeural"), story.get("rate", "+0%")
     t, shots = 0.0, []
     for i, s in enumerate(story["shots"]):
+        voice, rate = shot_voice(story, s)
         mp3, meta = vdir / f"{s['id']}.mp3", vdir / f"{s['id']}.json"
         key = {"line": s["line"], "voice": voice, "rate": rate}
         cached = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
@@ -100,7 +114,7 @@ def build_voice(story_dir: Path) -> dict:
                             f"while; rerun later (finished shots are cached).") from e
                     print(f"    TTS failed ({type(e).__name__}), retrying in {waits[attempt]}s", flush=True)
                     time.sleep(waits[attempt])
-            words = word_timings(mp3, s["line"])
+            words = word_timings(mp3, s["line"], languages.of(story))
             meta.write_text(json.dumps({"key": key, "words": words}, indent=1), encoding="utf-8")
         audio_dur = media_duration(mp3)
         lead = 0.0 if i == 0 else LEAD

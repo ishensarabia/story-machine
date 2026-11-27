@@ -17,6 +17,10 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
 - `python run.py make <name> [--final]`: voice → Blender render → assemble → `output/<name>_<quality>.mp4`.
 - Code: `sm/blender/kit.py` (all primitives, characters, props, sets, camera, render settings, runs inside Blender),
   `sm/blender/build_scene.py` (Blender entry), `sm/render.py`, `sm/voice.py`, `sm/assemble.py`, `run.py`.
+- Three engines (story `"engine"`, registry `sm/engines.py`, overview `docs/engines.md`): blender (default), roblox,
+  drama. Each fills build/stills/<id>.jpg and build/<q>/<id>/f_%04d.jpg; voice/assemble/app/cleanup are shared.
+  When changing shared code, re-check that Blender/Roblox writer prompts and validate results stay byte-identical
+  (dump them before/after: `writer.build_prompt(...)` for every engine/format, `validate.check` for every story).
 
 ## Gotchas found so far
 - edge-tts `boundary="WordBoundary"` currently returns NO audio. Synth in default mode; word timings come from
@@ -203,6 +207,49 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
   `_check_roblox_shot` (no kit sets/props/models). Blender prompts were verified byte-identical before/after and all
   Blender stories validate exactly as with the old validator. A test run wrote a valid 9-shot story first try.
   NEXT options: a set/character builder (story.json scene/characters -> Luau in Studio), 1024 px faces.
+
+## Drama engine (built 2026-11-26)
+User asked for "2D realistic novel" dramas like the trending micro-drama shorts, with a multicultural cast (not only
+Korean). The reference they sent (a 1h51m YouTube compilation) is LIVE-ACTION (filmed actors, English dub, burned-in
+subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slow camera moves + a voice per character.
+- `sm/drama_render.py`: prompt per shot = STYLE + framing + `image` + each cast member's fixed `look` (+expression,
+  action) + location text + story `look`; FLUX.1 schnell Q6 in ComfyUI at 864x1536; cached in build/images/<id>.png
+  + .json (prompt+seed key; a shot `seed` rerolls one picture). Camera moves = sub-pixel affine crops (PIL) -> frames.
+  Schema: docs/drama-story-schema.md; example/spike: stories/drama-test ("The Second Ring", Nigerian/Filipino/Indian
+  cast, 10 shots, 55 s) -> output/drama-test_preview.mp4 (not reviewed by the user yet).
+- Shared additions: shot `speaker` -> that character's `voice`/`rate` (sm/voice.shot_voice, any engine); caption style
+  `subtitles` (phrases, assemble._phrases; drama default) vs `words`; comfy.text_to_image / free_vram.
+- Speed: with T5 on the GPU, FLUX (Q6, ~10 GB) is streamed every step on the 16 GB laptop GPU: ~170 s/picture. T5 on
+  CPU (DualCLIPLoader device "cpu", drama_render.CLIP_DEVICE) -> ~70 s. WSL then holds ~10 GB RAM: faster-whisper ran
+  out of memory (mkl_malloc) while ComfyUI was loaded; ensure_images frees ComfyUI after each batch.
+- Consistency (spike): same "type" of person each time, but faces/hair drift between shots (Amara's short coils became
+  locs), two-person shots blend features, signs come out as gibberish text, action prompts are partly ignored
+  (kneeling -> standing). NEXT: an identity-reference model (PuLID-FLUX, FLUX Kontext, or Qwen-Image-Edit; all multi-GB
+  downloads: ask first; check licences for monetised use), maybe image-to-video (Wan) for a few hero shots.
+
+- Talking shots (user: "the characters don't speak, no acting"): InfiniteTalk, native ComfyUI nodes
+  (WanInfiniteTalkToVideo, ModelPatchLoader, AudioEncoderLoader), `sm/talk.py` (not wired into drama_render yet).
+  24.4 GB downloaded 2026-11-26 (user approved): unet wan2.1-i2v-14b-480p-Q4_K_M.gguf, model_patches
+  wan2.1_infiniteTalk_single_fp16, text_encoders umt5_xxl_fp8_e4m3fn_scaled, vae Wan2_1_VAE_bf16, audio_encoders
+  wav2vec2-chinese-base_fp16, loras lightx2v I2V 480p distill (6 steps, cfg 1). Test: Amara s06 at 480x848, 81 frames
+  -> lip sync and expression clearly work (stories/drama-test/build/talk_test/s06_talk.mp4) but took 29.5 min:
+  other apps hold ~4.7 GB VRAM -> first run OOM; restarted ComfyUI with `--reserve-vram 5` (start.sh NOT edited) ->
+  only 3.9 GB usable, 7.3 GB of WAN streamed per step (~270 s/step x 6).
+- Languages: story `"language": "en" | "es"` (sm/languages.py) for all engines: default voice, whisper language,
+  voice-language check in validate, writer rule (Spanish lines, English picture prompts, es- voices by country).
+  English prompts/validation unchanged (verified). Spanish whisper timing verified (es-DO voice, ¿ kept).
+
+- Realism (user: "they don't look realistic at all like the video"): drama pictures now use Z-Image Turbo
+  (Apache 2.0; unet z_image_turbo-Q8_0.gguf 7.2 GB + text_encoders Qwen3-4B-Q8_0.gguf 4.3 GB, reuses flux_ae; downloaded
+  2026-11-26, user approved; `comfy.zimage_workflow`, settings from ComfyUI's official template). Same prompt + seed vs
+  schnell: real proportions/skin instead of big-eyed waxy faces. ~200-270 s per 864x1536 picture (reserve 5 GB).
+  New "real still frame" STYLE (no grade/neon); never mention cameras in prompts (Z-Image drew a tripod camera).
+  Single-character shots use one seed per character (`shot_seed`): same seed -> clearly the same face across shots.
+  Rejected: FLUX Krea dev (weights non-commercial), Qwen-Image 2.1 (research licence), schnell kept as fallback.
+- Speed panel: review page sidebar "⚡ Speed up generation" (sm/sysfree.py + `run.py free-memory [--dry-run]`): scan,
+  tick apps from config/free_memory.json, close (polite then force), re-fit ComfyUI `--reserve-vram` only when idle
+  (`comfy.fit_reserve`). Mid-generation helps from the next job. User said: don't close apps without asking; `auto`
+  is off by default.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from sm import models, story_models, validate
+from sm import engines, languages, models, story_models, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = {"explainer": "water-tower", "narrated_story": "last-lamp", "skit": "last-lamp"}
@@ -18,24 +18,31 @@ FORMATS = {
     "narrated_story": "a calm first-person narrated story with a twist: street/room sets, posed characters, "
                       "slow camera pushes, ambient 'night' or 'room', a sting or ding on the payoff",
     "skit": "a short funny skit: 2-3 characters, quick shots, expressive poses and faces, a punchline at the end",
+    "drama": "a photoreal micro-drama: a betrayal, secret or reveal told through emotional close-ups, the lead's "
+             "inner voice plus dialogue in each character's own voice, a twist or cliffhanger at the end",
 }
 SYSTEM = ("You write story.json files for an automated short-video pipeline. Reply with the JSON object only: "
           "no prose, no markdown fences.")
-# Engines: "blender" (default, everything above) or "roblox" (docs/roblox-story-schema.md: real Roblox avatars filmed in
-# Studio; sets and avatars are built by hand, so only story formats with characters)
-ENGINES = {"blender": "blocky 3D built automatically in Blender (all formats)",
-           "roblox": "real Roblox avatars filmed in Roblox Studio (set and avatars are built in Studio first)"}
-ROBLOX_FORMATS = ("narrated_story", "skit")
+# Engines and the formats each offers live in sm/engines.py. One prompt builder per engine below:
+#   blender -> build_prompt (README), roblox -> build_prompt_roblox (docs/roblox-story-schema.md),
+#   drama -> build_prompt_drama (docs/drama-story-schema.md).
+ENGINES = {k: e.label for k, e in engines.ENGINES.items()}
+ROBLOX_FORMATS = engines.ENGINES["roblox"].formats
 ROBLOX_SCHEMA = ROOT / "docs" / "roblox-story-schema.md"
 ROBLOX_EXAMPLE = ROOT / "stories" / "roblox-test" / "story.json"
+DRAMA_SCHEMA = ROOT / "docs" / "drama-story-schema.md"
+DRAMA_EXAMPLE = ROOT / "stories" / "drama-test" / "story.json"
 
 
 def formats_for(engine: str) -> list[str]:
-    return list(ROBLOX_FORMATS) if engine == "roblox" else list(FORMATS)
+    return list(engines.get(engine).formats)
 
 
 def _schema(engine: str) -> str:
     """The schema text the writer and its repair pass follow."""
+    if engine == "drama":
+        return (f"{DRAMA_SCHEMA.read_text(encoding='utf-8')}\n\nShared parts (voice, ambient, sfx) from "
+                f"README:\n{(ROOT / 'README.md').read_text(encoding='utf-8')}")
     if engine == "roblox":
         return (f"{ROBLOX_SCHEMA.read_text(encoding='utf-8')}\n\nShared parts (narration, voice, ambient, sfx) from "
                 f"README:\n{(ROOT / 'README.md').read_text(encoding='utf-8')}")
@@ -128,7 +135,60 @@ EXAMPLE roblox story.json (structure and level of detail only; do not reuse its 
 Reply with the new story.json object only."""
 
 
-def build_prompt(idea: str, fmt: str, seconds: int | None = None, engine: str = "blender") -> str:
+def build_prompt_drama(idea: str, fmt: str = "drama", seconds: int | None = None) -> str:
+    if fmt != "drama":
+        raise ValueError(f"the drama engine writes the 'drama' format, not {fmt}")
+    length = (_length_rule("narrated_story", seconds) if seconds else
+              "LENGTH: as long as the drama needs to land its twist and no longer: every shot moves it forward. "
+              f"Usually 30-60 seconds, 10-18 shots. (Speech runs about {validate.WORDS_PER_SEC} words per second.)")
+    return f"""Write a new story.json for this idea, for the DRAMA engine (photoreal AI pictures).
+
+IDEA: {idea}
+
+FORMAT: drama ({FORMATS['drama']})
+{length}
+
+Rules:
+- Fully original writing, characters and situations. Do not copy any existing creator, story, show or film, and no
+  real or famous people or brands.
+- A diverse cast: give each character their own heritage and country (vary them across stories: Nigeria, Kenya,
+  India, the Philippines, Mexico, Ireland, Korea, Brazil, Lebanon, Jamaica, ...), a matching English accent voice,
+  and a fixed detailed "look". Write people as individuals with real motives, never as stereotypes.
+- Shot 1's line is the hook: under 14 words, lands the conflict (betrayal, secret, humiliation, mystery).
+- Build tension shot by shot and pay it off in the last shot with a twist that recolours the story, or a
+  cliffhanger line.
+- Lines are SPOKEN: narration in the lead's inner voice (no speaker) mixed with dialogue (speaker = the character).
+  3-16 words per line, plain words, no symbols, emoji or stage directions in the line.
+- Pictures: mostly close-ups for emotion, a reaction shot after every reveal, 0-2 people per picture, no readable
+  text, signs or screens in any picture. Use only the shot kinds, camera moves and sfx in the schema below.
+- Include "engine": "drama", "title", "format": "drama", "seed", "voice" (the narrator, usually the lead's voice),
+  "rate", "ambient", "look", "characters" (each with "name", "look", "voice"), "locations", and "shots" with ids
+  s01, s02, ... (each with "line", "location", "shot", "cast", "camera"; "speaker" on dialogue lines; "image" when
+  the picture needs more than the cast).
+
+SCHEMA:
+{_schema("drama")}
+
+EXAMPLE drama story.json (structure and level of detail only; do not reuse its topic, names or cast):
+{DRAMA_EXAMPLE.read_text(encoding="utf-8")}
+
+Reply with the new story.json object only."""
+
+
+def build_prompt(idea: str, fmt: str, seconds: int | None = None, engine: str = "blender",
+                 language: str = "en") -> str:
+    """The writer prompt for any engine; a non-English story gets the language rules (sm/languages.py) added."""
+    prompt = _engine_prompt(idea, fmt, seconds, engine)
+    rule = languages.writer_rule(language)
+    if not rule:
+        return prompt
+    tail = "Reply with the new story.json object only."
+    return prompt[: prompt.rindex(tail)] + rule.strip() + "\n\n" + tail
+
+
+def _engine_prompt(idea: str, fmt: str, seconds: int | None, engine: str) -> str:
+    if engine == "drama":
+        return build_prompt_drama(idea, fmt, seconds)
     if engine == "roblox":
         return build_prompt_roblox(idea, fmt, seconds)
     example =(ROOT / "stories" / EXAMPLES.get(fmt, "last-lamp") / "story.json").read_text(encoding="utf-8")
@@ -174,22 +234,31 @@ Reply with the new story.json object only."""
 
 
 def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, log=print,
-                engine: str = "blender") -> tuple[Path, dict, list[str]]:
+                engine: str = "blender", language: str = "en") -> tuple[Path, dict, list[str]]:
     """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story.
-    seconds=None lets the script decide its own length. engine="roblox" writes for the Roblox Studio backend."""
+    seconds=None lets the script decide its own length. engine = a key of sm/engines.ENGINES,
+    language = a key of sm/languages.LANGUAGES."""
+    engines.get(engine)
+    if language not in languages.LANGUAGES:
+        raise ValueError(f"unknown language '{language}' (have {sorted(languages.LANGUAGES)})")
+
+    def stamp(s: dict) -> dict:                    # validation, voice and rendering key off these
+        if engine != "blender":
+            s["engine"] = engine
+        if language != "en":
+            s["language"] = language
+        return s
+
     log("asking Claude for a script...")
-    story = _extract_json(_claude(build_prompt(idea, fmt, seconds, engine)))
-    if engine == "roblox":
-        story["engine"] = "roblox"                 # validation and rendering key off this
+    story = stamp(_extract_json(_claude(build_prompt(idea, fmt, seconds, engine, language))))
     errors, warnings = validate.check(story)
     if errors:
         log(f"{len(errors)} schema problems, asking Claude to fix them...")
         fix = ("This story.json has problems:\n- " + "\n- ".join(errors) +
                "\n\nFix them using only what the schema allows and reply with the full corrected JSON only.\n\n"
-               f"SCHEMA{'' if engine == 'roblox' else ' (README)'}:\n{_schema(engine)}\n\nJSON:\n{json.dumps(story)}")
-        story = _extract_json(_claude(fix))
-        if engine == "roblox":
-            story["engine"] = "roblox"
+               f"SCHEMA{' (README)' if engine == 'blender' else ''}:\n{_schema(engine)}\n"
+               f"{languages.writer_rule(language)}\nJSON:\n{json.dumps(story, ensure_ascii=False)}")
+        story = stamp(_extract_json(_claude(fix)))
         errors, warnings = validate.check(story)
         if errors:
             raise ValueError("Claude's script still has problems:\n" + "\n".join(errors))
@@ -199,6 +268,6 @@ def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, l
     while d.exists():
         d, n = ROOT / "stories" / f"{base}-{n}", n + 1
     d.mkdir(parents=True)
-    (d / "story.json").write_text(json.dumps(story, indent=1), encoding="utf-8")
+    (d / "story.json").write_text(json.dumps(story, indent=1, ensure_ascii=False), encoding="utf-8")
     log(f"saved {d / 'story.json'}")
     return d, story, warnings

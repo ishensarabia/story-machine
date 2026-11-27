@@ -342,16 +342,21 @@ CONCEPT_STYLE = ("full body character concept art of {desc}, single character, f
                  "lighting, stylized 3D render, clean readable shapes and colors, no text, no props on the ground")
 
 
-def concept_workflow(prompt: str, seed: int, size: int = 1024) -> dict:
+def concept_workflow(prompt: str, seed: int, size: int = 1024, height: int | None = None, steps: int = 4,
+                     clip_device: str = "default") -> dict:
+    """FLUX.1 schnell text -> image (size x size, or size wide x height tall). clip_device "cpu" keeps the 9.5 GB
+    T5 text encoder off the GPU, so FLUX itself fits in VRAM instead of being streamed in every step."""
+    clip = {"clip_name1": FLUX["t5"], "clip_name2": FLUX["clip_l"], "type": "flux"}
+    if clip_device != "default":
+        clip["device"] = clip_device
     return {
         "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": FLUX["unet"]}},
-        "2": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": FLUX["t5"], "clip_name2": FLUX["clip_l"],
-                                                         "type": "flux"}},
+        "2": {"class_type": "DualCLIPLoader", "inputs": clip},
         "3": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},
         "4": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["3", 0]}},
-        "5": {"class_type": "EmptySD3LatentImage", "inputs": {"width": size, "height": size, "batch_size": 1}},
+        "5": {"class_type": "EmptySD3LatentImage", "inputs": {"width": size, "height": height or size, "batch_size": 1}},
         "6": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["3", 0], "negative": ["4", 0],
-                                                   "latent_image": ["5", 0], "seed": seed, "steps": 4, "cfg": 1.0,
+                                                   "latent_image": ["5", 0], "seed": seed, "steps": steps, "cfg": 1.0,
                                                    "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
         "7": {"class_type": "VAELoader", "inputs": {"vae_name": FLUX["vae"]}},
         "8": {"class_type": "VAEDecode", "inputs": {"samples": ["6", 0], "vae": ["7", 0]}},
@@ -364,34 +369,129 @@ PROP_STYLE = ("3D render of {desc}, a single object on its own, front view, the 
               "lighting, stylized chunky toy-like shapes, bold clean colors, crisp details, no text, no people")
 
 
-def concept_art(desc: str, out: Path, seed: int | None = None, log=print, style: str | None = None) -> Path:
-    """Description -> concept image (FLUX.1 schnell in ComfyUI), saved to `out`. Default style: front-view,
-    full-body T-pose character; pass style=PROP_STYLE for objects."""
-    cfg = load_config()
-    base = cfg["url"].rstrip("/")
-    seed = random.randint(0, 2**31 - 1) if seed is None else seed
-    prompt = (style or CONCEPT_STYLE).format(desc=desc.strip().rstrip("."))
-    r = requests.post(base + "/prompt", json={"prompt": concept_workflow(prompt, seed), "client_id": uuid.uuid4().hex},
+WSL_COMFY = "/home/scipunk/apps/ComfyUI"      # ComfyUI lives in WSL Ubuntu (see CLAUDE.md)
+
+
+def _wsl(script: str, timeout: int = 120) -> str:
+    import subprocess
+    r = subprocess.run(["wsl", "-d", "Ubuntu", "--", "bash", "-lc", script], capture_output=True, text=True,
+                       timeout=timeout, encoding="utf-8", errors="replace")
+    return r.stdout.strip()
+
+
+def current_reserve() -> float | None:
+    """The --reserve-vram ComfyUI was started with (GB), 0 when started without it, None when not running."""
+    cmd = _wsl("pgrep -af '^.venv/bin/python main.py' | head -1")
+    if not cmd:
+        return None
+    parts = cmd.split()
+    return float(parts[parts.index("--reserve-vram") + 1]) if "--reserve-vram" in parts else 0.0
+
+
+def restart(reserve_gb: float, log=print) -> None:
+    """Restart ComfyUI with --reserve-vram (never while it has work queued). Same launch as its start.sh."""
+    if running_prompts():
+        log("ComfyUI is busy: not restarting it now")
+        return
+    out = _wsl(f'export PATH="$HOME/.local/bin:$PATH"; cd {WSL_COMFY}; pkill -f "^.venv/bin/python main.py"; sleep 4; '
+               f'nohup .venv/bin/python main.py --reserve-vram {reserve_gb:.1f} > /tmp/comfyui.log 2>&1 & disown; '
+               'for i in $(seq 1 90); do sleep 1; ss -tln | grep -q ":8188" && { echo up; exit 0; }; done; echo down')
+    log(f"ComfyUI restarted with {reserve_gb:.1f} GB VRAM reserved ({out})")
+
+
+def fit_reserve(log=print, margin_gb: float = 0.8) -> None:
+    """Size ComfyUI's VRAM reserve to what Windows and other apps really use right now (+ margin): too small and a
+    big model runs out of memory, too big and it is streamed from RAM every step (~10x slower)."""
+    import subprocess
+    if not server_status()[0]:
+        return
+    free_vram()
+    time.sleep(3)
+    used = int(subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                              capture_output=True, text=True).stdout.split()[0])
+    want = round(max(1.0, used / 1024 - 0.4 + margin_gb), 1)     # ~0.4 GB of `used` is ComfyUI's own CUDA context
+    have = current_reserve()
+    if have is not None and abs(have - want) >= 0.75:
+        restart(want, log)
+    else:
+        log(f"ComfyUI VRAM reserve {have} GB already fits ({used / 1024:.1f} GB in use by others)")
+
+
+def free_vram() -> None:
+    """Ask ComfyUI to unload its models (after a batch, so Blender/Studio/the desktop get the GPU back)."""
+    try:
+        requests.post(load_config()["url"].rstrip("/") + "/free", json={"free_memory": True, "unload_models": True},
                       timeout=30)
+    except requests.RequestException:
+        pass
+
+
+ZIMAGE = {"unet": "z_image_turbo-Q8_0.gguf", "clip": "Qwen3-4B-Q8_0.gguf", "vae": "flux_ae.safetensors"}
+
+
+def zimage_workflow(prompt: str, seed: int, width: int, height: int, steps: int = 8,
+                    clip_device: str = "default") -> dict:
+    """Z-Image Turbo (Apache 2.0, 6B, distilled), settings from ComfyUI's official template: lumina2 text encoder
+    (Qwen3-4B), AuraFlow shift 3, 8 steps, cfg 1, res_multistep/simple, zeroed negative. Same VAE as FLUX."""
+    clip = {"clip_name": ZIMAGE["clip"], "type": "lumina2"}
+    if clip_device != "default":
+        clip["device"] = clip_device
+    return {
+        "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": ZIMAGE["unet"]}},
+        "1b": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": 3.0}},
+        "2": {"class_type": "CLIPLoaderGGUF", "inputs": clip},
+        "3": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},
+        "4": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["3", 0]}},
+        "5": {"class_type": "EmptySD3LatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}},
+        "6": {"class_type": "KSampler", "inputs": {"model": ["1b", 0], "positive": ["3", 0], "negative": ["4", 0],
+                                                   "latent_image": ["5", 0], "seed": seed, "steps": steps, "cfg": 1.0,
+                                                   "sampler_name": "res_multistep", "scheduler": "simple",
+                                                   "denoise": 1.0}},
+        "7": {"class_type": "VAELoader", "inputs": {"vae_name": ZIMAGE["vae"]}},
+        "8": {"class_type": "VAEDecode", "inputs": {"samples": ["6", 0], "vae": ["7", 0]}},
+        "9": {"class_type": "SaveImage", "inputs": {"images": ["8", 0], "filename_prefix": "sm_image"}},
+    }
+
+
+def text_to_image(prompt: str, out: Path, seed: int, width: int = 1024, height: int = 1024, steps: int = 4,
+                  log=print, label: str = "image", clip_device: str = "default", model: str = "flux") -> Path:
+    """Run a text-to-image model in ComfyUI on a finished prompt and save the picture to `out`.
+    model "flux" = FLUX.1 schnell (concept art, default), "zimage" = Z-Image Turbo (photoreal people)."""
+    base = load_config()["url"].rstrip("/")
+    wf = (zimage_workflow(prompt, seed, width, height, steps, clip_device) if model == "zimage"
+          else concept_workflow(prompt, seed, width, height, steps, clip_device))
+    r = requests.post(base + "/prompt", json={"prompt": wf, "client_id": uuid.uuid4().hex}, timeout=30)
     if r.status_code != 200:
-        raise RuntimeError(f"ComfyUI rejected the concept-art workflow (is FLUX installed?): {r.text[:1200]}")
+        raise RuntimeError(f"ComfyUI rejected the {label} workflow (is {model} installed?): {r.text[:1200]}")
     pid, t0 = r.json()["prompt_id"], time.time()
-    log(f"concept art queued (FLUX schnell, seed {seed})...")
+    log(f"{label} queued (FLUX schnell, seed {seed})...")
+    h: dict = {}
     while time.time() - t0 < 900:
-        h = requests.get(f"{base}/history/{pid}", timeout=10).json()
+        try:                                   # WSL's port forward drops a request now and then under load
+            h = requests.get(f"{base}/history/{pid}", timeout=10).json()
+        except requests.RequestException:
+            h = {}
         if pid in h:
             break
         time.sleep(2)
     else:
-        raise TimeoutError("concept art timed out")
+        raise TimeoutError(f"{label} timed out")
     if h[pid].get("status", {}).get("status_str") == "error":
-        raise RuntimeError(f"concept art failed: {json.dumps(h[pid]['status'].get('messages'))[:1500]}")
+        raise RuntimeError(f"{label} failed: {json.dumps(h[pid]['status'].get('messages'))[:1500]}")
     imgs = h[pid].get("outputs", {}).get("9", {}).get("images", [])
     if not imgs:
-        raise RuntimeError("concept art produced no image")
+        raise RuntimeError(f"{label} produced no image")
     out.parent.mkdir(parents=True, exist_ok=True)
     im = imgs[0]
     if not _download(base, {"filename": im["filename"], "subfolder": im.get("subfolder", ""), "type": "output"}, out):
-        raise RuntimeError("couldn't download the concept image")
-    log(f"concept art ready in {time.time() - t0:.0f}s -> {out.name}")
+        raise RuntimeError(f"couldn't download the {label}")
+    log(f"{label} ready in {time.time() - t0:.0f}s -> {out.name}")
     return out
+
+
+def concept_art(desc: str, out: Path, seed: int | None = None, log=print, style: str | None = None) -> Path:
+    """Description -> concept image (FLUX.1 schnell in ComfyUI), saved to `out`. Default style: front-view,
+    full-body T-pose character; pass style=PROP_STYLE for objects."""
+    seed = random.randint(0, 2**31 - 1) if seed is None else seed
+    prompt = (style or CONCEPT_STYLE).format(desc=desc.strip().rstrip("."))
+    return text_to_image(prompt, out, seed, log=log, label="concept art")

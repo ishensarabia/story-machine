@@ -1,0 +1,216 @@
+"""Drama engine (`"engine": "drama"`): photoreal AI stills with slow camera moves, for dialogue-driven short dramas.
+
+Per shot: a prompt is built from the story's characters (fixed appearance text), the shot's location, framing, cast
+expressions and `image` description -> FLUX.1 schnell in ComfyUI makes one 9:16 picture (build/images/<id>.png,
+cached by prompt + seed, so reruns only make what changed) -> the camera move (push_in, pan_left, ...) is a smooth
+crop over that picture, written as frames for the normal assembly (build/<quality>/<id>/f_%04d.jpg).
+
+Character consistency comes only from repeating each character's exact `look` text in every prompt; identity
+reference models (PuLID / FLUX Kontext / Qwen-Image-Edit) are the planned upgrade (docs/drama-story-schema.md).
+Reroll one picture: give the shot a new "seed" and run stills again (only that shot is regenerated).
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+from PIL import Image
+
+GEN_W, GEN_H = 864, 1536                     # exact 9:16, multiple of 16 (FLUX latent); ~1.3 MP
+OUT = {"preview": (540, 960), "final": (1080, 1920)}
+# Picture model: Z-Image Turbo (Apache 2.0) looks like real people; FLUX schnell kept as a fallback ("flux", 4 steps).
+# Compared 2026-11-26 on the same prompts + seed: schnell = big eyes, waxy AI faces; Z-Image = real proportions/skin.
+IMAGE_MODEL = "zimage"
+STEPS = 8 if IMAGE_MODEL == "zimage" else 4  # both are distilled: Z-Image Turbo 8 steps, schnell 4
+# FLUX: T5 on the CPU so FLUX fits the 16 GB GPU (~70 s/picture instead of ~170 s streamed). Z-Image's Qwen3-4B text
+# encoder (4.3 GB) fits on the GPU next to the 7 GB model.
+CLIP_DEVICE = "cpu" if IMAGE_MODEL == "flux" else "default"
+
+# "Real footage" style (2026-11-26): the old "cinematic film still, 35mm, film grain" wording gave a heavy amber/teal
+# AI-art look; this one gives everyday locations, natural light and true colours, closer to live-action micro-dramas.
+# Don't name cameras/equipment in it: Z-Image draws them into the scene (a tripod camera appeared next to Daniel).
+STYLE = ("a real still frame from a live-action vertical short drama series, real actors, ordinary everyday location, soft natural daylight and practical indoor lights, "
+         "true-to-life neutral colors, realistic skin texture with pores, fine lines and slight imperfections, "
+         "natural hair flyaways, candid unposed moment, slight handheld framing, sharp focus on the face, "
+         "realistic photo, not CGI, not a 3D render, not an illustration, no heavy color grading, no neon")
+NO_TEXT = "no text, no captions, no watermark, no logo"
+FRAMING = {
+    "close": "close-up portrait, the face and shoulders fill the upper frame, eyes in focus",
+    "medium": "medium shot from the waist up",
+    "two_shot": "medium two-shot of two people in the same frame",
+    "over_shoulder": "over-the-shoulder shot, the near person's shoulder and back of the head blurred in the "
+                     "foreground, the other person facing the camera in focus",
+    "wide": "wide establishing shot, people small in the scene",
+    "insert": "extreme close-up detail shot of an object or hands, no faces",
+}
+MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "drift", "static"}
+DEFAULT_AMOUNT = 0.10                        # zoom / travel as a share of the frame over the whole shot
+
+
+# ------------------------------------------------------------------ prompts
+
+def _clean(t: str) -> str:
+    return " ".join(str(t or "").split()).strip().rstrip(".")
+
+
+def shot_prompt(story: dict, shot: dict) -> str:
+    """The FLUX prompt for one shot. Each character's `look` is repeated word for word so they stay recognisable."""
+    chars = story.get("characters") or {}
+    locs = story.get("locations") or {}
+    frame_kind = shot.get("shot", "medium")
+    cast = shot.get("cast") or []
+    people = []
+    sides = ["on the left", "on the right"] if len(cast) == 2 and frame_kind in ("two_shot", "wide") else []
+    for k, c in enumerate(cast):
+        ch = chars.get(c.get("who"), {})
+        bits = [_clean(ch.get("look"))]
+        if c.get("expression"):
+            bits.append(f"expression: {_clean(c['expression'])}")
+        if c.get("action"):
+            bits.append(_clean(c["action"]))
+        where = f"{sides[k]}: " if sides else ""
+        people.append(where + ", ".join(b for b in bits if b))
+    parts = [STYLE, FRAMING.get(frame_kind, FRAMING["medium"])]
+    if shot.get("image"):
+        parts.append(_clean(shot["image"]))
+    parts += people
+    if shot.get("location") in locs:
+        parts.append("setting: " + _clean(locs[shot["location"]]))
+    if story.get("look"):
+        parts.append(_clean(story["look"]))
+    parts.append(NO_TEXT)
+    return ". ".join(p for p in parts if p) + "."
+
+
+def shot_seed(story: dict, shot: dict, index: int) -> int:
+    """A shot of one character uses that character's own seed: with the same seed FLUX draws a much more similar face
+    across different prompts (tested: Amara matched in kitchen and cafe). Other shots get a per-shot seed."""
+    if isinstance(shot.get("seed"), int):
+        return shot["seed"]
+    cast = [c.get("who") for c in shot.get("cast") or []]
+    if len(cast) == 1 and shot.get("shot", "medium") != "insert":
+        who = cast[0]
+        ch = (story.get("characters") or {}).get(who, {})
+        if isinstance(ch.get("seed"), int):
+            return ch["seed"]
+        return (int(story.get("seed", 7)) * 1000 + sum(ord(c) * 31 ** i for i, c in enumerate(who))) % (2 ** 31)
+    return (int(story.get("seed", 7)) * 1000 + index * 7919) % (2 ** 31)
+
+
+# ------------------------------------------------------------------ images
+
+def _key(prompt: str, seed: int) -> dict:
+    model = "z_image_turbo-Q8_0" if IMAGE_MODEL == "zimage" else "flux1-schnell-Q6_K"
+    return {"prompt": prompt, "seed": seed, "w": GEN_W, "h": GEN_H, "steps": STEPS, "model": model}
+
+
+def _picked(story: dict, shots: str | None) -> list[tuple[int, dict]]:
+    want = set(shots.split(",")) if shots else None
+    return [(i, s) for i, s in enumerate(story["shots"]) if not want or s["id"] in want]
+
+
+def ensure_images(story_dir: Path, shots: str | None = None, log=print) -> dict[str, Path]:
+    """Generate every missing or changed shot picture; returns {shot id: png}."""
+    from sm import comfy
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    idir = story_dir / "build" / "images"
+    idir.mkdir(parents=True, exist_ok=True)
+    out, todo = {}, []
+    for i, s in _picked(story, shots):
+        png, meta = idir / f"{s['id']}.png", idir / f"{s['id']}.json"
+        key = _key(shot_prompt(story, s), shot_seed(story, s, i))
+        cached = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
+        out[s["id"]] = png
+        if not (png.exists() and cached == key):
+            todo.append((s, png, meta, key))
+    if not todo:
+        return out
+    ok, msg = comfy.server_status()
+    if not ok:
+        raise SystemExit(f"ComfyUI is needed for the drama engine's pictures: {msg}. Start it "
+                         f"(WSL: ~/apps/ComfyUI/start.sh) and run the same command again.")
+    log(f"[drama] generating {len(todo)} picture(s) with {IMAGE_MODEL} (~2-4 min each on this laptop)")
+    try:
+        for s, png, meta, key in todo:
+            comfy.text_to_image(key["prompt"], png, key["seed"], GEN_W, GEN_H, STEPS,
+                                log=lambda m, sid=s["id"]: log(f"  {sid}: {m}"), label=f"picture {s['id']}",
+                                clip_device=CLIP_DEVICE, model=IMAGE_MODEL)
+            meta.write_text(json.dumps(key, indent=1), encoding="utf-8")
+    finally:
+        comfy.free_vram()                    # give the VRAM back once the batch is done
+    return out
+
+
+def stills(story_dir: Path, shots: str | None = None, log=print) -> None:
+    """build/stills/<id>.jpg: the shot's picture at review size (what the camera move starts from)."""
+    pics = ensure_images(story_dir, shots, log)
+    sdir = story_dir / "build" / "stills"
+    sdir.mkdir(parents=True, exist_ok=True)
+    for sid, png in pics.items():
+        with Image.open(png) as im:
+            im.convert("RGB").resize((608, 1080), Image.LANCZOS).save(sdir / f"{sid}.jpg", quality=90)
+    log(f"[drama] {len(pics)} still(s)")
+
+
+# ------------------------------------------------------------------ camera moves
+
+def _ease(t: float) -> float:
+    return 0.5 - 0.5 * math.cos(math.pi * min(1.0, max(0.0, t)))
+
+
+def crop_at(move: str, t: float, amount: float, focus: tuple[float, float]) -> tuple[float, float, float]:
+    """(zoom, centre x, centre y) at shot progress t in 0..1. zoom 1 = the whole picture; centres are 0..1 of
+    the picture. The crop always stays inside the picture."""
+    e = _ease(t)
+    a = max(0.0, min(0.35, amount))
+    fx, fy = focus
+    if move == "push_in":
+        z, cx, cy = 1 + a * e, 0.5 + (fx - 0.5) * e, 0.5 + (fy - 0.5) * e
+    elif move == "pull_out":
+        z, cx, cy = 1 + a * (1 - e), 0.5 + (fx - 0.5) * (1 - e), 0.5 + (fy - 0.5) * (1 - e)
+    elif move in ("pan_left", "pan_right", "tilt_up", "tilt_down"):
+        z = 1 + a
+        room = 0.5 - 0.5 / z                    # how far the centre can travel from the middle
+        d = (e - 0.5) * 2 * room
+        cx, cy = {"pan_left": (0.5 - d, fy), "pan_right": (0.5 + d, fy),
+                  "tilt_up": (fx, 0.5 - d), "tilt_down": (fx, 0.5 + d)}[move]
+    elif move == "drift":                       # slow diagonal float with a gentle push
+        z = 1 + a * (0.6 + 0.4 * e)
+        cx, cy = 0.5 + 0.25 * a * (e - 0.5) * 2, 0.5 - 0.15 * a * (e - 0.5) * 2
+    else:                                       # static: a breath of zoom so the picture never looks frozen
+        z, cx, cy = 1 + 0.02 * e, fx, fy
+    half = 0.5 / z
+    return z, min(1 - half, max(half, cx)), min(1 - half, max(half, cy))
+
+
+def frame(src: Image.Image, z: float, cx: float, cy: float, size: tuple[int, int]) -> Image.Image:
+    """Crop (sub-pixel, so slow moves don't jitter) and scale to the output size."""
+    W, H = src.size
+    w, h = W / z, H / z
+    x0, y0 = cx * W - w / 2, cy * H - h / 2
+    return src.transform(size, Image.AFFINE, (w / size[0], 0, x0, 0, h / size[1], y0), resample=Image.BICUBIC)
+
+
+def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -> None:
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    tl = {s["id"]: s for s in json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))["shots"]}
+    pics = ensure_images(story_dir, shots, log)
+    size = OUT.get(quality, OUT["preview"])
+    for _, s in _picked(story, shots):
+        cam = s.get("camera") or {}
+        move = cam.get("move", "push_in")
+        amount = float(cam.get("amount", DEFAULT_AMOUNT))
+        face_high = s.get("shot", "medium") in ("close", "medium", "over_shoulder")
+        focus = tuple(cam.get("focus") or ((0.5, 0.38) if face_high else (0.5, 0.5)))
+        n = tl[s["id"]]["frames"]
+        fdir = story_dir / "build" / quality / s["id"]
+        fdir.mkdir(parents=True, exist_ok=True)
+        for old in fdir.glob("f_*.jpg"):
+            old.unlink()
+        with Image.open(pics[s["id"]]) as im:
+            src = im.convert("RGB")
+        for k in range(n):
+            z, cx, cy = crop_at(move, k / max(1, n - 1), amount, focus)
+            frame(src, z, cx, cy, size).save(fdir / f"f_{k + 1:04d}.jpg", quality=92)
+        log(f"[drama] {s['id']}: {n} frames, {move}")

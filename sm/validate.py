@@ -1,5 +1,8 @@
-"""Check a story.json against what the Blender kit and assembler actually support, without starting Blender.
-Returns human-readable problems (errors stop a render; warnings are advice)."""
+"""Check a story.json against what its engine and the assembler actually support, without starting anything.
+Returns human-readable problems (errors stop a render; warnings are advice).
+
+Per engine (sm/engines.py): blender = everything below by default; roblox = `_check_roblox_shot`
+(docs/roblox-story-schema.md); drama = `_check_drama_story` + `_check_drama_shot` (docs/drama-story-schema.md)."""
 from __future__ import annotations
 
 # Keep in sync with sm/blender/kit.py (it can't be imported outside Blender) and sm/assemble.py.
@@ -18,7 +21,9 @@ SHOT_PAD = 0.55              # lead + hold added to each shot
 
 
 def estimate_seconds(story: dict) -> float:
-    return sum(len(s.get("line", "").split()) / WORDS_PER_SEC + SHOT_PAD for s in story.get("shots", []))
+    from sm import languages
+    wps = languages.LANGUAGES.get(story.get("language", "en"), {}).get("words_per_sec", WORDS_PER_SEC)
+    return sum(len(s.get("line", "").split()) / wps + SHOT_PAD for s in story.get("shots", []))
 
 
 def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
@@ -52,13 +57,74 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
             errors.append(f"{where}: sfx '{e.get('type')}' unknown (have {sorted(SFX)})")
 
 
+def _check_drama_story(story: dict, errors: list, warnings: list) -> None:
+    """Story-level drama checks: every character needs a fixed `look` (it is repeated in every prompt) and a voice."""
+    for k, v in (story.get("characters") or {}).items():
+        if len(str(v.get("look", "")).split()) < 8:
+            errors.append(f"character '{k}': needs a detailed 'look' (age, heritage, skin, hair, face, outfit), "
+                          f"repeated in every picture so they stay recognisable")
+        if not v.get("voice"):
+            warnings.append(f"character '{k}': no 'voice', their lines use the narrator's voice")
+    if story.get("models") or story.get("scene"):
+        errors.append("drama stories use 'locations' (text), not 'models' or 'scene'")
+    if not story.get("locations"):
+        warnings.append("drama story has no 'locations': describe each place once so backgrounds match across shots")
+
+
+def _check_drama_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
+    """Drama shots (docs/drama-story-schema.md): one generated picture + a camera move over it."""
+    from sm import drama_render
+    from sm.assemble import SFX
+    chars = story.get("characters") or {}
+    if s.get("props") or isinstance(s.get("set"), dict):
+        errors.append(f"{where}: drama stories have no kit sets/props; describe the picture in 'image'")
+    if s.get("speaker") and s["speaker"] not in chars:
+        errors.append(f"{where}: speaker '{s['speaker']}' not in characters (leave it out for the narrator)")
+    if s.get("location") and s["location"] not in (story.get("locations") or {}):
+        errors.append(f"{where}: location '{s['location']}' not in locations")
+    kind = s.get("shot", "medium")
+    if kind not in drama_render.FRAMING:
+        errors.append(f"{where}: shot '{kind}' unknown (have {sorted(drama_render.FRAMING)})")
+    cast = s.get("cast") or []
+    for c in cast:
+        if c.get("who") not in chars:
+            errors.append(f"{where}: cast '{c.get('who')}' not in characters")
+    if len(cast) > 2:
+        warnings.append(f"{where}: {len(cast)} people in one picture; faces blend together, keep it to 1-2")
+    if not cast and not s.get("image"):
+        errors.append(f"{where}: needs 'cast' or an 'image' description (what the picture shows)")
+    if kind == "insert" and cast:
+        warnings.append(f"{where}: insert shots show objects or hands, not faces; leave 'cast' empty and describe "
+                        f"the hands in 'image'")
+    move = (s.get("camera") or {}).get("move", "push_in")
+    if move not in drama_render.MOVES:
+        errors.append(f"{where}: camera move '{move}' unknown (have {sorted(drama_render.MOVES)})")
+    for e in s.get("sfx", []):
+        if e.get("type") not in SFX:
+            errors.append(f"{where}: sfx '{e.get('type')}' unknown (have {sorted(SFX)})")
+
+
 def check(story: dict) -> tuple[list[str], list[str]]:
     from sm import models
     from sm.assemble import AMBIENT, SFX
     from sm.story_models import MAX_MODELS
     errors, warnings = [], []
-    rbx = story.get("engine") == "roblox"
+    engine = story.get("engine", "blender")
+    if engine not in ("blender", "roblox", "drama"):
+        return [f"unknown engine '{engine}' (have blender, roblox, drama)"], []
+    rbx, drama = engine == "roblox", engine == "drama"
     faces, poses = FACES, POSES
+    from sm import languages
+    lang = story.get("language", "en")
+    if lang not in languages.LANGUAGES:
+        errors.append(f"language '{lang}' unknown (have {sorted(languages.LANGUAGES)})")
+    voices = [("narrator", story.get("voice"))] + [(f"character '{k}'", v.get("voice"))
+                                                  for k, v in (story.get("characters") or {}).items()]
+    for who, v in voices:
+        if v and not str(v).startswith(lang + "-"):
+            errors.append(f"{who}: voice '{v}' doesn't speak the story's language '{lang}' (use a '{lang}-' voice)")
+    if drama:
+        _check_drama_story(story, errors, warnings)
     if rbx:
         if not story.get("scene"):
             warnings.append("roblox story has no 'scene': describe each location so it can be built in Studio")
@@ -103,6 +169,9 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: empty narration line")
         if rbx:
             _check_roblox_shot(story, s, where, errors, warnings)
+            continue
+        if drama:
+            _check_drama_shot(story, s, where, errors, warnings)
             continue
         st = (s.get("set") or {}).get("type", "street")
         if st not in SETS:

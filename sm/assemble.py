@@ -1,4 +1,8 @@
-"""Join rendered shots, mix narration + ambient bed + synthesized SFX, burn one-word captions."""
+"""Join rendered shots, mix narration + ambient bed + synthesized SFX, burn captions.
+
+Caption styles (story `"captions"`, else the engine's default in sm/engines.py):
+  words      one big word at a time, popping in (narrated shorts: blender, roblox)
+  subtitles  short phrases of the spoken line, drama-style subtitles (drama)"""
 import json
 import re
 import subprocess
@@ -53,13 +57,39 @@ def _clean(word: str) -> str:
     return re.sub(r"[^\w'’-]", "", word)
 
 
-def write_captions(tl: dict, path: Path) -> None:
-    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n"
+SUB_WORDS, SUB_CHARS = 7, 34        # subtitle phrase: at most this many words / characters (two short lines)
+
+
+def _phrases(words: list[dict]) -> list[list[dict]]:
+    """Split a line's timed words into subtitle phrases, breaking after punctuation when possible."""
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        text = " ".join(x["word"] for x in cur)
+        ends = w["word"].rstrip("\"'”’)").endswith((".", "!", "?", ",", ";", ":", "…"))
+        if len(cur) >= SUB_WORDS or len(text) >= SUB_CHARS or (ends and len(cur) >= 3):
+            out.append(cur)
+            cur = []
+    if cur:
+        if out and len(cur) <= 2 and len(" ".join(x["word"] for x in out[-1] + cur)) <= SUB_CHARS + 8:
+            out[-1] += cur                       # don't leave one or two words dangling on their own
+        else:
+            out.append(cur)
+    return out
+
+
+def write_captions(tl: dict, path: Path, style: str = "words") -> None:
+    # W = one-word pop captions, S = subtitle phrases (wrapped smartly onto up to two lines)
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n"
+            f"WrapStyle: {0 if style == 'subtitles' else 2}\n\n"
             "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
             "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, "
             "Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
             "Style: W,Arial Black,108,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,"
-            "40,40,560,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+            "40,40,560,1\n"
+            + ("Style: S,Arial,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,1,4.5,2,2,"
+               "90,90,600,1\n" if style == "subtitles" else "")
+            + "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
 
     def ts(x: float) -> str:
         cs = int(round(x * 100))
@@ -69,6 +99,13 @@ def write_captions(tl: dict, path: Path) -> None:
     for s in tl["shots"]:
         ws = [w for w in s["words"] if _clean(w["word"])]
         shot_end = s["start"] + s["dur"]
+        if style == "subtitles":
+            groups = _phrases(ws)
+            for i, g in enumerate(groups):
+                end = groups[i + 1][0]["start"] if i + 1 < len(groups) else min(g[-1]["end"] + 0.4, shot_end)
+                text = " ".join(w["word"] for w in g).replace("{", "(").replace("}", ")")
+                lines.append(f"Dialogue: 0,{ts(g[0]['start'])},{ts(max(end, g[0]['start'] + 0.3))},S,,0,0,0,,{text}")
+            continue
         for i, w in enumerate(ws):
             end = ws[i + 1]["start"] if i + 1 < len(ws) else min(w["end"] + 0.35, shot_end)
             end = max(end, w["start"] + 0.12)
@@ -120,7 +157,8 @@ def assemble(story_dir: Path, quality: str) -> Path:
     ff([*inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "44100", "mix.wav"], cwd=work)
 
     # 3) captions + final mux
-    write_captions(tl, work / "captions.ass")
+    from sm import engines
+    write_captions(tl, work / "captions.ass", story.get("captions") or engines.of_story(story).captions)
     out_dir = ROOT / "output"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{story_dir.name}_{quality}.mp4"

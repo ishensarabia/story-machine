@@ -2,7 +2,8 @@
 
     python run.py stills   <story>            one preview image per shot (check layouts fast)
     python run.py voice    <story>            narration per shot + timeline.json (exact word timings)
-    python run.py render   <story> [--final]  render all shot frames (preview = half res)
+    python run.py render   <story> [--final]  render all shot frames (preview = half res; engine from story.json:
+                                              blender / roblox / drama, see sm/engines.py)
     python run.py assemble <story> [--final]  join shots, mix audio, burn captions -> output/
     python run.py make     <story> [--final]  voice + render + assemble
     python run.py model-add <name> --file x.glb [--height 1.8 --kind prop|character --desc "..."]
@@ -14,6 +15,8 @@
     python run.py dispose  <story>            delete the models generated for a story (the review page does it on approval)
     python run.py discard  <story> --yes      throw an idea away: its models, story folder and videos
     python run.py cleanup  -                  trim frames of approved stories, remove orphaned models / stale downloads
+    python run.py free-memory [--dry-run] [--yes]   warn, then close memory-hungry apps (browsers, Discord...) and
+                                              re-fit ComfyUI's VRAM reserve (list: config/free_memory.json)
 Options: --shots s01,s03 limits stills/render to some shots.
 """
 import argparse
@@ -23,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from sm import assemble, render, voice  # noqa: E402
+from sm import assemble, engines, voice  # noqa: E402
 
 
 def story_dir(name: str) -> Path:
@@ -72,16 +75,11 @@ def model_cmd(a) -> int:
     return 0
 
 
-def _engine(d: Path) -> str:
-    import json
-    return json.loads((d / "story.json").read_text(encoding="utf-8")).get("engine", "blender")
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
     ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "models", "dispose", "discard", "cleanup",
-                                    "model-add", "model-gen", "model-preview", "model-rig", "model-view"])
-    ap.add_argument("story", help="story name (or model name for model-* commands)")
+                                    "free-memory", "model-add", "model-gen", "model-preview", "model-rig", "model-view"])
+    ap.add_argument("story", nargs="?", default="-", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
     ap.add_argument("--shots", help="comma list of shot ids")
     ap.add_argument("--file", help="model-add: mesh file (.glb best)")
@@ -96,8 +94,13 @@ def main() -> int:
                     help="model-rig/--rig: blender auto-rig, or MIA / UniRig through ComfyUI")
     ap.add_argument("--faces", type=int, default=0, help="model-rig: reduce the mesh to this many faces (0 = keep full detail)")
     ap.add_argument("--license", help="where the model comes from / its licence")
-    ap.add_argument("--yes", action="store_true", help="discard: confirm deleting the story")
+    ap.add_argument("--yes", action="store_true", help="discard: confirm deleting the story; free-memory: no countdown")
+    ap.add_argument("--dry-run", action="store_true", help="free-memory: only show what would be closed")
     a = ap.parse_args()
+    if a.cmd == "free-memory":
+        from sm import sysfree
+        sysfree.free(yes=a.yes, dry_run=a.dry_run)
+        return 0
     if a.cmd.startswith("model-"):
         return model_cmd(a)
     from sm import story_models
@@ -127,24 +130,16 @@ def main() -> int:
             raise SystemExit(f"{e}" + chr(10) + f"  (rerun the same command: finished models are kept, a job ComfyUI is still "
                              f"running is picked up)")
 
-    roblox = _engine(d) == "roblox"
+    eng = engines.of_dir(d)           # blender / roblox / drama: each fills build/stills and build/<q>/<shot>/
     if a.cmd == "stills":
-        if roblox:
-            from sm import roblox_render
-            roblox_render.render(d, d / "build" / "stills", still=True, shots=a.shots)
-        else:
-            render.run_blender(d, d / "build" / "stills", "preview", still=True, shots=a.shots)
+        eng.stills(d, a.shots)
         print(f"  stills in {d / 'build' / 'stills'}")
     if a.cmd in ("voice", "make"):
         voice.build_voice(d)
     if a.cmd in ("render", "make"):
         if not (d / "build" / "timeline.json").exists():
             voice.build_voice(d)
-        if roblox:                     # Studio records native 1080x1920, so preview and final are the same capture
-            from sm import roblox_render
-            roblox_render.render(d, d / "build" / q, still=False, shots=a.shots)
-        else:
-            render.run_blender(d, d / "build" / q, q, still=False, shots=a.shots)
+        eng.render(d, q, a.shots)
     if a.cmd in ("assemble", "make"):
         out = assemble.assemble(d, q)
         print(f"\n  done -> {out}")

@@ -5,6 +5,9 @@ primitive-shape 3D scenes, slow camera moves, ambient sound + SFX, one-word capt
 Sister app to `../clip-machine` (which cuts existing footage); finished MP4s can be handed to it
 for queueing/posting.
 
+Engines (story `"engine"`, see docs/engines.md): `blender` (default, this README's schema), `roblox`
+(docs/roblox-story-schema.md), `drama` (photoreal AI stills, docs/drama-story-schema.md).
+
 ## Pipeline
 | Stage | Command | What it does |
 |---|---|---|

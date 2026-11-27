@@ -1,0 +1,223 @@
+{
+ "title": "The Second Ring",
+ "format": "drama",
+ "engine": "drama",
+ "seed": 41,
+ "voice": "en-NG-EzinneNeural",
+ "rate": "-4%",
+ "ambient": "room",
+ "characters": {
+  "amara": {
+   "name": "Amara",
+   "voice": "en-NG-EzinneNeural",
+   "rate": "-4%",
+   "look": "a Nigerian woman in her mid-thirties with deep brown skin, high cheekbones, short natural black coily hair, small gold hoop earrings, wearing a mustard yellow knit sweater"
+  },
+  "daniel": {
+   "name": "Daniel",
+   "voice": "en-PH-JamesNeural",
+   "look": "a Filipino man in his late thirties with light brown skin, short neat black hair with a side part, clean-shaven, warm brown eyes, wearing a charcoal wool coat over a white shirt"
+  },
+  "priya": {
+   "name": "Priya",
+   "voice": "en-IN-NeerjaNeural",
+   "look": "an Indian woman in her late forties with medium brown skin, long black hair in a low bun, small round gold-rimmed glasses, wearing a deep green silk blouse"
+  }
+ },
+ "locations": {
+  "kitchen": "a modern home kitchen in the evening, warm pendant lights over a white marble counter, a window with blue dusk light",
+  "street": "a rainy city street at night outside a small cafe, wet pavement reflecting warm window light",
+  "cafe": "a small neighborhood cafe in the early evening, warm ceiling lights, wooden tables, a window to the street"
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Ten years married, and I found a receipt for a ring I never got.",
+   "location": "kitchen",
+   "shot": "insert",
+   "image": "a woman's hands with deep brown skin holding a crumpled jewelry store receipt over a white marble kitchen counter",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.14,
+    "focus": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "s02",
+   "line": "Picked up today. Paid in cash. And it was not my size.",
+   "location": "kitchen",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "amara",
+     "expression": "stunned, eyes glistening, lips pressed together"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   }
+  },
+  {
+   "id": "s03",
+   "line": "Running out for an hour. Don't wait up for dinner.",
+   "speaker": "daniel",
+   "location": "kitchen",
+   "shot": "medium",
+   "cast": [
+    {
+     "who": "daniel",
+     "expression": "avoiding eye contact, a nervous half smile",
+     "action": "pulling on his coat by the kitchen doorway"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "amount": 0.12
+   }
+  },
+  {
+   "id": "s04",
+   "line": "He never leaves before dinner. So I followed him.",
+   "location": "street",
+   "shot": "medium",
+   "cast": [
+    {
+     "who": "amara",
+     "expression": "determined, jaw set",
+     "action": "walking in the rain under a black umbrella"
+    }
+   ],
+   "camera": {
+    "move": "drift",
+    "amount": 0.12
+   }
+  },
+  {
+   "id": "s05",
+   "line": "Straight to a cafe, where a woman was waiting for him with a little velvet box.",
+   "location": "cafe",
+   "shot": "two_shot",
+   "image": "seen through a rain-streaked cafe window, a man hands a small dark red velvet ring box across a wooden table to a woman",
+   "cast": [
+    {
+     "who": "daniel",
+     "expression": "smiling eagerly"
+    },
+    {
+     "who": "priya",
+     "expression": "warm, knowing smile"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.16,
+    "focus": [
+     0.5,
+     0.45
+    ]
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "Who is she, Daniel?",
+   "speaker": "amara",
+   "location": "cafe",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "amara",
+     "expression": "hurt and angry, tears on her cheeks, rain in her hair"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "s07",
+   "line": "Amara, wait. It's not what you think.",
+   "speaker": "daniel",
+   "location": "cafe",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "daniel",
+     "expression": "shocked, eyes wide, standing up from his chair"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   }
+  },
+  {
+   "id": "s08",
+   "line": "I'm the jeweler. I spent three months repairing your grandmother's ring.",
+   "speaker": "priya",
+   "location": "cafe",
+   "shot": "medium",
+   "cast": [
+    {
+     "who": "priya",
+     "expression": "gentle smile, calm",
+     "action": "holding up an open dark red velvet ring box"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "s09",
+   "line": "The ring I broke the year we married. I thought it was gone forever.",
+   "location": "cafe",
+   "shot": "insert",
+   "image": "an old gold ring with a small emerald, freshly polished, in an open dark red velvet box resting on a wooden cafe table, warm bokeh lights",
+   "cast": [],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.18,
+    "focus": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "s10",
+   "line": "Ten years, Amara. Will you marry me again?",
+   "speaker": "daniel",
+   "location": "cafe",
+   "shot": "medium",
+   "cast": [
+    {
+     "who": "daniel",
+     "expression": "teary, hopeful smile",
+     "action": "kneeling on one knee in the cafe holding up the open ring box"
+    }
+   ],
+   "camera": {
+    "move": "pull_out",
+    "amount": 0.12
+   },
+   "sfx": [
+    {
+     "type": "ding",
+     "at": "end-1.6"
+    }
+   ]
+  }
+ ]
+}

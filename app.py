@@ -236,6 +236,47 @@ def system_panel():
         _sys()
 
 
+def speed_panel():
+    """Close memory-hungry apps (browsers, Discord, overlays) to give ComfyUI more VRAM/RAM: sm/sysfree.py.
+    Works during a running job: the next picture/clip loads with the freed memory (the current one keeps its split)."""
+    from sm import comfy, sysfree
+    with st.expander("⚡ Speed up generation", expanded=False):
+        st.caption("Local video/image models are much faster when they fit in GPU memory. Close apps that hold VRAM "
+                   "or RAM. You can do it mid-generation: it speeds up every picture/clip from the next one on.")
+        if st.button("🔍 Scan memory use", key="speed_scan"):
+            st.session_state.speed_rows = sysfree.plan()
+        rows = st.session_state.get("speed_rows")
+        if rows is None:
+            st.caption("Scan to see which apps could be closed.")
+        elif not rows:
+            st.success("Nothing on the close list is using much memory.")
+        else:
+            pick = []
+            for r in rows:
+                label = (f"{r['name']} · VRAM {r['vram'] / 2**30:.1f} GB · RAM {r['ram'] / 2**30:.1f} GB")
+                if st.checkbox(label, value=False, key=f"speed_{r['name']}"):
+                    pick.append(r["name"])
+            st.warning("Closing an app can lose unsaved work in it (browsers reopen their tabs).")
+            if st.button(f"Close {len(pick)} app(s)", disabled=not pick, key="speed_close"):
+                msgs = []
+                sysfree.close_apps(pick, log=msgs.append)
+                st.session_state.speed_rows = None
+                if comfy.server_status()[0] and not comfy.running_prompts():
+                    comfy.fit_reserve(log=msgs.append)          # restart with a smaller reserve while idle
+                else:
+                    msgs.append("ComfyUI is busy: freed memory is used from its next picture/clip; its reserve is "
+                                "re-fitted when you press this again while it's idle.")
+                for m in msgs:
+                    st.caption(m)
+        cfg = sysfree.load_config()
+        auto = st.toggle("Ask to close them automatically before talking clips", value=bool(cfg.get("auto")),
+                         key="speed_auto", help=f"Shows the list with a {cfg['countdown']} s warning in the job log "
+                                                "first. Edit the list in config/free_memory.json.")
+        if auto != bool(cfg.get("auto")):
+            cfg["auto"] = auto
+            sysfree.CONFIG.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+
+
 def job_panel(key: str):
     """Live log of a running background job; shows the tail of a failed one."""
     if running(key):
@@ -299,6 +340,7 @@ with st.sidebar:
     if st.button("💾 Storage", width="stretch", help="What takes disk space, biggest first"):
         st.session_state.pick = "__storage__"
     system_panel()
+    speed_panel()
     st.divider()
     for n in names:
         if st.button(f"{n} · {BADGE.get(status(n)['status'], '')}", key=f"pick_{n}", width="stretch"):
@@ -312,9 +354,13 @@ if pick == "__new__":
     st.caption("Claude writes an original script + shot list (through your logged-in `claude` CLI, no API key). "
                "You review everything before anything is rendered or approved.")
     idea = st.text_area("Idea", placeholder="e.g. How a fridge stays cold without any ice", height=110)
-    c0, c1, c2 = st.columns(3)
+    c0, c1, c2, c3 = st.columns(4)
+    from sm import languages
+    lang = c3.selectbox("Language", list(languages.LANGUAGES), format_func=lambda k: languages.LANGUAGES[k]["name"],
+                        help="Spoken lines, title and captions; voices come from that language's countries/accents.")
     engine = c0.selectbox("Engine", list(writer.ENGINES), format_func=str.capitalize,
-                          help="Blender: built automatically. Roblox: real avatars; the set is built in Studio first.")
+                          help="Blender: built automatically. Roblox: real avatars; the set is built in Studio first. "
+                               "Drama: photoreal AI pictures (ComfyUI must be running). See docs/engines.md.")
     fmt = c1.selectbox("Format", writer.formats_for(engine), format_func=lambda f: f.replace("_", " "))
     secs = c2.selectbox("Length", [None, 20, 30, 45, 60, 90],
                         format_func=lambda v: "Auto (fits the script)" if v is None else f"about {v}s",
@@ -323,7 +369,8 @@ if pick == "__new__":
     if st.button("✍️ Write script", type="primary", disabled=not idea.strip()):
         with st.status("Writing script (usually 1-3 minutes)...", expanded=True) as box:
             try:
-                d, story, warns = writer.write_story(idea.strip(), fmt, secs, log=box.write, engine=engine)
+                d, story, warns = writer.write_story(idea.strip(), fmt, secs, log=box.write, engine=engine,
+                                                   language=lang)
                 box.update(label=f"Script ready: {d.name}", state="complete")
                 st.session_state.pick = d.name
                 st.rerun()
@@ -631,7 +678,8 @@ with tab_script:
 
 with tab_stills:
     c1, c2 = st.columns([1, 3])
-    if c1.button("Render stills", disabled=bool(job or errors), help="One image per shot, ~1s each"):
+    if c1.button("Render stills", disabled=bool(job or errors), help="One image per shot: ~1 s each in Blender, longer in Roblox Studio, "
+                                                                        "and AI pictures for drama (cached)"):
         start_job(name, ["stills"], "stills")
         st.rerun()
     if c2.button("👍 Stills look good", disabled=stat["status"] in ("stills_ok", "approved")):
