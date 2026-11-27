@@ -36,7 +36,10 @@ STEPS = 6                           # with the lightx2v distill LoRA: cfg 1, neg
 # fal.ai's is deprecated and ~$0.20/s. The cloud URL lives in config/talk.json; an access token, if the pod needs
 # one, only in the environment variable named by cloud_token_env (never in a file).
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "talk.json"
-DEFAULTS = {"mode": "local", "cloud_url": "", "cloud_token_env": "SM_CLOUD_TOKEN"}
+# Default "off" since 2026-11-27: the local video models were deleted (InfiniteTalk and LTX-2.3 both took ~30 min per
+# 3 s on this laptop); shots that need motion/speech are made in Google Flow by hand (sm/flow.py). "local" needs the
+# models from the module docstring re-downloaded; "cloud" needs a rented ComfyUI with them (docs/cloud-gpu.md).
+DEFAULTS = {"mode": "off", "cloud_url": "", "cloud_token_env": "SM_CLOUD_TOKEN"}
 MODES = ("local", "cloud", "off")   # off = animatic: talking shots stay pictures (check cuts/pacing in minutes)
 
 
