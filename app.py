@@ -325,8 +325,18 @@ def job_panel(key: str):
         return True
     last = jobs().get(key)
     if last and last[0].returncode not in (0, None):
-        st.error(f"Last job ({last[2]}) failed, exit {last[0].returncode}.")
-        st.code("\n".join(last[1].read_text(encoding="utf-8", errors="replace").splitlines()[-20:]))
+        newer_video = any(p.stat().st_mtime > last[3] for p in videos(key).values()) if len(last) > 3 else False
+        if newer_video:                        # fixed since (e.g. rendered again): the old error is history
+            jobs().pop(key, None)
+            return False
+        c1, c2 = st.columns([5, 1], vertical_alignment="center")
+        c1.error(f"The last {last[2]} job failed (exit {last[0].returncode}). The end of its log is below; press "
+                 f"the step button again to retry.")
+        if c2.button("✖ Clear", key=f"clear_job_{key}", help="Hide this old error"):
+            jobs().pop(key, None)
+            st.rerun()
+        with st.expander("Error log", expanded=True):
+            st.code("\n".join(last[1].read_text(encoding="utf-8", errors="replace").splitlines()[-20:]))
     return False
 
 
@@ -699,32 +709,46 @@ def episode_steps():
               f"Make one picture per shot ({len(stills)}/{len(shots)} done, {per_pic} each). Check them in **🖼️ "
               f"Stills**; to redo one, give that shot a new \"seed\" in story.json and make pictures again.",
               ("Make pictures", ["stills"], "stills"))]
+    need, got, skip = [], [], False
     if drama:
-        steps.append(("🌊 Flow (optional)", flow_done >= len(heroes) and bool(heroes) or flow_done > 0,
-                      f"Optional, by hand: in **🌊 Flow**, make the ⭐ shots in Google Flow and drop the clips back "
-                      f"({flow_done} imported, {len(heroes)} ⭐ suggested). Skip it and every shot stays a picture "
-                      f"with a camera move.", None))
-    steps += [("🎬 Video", video_fresh, "Render the video (voices, cuts, subtitles, music). Takes a few minutes; it "
-                                        "appears in **🎬 Video**." + (" Out of date: something changed since the last "
-                                                                      "render." if vids and not video_fresh else ""),
-               ("Render video", ["make"], "preview")),
+        # Nothing moves or talks unless a clip was made in Google Flow: that is THE step for dramas, not an extra.
+        from sm import drama_render as dr
+        need = [s for s in shots if dr.is_talking(s) or s.get("flow")]
+        got = [s for s in need if (sdir / "build" / "flow" / f"{s['id']}.mp4").exists()]
+        skip = (sdir / "build" / "flow" / ".skip").exists()
+        steps.append(("🌊 Flow clips", not need or len(got) == len(need) or skip,
+                      f"**This is where the talking and acting come from.** {len(need)} shot(s) need a short clip that "
+                      f"you make by hand in Google Flow (everyone who speaks on screen, plus the ⭐ shots); "
+                      f"**{len(got)} of {len(need)} done**. Open the **🌊 Flow** tab and follow its numbered steps, one "
+                      f"shot at a time (~2-4 min each in your browser). Any shot without a Flow clip stays a still "
+                      f"picture with the voice playing over it.", None))
+    pictures_only = drama and len(got) < len(need)
+    steps += [("🎬 Video", video_fresh and (not pictures_only or skip),     # a pictures-only render isn't "done"
+               "Render the episode (voices, cuts, subtitles, music): a few minutes, then it plays in **🎬 Video**."
+               + (" Out of date: something changed since the last render." if vids and not video_fresh else "")
+               + (f" ⚠️ Only {len(got)} of {len(need)} Flow clips are in, so the other shots will be **still pictures, "
+                  f"nobody talks in them**." if pictures_only else ""),
+               ("Render video" if not pictures_only else "Render anyway (pictures only)", ["make"], "preview")),
               ("✅ Approve", stat["status"] == "approved", "Watch it in **🎬 Video**, then approve it or note what to "
                                                          "change in **✅ Approve**.", None)]
-    required = [i for i, s in enumerate(steps) if not s[0].startswith("🌊")]
-    nxt = next((i for i in required if not steps[i][1]), None)
-    flow_tip = drama and nxt is not None and steps[nxt][0] == "🎬 Video" and not steps[2][1] and bool(heroes)
+    nxt = next((i for i, s in enumerate(steps) if not s[1]), None)
     cols = st.columns(len(steps))
     for i, (label, done, _, _) in enumerate(steps):
-        icon = "✅" if done else ("👉" if i == nxt else ("➖" if label.startswith("🌊") else "⬜"))
-        cols[i].markdown(f"{icon} **{label}**")
+        cols[i].markdown(f"{'✅' if done else '👉' if i == nxt else '⬜'} **{label}**")
     if nxt is None:
         st.success("This episode is done and approved.")
         return
     label, _, hint, action = steps[nxt]
     box = st.container(border=True)
-    box.markdown(f"**Next: {label}** · {hint}")
-    if flow_tip:
-        box.caption("Tip: before rendering you can still make the ⭐ hero shots in 🌊 Flow (optional).")
+    box.markdown(f"**Next: {label}**  \n{hint}")
+    if label == "🌊 Flow clips":
+        b1, b2 = box.columns(2)
+        b1.info("👉 Click the **🌊 Flow** tab below to start.")
+        if b2.button("Skip Flow: make a pictures-only preview", key="flow_skip",
+                     help="Renders without talking clips, e.g. to check the cut and pacing first"):
+            (sdir / "build" / "flow").mkdir(parents=True, exist_ok=True)
+            (sdir / "build" / "flow" / ".skip").write_text("pictures-only preview chosen in the app", encoding="utf-8")
+            st.rerun()
     if action and box.button(f"▶ {action[0]}", type="primary", disabled=bool(job or errors), key=f"step_{nxt}"):
         start_job(name, action[1], action[2])
         st.rerun()
@@ -743,20 +767,39 @@ tab_script, tab_stills, tab_video, tab_approve = tabs[0], tabs[1], tabs[-2], tab
 if is_drama:
     with tabs[2]:
         from sm import flow
-        st.markdown("Make some shots in **Google Flow** by hand (your free/plan credits): open "
-                    "[labs.google/flow](https://labs.google/fx/tools/flow), choose **Frames to Video**, upload the "
-                    "shot's picture, paste its prompt, set **portrait 9:16**, generate, download the clip and drop it "
-                    "below. That shot then uses the Flow clip, and Veo's own voice for dialogue (captions follow it). "
-                    "Good for trailers or the key moments; the other shots stay local.")
+        from sm import drama_render as dr
         have = flow.status(sdir)
-        st.caption(f"{sum(have.values())} of {len(have)} shot(s) use a Flow clip. Re-render the video after importing.")
-        for s in sorted(story.get("shots", []), key=lambda x: not x.get("flow")):   # hero shots first
+        needed = {s["id"] for s in story.get("shots", []) if dr.is_talking(s) or s.get("flow")}
+        done_n = sum(1 for i in needed if have.get(i))
+        st.markdown(
+            "### Make the talking shots in Google Flow\n"
+            "Flow (Google's video tool) is what makes people **move and speak**. It runs in your browser with your "
+            "Google account; the app can't do this part for you. For each shot below that says **Needs a Flow clip**:\n"
+            "1. Click **⬇️ Picture for Flow** to save the shot's picture.\n"
+            "2. Open [Google Flow](https://labs.google/fx/tools/flow) in a new tab and start a project.\n"
+            "3. Choose **Frames to Video**, upload the picture as the first frame, and set the shape to **portrait (9:16)**.\n"
+            "4. Copy the prompt from the grey box (copy icon at its top right), paste it into Flow and generate.\n"
+            "5. Download the clip you like (MP4) and drop it into this shot's upload box here.\n\n"
+            "When all needed clips are in, go back to the top and press **▶ Render video**. Dialogue in a Flow clip "
+            "uses Flow's voice (the lips match it); subtitles follow it automatically.")
+        st.progress(done_n / len(needed) if needed else 1.0,
+                    text=f"{done_n} of {len(needed)} needed Flow clips imported")
+        order = sorted(story.get("shots", []),
+                       key=lambda x: (x["id"] not in needed, bool(have.get(x["id"]))))   # still-needed first
+        first_todo = next((s["id"] for s in order if s["id"] in needed and not have.get(s["id"])), None)
+        for s in order:
             sid = s["id"]
             with st.container(border=True):
                 c1, c2 = st.columns([1, 3])
                 pic = flow.start_picture(sdir, sid)
-                if s.get("flow"):
-                    st.markdown("⭐ **Hero shot**: worth one of your Flow credits")
+                if have.get(sid):
+                    st.markdown("✅ **Flow clip imported**")
+                elif sid in needed:
+                    st.markdown(("👉 **Make this one next** · " if sid == first_todo else "")
+                                + "🎙️ **Needs a Flow clip**" + (" (⭐ hero shot)" if s.get("flow") else
+                                                               " (someone speaks on screen)"))
+                else:
+                    st.markdown("Optional: stays a picture with a camera move unless you make a clip")
                 clip = flow.clip_for(sdir, sid)
                 with c1:
                     if clip:
