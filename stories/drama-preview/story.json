@@ -1,0 +1,83 @@
+{
+ "title": "The Second Ring (preview)",
+ "format": "drama",
+ "engine": "drama",
+ "seed": 41,
+ "voice": "en-NG-EzinneNeural",
+ "rate": "-4%",
+ "ambient": "room",
+ "characters": {
+  "amara": {
+   "name": "Amara",
+   "voice": "en-NG-EzinneNeural",
+   "rate": "-4%",
+   "look": "a Nigerian woman in her mid-thirties with deep brown skin, high cheekbones, short natural black coily hair, small gold hoop earrings, wearing a mustard yellow knit sweater"
+  },
+  "daniel": {
+   "name": "Daniel",
+   "voice": "en-PH-JamesNeural",
+   "look": "a Filipino man in his late thirties with light brown skin, short neat black hair with a side part, clean-shaven, warm brown eyes, wearing a charcoal wool coat over a white shirt"
+  },
+  "priya": {
+   "name": "Priya",
+   "voice": "en-IN-NeerjaNeural",
+   "look": "an Indian woman in her late forties with medium brown skin, long black hair in a low bun, small round gold-rimmed glasses, wearing a deep green silk blouse"
+  }
+ },
+ "locations": {
+  "kitchen": "a modern home kitchen in the evening, warm pendant lights over a white marble counter, a window with blue dusk light",
+  "street": "a rainy city street at night outside a small cafe, wet pavement reflecting warm window light",
+  "cafe": "a small neighborhood cafe in the early evening, warm ceiling lights, wooden tables, a window to the street"
+ },
+ "shots": [
+  {
+   "id": "s02",
+   "line": "Ten years married. Then I found a receipt for a ring I never got.",
+   "location": "kitchen",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "amara",
+     "expression": "stunned, eyes glistening, lips pressed together"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   }
+  },
+  {
+   "id": "s06",
+   "line": "Who is she, Daniel?",
+   "speaker": "amara",
+   "location": "cafe",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "amara",
+     "expression": "hurt and angry, tears on her cheeks, rain in her hair"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "s07",
+   "line": "Amara, wait. It's not what you think.",
+   "speaker": "daniel",
+   "location": "cafe",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "daniel",
+     "expression": "shocked, eyes wide, standing up from his chair"
+    }
+   ],
+   "camera": {
+    "move": "static"
+   }
+  }
+ ]
+}

@@ -30,6 +30,70 @@ MODELS = {"unet": "wan2.1-i2v-14b-480p-Q4_K_M.gguf", "patch": "wan2.1_infiniteTa
 STEPS = 6                           # with the lightx2v distill LoRA: cfg 1, negative = zeroed positive
 
 
+# Modes: "local" = InfiniteTalk in your own ComfyUI (WSL, free, ~30 min per 3 s on this laptop); "cloud" = the SAME
+# workflow sent to a ComfyUI you rent on a cloud GPU (RunPod / Vast.ai / ..., with the same models in its models/
+# folders): identical results, minutes per clip, no vendor lock-in. Hosted InfiniteTalk APIs were checked 2026-11-26:
+# fal.ai's is deprecated and ~$0.20/s. The cloud URL lives in config/talk.json; an access token, if the pod needs
+# one, only in the environment variable named by cloud_token_env (never in a file).
+CONFIG = Path(__file__).resolve().parent.parent / "config" / "talk.json"
+DEFAULTS = {"mode": "local", "cloud_url": "", "cloud_token_env": "SM_CLOUD_TOKEN"}
+MODES = ("local", "cloud")
+
+
+def load_config() -> dict:
+    try:
+        return {**DEFAULTS, **json.loads(CONFIG.read_text(encoding="utf-8"))}
+    except FileNotFoundError:
+        return dict(DEFAULTS)
+
+
+def save_config(cfg: dict) -> None:
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+
+
+def mode_for(story: dict | None = None) -> str:
+    """Story "talk_mode" wins, else config/talk.json (the app's toggle)."""
+    m = (story or {}).get("talk_mode") or load_config()["mode"]
+    return m if m in MODES else "local"
+
+
+def make_clip(image: Path, audio: Path, prompt: str, out_dir: Path, mode: str = "local", seed: int | None = None,
+              log=print) -> list[Path]:
+    """Talking clip frames (25 fps PNG) from a picture + a voice line, locally or on the cloud ComfyUI."""
+    if mode == "cloud":
+        base, headers = cloud_target()
+        return talk_clip(image, audio, prompt, out_dir, seed=seed, log=log, base=base, headers=headers)
+    return talk_clip(image, audio, prompt, out_dir, seed=seed, log=log)
+
+
+def cloud_target() -> tuple[str, dict]:
+    """(ComfyUI base URL, auth headers) for cloud mode, or a clear error saying what to set up."""
+    import os
+    cfg = load_config()
+    url = (os.environ.get("SM_CLOUD_COMFY_URL") or cfg.get("cloud_url") or "").rstrip("/")
+    if not url:
+        raise SystemExit("cloud mode needs a ComfyUI on a cloud GPU: set its address as cloud_url in config/talk.json "
+                         "(or the app's Talking clips panel), or switch back to local mode")
+    token = os.environ.get(cfg.get("cloud_token_env") or "SM_CLOUD_TOKEN", "")
+    return url, ({"Authorization": f"Bearer {token}"} if token else {})
+
+
+def check_cloud() -> tuple[bool, str]:
+    """Is the cloud ComfyUI reachable and does it have the InfiniteTalk models? (for the app's status line)"""
+    try:
+        base, headers = cloud_target()
+        r = requests.get(base + "/object_info/ModelPatchLoader", headers=headers, timeout=10)
+        r.raise_for_status()
+        have = str(r.json())
+        missing = [MODELS["patch"]] if MODELS["patch"] not in have else []
+        return (not missing, "ready" if not missing else f"reachable, but missing {', '.join(missing)}")
+    except SystemExit as e:
+        return False, str(e)
+    except Exception as e:                       # noqa: BLE001 - shown to the user as a status line
+        return False, f"not reachable ({type(e).__name__})"
+
+
 def chunks_for(seconds: float) -> int:
     return max(1, math.ceil(seconds * FPS / CHUNK))
 
@@ -73,26 +137,29 @@ def workflow(image: str, audio: str, prompt: str, n_chunks: int, seed: int, audi
     return wf
 
 
-def _upload(base: str, path: Path) -> str:
+def _upload(base: str, path: Path, headers: dict | None = None) -> str:
     with open(path, "rb") as f:
         r = requests.post(base + "/upload/image", files={"image": (path.name, f)}, data={"overwrite": "true"},
-                          timeout=120)
+                          headers=headers or {}, timeout=300)
     r.raise_for_status()
     up = r.json()
     return f"{up['subfolder']}/{up['name']}" if up.get("subfolder") else up["name"]
 
 
 def talk_clip(image: Path, audio: Path, prompt: str, out_dir: Path, seed: int | None = None, log=print,
-              timeout: float = 7200) -> list[Path]:
-    """Generate the talking clip; returns its frames (PNG, 25 fps, W x H) in order, saved into out_dir."""
+              timeout: float = 7200, base: str | None = None, headers: dict | None = None) -> list[Path]:
+    """Generate the talking clip on a ComfyUI (default: the local one; cloud mode passes the rented one's URL);
+    returns its frames (PNG, 25 fps, W x H) in order, saved into out_dir."""
     from sm import comfy
-    base = comfy.load_config()["url"].rstrip("/")
+    base = (base or comfy.load_config()["url"]).rstrip("/")
+    headers = headers or {}
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(audio)], capture_output=True, text=True, check=True).stdout.strip())
     n = chunks_for(dur)
     seed = random.randint(0, 2**31 - 1) if seed is None else seed
-    wf = workflow(_upload(base, image), _upload(base, audio), prompt, n, seed)
-    r = requests.post(base + "/prompt", json={"prompt": wf, "client_id": uuid.uuid4().hex}, timeout=30)
+    wf = workflow(_upload(base, image, headers), _upload(base, audio, headers), prompt, n, seed)
+    r = requests.post(base + "/prompt", json={"prompt": wf, "client_id": uuid.uuid4().hex}, headers=headers,
+                      timeout=30)
     if r.status_code != 200:
         raise RuntimeError(f"ComfyUI rejected the InfiniteTalk workflow: {r.text[:1500]}")
     pid, t0, last = r.json()["prompt_id"], time.time(), time.time()
@@ -100,7 +167,7 @@ def talk_clip(image: Path, audio: Path, prompt: str, out_dir: Path, seed: int | 
     h: dict = {}
     while time.time() - t0 < timeout:
         try:
-            h = requests.get(f"{base}/history/{pid}", timeout=10).json()
+            h = requests.get(f"{base}/history/{pid}", headers=headers, timeout=10).json()
         except requests.RequestException:
             h = {}
         if pid in h:
@@ -120,9 +187,11 @@ def talk_clip(image: Path, audio: Path, prompt: str, out_dir: Path, seed: int | 
     for k in range(n):
         for im in h[pid].get("outputs", {}).get(f"save{k}", {}).get("images", []):
             dest = out_dir / f"t_{len(frames) + 1:04d}.png"
-            if not comfy._download(base, {"filename": im["filename"], "subfolder": im.get("subfolder", ""),
-                                          "type": im.get("type", "output")}, dest):
+            r = requests.get(base + "/view", params={"filename": im["filename"], "subfolder": im.get("subfolder", ""),
+                                                     "type": im.get("type", "output")}, headers=headers, timeout=120)
+            if r.status_code != 200 or not r.content:
                 raise RuntimeError(f"couldn't download {im['filename']}")
+            dest.write_bytes(r.content)
             frames.append(dest)
     log(f"talking clip ready in {time.time() - t0:.0f}s: {len(frames)} frames")
     return frames

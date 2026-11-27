@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
 from pathlib import Path
 
 from PIL import Image
@@ -192,19 +193,105 @@ def frame(src: Image.Image, z: float, cx: float, cy: float, size: tuple[int, int
     return src.transform(size, Image.AFFINE, (w / size[0], 0, x0, 0, h / size[1], y0), resample=Image.BICUBIC)
 
 
+# ------------------------------------------------------------------ talking shots
+
+TALK_KINDS = ("close", "medium", "over_shoulder")    # framings where a mouth is big enough to lip-sync
+
+
+def is_talking(shot: dict) -> bool:
+    """The speaker is on screen in a face shot -> an InfiniteTalk clip (lips + acting) instead of a still."""
+    if shot.get("talk") is False:
+        return False
+    who = [c.get("who") for c in shot.get("cast") or []]
+    return bool(shot.get("speaker")) and shot["speaker"] in who and shot.get("shot", "medium") in TALK_KINDS
+
+
+def talk_prompt(story: dict, shot: dict) -> str:
+    ch = (story.get("characters") or {}).get(shot["speaker"], {})
+    c = next(c for c in shot["cast"] if c.get("who") == shot["speaker"])
+    bits = [_clean(ch.get("look")), "talking to someone off camera"]
+    if c.get("expression"):
+        bits.append(_clean(c["expression"]))
+    bits.append("natural head and face movement, realistic lip movement, subtle breathing, live-action footage")
+    return ", ".join(b for b in bits if b) + "."
+
+
+def _talk_frames(story_dir: Path, story: dict, shot: dict, tl_shot: dict, picture: Path, mode: str,
+                 log=print) -> list[Path]:
+    """Cached talking clip for one shot: audio = the shot's lead silence + line + hold, so lips match the mix."""
+    from sm import talk
+    tdir = story_dir / "build" / "talk" / shot["id"]
+    meta = tdir / "clip.json"
+    vkey = json.loads((story_dir / "build" / "voice" / f"{shot['id']}.json").read_text(encoding="utf-8"))["key"]
+    pkey = json.loads((story_dir / "build" / "images" / f"{shot['id']}.json").read_text(encoding="utf-8"))
+    key = {"picture": pkey, "voice": vkey, "lead": tl_shot["lead"], "dur": tl_shot["dur"],
+           "prompt": talk_prompt(story, shot), "mode": mode, "w": talk.W, "h": talk.H}
+    frames = sorted(tdir.glob("t_*.png"))
+    if frames and meta.exists() and json.loads(meta.read_text(encoding="utf-8")) == key:
+        return frames
+    for f in frames:
+        f.unlink()
+    tdir.mkdir(parents=True, exist_ok=True)
+    with Image.open(picture) as im:                    # centre-crop the 9:16 picture to the clip's aspect
+        im = im.convert("RGB")
+        W, H = im.size
+        th = round(W * talk.H / talk.W)
+        y = max(0, (H - th) // 2)
+        im.crop((0, y, W, y + min(th, H))).resize((talk.W, talk.H), Image.LANCZOS).save(tdir / "start.png")
+    wav = tdir / "line.wav"
+    ms = int(tl_shot["lead"] * 1000)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", tl_shot["audio"], "-af",
+                    f"adelay={ms}|{ms},apad=whole_dur={tl_shot['dur']:.3f}", "-ar", "16000", "-ac", "1", str(wav)],
+                   check=True)
+    log(f"[drama] {shot['id']}: talking clip ({mode}) for '{shot['line'][:50]}'")
+    frames = talk.make_clip(tdir / "start.png", wav, key["prompt"], tdir, mode=mode,
+                            seed=shot_seed(story, shot, 0), log=lambda m: log("  " + m))
+    meta.write_text(json.dumps(key, indent=1), encoding="utf-8")
+    return frames
+
+
+def _fit(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Scale to cover `size` and centre-crop (the clip is 480x848, a hair off 9:16)."""
+    W, H = im.size
+    s = max(size[0] / W, size[1] / H)
+    im = im.resize((round(W * s), round(H * s)), Image.LANCZOS)
+    x, y = (im.width - size[0]) // 2, (im.height - size[1]) // 2
+    return im.crop((x, y, x + size[0], y + size[1]))
+
+
 def render(story_dir: Path, quality: str, shots: str | None = None, log=print) -> None:
     story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
     tl = {s["id"]: s for s in json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))["shots"]}
     pics = ensure_images(story_dir, shots, log)
     size = OUT.get(quality, OUT["preview"])
+    talking = [s for _, s in _picked(story, shots) if is_talking(s)]
+    mode = "local"
+    if talking:
+        from sm import sysfree, talk
+        mode = talk.mode_for(story)
+        log(f"[drama] {len(talking)} talking shot(s), {mode} mode")
+        if mode == "local" and sysfree.load_config().get("auto"):
+            sysfree.free(log=log, reason="talking clips")
     for _, s in _picked(story, shots):
+        fdir = story_dir / "build" / quality / s["id"]
+        n = tl[s["id"]]["frames"]
+        if is_talking(s):
+            from sm import talk
+            clip = _talk_frames(story_dir, story, s, tl[s["id"]], pics[s["id"]], mode, log)
+            fdir.mkdir(parents=True, exist_ok=True)
+            for old in fdir.glob("f_*.jpg"):
+                old.unlink()
+            for k in range(n):                          # 25 fps clip -> 30 fps timeline (hold the last frame)
+                src = clip[min(len(clip) - 1, int(k * talk.FPS / 30))]
+                with Image.open(src) as im:
+                    _fit(im.convert("RGB"), size).save(fdir / f"f_{k + 1:04d}.jpg", quality=92)
+            log(f"[drama] {s['id']}: {n} frames, talking")
+            continue
         cam = s.get("camera") or {}
         move = cam.get("move", "push_in")
         amount = float(cam.get("amount", DEFAULT_AMOUNT))
         face_high = s.get("shot", "medium") in ("close", "medium", "over_shoulder")
         focus = tuple(cam.get("focus") or ((0.5, 0.38) if face_high else (0.5, 0.5)))
-        n = tl[s["id"]]["frames"]
-        fdir = story_dir / "build" / quality / s["id"]
         fdir.mkdir(parents=True, exist_ok=True)
         for old in fdir.glob("f_*.jpg"):
             old.unlink()

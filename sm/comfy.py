@@ -464,7 +464,7 @@ def text_to_image(prompt: str, out: Path, seed: int, width: int = 1024, height: 
     if r.status_code != 200:
         raise RuntimeError(f"ComfyUI rejected the {label} workflow (is {model} installed?): {r.text[:1200]}")
     pid, t0 = r.json()["prompt_id"], time.time()
-    log(f"{label} queued (FLUX schnell, seed {seed})...")
+    log(f"{label} queued ({'Z-Image Turbo' if model == 'zimage' else 'FLUX schnell'}, seed {seed})...")
     h: dict = {}
     while time.time() - t0 < 900:
         try:                                   # WSL's port forward drops a request now and then under load

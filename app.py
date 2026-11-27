@@ -277,6 +277,28 @@ def speed_panel():
             sysfree.CONFIG.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
 
 
+def talk_panel():
+    """Where talking clips (InfiniteTalk) are made: this PC's ComfyUI, or a ComfyUI on a rented cloud GPU."""
+    from sm import talk
+    cfg = talk.load_config()
+    with st.expander(f"🎙️ Talking clips: {cfg['mode']}", expanded=False):
+        mode = st.radio("Make talking clips", list(talk.MODES), index=list(talk.MODES).index(cfg["mode"]),
+                        horizontal=True, key="talk_mode",
+                        format_func=lambda m: {"local": "💻 Local (free, slow)", "cloud": "☁️ Cloud GPU (fast)"}[m])
+        url = st.text_input("Cloud ComfyUI address", value=cfg.get("cloud_url", ""), key="talk_url",
+                            placeholder="https://<your-pod>-8188.proxy.runpod.net",
+                            help="A ComfyUI you run on a rented GPU with the InfiniteTalk models (docs/cloud-gpu.md). "
+                                 f"If it needs a token, put it in the {cfg['cloud_token_env']} environment variable.")
+        if mode != cfg["mode"] or url != cfg.get("cloud_url", ""):
+            talk.save_config({**cfg, "mode": mode, "cloud_url": url.strip()})
+            st.rerun()
+        if mode == "cloud" and st.button("Check cloud", key="talk_check"):
+            ok, msg = talk.check_cloud()
+            (st.success if ok else st.error)(f"Cloud ComfyUI: {msg}")
+        st.caption("Local: ~30 min per 3 s clip on this laptop. Cloud: same workflow and models on a rented GPU, "
+                   "minutes per clip. Applies from the next talking clip; stories can override with \"talk_mode\".")
+
+
 def job_panel(key: str):
     """Live log of a running background job; shows the tail of a failed one."""
     if running(key):
@@ -341,6 +363,7 @@ with st.sidebar:
         st.session_state.pick = "__storage__"
     system_panel()
     speed_panel()
+    talk_panel()
     st.divider()
     for n in names:
         if st.button(f"{n} · {BADGE.get(status(n)['status'], '')}", key=f"pick_{n}", width="stretch"):
