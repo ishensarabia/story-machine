@@ -794,6 +794,8 @@ if is_drama:
                 pic = flow.start_picture(sdir, sid)
                 if have.get(sid):
                     st.markdown("✅ **Flow clip imported**")
+                    if st.session_state.get(f"flow_msg_{sid}"):
+                        st.caption(st.session_state[f"flow_msg_{sid}"])
                 elif sid in needed:
                     st.markdown(("👉 **Make this one next** · " if sid == first_todo else "")
                                 + "🎙️ **Needs a Flow clip**" + (" (⭐ hero shot)" if s.get("flow") else
@@ -823,7 +825,14 @@ if is_drama:
                                           label_visibility="collapsed")
                     if up is not None and st.session_state.get(f"flow_done_{sid}") != up.file_id:
                         try:
-                            flow.import_clip(sdir, sid, up.getvalue())
+                            with st.spinner("Importing: finding the scripted line in the clip..."):
+                                dest = flow.import_clip(sdir, sid, up.getvalue())
+                            cut = flow.last_import.get(str(dest))
+                            st.session_state[f"flow_msg_{sid}"] = (
+                                f"✂️ Kept {cut[0]:.1f}–{cut[1]:.1f} s of the download: only the scripted line "
+                                f"(Flow often adds a slow start or an extra reply). Listen to check; the full "
+                                f"download is kept as build/flow/{sid}.raw.mp4." if cut else
+                                "Kept the whole clip (nothing extra was said).")
                             st.session_state[f"flow_done_{sid}"] = up.file_id
                             st.rerun()
                         except ValueError as e:

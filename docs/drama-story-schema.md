@@ -39,6 +39,10 @@ Don't put moods or actions in `look`; those go in the shot.
 `en-CA-LiamNeural`, US: `en-US-AvaNeural`, `en-US-EmmaNeural`, `en-US-JennyNeural`, `en-US-AndrewNeural`,
 `en-US-BrianNeural`, `en-US-GuyNeural`. `rate` like `"-4%"`. Two characters in one story should not share a voice.
 
+**character `say`** (optional): how to pronounce a name that isn't spelled the way it sounds, e.g. Siobhan ->
+`"Shiv-awn"`, Niamh -> `"Neev"`, Xochitl -> `"So-cheel"`. Only the Google Flow prompt uses it (Veo said "Siobhan"
+like "Simon"); captions and our voices keep the real spelling.
+
 ## Shot
 
 | key | meaning |

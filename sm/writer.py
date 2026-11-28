@@ -169,6 +169,8 @@ Rules:
   the shot kinds, camera moves and sfx in the schema below.
 - Mark the 1-2 most spectacular shots (the hook and the climax: big motion or a reveal) with "flow": true; the user
   makes those few in Google Flow by hand. Every other shot must work without Flow.
+- A character whose name isn't said the way it is spelled (Siobhan, Niamh, Saoirse, Xochitl, Nguyen) gets a "say"
+  spelling of its sound ("Shiv-awn"); Google Flow's voice mispronounces such names otherwise.
 - Include "engine": "drama", "title", "format": "drama", "seed", "voice" (the narrator, usually the lead's voice),
   "rate", "ambient", "look", "characters" (each with "name", "look", "voice"), "locations", and "shots" with ids
   s01, s02, ... (each with "line", "location", "shot", "cast", "camera"; "speaker" on dialogue lines; "image" when

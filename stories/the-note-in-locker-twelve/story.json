@@ -1,0 +1,215 @@
+{
+ "title": "The Note in Locker Twelve",
+ "format": "drama",
+ "engine": "drama",
+ "seed": 73,
+ "idea": "A nurse on a night shift finds a sticky note in her locker that says she will be fired tomorrow; she spends the shift trying to find out who wrote it",
+ "voice": "en-KE-AsiliaNeural",
+ "rate": "-4%",
+ "ambient": "tension",
+ "look": "quiet hospital at night, soft fluorescent light, natural colours",
+ "characters": {
+  "wanjiru": {
+   "name": "Wanjiru",
+   "voice": "en-KE-AsiliaNeural",
+   "rate": "-4%",
+   "look": "a Kenyan woman in her early thirties with dark brown skin, oval face, short black braids pulled into a small low bun, small silver stud earrings, slim build, wearing navy blue hospital scrubs with a white ID badge clipped to the chest"
+  },
+  "siobhan": {
+   "name": "Siobhan",
+   "voice": "en-IE-EmilyNeural",
+   "say": "Shiv-awn",
+   "look": "an Irish woman in her early fifties with fair freckled skin, shoulder-length straight copper red hair with grey at the temples, thin black rectangular reading glasses, sturdy build, wearing burgundy hospital scrubs under an open grey cardigan"
+  },
+  "rafael": {
+   "name": "Rafael",
+   "voice": "en-US-AndrewNeural",
+   "look": "a Brazilian man in his late twenties with light olive brown skin, short curly dark brown hair, a short neat dark beard, brown eyes, lean build, wearing light teal hospital scrubs with a stethoscope around his neck"
+  }
+ },
+ "locations": {
+  "locker_room": "a small hospital staff locker room at night, rows of grey metal lockers, a wooden bench, cold fluorescent ceiling light",
+  "corridor": "a long empty hospital ward corridor at night, dimmed ceiling lights, pale green walls, a handrail along the wall, closed patient room doors",
+  "station": "a hospital nurses' station at night, a curved white counter with clipboards and patient charts, a desk lamp glowing, dark ward behind",
+  "supply_room": "a narrow hospital supply room at night, metal shelves stacked with boxed gloves and gauze, one flickering ceiling light"
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "flow": true,
+   "text": "YOU WILL BE FIRED TOMORROW",
+   "line": "Night shift. A note in my locker says I'm fired tomorrow.",
+   "location": "locker_room",
+   "shot": "insert",
+   "cast": [],
+   "image": "a dark-skinned woman's hand pulling a single yellow sticky note off the inside of an open grey metal locker door, navy scrub top hanging inside",
+   "camera": {
+    "move": "push_in",
+    "amount": 0.16,
+    "focus": [
+     0.5,
+     0.45
+    ]
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "Someone here knows something. I have until sunrise to find out who.",
+   "location": "corridor",
+   "shot": "wide",
+   "cast": [
+    {
+     "who": "wanjiru",
+     "expression": "tense, eyes scanning the doors",
+     "action": "walking quickly down the middle of the empty corridor holding a small yellow note"
+    }
+   ],
+   "camera": {
+    "move": "handheld",
+    "amount": 0.1,
+    "focus": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "s03",
+   "speaker": "wanjiru",
+   "line": "Siobhan, did you put a note in my locker?",
+   "location": "station",
+   "shot": "over_shoulder",
+   "cast": [
+    {
+     "who": "wanjiru",
+     "expression": "seen from behind, back of her head blurred in the foreground"
+    },
+    {
+     "who": "siobhan",
+     "expression": "looking up over her glasses, unimpressed",
+     "action": "sitting at the counter writing in a chart"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.08,
+    "focus": [
+     0.6,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "s04",
+   "speaker": "siobhan",
+   "line": "Why would I ever warn you about anything?",
+   "location": "station",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "siobhan",
+     "expression": "cold half smile, eyebrows raised"
+    }
+   ],
+   "react": {
+    "who": "wanjiru",
+    "expression": "stung, jaw tight, eyes narrowing",
+    "at": 0.6
+   },
+   "camera": {
+    "move": "push_in",
+    "amount": 0.08
+   }
+  },
+  {
+   "id": "s05",
+   "line": "Then I saw Rafael's chart. The same slanted letters.",
+   "location": "station",
+   "shot": "medium",
+   "cast": [
+    {
+     "who": "wanjiru",
+     "expression": "frozen, eyes widening, breath held",
+     "action": "holding a clipboard chart up beside the yellow note, comparing them"
+    }
+   ],
+   "camera": {
+    "move": "handheld",
+    "amount": 0.1,
+    "focus": [
+     0.5,
+     0.4
+    ]
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "speaker": "wanjiru",
+   "line": "You wrote this, Rafael. Tell me why.",
+   "location": "supply_room",
+   "shot": "two_shot",
+   "cast": [
+    {
+     "who": "wanjiru",
+     "expression": "angry, eyes glistening",
+     "action": "on the left, holding the yellow note up toward him"
+    },
+    {
+     "who": "rafael",
+     "expression": "startled, stepping back",
+     "action": "on the right, holding a box of gauze by the shelves"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "amount": 0.12,
+    "focus": [
+     0.5,
+     0.45
+    ]
+   }
+  },
+  {
+   "id": "s07",
+   "flow": true,
+   "speaker": "rafael",
+   "line": "I didn't write it. I found one too. Mine says you did.",
+   "location": "supply_room",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "rafael",
+     "expression": "pale and shaken, voice low",
+     "action": "holding up his own yellow sticky note"
+    }
+   ],
+   "react": {
+    "who": "wanjiru",
+    "expression": "stunned, lips parted, slowly turning to look at the door behind her",
+    "at": 0.7
+   },
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": "end-1.2"
+    }
+   ]
+  }
+ ]
+}

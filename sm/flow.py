@@ -13,6 +13,7 @@ The review page's "🎬 Flow" tab is the front end.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -74,12 +75,35 @@ def veo_prompt(story: dict, shot: dict) -> str:
         ch = chars.get(spk, {})
         who = ch.get("name") or spk
         lang = " in Spanish" if story.get("language") == "es" else ""
-        parts.append(f"{who} looks at the other person and says{lang}, with real emotion: \"{shot['line']}\"")
+        others = [chars.get(c.get("who"), {}).get("name") or c.get("who") for c in shot.get("cast") or []
+                  if c.get("who") != spk]
+        # Veo improvises a reply when two people are in frame (s03 test: an unscripted line that contradicted the
+        # next shot), says unusual names wrong ("Siobhan" came out like "Simon") and lets props drift once the line
+        # is over (glasses duplicated). Pin all three down, and keep the after-line part short and silent so the
+        # clip can be cut right after the line (import_clip trims what is left).
+        parts.append(f"{who} says exactly this one line{lang}, with real emotion, and nothing else: "
+                     f"\"{_spoken(shot['line'], chars)}\"")
+        if others:
+            s = "s" if len(others) == 1 else ""
+            parts.append(f"{' and '.join(others)} only listen{s} and react{s} with their face, "
+                         f"silently; nobody else speaks or makes a sound")
+        parts.append("The line starts within the first second; after it, everyone holds still in silence")
     else:
         parts.append("Nobody speaks; quiet natural room sound only")
+    parts.append("Every face, hairstyle, outfit and object stays exactly as in the start frame; nothing appears, "
+                 "disappears or duplicates")
     parts.append("Subtle natural camera movement, believable acting, accurate lip sync. "
                  "No subtitles, no captions, no text on screen, no music")
     return ". ".join(p for p in parts if p) + "."
+
+
+def _spoken(line: str, chars: dict) -> str:
+    """The line as Veo should SAY it: names with a character `say` spelling (e.g. Siobhan -> Shiv-awn) swapped in.
+    Only the prompt changes; captions keep the script's spelling."""
+    for ch in chars.values():
+        if ch.get("say") and ch.get("name"):
+            line = re.sub(rf"\b{re.escape(ch['name'])}\b", ch["say"], line)
+    return line
 
 
 def start_picture(story_dir: Path, shot_id: str) -> Path | None:
@@ -105,12 +129,66 @@ def import_clip(story_dir: Path, shot_id: str, data: bytes | Path) -> Path:
     except Exception:
         tmp.unlink(missing_ok=True)
         raise ValueError("that file isn't a readable video")
-    tmp.replace(dest)
+    raw = d / f"{shot_id}.raw.mp4"            # the download as it came, so a bad trim can be redone by hand
+    tmp.replace(raw)
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    shot = next((s for s in story.get("shots", []) if s.get("id") == shot_id), {})
+    cut = trim_span(raw, shot, story) if shot.get("speaker") else None
+    if cut:
+        a, b = cut
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}",
+                        "-i", str(raw), "-c:v", "libx264", "-crf", "15", "-preset", "slow", "-pix_fmt", "yuv420p",
+                        "-af", f"afade=t=in:d=0.05,afade=t=out:st={max(0.0, b - a - 0.08):.3f}:d=0.08",
+                        "-c:a", "aac", "-b:a", "192k", "-f", "mp4", str(tmp)], check=True)
+        tmp.replace(dest)
+    else:
+        shutil.copy2(raw, dest)
+    last_import[str(dest)] = cut
     return dest
+
+
+last_import: dict[str, tuple[float, float] | None] = {}   # clip path -> (start, end) kept by the last import
+
+
+def trim_span(clip: Path, shot: dict, story: dict) -> tuple[float, float] | None:
+    """(start, end) of the clip to keep: from ~0.7 s before the scripted line to just after it, dropping a slow
+    silent start and anything said after the line (Veo likes to add a reply). None = keep the whole clip."""
+    from sm import languages, voice
+    if voice._whisper is None:
+        from faster_whisper import WhisperModel
+        voice._whisper = WhisperModel("base", device="cpu", compute_type="int8")
+    segs, _ = voice._whisper.transcribe(str(clip), language=languages.of(story), word_timestamps=True,
+                                        vad_filter=False)
+    words = [w for s in segs for w in (s.words or []) if voice._letters(w.word)]
+    total = len(voice._letters(shot.get("line", "")))
+    if not words or not total:
+        return None
+    dur = duration(clip)
+    # The scripted line = heard words until their letters add up to ~the script's (whisper mishears names, so
+    # count loosely), then any words that follow without a real pause.
+    cum, i = 0, 0
+    for i, w in enumerate(words):
+        cum += len(voice._letters(w.word))
+        if cum >= 0.8 * total:
+            break
+    while (i + 1 < len(words) and words[i + 1].start - words[i].end < 0.35
+           and cum + len(voice._letters(words[i + 1].word)) <= 1.25 * total):
+        i += 1
+        cum += len(voice._letters(words[i].word))
+    start = max(0.0, words[0].start - 0.7) if words[0].start > 1.2 else 0.0
+    end = dur
+    if i + 1 < len(words):                     # someone keeps talking after the line: cut before it
+        end = min(words[i].end + 0.3, words[i + 1].start - 0.05)
+    elif dur - words[i].end > 1.5:             # a long silent tail
+        end = words[i].end + 1.0
+    if start < 0.05 and end > dur - 0.05:
+        return None
+    return round(float(start), 3), round(float(end), 3)
 
 
 def remove_clip(story_dir: Path, shot_id: str) -> None:
     (flow_dir(story_dir) / f"{shot_id}.mp4").unlink(missing_ok=True)
+    (flow_dir(story_dir) / f"{shot_id}.raw.mp4").unlink(missing_ok=True)
 
 
 def clip_frames(clip: Path, out_dir: Path, n: int, size: tuple[int, int]) -> None:

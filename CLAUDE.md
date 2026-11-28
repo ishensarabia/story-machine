@@ -279,6 +279,12 @@ subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slo
   and sm/ltx.py stay as reference (re-download to use, or a cloud GPU). Direction: Google Flow by hand (sm/flow.py,
   "🌊 Flow" tab) for motion/dialogue shots; our pipeline = TV shot list, consistent Z-Image start frames, prompts,
   editing, subtitles, music. Don't propose more local video models on this laptop.
+- First real Flow clip (2026-11-27, the-note-in-locker-twelve s03, free plan = 720x1280, 7.9 s): good lip sync, but Veo
+  added an unscripted reply from the listener, said "Siobhan" like "Simon", and duplicated a prop after the line.
+  So `veo_prompt` now says "exactly this one line and nothing else", the listeners stay silent, the line starts in the
+  first second, nothing appears or duplicates, and names use the character's optional `say` spelling (prompt only).
+  `import_clip` keeps the download as `<shot>.raw.mp4` and trims the clip to the scripted line (whisper word times,
+  `trim_span`).
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
