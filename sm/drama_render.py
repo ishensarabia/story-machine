@@ -114,9 +114,12 @@ def shot_prompt(story: dict, shot: dict) -> str:
 def reaction_shot(shot: dict) -> dict:
     """The cutaway inside a shot: the listener's close-up while the line keeps playing (TV shot/reverse-shot)."""
     r = shot["react"]
-    return {"id": f"{shot['id']}_r", "shot": r.get("shot", "close"), "location": shot.get("location"),
-            "image": "listening to someone speak off camera, not talking, lips closed",
-            "cast": [{"who": r["who"], "expression": r.get("expression", "listening, reacting silently")}]}
+    out = {"id": f"{shot['id']}_r", "shot": r.get("shot", "close"), "location": shot.get("location"),
+           "image": "listening to someone speak off camera, not talking, lips closed",
+           "cast": [{"who": r["who"], "expression": r.get("expression", "listening, reacting silently")}]}
+    if isinstance(r.get("seed"), int):        # pin the take whose face matches the character best
+        out["seed"] = r["seed"]
+    return out
 
 
 def shot_seed(story: dict, shot: dict, index: int) -> int:

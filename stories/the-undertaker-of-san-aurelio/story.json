@@ -14,7 +14,7 @@
    "name": "Tomás",
    "voice": "es-MX-JorgeNeural",
    "rate": "-6%",
-   "look": "a Mexican man in his early thirties with warm medium brown skin, short black hair neatly combed back, clean-shaven smooth face with no beard and no moustache, deep-set dark brown eyes, a calm serious face, lean build, wearing a plain black suit, white shirt and thin black tie"
+   "look": "a Mexican man around thirty with warm medium brown skin, a lean oval face with high cheekbones and a narrow jaw, thick straight black eyebrows, short black hair neatly combed back, clean-shaven smooth face with no beard and no moustache, a small dark mole on his left cheekbone, deep-set dark brown eyes, slim build, wearing a plain black suit, white shirt and thin black tie"
   },
   "remedios": {
    "name": "Doña Remedios",
@@ -66,7 +66,7 @@
      "at": 0.3
     }
    ],
-   "seed": 7
+   "seed": 4404
   },
   {
    "id": "s02",
@@ -126,7 +126,8 @@
    "react": {
     "who": "tomas",
     "expression": "jaw tightening, eyes hard, saying nothing",
-    "at": 0.65
+    "at": 0.65,
+    "seed": 4404
    },
    "camera": {
     "move": "push_in",
@@ -262,7 +263,8 @@
      "type": "sting",
      "at": "end-1.0"
     }
-   ]
+   ],
+   "seed": 4404
   },
   {
    "id": "s11",
@@ -348,7 +350,8 @@
      "type": "thud",
      "at": "end-0.6"
     }
-   ]
+   ],
+   "seed": 4404
   },
   {
    "id": "s15",
@@ -406,7 +409,8 @@
    "react": {
     "who": "tomas",
     "expression": "perfectly still, only his eyes moving down, hands clasped in front of him, alone in the frame",
-    "at": 0.72
+    "at": 0.72,
+    "seed": 4404
    },
    "camera": {
     "move": "push_in",
