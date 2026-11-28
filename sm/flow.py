@@ -19,7 +19,8 @@ import subprocess
 from pathlib import Path
 
 FRAMING = {"close": "Close-up on the face", "medium": "Medium shot, waist up", "two_shot": "Medium two-shot",
-           "over_shoulder": "Over-the-shoulder shot", "wide": "Wide shot", "insert": "Extreme close-up detail shot"}
+           "over_shoulder": "Over-the-shoulder shot", "wide": "Wide shot", "insert": "Extreme close-up detail shot",
+           "establishing": "Wide establishing shot of the location, no people"}
 
 
 def flow_dir(story_dir: Path) -> Path:

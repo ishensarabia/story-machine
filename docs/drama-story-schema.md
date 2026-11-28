@@ -17,6 +17,7 @@ real or famous person.
 | `title`, `format` (`"drama"`), `seed`, `idea` | as in README |
 | `voice`, `rate` | the NARRATOR (lines with no `speaker`). Often the lead's inner voice, so usually the lead's voice. |
 | `ambient` | `room` (indoors), `night`, `none` (see README) |
+| `lights` | optional `{location key: "light"}`: replaces the default daylight wording for that place ("dim warm candlelight at night, deep shadows"). Without it every picture is lit like daytime. A shot's own `light` wins (a morning visit to a night location) |
 | `look` | optional mood added to every picture. Keep it natural ("overcast daylight", "bright morning"); strong colour grades and neon make it look like AI art, not live action |
 | `characters` | `{key: {"name", "look", "voice", "rate"?}}` (below) |
 | `locations` | `{key: "description"}`: every place, described once (room type, time of day, light, key furniture). Repeated in each shot's prompt so backgrounds match. |
@@ -50,7 +51,7 @@ like "Simon"); captions and our voices keep the real spelling.
 | `id`, `line`, `sfx`, `hold` | as in README. `line` is what is SAID in this shot (dialogue or narration), 3-16 words |
 | `speaker` | character key who says the line (their voice); leave out for the narrator |
 | `location` | a key of `locations` |
-| `shot` | framing: `close` (face, for emotion: the default choice), `medium` (waist up, for actions), `two_shot` (two people), `over_shoulder`, `wide` (establishing, at most once or twice), `insert` (object or hands close up, no faces) |
+| `shot` | framing: `close` (face, for emotion: the default choice), `medium` (waist up, for actions), `two_shot` (two people), `over_shoulder`, `wide` (people small in the place), `establishing` (the place itself, nobody in it: building front, empty room, street; `cast` empty, describe it in `image`), `insert` (object or hands close up, no faces) |
 | `cast` | `[{"who": key, "expression": "...", "action": "..."}]`: who is visible. `expression` = the acting (be specific: "eyes glistening, lips pressed together"); `action` = what they do / hold. 0-2 people per picture. |
 | `image` | optional one sentence: what the picture shows beyond the cast (objects, composition, "seen through a rainy window"). Required when `cast` is empty. |
 | `camera` | `{"move": push_in \| pull_out \| pan_left \| pan_right \| tilt_up \| tilt_down \| drift \| static, "amount": 0.06-0.2 (default 0.1), "focus": [x, y] (0..1 of the picture, where a push ends; default the face area)}` |
@@ -76,7 +77,9 @@ Camera move `handheld`: a slow push with a small, uneven sway, for tense scenes.
 drone with a soft heartbeat pulse for dramas.
 
 ## TV coverage (what makes it feel like a series, not a slideshow)
-- Establish every new place: a wide or medium shot of the room with the people in it, then cut in closer.
+- Establish every new place: an `establishing` shot of the place (outside the building, the empty room, the street), then a
+  wide/medium with the people, then cut in closer. Narration runs over it; split a narration line across the two shots.
+  Without these cutaways a vertical drama plays like a run of portraits.
 - Change framing on every cut: close -> over_shoulder -> insert -> two_shot. Never two identical close-ups in a row.
 - Show actions, not only faces: someone walks in, stands up, slides an object across a table (as `image`/`action`).
 - Dialogue = shot/reverse-shot: A speaks (close or over_shoulder), B answers (reverse angle); use `react` to show the

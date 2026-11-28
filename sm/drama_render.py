@@ -37,6 +37,14 @@ STYLE = ("a real still frame from a live-action vertical short drama series, rea
          "realistic photo, not CGI, not a 3D render, not an illustration, no heavy color grading, no neon")
 STYLE_INSERT = ("a real macro still frame from a live-action drama series, close detail of an object on a surface, "
                 "shallow depth of field, soft natural light, true-to-life colors, realistic photo, not CGI")
+# Establishing shots of the place itself (2026-11-28): STYLE's "real actors" put a person into every picture, so a
+# series never cut away to its locations and felt like a run of portraits.
+STYLE_PLACE = ("a real still frame from a live-action drama series, an empty location with no people in it, "
+               "{light}, true-to-life colors, realistic photo, not CGI, not a 3D render, not an illustration, "
+               "no heavy color grading, no neon")
+# STYLE's light. A story's `lights` {location: "..."} (or a shot's `light`) replaces it: night scenes came out as
+# bright daylight because this daylight wording was in every prompt.
+DEFAULT_LIGHT = "soft natural daylight and practical indoor lights"
 NO_TEXT = "no text, no captions, no watermark, no logo"
 FRAMING = {
     "close": "close-up portrait, the face and shoulders fill the upper frame, eyes in focus",
@@ -45,6 +53,7 @@ FRAMING = {
     "over_shoulder": "over-the-shoulder shot, the near person's shoulder and back of the head blurred in the "
                      "foreground, the other person facing the camera in focus",
     "wide": "wide establishing shot, people small in the scene",
+    "establishing": "wide establishing shot of the place itself, nobody in the frame, the location fills the frame",
     "insert": "tabletop macro detail shot seen from above, the object fills the frame, fingertips at the edge of frame",
 }
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "drift", "static", "handheld"}
@@ -77,7 +86,14 @@ def shot_prompt(story: dict, shot: dict) -> str:
         people.append(where + ", ".join(b for b in bits if b))
     # Inserts get their own style: STYLE's "real actors ... focus on the face" made Z-Image add a (random) person to
     # every object close-up, and it ignores "no face" (negatives don't work with cfg 1).
-    parts = [STYLE_INSERT if frame_kind == "insert" else STYLE, FRAMING.get(frame_kind, FRAMING["medium"])]
+    light = shot.get("light") or (story.get("lights") or {}).get(shot.get("location"))
+    if frame_kind == "insert":
+        style = STYLE_INSERT if not light else STYLE_INSERT.replace("soft natural light", _clean(light))
+    elif frame_kind == "establishing":
+        style = STYLE_PLACE.format(light=_clean(light) if light else DEFAULT_LIGHT)
+    else:
+        style = STYLE if not light else STYLE.replace(DEFAULT_LIGHT, _clean(light))
+    parts = [style, FRAMING.get(frame_kind, FRAMING["medium"])]
     if shot.get("image"):
         parts.append(_clean(shot["image"]))
     parts += people
@@ -158,9 +174,18 @@ def ensure_images(story_dir: Path, shots: str | None = None, log=print) -> dict[
     log(f"[drama] generating {len(todo)} picture(s) with {IMAGE_MODEL} (~2-4 min each on this laptop)")
     try:
         for s, png, meta, key in todo:
-            comfy.text_to_image(key["prompt"], png, key["seed"], GEN_W, GEN_H, STEPS,
-                                log=lambda m, sid=s["id"]: log(f"  {sid}: {m}"), label=f"picture {s['id']}",
-                                clip_device=CLIP_DEVICE, model=IMAGE_MODEL)
+            for attempt in range(2):
+                try:
+                    comfy.text_to_image(key["prompt"], png, key["seed"], GEN_W, GEN_H, STEPS,
+                                        log=lambda m, sid=s["id"]: log(f"  {sid}: {m}"), label=f"picture {s['id']}",
+                                        clip_device=CLIP_DEVICE, model=IMAGE_MODEL)
+                    break
+                except RuntimeError as e:      # other apps grab VRAM mid-batch: unload ComfyUI's models, retry once
+                    if attempt or "out of memory" not in str(e):
+                        raise
+                    log(f"  {s['id']}: GPU out of memory, freeing ComfyUI's VRAM and retrying once")
+                    comfy.free_vram()
+                    __import__("time").sleep(5)
             meta.write_text(json.dumps(key, indent=1), encoding="utf-8")
     finally:
         comfy.free_vram()                    # give the VRAM back once the batch is done

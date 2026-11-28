@@ -374,7 +374,8 @@ WSL_COMFY = "/home/scipunk/apps/ComfyUI"      # ComfyUI lives in WSL Ubuntu (see
 
 def _wsl(script: str, timeout: int = 120) -> str:
     import subprocess
-    r = subprocess.run(["wsl", "-d", "Ubuntu", "--", "bash", "-lc", script], capture_output=True, text=True,
+    # The script goes in on stdin: wsl.exe mangles `$` in command-line arguments ($(...) and $i came out empty).
+    r = subprocess.run(["wsl", "-d", "Ubuntu", "--", "bash", "-ls"], input=script, capture_output=True, text=True,
                        timeout=timeout, encoding="utf-8", errors="replace")
     return r.stdout.strip()
 
@@ -390,12 +391,22 @@ def current_reserve() -> float | None:
 
 def restart(reserve_gb: float, log=print) -> None:
     """Restart ComfyUI with --reserve-vram (never while it has work queued). Same launch as its start.sh."""
-    if running_prompts():
+    if server_status()[0] and running_prompts():      # down = nothing queued: just start it
         log("ComfyUI is busy: not restarting it now")
         return
-    out = _wsl(f'export PATH="$HOME/.local/bin:$PATH"; cd {WSL_COMFY}; pkill -f "^.venv/bin/python main.py"; sleep 4; '
-               f'nohup .venv/bin/python main.py --reserve-vram {reserve_gb:.1f} > /tmp/comfyui.log 2>&1 & disown; '
-               'for i in $(seq 1 90); do sleep 1; ss -tln | grep -q ":8188" && { echo up; exit 0; }; done; echo down')
+    import subprocess
+    _wsl('pkill -f "^.venv/bin/python main.py"; sleep 4')
+    # ComfyUI runs in the foreground of its own detached wsl.exe: with no wsl.exe attached, WSL shuts the VM down
+    # after a short idle time and takes a nohup'd ComfyUI with it (seen 2026-11-27, WSL 2.7.8).
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) \
+        | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    subprocess.Popen(["wsl", "-d", "Ubuntu", "--", "bash", "-lc",
+                      f"cd {WSL_COMFY} && exec .venv/bin/python main.py --reserve-vram {reserve_gb:.1f} "
+                      f"> ~/comfyui.log 2>&1"],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=flags, close_fds=True)
+    out = _wsl('for i in $(seq 1 120); do sleep 1; ss -tln | grep -q ":8188" && { echo up; exit 0; }; done; echo down',
+               timeout=150)
     log(f"ComfyUI restarted with {reserve_gb:.1f} GB VRAM reserved ({out})")
 
 

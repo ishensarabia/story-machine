@@ -69,6 +69,9 @@ def _check_drama_story(story: dict, errors: list, warnings: list) -> None:
         errors.append("drama stories use 'locations' (text), not 'models' or 'scene'")
     if not story.get("locations"):
         warnings.append("drama story has no 'locations': describe each place once so backgrounds match across shots")
+    for k in story.get("lights") or {}:
+        if k not in (story.get("locations") or {}):
+            errors.append(f"lights: '{k}' is not a location")
 
 
 def _check_drama_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
@@ -93,6 +96,9 @@ def _check_drama_shot(story: dict, s: dict, where: str, errors: list, warnings: 
         warnings.append(f"{where}: {len(cast)} people in one picture; faces blend together, keep it to 1-2")
     if not cast and not s.get("image"):
         errors.append(f"{where}: needs 'cast' or an 'image' description (what the picture shows)")
+    if kind == "establishing" and cast:
+        warnings.append(f"{where}: establishing shots show the place with nobody in it; use 'wide' for people "
+                        f"small in the scene")
     if kind == "insert" and cast:
         warnings.append(f"{where}: insert shots show objects or hands, not faces; leave 'cast' empty and describe "
                         f"the hands in 'image'")
