@@ -1,0 +1,321 @@
+{
+ "title": "El Sepulturero de San Aurelio (video)",
+ "format": "drama",
+ "engine": "drama",
+ "language": "es",
+ "seed": 41,
+ "voice": "es-MX-JorgeNeural",
+ "rate": "-6%",
+ "ambient": "tension",
+ "look": "small Mexican town, warm practical lights, natural colours",
+ "characters": {
+  "tomas": {
+   "name": "Tomás",
+   "voice": "es-MX-JorgeNeural",
+   "rate": "-6%",
+   "look": "a Mexican man around thirty with warm medium brown skin, a lean oval face with high cheekbones and a narrow jaw, thick straight black eyebrows, short black hair neatly combed back, clean-shaven smooth face with no beard and no moustache, a small dark mole on his left cheekbone, deep-set dark brown eyes, slim build, wearing a plain black suit, white shirt and thin black tie"
+  },
+  "remedios": {
+   "name": "Doña Remedios",
+   "voice": "es-MX-DaliaNeural",
+   "look": "a Mexican woman in her late sixties with deep tan brown skin, long grey hair in a single braid over one shoulder, a lined round face, small gold cross necklace, wearing a black lace mourning shawl over a dark dress",
+   "rate": "-8%"
+  },
+  "mauro": {
+   "name": "Mauro",
+   "voice": "es-US-AlonsoNeural",
+   "look": "a Mexican man in his mid thirties with light brown skin, a shaved head, a short black goatee, a thick neck, heavy build, wearing an open-collar black and gold patterned silk shirt with a thick gold chain"
+  },
+  "lucia": {
+   "name": "Comandante Lucía Ferrer",
+   "voice": "es-US-PalomaNeural",
+   "look": "a Mexican woman in her late thirties with olive brown skin, dark brown hair pulled into a tight low ponytail, sharp cheekbones, a small scar through her left eyebrow, wearing a dark navy police uniform shirt with a silver badge on the chest"
+  }
+ },
+ "locations": {
+  "chapel": "the small viewing chapel of a family funeral home in a Mexican town, a closed dark wooden coffin on a stand, tall white candles, white lilies, wooden chairs, warm candlelight",
+  "chapel_day": "the small viewing chapel of a family funeral home in a Mexican town in the morning, sunlight through a tall shuttered window, white lilies, wooden chairs, an empty coffin stand",
+  "workroom": "the back workroom of a funeral home at night, white tiled walls, a wooden workbench with neatly laid out tools, one hanging lamp casting a pool of light, dark corners",
+  "cantina": "a crowded old Mexican cantina at night, green and white tiled walls, a long wooden bar, warm hanging bulbs, bottles on shelves behind the bar",
+  "street": "a narrow colonial street in a Mexican town, pastel painted walls, wrought iron balconies, cobblestones, one yellow street lamp, a parked black hearse",
+  "funeral_home_ext": "the front of a small old family funeral home on a quiet street in a Mexican town, a colonial facade with thick white walls, a heavy carved wooden door, a wrought iron lantern beside the door, a painted sign above the door",
+  "cantina_ext": "the outside of an old corner cantina in a Mexican town, a painted green and white facade, swinging wooden half doors, a painted sign above the doors"
+ },
+ "lights": {
+  "chapel": "dim warm candlelight at night, the windows dark, deep shadows in the corners",
+  "workroom": "a single hanging lamp in a dark room at night, one pool of warm light, deep black shadows",
+  "cantina": "warm dim bulb light at night, a smoky bar, dark corners",
+  "cantina_ext": "night, warm light spilling out of the doors onto a dark street",
+  "street": "after midnight, a dark night sky, one yellow street lamp, deep shadows",
+  "funeral_home_ext": "night, the iron lantern by the door glowing, dark sky, deep shadows"
+ },
+ "idea": "Episode 1, all-video cut for Google Flow: every scene a moving clip with the line spoken on screen (or as an off-screen voice), no narrator. Same story as the-undertaker-of-san-aurelio.",
+ "shots": [
+  {
+   "id": "s01",
+   "location": "chapel",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "tomas",
+     "expression": "calm, unreadable, eyes lowered, candlelight on one side of his face",
+     "action": "standing in front of a full-size closed wooden coffin on a stand behind him, hands folded in front of him"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.14
+   },
+   "seed": 4404,
+   "flow": true,
+   "speaker": "tomas",
+   "line": "En San Aurelio, el cártel mata. Y yo los entierro.",
+   "motion": "he slowly lifts his eyes from the floor and looks straight ahead",
+   "sfx": [
+    {
+     "type": "sting",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "location": "chapel",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "remedios",
+     "expression": "tears running down her cheeks, eyes pleading, lips trembling"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.1
+   },
+   "seed": 1389957236,
+   "flow": true,
+   "speaker": "remedios",
+   "line": "¿Quién les va a hacer pagar, Tomás? La policía nunca viene."
+  },
+  {
+   "id": "s03",
+   "location": "workroom",
+   "shot": "medium",
+   "flow": true,
+   "seed": 4404,
+   "text": "EL CUERVO",
+   "cast": [
+    {
+     "who": "tomas",
+     "expression": "focused, jaw tight",
+     "action": "holding a small red matchbook up into the lamplight, reading it"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.1
+   },
+   "speaker": "tomas",
+   "line": "Los muertos siempre me dicen algo. Este me dio un nombre.",
+   "motion": "he turns the matchbook over in his fingers, then closes his hand around it",
+   "sfx": [
+    {
+     "type": "thud",
+     "at": "end-0.8"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "location": "cantina_ext",
+   "shot": "establishing",
+   "cast": [],
+   "image": "the cantina on its corner seen from across the street, a black pickup truck parked outside",
+   "text": "EL CUERVO",
+   "camera": {
+    "move": "pan_right",
+    "amount": 0.1,
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
+   "seed": 88514,
+   "flow": true,
+   "speaker": "mauro",
+   "line": "¡Otra ronda! ¡Hoy invita el funerario!",
+   "motion": "a slow push toward the swinging doors, warm light and laughter spilling out onto the street"
+  },
+  {
+   "id": "s05",
+   "location": "cantina",
+   "shot": "over_shoulder",
+   "cast": [
+    {
+     "who": "tomas",
+     "expression": "seen from behind, back of his head and black suit shoulder blurred in the foreground"
+    },
+    {
+     "who": "mauro",
+     "expression": "mocking grin, eyebrows raised",
+     "action": "raising his glass toward the camera"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.08,
+    "focus": [
+     0.6,
+     0.4
+    ]
+   },
+   "seed": 104352,
+   "flow": true,
+   "speaker": "mauro",
+   "line": "¡Funerario! Gracias a mí no te falta chamba, ¿eh?",
+   "motion": "he raises his glass and laughs, leaning back on his stool"
+  },
+  {
+   "id": "s06",
+   "location": "cantina",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "tomas",
+     "expression": "a faint polite smile that doesn't reach his eyes, perfectly still"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   },
+   "seed": 4404,
+   "flow": true,
+   "speaker": "tomas",
+   "line": "Así es. Ya te tomé las medidas, Mauro.",
+   "motion": "he holds the gaze without blinking, then gives a slight polite nod",
+   "sfx": [
+    {
+     "type": "sting",
+     "at": "end-1.0"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "location": "street",
+   "shot": "establishing",
+   "cast": [],
+   "image": "the empty street with the black hearse parked under the street lamp, its back door open, the cantina's light at the far end",
+   "camera": {
+    "move": "pull_out",
+    "amount": 0.1,
+    "focus": [
+     0.5,
+     0.55
+    ]
+   },
+   "seed": 128109,
+   "flow": true,
+   "speaker": "mauro",
+   "line": "¿Quién anda ahí? ¿Tomás, eres tú?",
+   "motion": "the open back door of the hearse sways slightly; a dog barks far away; slow pull back down the empty street"
+  },
+  {
+   "id": "s08",
+   "location": "workroom",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "mauro",
+     "expression": "sweating, eyes wide and darting, forcing a sneer",
+     "action": "sitting on a wooden chair in the pool of lamplight"
+    }
+   ],
+   "camera": {
+    "move": "handheld",
+    "amount": 0.1
+   },
+   "seed": 106063558,
+   "flow": true,
+   "speaker": "mauro",
+   "line": "Eres un simple funerario. No me das miedo.",
+   "motion": "he strains against the chair, sweat on his face, eyes darting to the dark corners"
+  },
+  {
+   "id": "s09",
+   "location": "workroom",
+   "shot": "medium",
+   "cast": [
+    {
+     "who": "tomas",
+     "expression": "calm, head slightly tilted",
+     "action": "in his white shirt and black tie with the sleeves rolled up to the elbows, slowly rolling up one sleeve"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   },
+   "seed": 4404,
+   "flow": true,
+   "speaker": "tomas",
+   "line": "¿Entonces por qué hablas en voz baja?",
+   "motion": "he finishes adjusting his cuff and takes one slow step closer under the lamp",
+   "sfx": [
+    {
+     "type": "thud",
+     "at": "end-0.6"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "location": "chapel_day",
+   "shot": "close",
+   "cast": [
+    {
+     "who": "lucia",
+     "expression": "eyes locked on him, a slight knowing smile",
+     "action": "holding up a small red matchbook between two fingers"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   },
+   "seed": 92849466,
+   "flow": true,
+   "speaker": "lucia",
+   "line": "Mauro desapareció, Tomás. Y vieron tu carroza afuera de El Cuervo.",
+   "motion": "she holds up the matchbook between two fingers, then tilts her head"
+  },
+  {
+   "id": "s11",
+   "location": "chapel_day",
+   "shot": "close",
+   "flow": true,
+   "seed": 4404,
+   "cast": [
+    {
+     "who": "tomas",
+     "expression": "calm, a faint unreadable smile",
+     "action": "hands clasped in front of him"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "amount": 0.12
+   },
+   "speaker": "tomas",
+   "line": "Comandante, aquí todos terminan conmigo. Tarde o temprano.",
+   "motion": "he looks up from her hand to her eyes and smiles faintly",
+   "sfx": [
+    {
+     "type": "sting",
+     "at": "end-1.2"
+    }
+   ]
+  }
+ ]
+}

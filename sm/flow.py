@@ -82,8 +82,12 @@ def veo_prompt(story: dict, shot: dict) -> str:
         # next shot), says unusual names wrong ("Siobhan" came out like "Simon") and lets props drift once the line
         # is over (glasses duplicated). Pin all three down, and keep the after-line part short and silent so the
         # clip can be cut right after the line (import_clip trims what is left).
-        parts.append(f"{who} says exactly this one line{lang}, with real emotion, and nothing else: "
-                     f"\"{_spoken(shot['line'], chars)}\"")
+        if spk in [c.get("who") for c in shot.get("cast") or []] or not shot.get("cast") and not shot.get("image"):
+            parts.append(f"{who} says exactly this one line{lang}, with real emotion, and nothing else: "
+                         f"\"{_spoken(shot['line'], chars)}\"")
+        else:                                  # off-screen voice: don't let Veo add the speaker to the picture
+            parts.append(f"{who} is off screen and never appears; only their voice is heard{lang}, saying exactly "
+                         f"this one line and nothing else: \"{_spoken(shot['line'], chars)}\"")
         if others:
             s = "s" if len(others) == 1 else ""
             parts.append(f"{' and '.join(others)} only listen{s} and react{s} with their face, "
@@ -93,6 +97,8 @@ def veo_prompt(story: dict, shot: dict) -> str:
         parts.append("Nobody speaks; quiet natural room sound only")
     parts.append("Every face, hairstyle, outfit and object stays exactly as in the start frame; nothing appears, "
                  "disappears or duplicates")
+    if shot.get("motion"):                     # all-video episodes: what moves in this clip
+        parts.append(_clean(shot["motion"]))
     parts.append("Subtle natural camera movement, believable acting, accurate lip sync. "
                  "No subtitles, no captions, no text on screen, no music")
     return ". ".join(p for p in parts if p) + "."
