@@ -44,6 +44,15 @@ Don't put moods or actions in `look`; those go in the shot.
 `"Shiv-awn"`, Niamh -> `"Neev"`, Xochitl -> `"So-cheel"`. Only the Google Flow prompt uses it (Veo said "Siobhan"
 like "Simon"); captions and our voices keep the real spelling.
 
+**character `flow_refs` / `flow_voice`** (optional, set after the stills exist, not by the writer): the shot ids
+whose pictures the 🌊 Flow tab offers as references for creating this character in Flow (default: shots with only
+this person in frame, locked seed first), and the voice sentence of its Flow description (default "Speaks Spanish
+with a natural Mexican accent", from the story language and the `look`).
+
+**character `acting`** (optional, English): how the person behaves, moves and sounds, e.g. "Calm and very still;
+speaks softly and slowly, never raises his voice". The 🌊 Flow tab offers it for Flow's character info panel, so
+every clip of that character gets the same performance. Not used in pictures or scene prompts.
+
 ## Shot
 
 | key | meaning |

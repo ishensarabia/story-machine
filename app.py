@@ -782,6 +782,42 @@ if is_drama:
             "5. Download the clip you like (MP4) and drop it into this shot's upload box here.\n\n"
             "When all needed clips are in, go back to the top and press **▶ Render video**. Dialogue in a Flow clip "
             "uses Flow's voice (the lips match it); subtitles follow it automatically.")
+        flow_cast = flow.flow_characters(story)
+        if flow_cast:
+            with st.expander("**Step 1: create the characters in Flow** (once per story, before the clips)",
+                             expanded=done_n == 0):
+                st.markdown(
+                    "A Flow character keeps the **same face (and voice) in every clip**. For each person below:\n"
+                    "1. Download their reference pictures (only they are in these shots; the first is the best match).\n"
+                    "2. In Flow, create a new character from those pictures and give it **exactly the name shown**.\n"
+                    "3. Paste the description from the first grey box where Flow asks for one.\n"
+                    "4. Paste **How they act** into Flow's optional character info panel, so every clip gets the "
+                    "same performance and tone of voice.\n\n"
+                    "Then, for every shot below, add that person's character to the clip together with the shot's "
+                    "picture.")
+                chars = story.get("characters") or {}
+                for who in flow_cast:
+                    refs = flow.character_refs(story, sdir, who)
+                    with st.container(border=True):
+                        st.markdown(f"**{chars[who].get('name') or who}**")
+                        if refs:
+                            cols = st.columns(len(refs))
+                            for col, p in zip(cols, refs):
+                                col.image(str(p), width="stretch")
+                                col.download_button("⬇️ Reference", p.read_bytes(),
+                                                    file_name=f"{name}_{who}_{p.stem}{p.suffix}",
+                                                    key=f"flow_ref_{who}_{p.stem}")
+                        else:
+                            st.caption("No shot shows only this person yet: render stills first, or use a "
+                                       "frame from one of their clips.")
+                        st.code(flow.character_prompt(story, who), language=None, wrap_lines=True)
+                        acting = flow.character_acting(story, who)
+                        if acting:
+                            st.markdown("**How they act** (Flow's optional character info panel):")
+                            st.code(acting, language=None, wrap_lines=True)
+                        else:
+                            st.caption("No acting notes for this character (`acting` in story.json); the info "
+                                       "panel can stay empty.")
         st.progress(done_n / len(needed) if needed else 1.0,
                     text=f"{done_n} of {len(needed)} needed Flow clips imported")
         order = sorted(story.get("shots", []),

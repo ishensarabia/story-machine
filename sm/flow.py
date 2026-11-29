@@ -113,6 +113,64 @@ def _spoken(line: str, chars: dict) -> str:
     return line
 
 
+LANG_NAMES = {"en": "English", "es": "Spanish"}
+_REF_RANK = {"close": 0, "medium": 1, "over_shoulder": 2, "wide": 3}
+
+
+def flow_characters(story: dict) -> list[str]:
+    """Characters seen or heard in a Flow-clip shot (needs a Flow character so every clip shows the same person)."""
+    from sm import drama_render as dr
+    out: list[str] = []
+    for s in story.get("shots", []):
+        if not (dr.is_talking(s) or s.get("flow")):
+            continue
+        for who in [c.get("who") for c in s.get("cast") or []] + [s.get("speaker")]:
+            if who and who in (story.get("characters") or {}) and who not in out:
+                out.append(who)
+    return out
+
+
+def character_refs(story: dict, story_dir: Path, who: str, n: int = 3) -> list[Path]:
+    """Reference pictures for a Flow character: shots with ONLY this person in frame, the character's most-used
+    (locked) seed first, one close-up and one waist-up before more of the same. A character `flow_refs`
+    (shot ids) picks them by hand instead."""
+    chosen = ((story.get("characters") or {}).get(who) or {}).get("flow_refs")
+    if chosen:
+        return [p for p in (start_picture(story_dir, sid) for sid in chosen) if p][:n]
+    solo =[s for s in story.get("shots", []) if [c.get("who") for c in s.get("cast") or []] == [who]
+            and s.get("shot", "medium") in _REF_RANK and start_picture(story_dir, s["id"])]
+    seeds = [s.get("seed") for s in solo if s.get("seed") is not None]
+    locked = max(set(seeds), key=seeds.count) if seeds else None
+    solo.sort(key=lambda s: (s.get("seed") != locked, _REF_RANK[s.get("shot", "medium")]))
+    picked, kinds = [], set()
+    for s in solo:                              # first pass: one per framing
+        if s.get("shot", "medium") not in kinds:
+            picked.append(s)
+            kinds.add(s.get("shot", "medium"))
+    picked += [s for s in solo if s not in picked]
+    return [start_picture(story_dir, s["id"]) for s in picked[:n]]
+
+
+def character_prompt(story: dict, who: str) -> str:
+    """Description to paste when creating the character in Flow: the fixed look plus how they sound
+    (a character `flow_voice` overrides the default 'Speaks <language> with a natural <nationality> accent')."""
+    ch = (story.get("characters") or {}).get(who, {})
+    look = _clean(ch.get("look"))
+    voice = _clean(ch.get("flow_voice"))
+    if not voice:
+        lang = LANG_NAMES.get(story.get("language", "en"), "English")
+        m = re.match(r"an? ([A-Z]\w+) (man|woman|boy|girl)\b", look)
+        voice = f"Speaks {lang}" + (f" with a natural {m.group(1)} accent" if m and m.group(1) != lang else "")
+    return f"{ch.get('name') or who}: {look[:1].upper() + look[1:]}. {voice}."
+
+
+def character_acting(story: dict, who: str) -> str:
+    """Text for Flow's optional character info panel: how the person behaves, moves and sounds (character
+    `acting`). Empty when the story has none."""
+    acting = _clean(((story.get("characters") or {}).get(who) or {}).get("acting"))
+    return acting + "." if acting else ""
+
+
 def start_picture(story_dir: Path, shot_id: str) -> Path | None:
     """The shot's full-size picture (drama: build/images), else its still."""
     for p in (story_dir / "build" / "images" / f"{shot_id}.png", story_dir / "build" / "stills" / f"{shot_id}.jpg"):

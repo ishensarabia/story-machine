@@ -13,23 +13,32 @@
    "name": "Tomás",
    "voice": "es-MX-JorgeNeural",
    "rate": "-6%",
-   "look": "a Mexican man around thirty with warm medium brown skin, a lean oval face with high cheekbones and a narrow jaw, thick straight black eyebrows, short black hair neatly combed back, clean-shaven smooth face with no beard and no moustache, a small dark mole on his left cheekbone, deep-set dark brown eyes, slim build, wearing a plain black suit, white shirt and thin black tie"
+   "look": "a Mexican man around thirty with warm medium brown skin, a lean oval face with high cheekbones and a narrow jaw, thick straight black eyebrows, short black hair neatly combed back, clean-shaven smooth face with no beard and no moustache, a small dark mole on his left cheekbone, deep-set dark brown eyes, slim build, wearing a plain black suit, white shirt and thin black tie",
+   "flow_refs": [
+    "s06",
+    "s09",
+    "s11"
+   ],
+   "acting": "Calm, quiet and very still, like a man used to grieving families. Speaks softly and slowly in a low, even voice and never raises it. Holds eye contact, moves little and deliberately, and his polite small smile never reaches his eyes. Underneath, a cold controlled anger that shows only in his stare"
   },
   "remedios": {
    "name": "Doña Remedios",
    "voice": "es-MX-DaliaNeural",
    "look": "a Mexican woman in her late sixties with deep tan brown skin, long grey hair in a single braid over one shoulder, a lined round face, small gold cross necklace, wearing a black lace mourning shawl over a dark dress",
-   "rate": "-8%"
+   "rate": "-8%",
+   "acting": "A grieving mother at her son's wake. Her voice cracks and trembles and she cries openly, but she speaks with fierce anger and dignity, clutching her shawl or her small cross and leaning toward the person she speaks to"
   },
   "mauro": {
    "name": "Mauro",
    "voice": "es-US-AlonsoNeural",
-   "look": "a Mexican man in his mid thirties with light brown skin, a shaved head, a short black goatee, a thick neck, heavy build, wearing an open-collar black and gold patterned silk shirt with a thick gold chain"
+   "look": "a Mexican man in his mid thirties with light brown skin, a shaved head, a short black goatee, a thick neck, heavy build, wearing an open-collar black and gold patterned silk shirt with a thick gold chain",
+   "acting": "A loud, cocky cartel thug who takes up space: laughs at his own jokes, talks with his hands, smirks, slaps shoulders and drinks. When he is scared, the bravado cracks into a nervous low voice and darting eyes"
   },
   "lucia": {
    "name": "Comandante Lucía Ferrer",
    "voice": "es-US-PalomaNeural",
-   "look": "a Mexican woman in her late thirties with olive brown skin, dark brown hair pulled into a tight low ponytail, sharp cheekbones, a small scar through her left eyebrow, wearing a dark navy police uniform shirt with a silver badge on the chest"
+   "look": "a Mexican woman in her late thirties with olive brown skin, dark brown hair pulled into a tight low ponytail, sharp cheekbones, a small scar through her left eyebrow, wearing a dark navy police uniform shirt with a silver badge on the chest",
+   "acting": "A tired, sharp police commander. Speaks low, clipped and direct, watches faces for lies, keeps gestures small, arms crossed or a hand on her belt. Suspicious but never shouting"
   }
  },
  "locations": {
