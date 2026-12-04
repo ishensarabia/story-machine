@@ -32,6 +32,17 @@ until a later shot changes it, so set it whenever the mood changes.
 **pose** (optional): `stand`, `sit`, `point` (right arm forward), `arms_out` (both arms forward), `scared` (both arms
 raised), `wave` (animated). Leave it out to keep the pose the character was built in (e.g. sitting on the couch).
 
+**turn** (optional): degrees about the vertical axis from the way the character was built facing (90 = quarter turn
+left). **hidden** (optional): `true` makes the character vanish until a later shot lists them without it (someone who
+arrives or leaves). Turn, hidden and faces all carry over to later shots.
+
+## Lights
+
+Lights the builder made switchable (a model/folder holding Light objects and parts with a `Glow` colour attribute) can
+be switched per shot: `"lights": {"SM_Set/PorchLight": true}` at the start of the shot, and
+`"light_cues": [{"at": 0.4, "lights": {"SM_Set/Street/HouseA": false}}]` during it (`at` = share of the shot, 0..1;
+stagger several cues for "one by one"). Light states carry over to later shots.
+
 ## Camera
 
 Aim at a target and place the camera around it:

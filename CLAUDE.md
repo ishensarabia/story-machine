@@ -207,6 +207,18 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
   `_check_roblox_shot` (no kit sets/props/models). Blender prompts were verified byte-identical before/after and all
   Blender stories validate exactly as with the old validator. A test run wrote a valid 9-shot story first try.
   NEXT options: a set/character builder (story.json scene/characters -> Luau in Studio), 1024 px faces.
+- First full Roblox story 2026-12-03: `stories/porch-light` ("In this town, your porch light turns on when someone is
+  thinking about you", 15 shots ~80 s, own place `porch-light.rbxl` via story `"place"`; opened by launching
+  RobloxStudioBeta.exe with the file, so the user's other open game is never touched). Trend research: "In this
+  town/world" + one impossible rule in the first line, conflict within ~5 s, dark mystery, cliffhanger ending.
+  New shot fields (shot.luau + shot_plan + validate + schema doc): cast `turn` (deg from built facing) and `hidden`
+  (LocalTransparencyModifier; listed without it = shown), shot `lights` {path: bool} and `light_cues`
+  [{at 0..1, lights}] (Light objects + parts with a `Glow` colour attribute -> Neon/dark Glass). All carry over to later
+  shots, so render all shots in order (a subset can start in the wrong state). Stills fire only cues with at <= 0.5.
+  Mom's lines use her own voice (shot `speaker`). Black figures vanish at night: gave them small Neon eyes and a far
+  lamp. A long-haired R6 head in profile shows no face: turn the character toward a 3/4 camera instead.
+  Catalog (Roblox-made, R6-safe): hair 13745548 Cinnamon (long + headband), 376548738 Brown Charmer (short, reads male);
+  shirt 398635081 Blue Plaid; pants 382537569 Black Jeans. 9244150641 (modern braided hair) did not attach to R6.
 
 ## Drama engine (built 2026-11-26)
 User asked for "2D realistic novel" dramas like the trending micro-drama shorts, with a multicultural cast (not only

@@ -42,7 +42,11 @@ def shot_plan(story: dict, shot: dict) -> dict:
         if not cast:
             raise SystemExit(f"{shot['id']}: camera needs a target (a character or a Workspace path) or from/look")
         cam["target"] = names[cast[0]]
-    return {"faces": faces, "poses": poses, "camera": cam}
+    cast = [c for c in shot.get("cast", []) if c.get("who") in names]
+    turns = {names[c["who"]]: c["turn"] for c in cast if c.get("turn") is not None}
+    hidden = {names[c["who"]]: bool(c.get("hidden")) for c in cast}     # listed without "hidden" = shown again
+    return {"faces": faces, "poses": poses, "turns": turns, "hidden": hidden, "camera": cam,
+            "lights": shot.get("lights") or {}, "light_cues": shot.get("light_cues") or []}
 
 
 def _long(src: str) -> str:

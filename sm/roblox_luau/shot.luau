@@ -4,7 +4,8 @@
 --   Shot.setup()                       hide CoreGui, take the camera
 --   Shot.still(plan, 0.5)              pose the shot at t (0..1 of the move) for a still
 --   Shot.run(plan, seconds)            MAGENTA flash, camera move, GREEN flash (the recording is cut at the markers)
--- plan = {faces = {Model = expr}, poses = {Model = pose}, camera = {...}} (built by roblox_render.shot_plan).
+-- plan = {faces = {Model = expr}, poses = {Model = pose}, turns = {Model = deg}, hidden = {Model = bool},
+--         lights = {path = bool}, light_cues = {{at, lights}}, camera = {...}} (built by roblox_render.shot_plan).
 -- Camera: target (model / instance path) + angle/dist/height around the target's facing, or explicit from/look points;
 -- fov (vertical, default 50) / fov_end zooms the lens over the move.
 -- move = push_in | pull_out | pan_left | pan_right | tilt_up | tilt_down | orbit | rise | drop | static.
@@ -77,6 +78,48 @@ local function pose(model: Model, name: string)
 	end
 end
 
+-- lights: every Light under the instance is enabled/disabled; parts with a "Glow" colour attribute turn Neon in that
+-- colour when on, and dark glass (their "Off" colour attribute, else near-black) when off
+local function setLights(path: string, on: boolean)
+	local inst = find(path)
+	assert(inst, "lights: not found: " .. path)
+	local all = inst:GetDescendants()
+	table.insert(all, inst)
+	for _, d in all do
+		if d:IsA("Light") then
+			d.Enabled = on
+		elseif d:IsA("BasePart") and d:GetAttribute("Glow") then
+			d.Material = if on then Enum.Material.Neon else Enum.Material.Glass
+			d.Color = if on then d:GetAttribute("Glow") else (d:GetAttribute("Off") or Color3.fromRGB(28, 30, 36))
+		end
+	end
+end
+
+local function applyLights(lights)
+	for path, on in lights or {} do
+		setLights(path, on)
+	end
+end
+
+-- hidden: the whole character disappears (parts, decals); turn: degrees about Y from the facing it was built with
+local function setHidden(model: Model, hidden: boolean)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			d.LocalTransparencyModifier = if hidden then 1 else 0
+		end
+	end
+end
+
+local function turn(model: Model, deg: number)
+	local base = model:GetAttribute("SM_BasePivot") :: CFrame?
+	if not base then
+		base = model:GetPivot()
+		model:SetAttribute("SM_BasePivot", base)
+	end
+	local b = base :: CFrame
+	model:PivotTo(CFrame.new(b.Position) * CFrame.Angles(0, math.rad(deg), 0) * b.Rotation)
+end
+
 function Shot.apply(plan)
 	for _, c in animators do
 		c:Disconnect()
@@ -87,6 +130,23 @@ function Shot.apply(plan)
 	end
 	for name, p in plan.poses or {} do
 		pose(workspace:WaitForChild(name) :: Model, p)
+	end
+	for name, deg in plan.turns or {} do
+		turn(workspace:WaitForChild(name) :: Model, deg)
+	end
+	for name, h in plan.hidden or {} do
+		setHidden(workspace:WaitForChild(name) :: Model, h)
+	end
+	applyLights(plan.lights)
+end
+
+-- light cues fired during the move: {{at = 0..1, lights = {path = bool}}}, each once
+local function cuesUpTo(plan, t: number, fired: { [number]: boolean })
+	for i, cue in plan.light_cues or {} do
+		if not fired[i] and t >= (cue.at or 0) then
+			fired[i] = true
+			applyLights(cue.lights)
+		end
 	end
 end
 
@@ -179,6 +239,7 @@ end
 
 function Shot.still(plan, t: number?)
 	Shot.apply(plan)
+	cuesUpTo(plan, t or 0.5, {})
 	camFov = fovAt(plan.camera, t or 0.5)
 	camCF = Shot.cameraAt(plan.camera, t or 0.5)
 	task.wait(0.5) -- textures (faces) load
@@ -193,8 +254,10 @@ function Shot.run(plan, seconds: number)
 	task.wait(0.8) -- recording warm-up + texture load
 	flash(Color3.fromRGB(255, 0, 255), 0.25)
 	local t0 = os.clock()
+	local fired = {}
 	while true do
 		local t = (os.clock() - t0) / seconds
+		cuesUpTo(plan, t, fired)
 		camCF = Shot.cameraAt(plan.camera, t)
 		camFov = fovAt(plan.camera, t)
 		if t >= 1 then

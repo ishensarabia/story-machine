@@ -41,6 +41,16 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
             errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(ROBLOX_FACES)})")
         if c.get("pose", "stand") not in ROBLOX_POSES:
             errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(ROBLOX_POSES)})")
+        if c.get("turn") is not None and not isinstance(c["turn"], (int, float)):
+            errors.append(f"{where}: cast turn must be degrees (a number)")
+    cues = s.get("light_cues") or []
+    for lights in [s.get("lights") or {}] + [q.get("lights") or {} for q in cues]:
+        for path, on in lights.items():
+            if "/" not in path or not isinstance(on, bool):
+                errors.append(f"{where}: lights need Workspace paths -> true/false (got {path!r}: {on!r})")
+    for q in cues:
+        if not 0 <= q.get("at", -1) <= 1:
+            errors.append(f"{where}: light_cues 'at' must be 0..1 (share of the shot)")
     cam = s.get("camera", {})
     if cam.get("move", "push_in") not in MOVES:
         errors.append(f"{where}: camera move '{cam.get('move')}' unknown (have {sorted(MOVES)})")
