@@ -953,6 +953,16 @@ with tab_post:
     else:
         st.caption(f"Written {pdata.get('written', '')}" + (" · edited by you" if pdata.get("edited") else "")
                    + ". Copy each block with the button in its corner. Nothing is posted from here.")
+        flags = post_text.audience_flags(pdata)
+        if flags:
+            st.error("**This text reads as aimed at kids**, but these videos go up as *not made for kids*: "
+                     + ", ".join(flags) + ". Edit it below (or rewrite) before posting.")
+        st.info("**YouTube audience: choose “No, it's not made for kids.”** These stories are made for a general/teen "
+                "audience (suspense, drama, comments drive the channel). Marking them “made for kids” turns off "
+                "comments, the bell, cards/end screens and personalized ads. Keep it honest: no titles, hashtags or "
+                "topics aimed at children; if a video really is for young kids, mark it “made for kids” instead. "
+                "If YouTube changes a video's audience setting, check it in YouTube Studio rather than ignoring it.",
+                icon="🧒")
         posts = pdata.get("posts", {})
         yt, tt, ig = st.tabs(["▶️ YouTube Shorts", "🎵 TikTok", "📸 Instagram Reels"])
         with yt:

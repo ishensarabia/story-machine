@@ -23,6 +23,29 @@ SYSTEM = ("You write post titles, descriptions and hashtags for short vertical v
           "only: no prose, no markdown fences.")
 
 
+# YouTube "made for kids" (COPPA): our stories are made for a general/teen audience, so they're posted as NOT made for
+# kids, and the post text must not target children (kid-targeting words are one of the FTC's factors).
+KID_WORDS = re.compile(
+    r"\b(kids?|kiddos?|children|childrens|toddlers?|preschool\w*|kindergarten|nursery|baby ?shark|"
+    r"(?:kid|family|child)[- ]?friendly|for (?:little ones|boys and girls)|bedtime stor\w*|ni[ñn]os|ni[ñn]as|"
+    r"infantil\w*|para peques)\b", re.I)
+
+
+def audience_flags(data: dict) -> list[str]:
+    """Words/hashtags in the post text that read as aimed at children (empty = fine to post as not made for kids)."""
+    found = []
+    for field, text in (("title", data.get("title", "")), ("description", data.get("post_caption", "")),
+                        ("hashtags", " ".join(t.lstrip("#") for t in data.get("hashtags", [])))):
+        for m in KID_WORDS.finditer(text):
+            found.append(f"{field}: “{m.group(0)}”")
+        if field == "hashtags":                    # hashtags are glued words: #kidsstory, #forkids, #cuentosparaniños
+            for t in data.get("hashtags", []):
+                if re.search(r"kid|child|toddler|nursery|preschool|ni[ñn]o|infantil", t, re.I) and \
+                        not KID_WORDS.search(t.lstrip("#")):
+                    found.append(f"hashtags: “{t}”")
+    return found
+
+
 def path(story_dir: Path) -> Path:
     return story_dir / "post.json"
 
@@ -88,6 +111,8 @@ Rules:
 - "hashtags": 3-5 specific hashtags people really search for this kind of video (topic, genre, mood). Leave out
   {', '.join(base_tags(story) + ['#shorts'])} (added automatically).
 - Original wording; don't name other creators, shows or games.
+- The video is for a general/teen audience and is posted as NOT made for kids: never address or target children
+  (no "kids", "for kids", "family friendly", #kids, #forkids or similar, in any language).
 
 Reply with JSON only: {{"title": "...", "post_caption": "...", "hashtags": ["#...", "#..."]}}"""
 
