@@ -757,12 +757,12 @@ def episode_steps():
 episode_steps()
 job_panel(name)
 
-tab_names = ["📜 Script & shots", "🖼️ Stills", "🎬 Video", "✅ Approve"]
+tab_names = ["📜 Script & shots", "🖼️ Stills", "🎬 Video", "📣 Post", "✅ Approve"]
 is_drama = story.get("engine") == "drama"
 if is_drama:
     tab_names.insert(2, "🌊 Flow")
 tabs = st.tabs(tab_names)
-tab_script, tab_stills, tab_video, tab_approve = tabs[0], tabs[1], tabs[-2], tabs[-1]
+tab_script, tab_stills, tab_video, tab_post, tab_approve = tabs[0], tabs[1], tabs[-3], tabs[-2], tabs[-1]
 
 if is_drama:
     with tabs[2]:
@@ -939,6 +939,44 @@ with tab_video:
             st.markdown(f"**{q}** · {time.strftime('%Y-%m-%d %H:%M', time.localtime(path.stat().st_mtime))}")
             st.video(str(path))
 
+with tab_post:
+    from sm import post as post_text
+    pdata = post_text.load(sdir)
+    c1, _ = st.columns([1, 3])
+    if c1.button("✍️ Rewrite post text" if pdata else "✍️ Write post text", disabled=bool(job),
+                 help="Claude writes a title, description and hashtags from the story (no spoilers, story's language). "
+                      "A video render writes it automatically the first time."):
+        start_job(name, ["post"], "post")
+        st.rerun()
+    if not pdata:
+        st.info("No post text yet. It's written automatically after the first video render, or press the button.")
+    else:
+        st.caption(f"Written {pdata.get('written', '')}" + (" · edited by you" if pdata.get("edited") else "")
+                   + ". Copy each block with the button in its corner. Nothing is posted from here.")
+        posts = pdata.get("posts", {})
+        yt, tt, ig = st.tabs(["▶️ YouTube Shorts", "🎵 TikTok", "📸 Instagram Reels"])
+        with yt:
+            st.markdown("**Title**")
+            st.code(posts.get("youtube", {}).get("title", ""), language=None, wrap_lines=True)
+            st.markdown("**Description**")
+            st.code(posts.get("youtube", {}).get("description", ""), language=None, wrap_lines=True)
+        with tt:
+            st.markdown("**Caption**")
+            st.code(posts.get("tiktok", {}).get("description", ""), language=None, wrap_lines=True)
+        with ig:
+            st.markdown("**Caption**")
+            st.code(posts.get("instagram", {}).get("description", ""), language=None, wrap_lines=True)
+        with st.expander("✏️ Edit title, description or hashtags"):
+            with st.form(f"post_edit_{name}"):
+                e_title = st.text_input("Title (max ~70 characters shows fully)", pdata.get("title", ""))
+                e_cap = st.text_area("Description (no hashtags here)", pdata.get("post_caption", ""), height=90)
+                e_tags = st.text_input("Hashtags (space separated)", " ".join(pdata.get("hashtags", [])),
+                                       help=f"{' '.join(post_text.base_tags(story))} are always kept; #Shorts is "
+                                            f"added to the YouTube description.")
+                if st.form_submit_button("Save"):
+                    post_text.save(sdir, e_title, e_cap, e_tags.split(), edited=True)
+                    st.rerun()
+
 with tab_approve:
     vids = videos(name)
     st.write(f"Current status: **{BADGE.get(stat['status'], stat['status'])}**"
@@ -962,7 +1000,8 @@ with tab_approve:
             set_status(name, "changes_requested", note=note)
             st.rerun()
         st.caption("Approving records your decision and deletes the models generated for this story. Nothing is "
-                   "uploaded; hand-off to clip-machine's queue comes later.")
+                   "uploaded; hand-off to clip-machine's queue comes later. Title, description and hashtags for "
+                   "posting are in the 📣 Post tab.")
     st.caption("Don't like it? Use 🗑️ Discard at the top of the page.")
     if stat.get("history"):
         with st.expander("History"):

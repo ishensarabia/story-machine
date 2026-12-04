@@ -49,12 +49,12 @@ def _schema(engine: str) -> str:
     return (ROOT / "README.md").read_text(encoding="utf-8")
 
 
-def _claude(prompt: str, timeout: int = 600) -> str:
+def _claude(prompt: str, timeout: int = 600, system: str = SYSTEM) -> str:
     exe = shutil.which("claude")
     if not exe:
         raise RuntimeError("the `claude` CLI is not on PATH (install Claude Code and log in once)")
     r = subprocess.run([exe, "-p", "--output-format", "json", "--tools", "", "--no-session-persistence",
-                        "--system-prompt", SYSTEM], input=prompt, capture_output=True, text=True,
+                        "--system-prompt", system], input=prompt, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=timeout, cwd=ROOT)
     if r.returncode != 0:
         raise RuntimeError(f"claude CLI failed ({r.returncode}): {(r.stderr or r.stdout)[-800:]}")

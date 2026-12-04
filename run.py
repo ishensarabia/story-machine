@@ -5,7 +5,8 @@
     python run.py render   <story> [--final]  render all shot frames (preview = half res; engine from story.json:
                                               blender / roblox / drama, see sm/engines.py)
     python run.py assemble <story> [--final]  join shots, mix audio, burn captions -> output/
-    python run.py make     <story> [--final]  voice + render + assemble
+    python run.py make     <story> [--final]  voice + render + assemble (+ post text if the story has none yet)
+    python run.py post     <story>            (re)write the post title, description and hashtags -> stories/<story>/post.json
     python run.py model-add <name> --file x.glb [--height 1.8 --kind prop|character --desc "..."]
     python run.py model-gen <name> (--describe "a chubby gardener..." | --image ref.png) [--rig --rigger mia]   (your ComfyUI workflow, sm/comfy.py)
     python run.py model-preview <name>
@@ -84,7 +85,7 @@ def model_cmd(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
-    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "models", "dispose", "discard", "cleanup",
+    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "post", "models", "dispose", "discard", "cleanup",
                                     "free-memory", "model-add", "model-gen", "model-preview", "model-rig", "model-view"])
     ap.add_argument("story", nargs="?", default="-", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
@@ -150,6 +151,14 @@ def main() -> int:
     if a.cmd in ("assemble", "make"):
         out = assemble.assemble(d, q)
         print(f"\n  done -> {out}")
+    from sm import post
+    if a.cmd == "post" or (a.cmd == "make" and post.load(d) is None):
+        try:                                           # title/description/hashtags for posting (stories/<name>/post.json)
+            post.write(d, log=lambda m: print("  " + m, flush=True))
+        except Exception as e:                         # never fail a finished render over the post text
+            if a.cmd == "post":
+                raise
+            print(f"  post text not written ({e}); use the Post tab or `run.py post {d.name}`")
     if a.cmd in ("stills", "make", "assemble"):        # always clean up: frames/scratch are re-made by a re-render
         from sm import cleanup
         if a.cmd != "stills":
