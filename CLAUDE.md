@@ -298,6 +298,11 @@ subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slo
   `import_clip` keeps the download as `<shot>.raw.mp4` and trims the clip to the scripted line (whisper word times,
   `trim_span`).
 
+- Post text (2026-12-03): `sm/post.py` -> `stories/<name>/post.json` (title, post_caption, hashtags, per-platform
+  `posts` in clip-machine's `build_posts` layout). Written by `claude -p` (no spoilers, story language, part-2/comment
+  CTA), automatically after the first `make`, or `run.py post <story>` / review page "📣 Post" tab (copy buttons,
+  editable). Engine tags (#roblox #robloxstory / #drama #minidrama / #animation) first, broad format tag last.
+
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
 - Explainer kit in kit.py: gear (auto-meshing via `driven_by`), pipe (+ flow), arrow, label, cutaway, shape, house,
