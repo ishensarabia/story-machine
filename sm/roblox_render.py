@@ -125,8 +125,12 @@ def _find_studio(s: Studio, story_dir: Path, story: dict) -> str:
     open_ = s.studios()
     cands = [x for x in open_ if x.get("file") == Path(place).name]
     if not cands:
-        raise SystemExit(f"open {story_dir / place} in Roblox Studio first (open now: "
-                         f"{[x.get('file') or x.get('name') for x in open_]})")
+        path = story_dir / place
+        if not path.is_file():
+            raise SystemExit(f"{path} doesn't exist (run `python run.py build {story_dir.name}` first)")
+        from sm import roblox_build
+        sid = roblox_build._open(s, path, print)      # launches Studio with the place and waits for it
+        cands = [x for x in s.studios() if x["id"] == sid]
     for c in cands:
         if c.get("mode") != "Edit":
             s.play(c["id"], False)
