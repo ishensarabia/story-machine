@@ -230,7 +230,10 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
     `at`, `walk` (walk cycle), `float` (bob), `scale` (ScaleTo), `tint` (Highlight), `fx` sparkle/poof (particles);
     `lighting` presets day/golden/indoor/night (story or shot). Faces happy/laugh, pose cheer. faces.luau has its OWN
     expression list (update it with roblox_faces). Stills call `Shot.finish()` so end states carry on.
-  - Seat spots sit 2 studs below the seat top (R6 sit pose). Characters standing near the camera line block shots:
+  - Seat spots (attribute SM_Seat) mark the seat SURFACE at its back edge (backrest); the builder measures each
+    avatar's sit clip (SM_SitH = root above thigh bottoms, SM_SitBack = root -> back of hips, scale 1) and the runtime
+    puts hips on the seat at any scale (the old fixed '2 studs below' sank R15/small characters). Bench is 8 wide so two
+    R15s don't clip. A character on a seat in another pose stands on the seat (floating up off a bench). Characters standing near the camera line block shots:
     hide them. A subset still render starts from the place's state, not the story's (floaters aren't floating).
   - R15 avatars + Roblox's own animations (2026-12-04, user: "rigs animations are wrong and the models look very bad").
     `Build.avatar` builds R15 by default (`"rig": "R6"` = old), stores `SM_RootH` (root height above the soles) and welds a

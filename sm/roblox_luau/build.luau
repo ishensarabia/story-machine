@@ -5,7 +5,9 @@
 --   Build.avatar(name, spec)              an R6 avatar from catalog ids: {hair, shirt, pants, skin = {r,g,b}, scale, start}
 -- Kits face the camera along -Z: characters at a spot face -Z unless the spot says otherwise. Spots are invisible
 -- parts (SM_Set/<name>/<Spot>); a character's feet go on the spot's top surface and it faces the spot's front.
--- Sitting spots ("...Seat") sit 2 studs under the seat top, so an R6 in the "sit" pose rests on the seat.
+-- Sitting spots ("...Seat", attribute SM_Seat) mark the seat surface at its back edge (the backrest, or where the
+-- hips go): the shot runtime puts a sitting character's hips on it from the avatar's own sit measurements
+-- (SM_SitH / SM_SitBack), at any size.
 
 local Build = {}
 
@@ -34,6 +36,12 @@ local function spot(set, O, name, x, y, z, yaw)
 	p.CanCollide = false
 	p.CanQuery = false
 	p:SetAttribute("SM_Spot", true)
+	return p
+end
+
+local function seat(set, O, name, x, top, back, yaw)
+	local p = spot(set, O, name, x, top, back, yaw)
+	p:SetAttribute("SM_Seat", true)
 	return p
 end
 
@@ -109,9 +117,10 @@ local function bench(parent, O, x, z, yaw, name)
 	local m = Instance.new("Model")
 	m.Name = name
 	local base = CFrame.new(O + Vector3.new(x, 0, z)) * CFrame.Angles(0, math.rad(yaw), 0)
-	part(m, "Seat", Vector3.new(6, 0.4, 2), base * CFrame.new(0, 2, 0), rgb(150, 100, 64), Enum.Material.Wood)
-	part(m, "Back", Vector3.new(6, 2, 0.3), base * CFrame.new(0, 3.2, 0.9), rgb(150, 100, 64), Enum.Material.Wood)
-	for _, lx in { -2.6, 2.6 } do
+	-- 8 wide: two R15 avatars sit side by side without their arms meeting
+	part(m, "Seat", Vector3.new(8, 0.4, 2), base * CFrame.new(0, 2, 0), rgb(150, 100, 64), Enum.Material.Wood)
+	part(m, "Back", Vector3.new(8, 2, 0.3), base * CFrame.new(0, 3.2, 0.9), rgb(150, 100, 64), Enum.Material.Wood)
+	for _, lx in { -3.6, 3.6 } do
 		part(m, "Leg", Vector3.new(0.3, 2, 1.8), base * CFrame.new(lx, 1, 0), rgb(60, 60, 64), Enum.Material.Metal)
 	end
 	m.Parent = parent
@@ -206,12 +215,13 @@ function KITS.park(set, O)
 	spot(set, O, "Lawn", -10, 0, -2, 0)
 	spot(set, O, "LawnRight", 12, 0, 0, 0)
 	spot(set, O, "Pond", -14, 0, 20, 90)
-	local s1, s2, s3 = b1 * CFrame.new(-1.4, 0, -0.2), b1 * CFrame.new(1.4, 0, -0.2), b2 * CFrame.new(0, 0, -0.2)
-	spot(set, Vector3.zero, "Bench1SeatL", s1.X, 0.2, s1.Z, 0)
-	spot(set, Vector3.zero, "Bench1SeatR", s2.X, 0.2, s2.Z, 0)
-	spot(set, Vector3.zero, "Bench2Seat", s3.X, 0.2, s3.Z, 180)
-	spot(set, O, "Swing1Seat", 19, 0.95, 10.4, 0)
-	spot(set, O, "Swing2Seat", 23, 0.95, 10.4, 0)
+	-- seat top 2.2, backrest front face 0.75 behind the bench centre
+	local s1, s2, s3 = b1 * CFrame.new(-2, 0, 0.75), b1 * CFrame.new(2, 0, 0.75), b2 * CFrame.new(0, 0, 0.75)
+	seat(set, Vector3.zero, "Bench1SeatL", s1.X, 2.2, s1.Z, 0)
+	seat(set, Vector3.zero, "Bench1SeatR", s2.X, 2.2, s2.Z, 0)
+	seat(set, Vector3.zero, "Bench2Seat", s3.X, 2.2, s3.Z, 180)
+	seat(set, O, "Swing1Seat", 19, 2.95, 10.6, 0) -- swing seat top 2.95, back edge z 10.6
+	seat(set, O, "Swing2Seat", 23, 2.95, 10.6, 0)
 end
 
 -- bedroom: open front (camera side), window in the back wall, bed, desk, rug
@@ -250,9 +260,9 @@ function KITS.bedroom(set, O)
 	pl.Range, pl.Brightness, pl.Color = 26, 1.2, rgb(255, 238, 210)
 	pl.Parent = lamp
 	spot(set, O, "Center", 0, 0, 0, 0)
-	spot(set, O, "BedSeat", -8, 1, 3, 0)
+	seat(set, O, "BedSeat", -8, 3, 2.4, 0) -- on the mattress edge, knees over the front
 	spot(set, O, "BedSide", -3.5, 0, 4, 90)
-	spot(set, O, "DeskSeat", 8, 0.2, 6.4, 180)
+	seat(set, O, "DeskSeat", 8, 2.2, 4.3, 180) -- chair top 2.2, back edge z 4.3
 	spot(set, O, "Window", 0, 0, 8.5, 180)
 	spot(set, O, "Door", 9, 0, -6, 0)
 end
@@ -281,7 +291,7 @@ function KITS.classroom(set, O)
 			part(set, "DeskLeg" .. n, Vector3.new(3.8, 3, 0.3), CFrame.new(O + Vector3.new(col, 1.5, row + 3)), rgb(80, 80, 86), Enum.Material.Metal)
 			part(set, "Chair" .. n, Vector3.new(2.4, 0.4, 2.4), CFrame.new(O + Vector3.new(col, 2, row - 0.6)), rgb(80, 140, 220))
 			part(set, "ChairBack" .. n, Vector3.new(2.4, 2.4, 0.3), CFrame.new(O + Vector3.new(col, 3.4, row - 1.8)), rgb(80, 140, 220))
-			spot(set, O, "Desk" .. n .. "Seat", col, 0.2, row - 0.4, 180)
+			seat(set, O, "Desk" .. n .. "Seat", col, 2.2, row - 1.65, 180) -- against the chair back
 		end
 	end
 	local lamp = part(set, "CeilingLamp", Vector3.new(12, 0.4, 2), CFrame.new(O + Vector3.new(0, H - 0.2, 0)), rgb(255, 250, 235), Enum.Material.Neon)
@@ -343,6 +353,40 @@ local function findPath(path: string)
 end
 
 -- spec = {hair = "id", shirt = id, pants = id, skin = {r,g,b}, scale = 1, start = "SM_Set/x/Spot" or {x,y,z,yaw}}
+-- play the R15 sit clip in Edit (Animator stepped by hand) and measure the hips in the root's frame
+local function measureSit(m: Model): (number, number)
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	local an = hum:FindFirstChildOfClass("Animator")
+	local a = Instance.new("Animation")
+	a.AnimationId = "rbxassetid://2506281703"
+	local tr = an:LoadAnimation(a)
+	local t0 = os.clock()
+	while tr.Length == 0 and os.clock() - t0 < 10 do
+		task.wait()
+	end
+	tr:Play(0)
+	an:StepAnimations(0.5)
+	local root = m:FindFirstChild("HumanoidRootPart") :: BasePart
+	local minY, maxZ = math.huge, -math.huge
+	for _, n in { "LowerTorso", "LeftUpperLeg", "RightUpperLeg" } do
+		local p = m:FindFirstChild(n) :: BasePart
+		local h = p.Size / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					local c = root.CFrame:PointToObjectSpace(p.CFrame:PointToWorldSpace(Vector3.new(sx * h.X, sy * h.Y, sz * h.Z)))
+					minY, maxZ = math.min(minY, c.Y), math.max(maxZ, c.Z)
+				end
+			end
+		end
+	end
+	tr:Stop(0)
+	an:StepAnimations(0.1)
+	tr:Destroy()
+	assert(minY < 0 and minY > -4, "sit measure failed: " .. minY)
+	return -minY, maxZ
+end
+
 function Build.avatar(name: string, spec)
 	local old = workspace:FindFirstChild(name)
 	if old then
@@ -418,6 +462,14 @@ function Build.avatar(name: string, spec)
 	local root = m:FindFirstChild("HumanoidRootPart")
 	root.Anchored = true
 	m.Parent = workspace
+	-- sitting: root height above the bottom of the thighs, and root -> back of the hips (scale 1, before ScaleTo), measured from
+	-- Roblox's sit clip (R6: from its fixed sit pose)
+	local sitH, sitBack = 1, 0.5
+	if not r6 then
+		sitH, sitBack = measureSit(m)
+	end
+	m:SetAttribute("SM_SitH", sitH)
+	m:SetAttribute("SM_SitBack", sitBack)
 	if spec.scale and spec.scale ~= 1 then
 		m:ScaleTo(spec.scale)
 	end

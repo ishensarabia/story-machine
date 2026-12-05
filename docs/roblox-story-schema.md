@@ -30,7 +30,7 @@ places to stand, sit or walk to, written `SM_Set/<set name>/<Spot>` (e.g. `SM_Se
 | `bedroom` | pink bedroom open towards the camera: back window, bed, desk with laptop and chair, rug, bookshelf | Center, BedSeat, BedSide, DeskSeat, Window, Door |
 | `classroom` | green board, teacher's desk with an apple, 6 desks in two rows facing the board, big windows | Teacher, Front, Aisle, Door, Desk1Seat ... Desk6Seat (students face the board, away from the default camera) |
 
-Spots ending in `Seat` are for the `sit` pose. Sets are 400 studs apart (first set at x = 0, second at x = 400).
+Spots ending in `Seat` are for the `sit` pose: the character's hips rest on the seat, back to the backrest, at any size. One character per seat (the park bench has two, Bench1SeatL and Bench1SeatR). Sets are 400 studs apart (first set at x = 0, second at x = 400).
 
 ### Avatars
 

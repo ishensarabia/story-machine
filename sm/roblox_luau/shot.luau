@@ -188,7 +188,11 @@ local function stateOf(model: Model)
 		local rh = rootHOf(model, root)
 		s = { feet = root.Position - Vector3.new(0, rh * sc, 0), yaw = yawOf(root.CFrame), baseYaw = yawOf(root.CFrame),
 			lift = 0, scale = sc, tint = 0, tintColor = Color3.new(0.5, 0.5, 0.5), pose = "stand", rootH = rh,
-			r15 = isR15(model), legK = 0, joints = {}, clips = {} }
+			r15 = isR15(model), legK = 0, joints = {}, clips = {},
+			-- sitting (builder measurements, scale 1): root above the thigh bottoms, root -> back of the hips
+			sitH = model:GetAttribute("SM_SitH") or (if isR15(model) then 1.25 else 1),
+			sitBack = model:GetAttribute("SM_SitBack") or 0.5,
+			seat = nil } -- {pos = seat surface at its back edge} while on a seat spot
 		states[model] = s
 	end
 	return s
@@ -333,20 +337,40 @@ local function walkEnd(model: Model, s)
 	pose(model, s.pose)
 end
 
+local function forwardOf(yaw: number): Vector3
+	return Vector3.new(-math.sin(math.rad(yaw)), 0, -math.cos(math.rad(yaw)))
+end
+
+-- on a seat spot: hips rest on the seat surface with their back at its back edge (sitting), or the feet stand on
+-- the seat where the hips were (any other pose, e.g. floating up off a bench)
+local function seatRoot(s): Vector3
+	local fwd = forwardOf(s.yaw) * (s.sitBack * s.scale)
+	if s.pose == "sit" then
+		return s.seat.pos + fwd + Vector3.new(0, s.sitH * s.scale, 0)
+	end
+	return s.seat.pos + fwd + Vector3.new(0, s.rootH * s.scale, 0)
+end
+
 local function placeRoot(model: Model, s, bob: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
-	local want = CFrame.new(s.feet + Vector3.new(0, s.rootH * s.scale + s.lift + bob, 0)) * CFrame.Angles(0, math.rad(s.yaw), 0)
+	local at = s.feet + Vector3.new(0, s.rootH * s.scale, 0)
+	if s.seat then
+		at = seatRoot(s)
+		s.feet = at - Vector3.new(0, s.rootH * s.scale, 0)
+	end
+	local want = CFrame.new(at + Vector3.new(0, s.lift + bob, 0)) * CFrame.Angles(0, math.rad(s.yaw), 0)
 	model:PivotTo(want * root.CFrame:Inverse() * model:GetPivot())
 end
 
-local function spotOf(v): (Vector3, number?)
+local function spotOf(v): (Vector3, number?, boolean)
 	if type(v) == "string" then
 		local inst = find(v)
 		assert(inst and inst:IsA("BasePart"), "spot not found: " .. v)
 		local p = inst :: BasePart
-		return p.Position + Vector3.new(0, p.Size.Y / 2, 0), yawOf(p.CFrame) -- stand on top, face its front
+		-- stand on top, face its front; seat spots (SM_Seat) mark the seat surface at its back edge
+		return p.Position + Vector3.new(0, p.Size.Y / 2, 0), yawOf(p.CFrame), p:GetAttribute("SM_Seat") == true
 	end
-	return Vector3.new(v[1], v[2], v[3]), v[4]
+	return Vector3.new(v[1], v[2], v[3]), v[4], false
 end
 
 local function setTint(model: Model, s)
@@ -398,14 +422,19 @@ local function beginActs(plan)
 		local model = workspace:WaitForChild(name) :: Model
 		local s = stateOf(model)
 		if act.at then
-			local p, yaw = spotOf(act.at)
+			local p, yaw, isSeat = spotOf(act.at)
 			s.feet = p
+			s.seat = if isSeat then { pos = p } else nil
 			if yaw then
 				s.yaw = yaw
 			end
 		end
 		if act.turn ~= nil then
 			s.yaw = s.baseYaw + act.turn
+		end
+		if act.walk and s.seat then -- getting up to walk: start from where they stand
+			s.feet = seatRoot(s) - Vector3.new(0, s.rootH * s.scale, 0)
+			s.seat = nil
 		end
 		local from = { feet = s.feet, yaw = s.yaw, lift = s.lift, scale = s.scale, tint = s.tint }
 		local to = {}
