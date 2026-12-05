@@ -6,6 +6,7 @@
                                               blender / roblox / drama, see sm/engines.py)
     python run.py assemble <story> [--final]  join shots, mix audio, burn captions -> output/
     python run.py make     <story> [--final]  voice + render + assemble (+ post text if the story has none yet)
+    python run.py build    <story>            roblox: build the story's "sets" + character avatars in Studio
     python run.py post     <story>            (re)write the post title, description and hashtags -> stories/<story>/post.json
     python run.py model-add <name> --file x.glb [--height 1.8 --kind prop|character --desc "..."]
     python run.py model-gen <name> (--describe "a chubby gardener..." | --image ref.png) [--rig --rigger mia]   (your ComfyUI workflow, sm/comfy.py)
@@ -85,7 +86,7 @@ def model_cmd(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
-    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "post", "models", "dispose", "discard", "cleanup",
+    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "post", "build", "models", "dispose", "discard", "cleanup",
                                     "free-memory", "model-add", "model-gen", "model-preview", "model-rig", "model-view"])
     ap.add_argument("story", nargs="?", default="-", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
@@ -138,6 +139,10 @@ def main() -> int:
             raise SystemExit(f"{e}" + chr(10) + f"  (rerun the same command: finished models are kept, a job ComfyUI is still "
                              f"running is picked up)")
 
+    if a.cmd == "build":              # roblox: build the story's sets + avatars in Studio from story.json
+        from sm import roblox_build
+        roblox_build.build(d, log=lambda m: print("  " + m, flush=True))
+        return 0
     eng = engines.of_dir(d)           # blender / roblox / drama: each fills build/stills and build/<q>/<shot>/
     if a.cmd == "stills":
         eng.stills(d, a.shots)

@@ -29,7 +29,7 @@ SYSTEM = ("You write story.json files for an automated short-video pipeline. Rep
 ENGINES = {k: e.label for k, e in engines.ENGINES.items()}
 ROBLOX_FORMATS = engines.ENGINES["roblox"].formats
 ROBLOX_SCHEMA = ROOT / "docs" / "roblox-story-schema.md"
-ROBLOX_EXAMPLE = ROOT / "stories" / "roblox-test" / "story.json"
+ROBLOX_EXAMPLE = ROOT / "stories" / "float-happy" / "story.json"
 DRAMA_SCHEMA = ROOT / "docs" / "drama-story-schema.md"
 DRAMA_EXAMPLE = ROOT / "stories" / "drama-test" / "story.json"
 
@@ -110,21 +110,27 @@ FORMAT: {fmt} ({FORMATS[fmt]})
 Rules:
 - Fully original writing, characters and situations. Do not copy any existing creator, story, show, game or Roblox
   experience, and no real people or brands.
-- Shot 1's line is the hook: under 14 words, makes the viewer need the answer (question, bold claim or strange fact).
-- Build a curiosity loop and pay it off in the last shot (twist, reveal or punchline).
-- One idea per shot, 6-16 words per line. Lines are spoken by a TTS narrator: plain words, no symbols or emoji.
-- The set and avatars are built by hand in Roblox Studio from your descriptions, so keep production small: 1-4
-  characters, 1-2 locations in "scene", described concretely (layout, key objects, light, where everyone is).
-  Name every object a camera aims at as a part in the description, e.g. "a lit window (part LitWindow)", and target
-  it as "SM_Set/LitWindow".
-- Faces are the main acting tool: give each character in "cast" a face whenever their mood changes. Poses only from
-  the list; leave "pose" out to keep the pose a character was built in.
-- Use only the faces, poses, camera moves, camera keys and sfx in the schema below. No kit sets, props or "models".
-- Frame for a vertical 9:16 phone screen: one subject per shot, close-ups for emotion, at most one wide shot; reveal
-  something far away with "fov_end", never by pushing through walls.
-- Include "engine": "roblox", "title", "format": "{fmt}", "seed", "voice": "en-US-AndrewNeural", "rate", "ambient",
-  "characters" (each with "note" and "studio"), "scene", and "shots" with ids s01, s02, ... (each with "location",
-  "note", "cast", "camera").
+- What gets views in this genre (researched 2026-12): "In this town, [one impossible rule]" or "In this world, ..."
+  stories that are BRIGHT and relatable (family, siblings, school, friends, a crush), not horror. The rule must be
+  VISIBLE on screen (floating, shrinking, glowing, growing, sparkles: use the cast effects), shown in the first shot.
+- Shot 1's line states the rule in under 12 words ("In this town, you float when you're happy."). The title is
+  "In This Town, [the rule]" (or "In This World, ...").
+- Conflict within 5 seconds: who is the exception to the rule, and why does it hurt? Pay it off at the end with a
+  warm twist or a part-2 cliffhanger ("Tomorrow, I'm finding out why.").
+- Fast cuts: one idea per shot, 5-12 words per line (2-3 seconds), 12-18 shots. Mix narration with a few short
+  spoken lines from the characters ("speaker", each speaking character with their own "voice"). Plain words for TTS,
+  no symbols or emoji.
+- Places come from the set kits in the schema ("sets", built automatically): 1-2 sets, characters at named spots.
+  Every character gets an "avatar" from the listed catalog names and a "start" spot. 2-4 characters.
+- Faces are the main acting tool: give each character in "cast" a face whenever their mood changes. Move people with
+  "at"/"walk", and keep anyone who isn't in a shot out of the camera's line (another spot, or "hidden").
+- Use only the faces, poses, effects, camera moves, camera keys and sfx in the schema below. No kit props or "models".
+- Frame for a vertical 9:16 phone screen: one subject per shot (two only side by side), close-ups for emotion, at
+  most one wide shot.
+- Include "engine": "roblox", "title", "format": "{fmt}", "seed", "voice" (an upbeat narrator such as
+  "en-US-BrianNeural" or "en-US-AndrewNeural"), "rate" ("+4%" to "+8%"), "ambient" ("bright" for daytime),
+  "lighting", "sets", "characters" (each with "note", "studio" and "avatar"), and "shots" with ids s01, s02, ...
+  (each with "location", "note", "cast", "camera").
 
 SCHEMA:
 {_schema("roblox")}

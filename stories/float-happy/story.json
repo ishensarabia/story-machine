@@ -1,0 +1,496 @@
+{
+ "title": "In This Town, You Float When You're Happy",
+ "format": "narrated_story",
+ "engine": "roblox",
+ "place": "float-happy.rbxl",
+ "idea": "In this town you float when you're happy. Max's little sister hasn't left the ground in a month, so he tries to make her laugh.",
+ "voice": "en-US-BrianNeural",
+ "rate": "+6%",
+ "ambient": "bright",
+ "lighting": "day",
+ "sets": {
+  "yard": {
+   "kit": "yard"
+  },
+  "park": {
+   "kit": "park"
+  }
+ },
+ "characters": {
+  "me": {
+   "note": "narrator, Max, 14: short brown hair, denim jacket, jeans",
+   "studio": "SM_Max",
+   "avatar": {
+    "hair": "short_brown",
+    "shirt": "denim_jacket",
+    "pants": "jeans",
+    "skin": "tan",
+    "start": "SM_Set/yard/YardRight"
+   }
+  },
+  "lily": {
+   "note": "Max's little sister, 8: long hair with a headband, teal top, jean shorts",
+   "studio": "SM_Lily",
+   "voice": "en-US-AnaNeural",
+   "rate": "+4%",
+   "avatar": {
+    "hair": "long_headband",
+    "shirt": "teal",
+    "pants": "jean_shorts",
+    "skin": "tan",
+    "scale": 0.8,
+    "start": "SM_Set/yard/Yard"
+   }
+  },
+  "dad": {
+   "note": "their dad: dark hair, blue plaid shirt, black jeans",
+   "studio": "SM_Dad",
+   "avatar": {
+    "hair": "black_brooding",
+    "shirt": "plaid_blue",
+    "pants": "black_jeans",
+    "skin": "tan",
+    "start": "SM_Set/yard/Porch"
+   }
+  },
+  "ortiz": {
+   "note": "the cheerful neighbour, floating over the sidewalk",
+   "studio": "SM_Ortiz",
+   "avatar": {
+    "hair": "cool_guy",
+    "shirt": "pattern",
+    "pants": "green_jeans",
+    "skin": "brown",
+    "start": "SM_Set/yard/SidewalkLeft"
+   }
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "In this town, you float when you're happy.",
+   "location": "yard",
+   "note": "the neighbour floating high over the sidewalk, sparkles",
+   "cast": [
+    {
+     "who": "ortiz",
+     "face": "happy",
+     "pose": "cheer",
+     "float": {
+      "h": 6,
+      "during": [
+       0,
+       0.5
+      ]
+     },
+     "fx": {
+      "kind": "sparkle",
+      "at": 0.15
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "ortiz",
+    "angle": -35,
+    "dist": 20,
+    "height": -1,
+    "aim": "torso",
+    "amount": 0.3
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "My dad floats over his first coffee.",
+   "location": "yard",
+   "cast": [
+    {
+     "who": "dad",
+     "face": "happy",
+     "pose": "arms_out",
+     "float": {
+      "h": 2,
+      "during": [
+       0.1,
+       0.6
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "dad",
+    "angle": 20,
+    "dist": 10,
+    "height": -1
+   }
+  },
+  {
+   "id": "s03",
+   "line": "But my little sister Lily hasn't left the ground in a month.",
+   "location": "yard",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "sad",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "lily",
+    "angle": -20,
+    "dist": 7,
+    "height": 0.5,
+    "amount": 0.25
+   }
+  },
+  {
+   "id": "s04",
+   "line": "Not since Dad started working late.",
+   "location": "yard",
+   "note": "Dad walks from the porch to the car without looking back; Lily watches",
+   "cast": [
+    {
+     "who": "dad",
+     "face": "neutral",
+     "pose": "stand",
+     "float": 0,
+     "at": "SM_Set/yard/Porch",
+     "walk": {
+      "to": "SM_Set/yard/Sidewalk",
+      "during": [
+       0.05,
+       0.95
+      ]
+     }
+    },
+    {
+     "who": "lily",
+     "face": "sad",
+     "turn": 25
+    },
+    {
+     "who": "ortiz",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "target": "dad",
+    "angle": 35,
+    "dist": 11,
+    "height": 2.5,
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s05",
+   "line": "He didn't even say bye.",
+   "speaker": "lily",
+   "location": "yard",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "sad",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "lily",
+    "angle": 0,
+    "dist": 5,
+    "height": 0.2,
+    "amount": 0.2
+   }
+  },
+  {
+   "id": "s06",
+   "line": "So I made a plan.",
+   "location": "yard",
+   "cast": [
+    {
+     "who": "me",
+     "face": "neutral",
+     "pose": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "me",
+    "angle": 15,
+    "dist": 6,
+    "height": 0.3
+   }
+  },
+  {
+   "id": "s07",
+   "line": "Plan A: her favorite swing.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "sad",
+     "pose": "sit",
+     "at": "SM_Set/park/Swing1Seat"
+    },
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "arms_out",
+     "at": "SM_Set/park/LawnRight"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "target": "lily",
+    "angle": 25,
+    "dist": 12,
+    "height": 1
+   }
+  },
+  {
+   "id": "s08",
+   "line": "Nothing. Not even an inch.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "sad"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "lily",
+    "angle": -10,
+    "dist": 5,
+    "height": 0.4
+   }
+  },
+  {
+   "id": "s09",
+   "line": "Plan B: my worst joke.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "sad",
+     "pose": "sit",
+     "at": "SM_Set/park/Bench1SeatR"
+    },
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "sit",
+     "at": "SM_Set/park/Bench1SeatL",
+     "turn": -20
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "me",
+    "angle": 30,
+    "dist": 9,
+    "height": 2.2,
+    "aim": "head"
+   }
+  },
+  {
+   "id": "s10",
+   "line": "Why did the cookie go to the doctor? It felt crummy.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "shocked",
+     "turn": 25
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "lily",
+    "angle": -20,
+    "dist": 6,
+    "height": 0.3
+   }
+  },
+  {
+   "id": "s11",
+   "line": "She laughed. And she left the bench.",
+   "location": "park",
+   "note": "Lily laughs and rises off the bench in a burst of sparkles",
+   "cast": [
+    {
+     "who": "lily",
+     "face": "laugh",
+     "pose": "arms_out",
+     "float": {
+      "h": 5,
+      "during": [
+       0.25,
+       1
+      ]
+     },
+     "fx": {
+      "kind": "sparkle",
+      "at": 0.25
+     }
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "from": [
+     408,
+     3,
+     -9
+    ],
+    "look": [
+     407,
+     5.5,
+     1.8
+    ],
+    "fov": 55
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "Max! You're floating too!",
+   "speaker": "lily",
+   "location": "park",
+   "cast": [
+    {
+     "who": "me",
+     "face": "laugh",
+     "pose": "cheer",
+     "float": {
+      "h": 4.5,
+      "during": [
+       0,
+       0.6
+      ]
+     },
+     "fx": {
+      "kind": "sparkle",
+      "at": 0.05
+     }
+    },
+    {
+     "who": "lily",
+     "face": "happy"
+    }
+   ],
+   "camera": {
+    "move": "pull_out",
+    "from": [
+     406,
+     4,
+     -13
+    ],
+    "look": [
+     406,
+     6,
+     1.8
+    ],
+    "fov": 55,
+    "amount": 0.2
+   }
+  },
+  {
+   "id": "s13",
+   "line": "Then Dad walked into the park. Early.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "dad",
+     "face": "neutral",
+     "pose": "stand",
+     "at": "SM_Set/park/PathFar",
+     "walk": {
+      "to": [
+       400,
+       0,
+       6
+      ],
+      "during": [
+       0,
+       0.9
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "from": [
+     394,
+     6,
+     -8
+    ],
+    "look": [
+     401,
+     4,
+     14
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "id": "s14",
+   "line": "He smiled at us. But his feet stayed on the ground.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "dad",
+     "face": "happy"
+    }
+   ],
+   "camera": {
+    "move": "tilt_down",
+    "target": "dad",
+    "angle": 0,
+    "dist": 7,
+    "height": 0.3,
+    "amount": 0.35
+   }
+  },
+  {
+   "id": "s15",
+   "line": "Tomorrow, I'm finding out why.",
+   "location": "park",
+   "cast": [
+    {
+     "who": "me",
+     "face": "worried",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "me",
+    "angle": 10,
+    "dist": 6,
+    "height": 0.2,
+    "amount": 0.3
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": "end-1.2",
+     "volume": 0.7
+    }
+   ]
+  }
+ ]
+}

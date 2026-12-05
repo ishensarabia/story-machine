@@ -1,10 +1,10 @@
 # story.json for the Roblox engine (`"engine": "roblox"`)
 
-Roblox stories are filmed in Roblox Studio with real R6 avatars (catalog hair and clothes, our own face decals,
-Roblox lighting). The set and the avatars are BUILT IN STUDIO from your descriptions before filming, so this format
-has no kit props, no Blender sets and no generated models: you describe the places and people precisely, and each
-shot says who is in it, their face and pose, and how the camera moves. Narration, voice, captions, ambient and sfx
-work exactly as in the Blender format (see README).
+Roblox stories are filmed in Roblox Studio with real R15 avatars (catalog hair and clothes, our own face decals,
+Roblox's own avatar animations, Roblox lighting). There are no kit props, Blender sets or generated models. The place is built from story.json by
+`run.py build <story>`: prefab **sets** (below) plus an **avatar** per character. Each shot then says who is in it,
+their face, pose, where they stand or walk, effects (floating, growing, glowing, sparkles), and how the camera moves.
+Narration, voice, captions, ambient and sfx work exactly as in the Blender format (see README).
 
 ## Top level
 
@@ -12,36 +12,73 @@ work exactly as in the Blender format (see README).
 |---|---|
 | `engine` | `"roblox"` (required) |
 | `title`, `format`, `seed`, `voice`, `rate`, `ambient`, `idea` | as in README (`format`: `narrated_story` or `skit`) |
-| `characters` | `{key: {"note": "...", "studio": "SM_Name"}}`: `note` = what to build: avatar look (hair, skin tone, shirt, pants, accessories) and who they are. `studio` = the model name in Workspace, `SM_` + a capitalised name (`"SM_Mira"`). Keep the cast small (1-4). |
-| `scene` | `{location: "description"}`: every place the story happens, described for a builder: room/street layout, key furniture and objects, time of day, where the light comes from, and where each character stands or sits. One or two locations is best: every location is built by hand. |
+| `lighting` | `day` (bright sunny, default look for upbeat stories), `golden` (late afternoon), `indoor` (soft room light), `night`. A shot can switch it with its own `lighting`; it carries over. |
+| `sets` | `{name: {"kit": kind}}`: the places, built automatically (kits below). One or two sets. A shot's `location` is a set name. |
+| `characters` | `{key: {"note": "...", "studio": "SM_Name", "avatar": {...}}}`: `note` = who they are and their look; `studio` = the Workspace model name, `SM_` + a capitalised name; `avatar` = how to build them (below). Keep the cast small (1-4). |
+| `scene` | (old, hand-built places) `{location: "description"}` for a set someone builds by hand in Studio. Use `sets` instead whenever a kit fits. |
 | `shots` | list, ids `s01`, `s02`, ... |
+
+### Set kits
+
+Every kit faces the camera along -Z: a character at a spot faces the default camera unless noted. Spots are named
+places to stand, sit or walk to, written `SM_Set/<set name>/<Spot>` (e.g. `SM_Set/yard/Porch`).
+
+| kit | what it is | spots |
+|---|---|---|
+| `yard` | sunny front yard: pastel house with a porch, lawn, path, picket fence with a gate, sidewalk, street with a parked red car, mailbox, trees, neighbours' houses | Porch, PorchLeft, PorchRight, Yard, YardLeft, YardRight, Gate, Sidewalk, SidewalkLeft, SidewalkRight, Street, CarDoor, Mailbox, TreeShade |
+| `park` | sunny park: lawn, sand paths, two benches, trees, flowers, a pond, a swing set | Center, PathNear, PathFar, Lawn, LawnRight, Pond, Bench1SeatL, Bench1SeatR, Bench2Seat, Swing1Seat, Swing2Seat |
+| `bedroom` | pink bedroom open towards the camera: back window, bed, desk with laptop and chair, rug, bookshelf | Center, BedSeat, BedSide, DeskSeat, Window, Door |
+| `classroom` | green board, teacher's desk with an apple, 6 desks in two rows facing the board, big windows | Teacher, Front, Aisle, Door, Desk1Seat ... Desk6Seat (students face the board, away from the default camera) |
+
+Spots ending in `Seat` are for the `sit` pose. Sets are 400 studs apart (first set at x = 0, second at x = 400).
+
+### Avatars
+
+`"avatar": {"hair": ..., "shirt": ..., "pants": ..., "skin": ..., "scale": 1, "start": "SM_Set/yard/Porch"}`:
+Roblox-made catalog items by name (or raw catalog ids). `start` = the spot where the character stands when no shot has
+moved them yet. `scale` 0.75-0.85 makes a kid. Avatars are R15 and breathe (idle animation) in every shot;
+`"rig": "R6"` builds an old-style R6 avatar instead (stiff joint poses, no animations).
+
+- hair: `long_brown`, `long_headband`, `short_brown`, `orange_messy`, `black_brooding`, `cool_guy`, `purple_stylish`,
+  `man_bun`, `bald`
+- shirt: `striped_sweater`, `plaid_blue`, `teal`, `pizza`, `denim_jacket`, `black_hoodie`, `motorcycle`, `pattern`
+- pants: `jeans`, `black_jeans`, `green_jeans`, `jean_shorts`, `black_jeans_white_shoes`
+- skin: `light`, `fair`, `tan`, `brown`, `dark` (family members share one)
 
 ## Shot
 
 | key | meaning |
 |---|---|
-| `id`, `line`, `sfx` | as in README (`line` = narration, 6-16 words) |
-| `location` | a key of `scene` |
-| `note` | what the viewer should see in this shot (staging, who is where, what matters) |
-| `cast` | `[{"who": key, "face": ..., "pose": ...}]` for the characters that matter in the shot |
+| `id`, `line`, `sfx` | as in README (`line` = narration; keep it short: 2-3 seconds, 5-12 words) |
+| `speaker` | a character key when that character says the line (their `voice`), else the narrator |
+| `location` | a key of `sets` (or `scene`) |
+| `note` | what the viewer should see in this shot |
+| `lighting` | switch the lighting preset from this shot on |
+| `cast` | `[{"who": key, "face": ..., "pose": ..., ...}]` for the characters that matter in the shot |
 | `camera` | how the camera moves (below) |
 
-**face**: `neutral`, `worried`, `sad`, `scared`, `shocked`, or `default` (the avatar's own smiling face). A face stays
-until a later shot changes it, so set it whenever the mood changes.
+Cast fields (all optional except `who`; everything carries over to later shots until changed):
 
-**pose** (optional): `stand`, `sit`, `point` (right arm forward), `arms_out` (both arms forward), `scared` (both arms
-raised), `wave` (animated). Leave it out to keep the pose the character was built in (e.g. sitting on the couch).
+| key | meaning |
+|---|---|
+| `face` | `neutral`, `happy`, `laugh`, `worried`, `sad`, `scared`, `shocked`, or `default` (the avatar's own smile). Set it whenever the mood changes: faces are the main acting tool. |
+| `pose` | Roblox's own animations: `stand` (idle breathing), `sit` (on a Seat spot), `wave`, `point`, `cheer` (jumping, arms up), `laugh`, `dance`; posed: `arms_out`, `scared` (hands up to the face). Walking plays the walk animation by itself. |
+| `at` | put the character at a spot (`"SM_Set/park/Bench1SeatL"`) or `[x, y, z, yaw]` when the shot starts; they face the spot's way |
+| `walk` | walk during the shot: a spot / `[x, y, z]`, or `{"to": ..., "during": [0.1, 0.9], "face": deg}` (`during` = share of the shot; legs and arms swing; `face` = turn this way on arrival) |
+| `turn` | degrees from the way the character was built facing (positive = their left) |
+| `float` | studs above the ground (`3`), or `{"h": 3, "during": [0.2, 1]}` to rise during the shot; floating characters bob gently and their legs hang. `0` lands them. Rising off a seat needs 4-5 so the feet clear it. |
+| `scale` | size (`1.6` giant, `0.5` tiny), or `{"s": 0.5, "during": [0.3, 0.8]}` to grow/shrink during the shot |
+| `tint` | glow colour `[r, g, b]` (0-255) over the character, `false` to remove; or `{"color": [...], "amount": 0.6, "during": [...]}` |
+| `fx` | a burst: `"sparkle"` (golden magic) or `"poof"` (white smoke), or `{"kind": "sparkle", "at": 0.3}` |
+| `hidden` | `true` = invisible until a later shot lists them without it |
 
-**turn** (optional): degrees about the vertical axis from the way the character was built facing (90 = quarter turn
-left). **hidden** (optional): `true` makes the character vanish until a later shot lists them without it (someone who
-arrives or leaves). Turn, hidden and faces all carry over to later shots.
+**Make the story's rule visible.** If happiness makes people float, show them floating; if lying makes you shrink,
+shrink them with `scale` + `poof`. The effect on screen is the hook.
 
 ## Lights
 
-Lights the builder made switchable (a model/folder holding Light objects and parts with a `Glow` colour attribute) can
-be switched per shot: `"lights": {"SM_Set/PorchLight": true}` at the start of the shot, and
-`"light_cues": [{"at": 0.4, "lights": {"SM_Set/Street/HouseA": false}}]` during it (`at` = share of the shot, 0..1;
-stagger several cues for "one by one"). Light states carry over to later shots.
+Light objects the builder made switchable (in hand-built places): `"lights": {"SM_Set/PorchLight": true}` at the
+start of the shot, `"light_cues": [{"at": 0.4, "lights": {...}}]` during it. Light states carry over.
 
 ## Camera
 
@@ -49,18 +86,19 @@ Aim at a target and place the camera around it:
 
 | key | meaning |
 |---|---|
-| `target` | a character key (aims at the head), or a Studio part path like `"SM_Set/LitWindow"` for an object named in the scene |
+| `target` | a character key (aims at the head and follows them as they walk or float), or a part path like `"SM_Set/park/Bench1SeatL"` |
 | `move` | `push_in`, `pull_out`, `pan_left`, `pan_right`, `tilt_up`, `tilt_down`, `orbit`, `rise`, `drop`, `static` |
-| `angle` | degrees around the target's facing: 0 = straight in front, 30 = front three-quarter, 90 = side, 180 = behind |
-| `dist` | studs from the target (a character is ~5 studs tall): close-up 3-4.5, medium 6-8, wide 10-16 |
-| `height` | studs above the aim point (default 0.4); higher looks down on the subject |
+| `angle` | degrees around the target's facing at the start of the shot: 0 = in front, 30 = front three-quarter, 90 = side, 180 = behind |
+| `dist` | studs from the target (a character is ~5 studs tall): close-up 4-5, medium 6-8, wide 10-16 |
+| `height` | studs above the aim point (default 0.4); higher looks down, negative looks up (good for someone floating) |
 | `aim` | `head` (default) or `torso` |
-| `fov` | vertical field of view, default 50; 30-40 = tighter lens |
-| `fov_end` | zoom the lens to this fov during the shot: the way to reveal something FAR away (a push would fly through walls) |
+| `fov` | vertical field of view, default 50 |
+| `fov_end` | zoom the lens to this fov during the shot (reveal something far away) |
 | `amount` | strength of the move (default 0.22) |
 
-Or place it explicitly: `{"from": [x, y, z], "look": [x, y, z], "move": ...}` (only when you know the coordinates).
+Or place it explicitly: `{"from": [x, y, z], "look": [x, y, z], "move": ...}` (set coordinates: spot positions are
+listed by `run.py build`; the second set is offset by x + 400).
 
-Framing for 9:16: one subject per shot reads best; close-ups for emotion (faces are the main acting tool), medium
-shots for action, a wide shot at most once to establish the place. Keep the subject in the upper two thirds (captions
-sit at ~70% height).
+Framing for 9:16: one subject per shot reads best; close-ups for emotion, medium shots for action, two people only
+when side by side (a bench). A character standing near the camera's line blocks the shot: put them in another spot or
+hide them. Keep the subject in the upper two thirds (captions sit at ~70% height).

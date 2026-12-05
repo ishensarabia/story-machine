@@ -1,7 +1,7 @@
 """Roblox Studio engine for `engine: "roblox"` stories: stills and shot frames from a playtest, driven over Studio's MCP.
 
 The story's set lives in a Studio place (`stories/<name>/scene.rbxl`, or story.json "place"), open in Studio and stamped
-with workspace attribute SM_Story = <story name>. Characters are R6 models in Workspace (story.json characters name
+with workspace attribute SM_Story = <story name>. Characters are R15 (built by run.py build) or R6 models in Workspace (story.json characters name
 them with "studio"). Per shot: faces (cast[].face), poses (cast[].pose, optional: unposed characters keep the pose
 they have in the place) and the camera (shot "camera") are applied on the playtest client by
 sm/roblox_luau/shot.luau; the move is recorded with Studio's video_capture on the portrait device "SM Portrait 1080"
@@ -21,7 +21,7 @@ from sm.studio_mcp import Studio, StudioError
 LUAU = Path(__file__).resolve().parent / "roblox_luau"
 DEVICE = "SM Portrait 1080"
 WARMUP = 8.0                                                           # s after the playtest starts
-POSES = {"stand", "sit", "point", "arms_out", "scared", "wave"}       # keep in sync with shot.luau POSES
+POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance"}   # shot.luau R15_POSES/R6_POSES
 
 
 def studio_names(story: dict) -> dict[str, str]:
@@ -43,10 +43,35 @@ def shot_plan(story: dict, shot: dict) -> dict:
             raise SystemExit(f"{shot['id']}: camera needs a target (a character or a Workspace path) or from/look")
         cam["target"] = names[cast[0]]
     cast = [c for c in shot.get("cast", []) if c.get("who") in names]
-    turns = {names[c["who"]]: c["turn"] for c in cast if c.get("turn") is not None}
     hidden = {names[c["who"]]: bool(c.get("hidden")) for c in cast}     # listed without "hidden" = shown again
-    return {"faces": faces, "poses": poses, "turns": turns, "hidden": hidden, "camera": cam,
+    acts = {names[c["who"]]: a for c in cast if (a := _act(c))}
+    return {"faces": faces, "poses": poses, "hidden": hidden, "acts": acts, "camera": cam,
+            "lighting": shot.get("lighting") or story.get("lighting"),
             "lights": shot.get("lights") or {}, "light_cues": shot.get("light_cues") or []}
+
+
+def _act(c: dict) -> dict:
+    """A cast entry's movement/effects in the client's form (shorthands expanded): at, turn, walk, float, scale,
+    tint, fx. See docs/roblox-story-schema.md."""
+    a = {}
+    if c.get("at") is not None:
+        a["at"] = c["at"]
+    if c.get("turn") is not None:
+        a["turn"] = c["turn"]
+    w = c.get("walk")
+    if w is not None:
+        a["walk"] = w if isinstance(w, dict) else {"to": w}
+    for key, field in (("float", "h"), ("scale", "s")):
+        v = c.get(key)
+        if v is not None:
+            a[key] = v if isinstance(v, dict) else {field: v}
+    t = c.get("tint")
+    if t is not None:
+        a["tint"] = t if isinstance(t, dict) else ({"amount": 0} if t is False else {"color": t, "amount": 1})
+    fx = c.get("fx")
+    if fx:
+        a["fx"] = fx if isinstance(fx, dict) else {"kind": fx, "at": 0.3}
+    return a
 
 
 def _long(src: str) -> str:
@@ -172,6 +197,7 @@ def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None
                 if still:
                     _client(s, sid, f"return Shot.still({_plan_arg(plan)}, 0.5)")
                     _screenshot(s, sid, out_dir / f"{sh['id']}.jpg")
+                    _client(s, sid, "return Shot.finish()")            # end state carries into the next shot
                     log(f"  [roblox] still {sh['id']}")
                     continue
                 n = tl[sh["id"]]["frames"]

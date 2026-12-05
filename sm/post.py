@@ -105,7 +105,8 @@ NARRATION, shot by shot:
 Rules:
 - Write everything in {lang}.
 - "title": max 70 characters, curiosity-driven, makes people need to watch; it may restate the hook. Never give away
-  the twist or ending. No hashtags, no emoji, no false claims.
+  the twist or ending. No hashtags, no emoji, no false claims. If the first line is an "In this town/world, ..." rule,
+  the title starts with that rule ("In This Town, You Float When You're Happy"): it's what people search for.
 - "post_caption": 1-2 short sentences for the description that tease the mystery without spoiling it. {ending}
   No hashtags in it.
 - "hashtags": 3-5 specific hashtags people really search for this kind of video (topic, genre, mood). Leave out

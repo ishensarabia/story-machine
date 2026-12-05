@@ -28,7 +28,7 @@ WHITE = (250, 250, 248, 255)
 MOUTH_IN = (70, 18, 22, 255)
 TEAR = (120, 190, 255, 255)
 
-EXPRESSIONS = ("neutral", "worried", "sad", "scared", "shocked")
+EXPRESSIONS = ("neutral", "worried", "sad", "scared", "shocked", "happy", "laugh")
 
 
 # Expressions are designed on a 500 x 400 canvas (eyes at x 182 / 318, y 175), tuned on R6 heads with fringe hair;
@@ -76,6 +76,22 @@ class Pen:
         d.arc(box, 180, 360, fill=INK, width=round_px(t))
         for sx in (-1, 1):
             d.ellipse(self._box(cx + sx * w / 2, ey, t, t), fill=INK)
+
+    def smile(self, cx, cy, w, h, t):
+        """Bottom half of a w x h ellipse outline (smile), round caps; (cx, cy) = middle of the band."""
+        ey = cy - h / 4 - t / 2
+        d = ImageDraw.Draw(self.img)
+        d.arc(self._box(cx, ey, w + t, h + t), 0, 180, fill=INK, width=round_px(t))
+        for sx in (-1, 1):
+            d.ellipse(self._box(cx + sx * w / 2, ey, t, t), fill=INK)
+
+    def grin(self, cx, cy, w, h):
+        """Open laughing mouth: a filled half-ellipse (flat top), tongue at the bottom."""
+        d = ImageDraw.Draw(self.img)
+        box = self._box(cx, cy - h / 2, w, h * 2)
+        d.pieslice(box, 0, 180, fill=MOUTH_IN)
+        d.ellipse(self._box(cx, cy + h * 0.3, w * 0.42, h * 0.36), fill=(226, 96, 104, 255))   # tongue, inside
+        d.pieslice(box, 0, 180, outline=INK, width=round_px(8))
 
     def drop(self, cx, cy, w, h, fill=TEAR):
         """Tear / sweat drop: round bottom, pointed top."""
@@ -138,7 +154,27 @@ def _shocked(p: Pen):
     p.oval(250, 304, 64, 78, fill=MOUTH_IN, outline=INK, ow=8)
 
 
-DRAW = {"neutral": _neutral, "worried": _worried, "sad": _sad, "scared": _scared, "shocked": _shocked}
+BLUSH = (255, 140, 140, 90)
+
+
+def _happy(p: Pen):
+    p.pill(L, 172, 36, 60)
+    p.pill(R, 172, 36, 60)
+    p.smile(250, 290, 120, 64, 12)
+    p.oval(L - 44, 248, 54, 26, fill=BLUSH)
+    p.oval(R + 44, 248, 54, 26, fill=BLUSH)
+
+
+def _laugh(p: Pen):
+    p.frown(L, 172, 62, 38, 13)                  # eyes squeezed shut: ^ ^
+    p.frown(R, 172, 62, 38, 13)
+    p.grin(250, 286, 132, 62)
+    p.oval(L - 44, 240, 56, 28, fill=BLUSH)
+    p.oval(R + 44, 240, 56, 28, fill=BLUSH)
+
+
+DRAW = {"neutral": _neutral, "worried": _worried, "sad": _sad, "scared": _scared, "shocked": _shocked,
+        "happy": _happy, "laugh": _laugh}
 
 
 def draw_all(out: Path = OUT) -> list[Path]:

@@ -13,8 +13,10 @@ PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
 PROP_REQUIRED = {"river": ["points"], "pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
 POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
 FACES = {"neutral", "smile", "sad", "scared", "angry"}
-ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "default"}   # sm/roblox_faces.py (+ avatar's own)
-ROBLOX_POSES = {"stand", "sit", "point", "arms_out", "scared", "wave"}         # sm/roblox_luau/shot.luau POSES
+ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "happy", "laugh", "default"}  # roblox_faces (+ own)
+ROBLOX_POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance"}  # shot.luau R15_POSES
+ROBLOX_LIGHTING = {"day", "golden", "indoor", "night"}                           # shot.luau LOOKS
+ROBLOX_FX = {"sparkle", "poof"}
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
 WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
 SHOT_PAD = 0.55              # lead + hold added to each shot
@@ -32,8 +34,30 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
     scene = story.get("scene") or {}
     if s.get("props") or isinstance(s.get("set"), dict):
         errors.append(f"{where}: roblox stories have no kit sets/props; describe places and objects in 'scene'")
-    if scene and s.get("location") not in scene:
-        errors.append(f"{where}: location '{s.get('location')}' not in scene (have {sorted(scene)})")
+    places = {**scene, **(story.get("sets") or {})}
+    if places and s.get("location") not in places:
+        errors.append(f"{where}: location '{s.get('location')}' not in scene/sets (have {sorted(places)})")
+    if s.get("lighting") and s["lighting"] not in ROBLOX_LIGHTING:
+        errors.append(f"{where}: lighting '{s['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
+    for c in s.get("cast", []):
+        w = f"{where} cast '{c.get('who')}'"
+        for key in ("at", "walk"):
+            v = c.get(key)
+            v = v.get("to") if key == "walk" and isinstance(v, dict) else v
+            if v is not None and not (isinstance(v, str) and "/" in v) and not (
+                    isinstance(v, list) and 3 <= len(v) <= 4 and all(isinstance(x, (int, float)) for x in v)):
+                errors.append(f"{w}: '{key}' must be a spot path (SM_Set/<set>/<Spot>) or [x, y, z(, yaw)]")
+        for key in ("float", "scale"):
+            v = c.get(key)
+            v = v.get("h" if key == "float" else "s") if isinstance(v, dict) else v
+            if v is not None and not isinstance(v, (int, float)):
+                errors.append(f"{w}: '{key}' must be a number")
+        if c.get("scale") is not None and not 0.2 <= float(c["scale"] if not isinstance(c["scale"], dict)
+                                                          else c["scale"].get("s", 1)) <= 4:
+            errors.append(f"{w}: scale must be between 0.2 and 4")
+        fx = c.get("fx")
+        if fx and (fx.get("kind") if isinstance(fx, dict) else fx) not in ROBLOX_FX:
+            errors.append(f"{w}: fx must be one of {sorted(ROBLOX_FX)}")
     for c in s.get("cast", []):
         if c.get("who") not in chars:
             errors.append(f"{where}: cast '{c.get('who')}' not in characters")
@@ -153,8 +177,14 @@ def check(story: dict) -> tuple[list[str], list[str]]:
     if drama:
         _check_drama_story(story, errors, warnings)
     if rbx:
-        if not story.get("scene"):
-            warnings.append("roblox story has no 'scene': describe each location so it can be built in Studio")
+        if not story.get("scene") and not story.get("sets"):
+            warnings.append("roblox story has no 'sets' or 'scene': nothing says where it happens")
+        from sm.roblox_build import KITS
+        for k, v in (story.get("sets") or {}).items():
+            if (v or {}).get("kit") not in KITS:
+                errors.append(f"set '{k}': kit must be one of {sorted(KITS)}")
+        if story.get("lighting") and story["lighting"] not in ROBLOX_LIGHTING:
+            errors.append(f"lighting '{story['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
         if story.get("models"):
             errors.append("roblox stories don't use generated 'models' (the set and avatars are built in Studio)")
         for k, v in story.get("characters", {}).items():

@@ -1,0 +1,447 @@
+--!nonstrict
+-- story-machine set builder (runs in Studio's EDIT datamodel; pushed and called by sm/roblox_build.py).
+--   Build.clear()                         remove SM_Set and every SM_* character model
+--   Build.kit(kind, name, x, z)           build a prefab set into workspace.SM_Set.<name> with its origin at (x, 0, z)
+--   Build.avatar(name, spec)              an R6 avatar from catalog ids: {hair, shirt, pants, skin = {r,g,b}, scale, start}
+-- Kits face the camera along -Z: characters at a spot face -Z unless the spot says otherwise. Spots are invisible
+-- parts (SM_Set/<name>/<Spot>); a character's feet go on the spot's top surface and it faces the spot's front.
+-- Sitting spots ("...Seat") sit 2 studs under the seat top, so an R6 in the "sit" pose rests on the seat.
+
+local Build = {}
+
+local function part(parent, name, size, cf, color, mat, shape)
+	local p = Instance.new(shape or "Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = mat or Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+-- a spot: feet at (x, y, z) relative to the origin, facing yaw degrees (0 = -Z, 90 = -X, 180 = +Z)
+local function spot(set, O, name, x, y, z, yaw)
+	local p = part(set, name, Vector3.new(1.5, 0.2, 1.5), CFrame.new(O + Vector3.new(x, y - 0.1, z)) * CFrame.Angles(0, math.rad(yaw or 0), 0), rgb(255, 0, 255))
+	p.Transparency = 1
+	p.CanCollide = false
+	p.CanQuery = false
+	p:SetAttribute("SM_Spot", true)
+	return p
+end
+
+local function ball(p)
+	p.Shape = Enum.PartType.Ball
+	return p
+end
+
+local function tree(parent, O, x, z, s)
+	s = s or 1
+	part(parent, "Trunk", Vector3.new(1.6, 9, 1.6) * s, CFrame.new(O + Vector3.new(x, 4.5 * s, z)), rgb(110, 76, 50), Enum.Material.Wood)
+	for i, d in { { 0, 10, 0, 9 }, { 2.4, 8.4, 1.2, 6.5 }, { -2.2, 8.8, -1, 6.5 } } do
+		ball(part(parent, "Leaves", Vector3.new(d[4], d[4], d[4]) * s, CFrame.new(O + Vector3.new(x + d[1] * s, d[2] * s, z + d[3] * s)),
+			if i == 1 then rgb(84, 170, 72) else rgb(98, 186, 82)))
+	end
+end
+
+local function bush(parent, O, x, z, color)
+	ball(part(parent, "Bush", Vector3.new(4, 3.2, 4), CFrame.new(O + Vector3.new(x, 1.3, z)), color or rgb(76, 160, 70)))
+end
+
+local function flowers(parent, O, x, z, w)
+	local cols = { rgb(255, 120, 150), rgb(255, 220, 90), rgb(180, 140, 255), rgb(255, 255, 255) }
+	for i = 0, w - 1 do
+		ball(part(parent, "Flower", Vector3.new(0.7, 0.7, 0.7), CFrame.new(O + Vector3.new(x + i * 1.1, 0.6, z + (i % 2) * 0.6)), cols[i % 4 + 1]))
+	end
+end
+
+-- a gable house: front facade at z = fz facing -Z, body behind it
+local function house(parent, O, x, fz, w, wall, roof, door)
+	local h, d = 14, 18
+	local m = Instance.new("Model")
+	m.Name = "House"
+	part(m, "Walls", Vector3.new(w, h, d), CFrame.new(O + Vector3.new(x, h / 2, fz + d / 2)), wall, Enum.Material.WoodPlanks)
+	for _, dd in { -1, 1 } do
+		local r = part(m, "Roof", Vector3.new(w + 2, 6, d / 2 + 1), CFrame.new(O + Vector3.new(x, h + 3, fz + d / 2 + dd * (d / 4 + 0.5))), roof, Enum.Material.Slate, "WedgePart")
+		if dd == 1 then
+			r.CFrame = r.CFrame * CFrame.Angles(0, math.pi, 0)
+		end
+	end
+	part(m, "Door", Vector3.new(4, 7.5, 0.4), CFrame.new(O + Vector3.new(x, 1 + 3.75, fz - 0.2)), door, Enum.Material.Wood)
+	part(m, "Knob", Vector3.new(0.4, 0.4, 0.4), CFrame.new(O + Vector3.new(x + 1.3, 4.6, fz - 0.5)), rgb(230, 200, 90), Enum.Material.Metal)
+	for _, wx in { -w / 2 + 4.5, w / 2 - 4.5 } do
+		part(m, "Window", Vector3.new(4.4, 4.4, 0.3), CFrame.new(O + Vector3.new(x + wx, 6, fz - 0.15)), rgb(170, 215, 245), Enum.Material.Glass)
+		part(m, "Box", Vector3.new(4.8, 0.8, 0.9), CFrame.new(O + Vector3.new(x + wx, 3.4, fz - 0.6)), rgb(150, 100, 70), Enum.Material.Wood)
+		flowers(m, O + Vector3.new(0, 3.3, 0), x + wx - 1.8, fz - 0.8, 4)
+		part(m, "Window2", Vector3.new(4.4, 3.6, 0.3), CFrame.new(O + Vector3.new(x + wx, 11, fz - 0.15)), rgb(170, 215, 245), Enum.Material.Glass)
+	end
+	part(m, "Porch", Vector3.new(10, 1, 4), CFrame.new(O + Vector3.new(x, 0.5, fz - 2)), rgb(235, 228, 215), Enum.Material.Concrete)
+	part(m, "Step", Vector3.new(6, 0.5, 1.5), CFrame.new(O + Vector3.new(x, 0.25, fz - 4.75)), rgb(225, 218, 205), Enum.Material.Concrete)
+	m.Parent = parent
+	return m
+end
+
+local function fence(parent, O, x0, x1, z, gapFrom, gapTo)
+	local f = Instance.new("Model")
+	f.Name = "Fence"
+	local x = x0
+	while x <= x1 do
+		if not (gapFrom and x > gapFrom and x < gapTo) then
+			part(f, "Picket", Vector3.new(0.5, 3, 0.3), CFrame.new(O + Vector3.new(x, 1.5, z)), rgb(250, 250, 248))
+		end
+		x += 1.2
+	end
+	for _, y in { 1, 2.2 } do
+		part(f, "Rail", Vector3.new(gapFrom - x0, 0.3, 0.2), CFrame.new(O + Vector3.new((x0 + gapFrom) / 2, y, z + 0.2)), rgb(250, 250, 248))
+		part(f, "Rail", Vector3.new(x1 - gapTo, 0.3, 0.2), CFrame.new(O + Vector3.new((gapTo + x1) / 2, y, z + 0.2)), rgb(250, 250, 248))
+	end
+	f.Parent = parent
+end
+
+local function bench(parent, O, x, z, yaw, name)
+	local m = Instance.new("Model")
+	m.Name = name
+	local base = CFrame.new(O + Vector3.new(x, 0, z)) * CFrame.Angles(0, math.rad(yaw), 0)
+	part(m, "Seat", Vector3.new(6, 0.4, 2), base * CFrame.new(0, 2, 0), rgb(150, 100, 64), Enum.Material.Wood)
+	part(m, "Back", Vector3.new(6, 2, 0.3), base * CFrame.new(0, 3.2, 0.9), rgb(150, 100, 64), Enum.Material.Wood)
+	for _, lx in { -2.6, 2.6 } do
+		part(m, "Leg", Vector3.new(0.3, 2, 1.8), base * CFrame.new(lx, 1, 0), rgb(60, 60, 64), Enum.Material.Metal)
+	end
+	m.Parent = parent
+	return base
+end
+
+local KITS = {}
+
+-- sunny suburban front yard: house at the back (+Z), yard, picket fence with a gate, sidewalk and street in front
+function KITS.yard(set, O)
+	part(set, "Grass", Vector3.new(220, 1, 160), CFrame.new(O + Vector3.new(0, -0.5, 20)), rgb(108, 182, 84), Enum.Material.Grass)
+	part(set, "Sidewalk", Vector3.new(220, 0.3, 4), CFrame.new(O + Vector3.new(0, 0.15, -8)), rgb(205, 205, 200), Enum.Material.Concrete)
+	part(set, "Street", Vector3.new(220, 0.2, 14), CFrame.new(O + Vector3.new(0, 0.1, -17)), rgb(70, 72, 78), Enum.Material.Asphalt)
+	for sx = -100, 100, 10 do
+		part(set, "Dash", Vector3.new(4, 0.05, 0.4), CFrame.new(O + Vector3.new(sx, 0.22, -17)), rgb(245, 220, 120))
+	end
+	part(set, "Path", Vector3.new(4, 0.15, 11), CFrame.new(O + Vector3.new(0, 0.08, 0)), rgb(220, 205, 180), Enum.Material.Concrete)
+	house(set, O, 0, 12, 28, rgb(150, 200, 230), rgb(90, 70, 80), rgb(200, 60, 60))
+	house(set, O, -44, 14, 24, rgb(245, 215, 160), rgb(120, 80, 60), rgb(70, 120, 180))
+	house(set, O, 44, 14, 24, rgb(200, 230, 190), rgb(80, 80, 90), rgb(240, 200, 80))
+	fence(set, O, -20, 20, -5.6, -2.6, 2.6)
+	tree(set, O, -15, 2)
+	tree(set, O, 24, 6, 1.1)
+	bush(set, O, -8, 9)
+	bush(set, O, 8, 9, rgb(90, 170, 80))
+	flowers(set, O, -12, -4.4, 8)
+	flowers(set, O, 4, -4.4, 8)
+	part(set, "Mailbox", Vector3.new(1.2, 1.2, 2), CFrame.new(O + Vector3.new(6, 3.6, -6.6)), rgb(60, 110, 200), Enum.Material.Metal)
+	part(set, "MailPost", Vector3.new(0.4, 3, 0.4), CFrame.new(O + Vector3.new(6, 1.5, -6.6)), rgb(120, 90, 60), Enum.Material.Wood)
+	local car = Instance.new("Model")
+	car.Name = "Car"
+	part(car, "Body", Vector3.new(11, 2.4, 5), CFrame.new(O + Vector3.new(-14, 1.9, -13)), rgb(235, 90, 70))
+	part(car, "Cabin", Vector3.new(6, 2, 4.6), CFrame.new(O + Vector3.new(-14.5, 4, -13)), rgb(160, 210, 240), Enum.Material.Glass)
+	for _, wx in { -18, -10 } do
+		for _, wz in { -15.4, -10.6 } do
+			local w = part(car, "Wheel", Vector3.new(0.8, 2.4, 2.4), CFrame.new(O + Vector3.new(wx, 1.2, wz)) * CFrame.Angles(0, math.rad(90), 0), rgb(30, 30, 32))
+			w.Shape = Enum.PartType.Cylinder
+		end
+	end
+	car.Parent = set
+	spot(set, O, "Porch", 0, 1, 9.5, 0)
+	spot(set, O, "PorchLeft", -3, 1, 10.5, 0)
+	spot(set, O, "PorchRight", 3, 1, 10.5, 0)
+	spot(set, O, "Yard", 0, 0, 2, 0)
+	spot(set, O, "YardLeft", -8, 0, 1, 0)
+	spot(set, O, "YardRight", 8, 0, 1, 0)
+	spot(set, O, "Gate", 0, 0, -4, 0)
+	spot(set, O, "Sidewalk", 0, 0.3, -8, 0)
+	spot(set, O, "SidewalkLeft", -10, 0.3, -8, 90)
+	spot(set, O, "SidewalkRight", 10, 0.3, -8, -90)
+	spot(set, O, "Street", 0, 0.2, -14, 0)
+	spot(set, O, "CarDoor", -11, 0.2, -9.6, 90)
+	spot(set, O, "Mailbox", 6, 0.3, -8.6, 180)
+	spot(set, O, "TreeShade", -12, 0, 3, -30)
+end
+
+-- park: lawn, paths, benches, trees, a pond, a swing set
+function KITS.park(set, O)
+	part(set, "Grass", Vector3.new(220, 1, 220), CFrame.new(O + Vector3.new(0, -0.5, 0)), rgb(112, 188, 86), Enum.Material.Grass)
+	part(set, "Path", Vector3.new(6, 0.15, 120), CFrame.new(O + Vector3.new(0, 0.08, 10)), rgb(225, 210, 175), Enum.Material.Sand)
+	part(set, "Path2", Vector3.new(80, 0.15, 6), CFrame.new(O + Vector3.new(0, 0.08, 8)), rgb(225, 210, 175), Enum.Material.Sand)
+	local pond = part(set, "Pond", Vector3.new(0.6, 22, 30), CFrame.new(O + Vector3.new(-26, 0.05, 26)) * CFrame.Angles(0, 0, math.rad(90)), rgb(90, 170, 230), Enum.Material.Glass)
+	pond.Shape = Enum.PartType.Cylinder
+	pond.Transparency = 0.15
+	local b1 = bench(set, O, 6, 2, 0, "Bench1")
+	local b2 = bench(set, O, -6, 14, 180, "Bench2")
+	for _, t in { { -18, -6 }, { 18, -4, 1.2 }, { 22, 20 }, { -12, 40, 1.3 }, { 14, 42 }, { -36, 2, 1.1 }, { 36, 30, 1.2 } } do
+		tree(set, O, t[1], t[2], t[3])
+	end
+	for _, b in { { 10, -2 }, { -10, 6 }, { 9, 18 }, { -9, 20 } } do
+		bush(set, O, b[1], b[2])
+	end
+	flowers(set, O, -14, 10, 9)
+	flowers(set, O, 6, 12, 9)
+	local sw = Instance.new("Model")
+	sw.Name = "Swings"
+	for _, sx in { 16, 26 } do
+		for _, dz in { -1.5, 1.5 } do
+			part(sw, "Post", Vector3.new(0.5, 10, 0.5), CFrame.new(O + Vector3.new(sx, 5, 10 + dz)) * CFrame.Angles(math.rad(dz * 6), 0, 0), rgb(230, 80, 80), Enum.Material.Metal)
+		end
+	end
+	part(sw, "Bar", Vector3.new(10.5, 0.5, 0.5), CFrame.new(O + Vector3.new(21, 9.8, 10)), rgb(230, 80, 80), Enum.Material.Metal)
+	for _, sx in { 19, 23 } do
+		part(sw, "Rope", Vector3.new(0.15, 7, 0.15), CFrame.new(O + Vector3.new(sx - 0.9, 6.3, 10)), rgb(60, 60, 60))
+		part(sw, "Rope", Vector3.new(0.15, 7, 0.15), CFrame.new(O + Vector3.new(sx + 0.9, 6.3, 10)), rgb(60, 60, 60))
+		part(sw, "SwingSeat", Vector3.new(2.2, 0.3, 1.2), CFrame.new(O + Vector3.new(sx, 2.8, 10)), rgb(250, 210, 80))
+	end
+	sw.Parent = set
+	spot(set, O, "Center", 0, 0, 8, 0)
+	spot(set, O, "PathNear", 0, 0, -6, 0)
+	spot(set, O, "PathFar", 0, 0, 30, 0)
+	spot(set, O, "Lawn", -10, 0, -2, 0)
+	spot(set, O, "LawnRight", 12, 0, 0, 0)
+	spot(set, O, "Pond", -14, 0, 20, 90)
+	local s1, s2, s3 = b1 * CFrame.new(-1.4, 0, -0.2), b1 * CFrame.new(1.4, 0, -0.2), b2 * CFrame.new(0, 0, -0.2)
+	spot(set, Vector3.zero, "Bench1SeatL", s1.X, 0.2, s1.Z, 0)
+	spot(set, Vector3.zero, "Bench1SeatR", s2.X, 0.2, s2.Z, 0)
+	spot(set, Vector3.zero, "Bench2Seat", s3.X, 0.2, s3.Z, 180)
+	spot(set, O, "Swing1Seat", 19, 0.95, 10.4, 0)
+	spot(set, O, "Swing2Seat", 23, 0.95, 10.4, 0)
+end
+
+-- bedroom: open front (camera side), window in the back wall, bed, desk, rug
+function KITS.bedroom(set, O)
+	local W, D, H = 26, 22, 12
+	part(set, "Floor", Vector3.new(W, 1, D), CFrame.new(O + Vector3.new(0, -0.5, 0)), rgb(196, 150, 105), Enum.Material.WoodPlanks)
+	part(set, "Outside", Vector3.new(300, 1, 300), CFrame.new(O + Vector3.new(0, -1.2, 0)), rgb(108, 182, 84), Enum.Material.Grass)
+	local wall = rgb(255, 214, 220)
+	part(set, "WallBackL", Vector3.new(8, H, 1), CFrame.new(O + Vector3.new(-9, H / 2, D / 2)), wall)
+	part(set, "WallBackR", Vector3.new(8, H, 1), CFrame.new(O + Vector3.new(9, H / 2, D / 2)), wall)
+	part(set, "WallBackLow", Vector3.new(10, 4, 1), CFrame.new(O + Vector3.new(0, 2, D / 2)), wall)
+	part(set, "WallBackTop", Vector3.new(10, 3, 1), CFrame.new(O + Vector3.new(0, H - 1.5, D / 2)), wall)
+	part(set, "Window", Vector3.new(10, 5, 0.2), CFrame.new(O + Vector3.new(0, 6.5, D / 2)), rgb(190, 230, 255), Enum.Material.Glass).Transparency = 0.5
+	part(set, "WallL", Vector3.new(1, H, D), CFrame.new(O + Vector3.new(-W / 2, H / 2, 0)), wall)
+	part(set, "WallR", Vector3.new(1, H, D), CFrame.new(O + Vector3.new(W / 2, H / 2, 0)), wall)
+	part(set, "BedFrame", Vector3.new(7, 2, 10), CFrame.new(O + Vector3.new(-8, 1, 5)), rgb(170, 120, 80), Enum.Material.Wood)
+	part(set, "Mattress", Vector3.new(6.6, 1, 9.6), CFrame.new(O + Vector3.new(-8, 2.5, 5)), rgb(130, 180, 240), Enum.Material.Fabric)
+	part(set, "Pillow", Vector3.new(5, 0.8, 2), CFrame.new(O + Vector3.new(-8, 3.3, 8.8)), rgb(250, 250, 250), Enum.Material.Fabric)
+	part(set, "Headboard", Vector3.new(7, 5, 0.6), CFrame.new(O + Vector3.new(-8, 2.5, 10.2)), rgb(170, 120, 80), Enum.Material.Wood)
+	part(set, "Desk", Vector3.new(7, 0.5, 3.5), CFrame.new(O + Vector3.new(8, 3.5, 8.5)), rgb(240, 240, 235))
+	for _, lx in { 5, 11 } do
+		part(set, "DeskLeg", Vector3.new(0.4, 3.5, 3), CFrame.new(O + Vector3.new(lx, 1.75, 8.5)), rgb(240, 240, 235))
+	end
+	part(set, "Laptop", Vector3.new(2.4, 0.2, 1.6), CFrame.new(O + Vector3.new(8, 3.85, 8.6)), rgb(60, 60, 66), Enum.Material.Metal)
+	part(set, "ChairSeat", Vector3.new(2.6, 0.4, 2.6), CFrame.new(O + Vector3.new(8, 2, 5.6)), rgb(90, 150, 220))
+	part(set, "ChairLeg", Vector3.new(0.4, 2, 0.4), CFrame.new(O + Vector3.new(8, 1, 5.6)), rgb(60, 60, 64), Enum.Material.Metal)
+	local rug = part(set, "Rug", Vector3.new(0.2, 10, 10), CFrame.new(O + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), rgb(250, 190, 90), Enum.Material.Fabric)
+	rug.Shape = Enum.PartType.Cylinder
+	part(set, "Poster", Vector3.new(4, 5, 0.1), CFrame.new(O + Vector3.new(W / 2 - 0.6, 7, 2)) * CFrame.Angles(0, math.rad(90), 0), rgb(120, 200, 180))
+	part(set, "Shelf", Vector3.new(0.8, 0.3, 6), CFrame.new(O + Vector3.new(-W / 2 + 0.9, 7, -3)), rgb(240, 240, 235))
+	for i, c in { rgb(230, 80, 80), rgb(80, 140, 230), rgb(250, 210, 80) } do
+		part(set, "Book", Vector3.new(0.6, 1.4, 0.5), CFrame.new(O + Vector3.new(-W / 2 + 0.9, 7.85, -5 + i * 0.7)), c)
+	end
+	local lamp = part(set, "CeilingLamp", Vector3.new(3, 0.4, 3), CFrame.new(O + Vector3.new(0, H - 0.2, 0)), rgb(255, 245, 220), Enum.Material.Neon)
+	local pl = Instance.new("PointLight")
+	pl.Range, pl.Brightness, pl.Color = 26, 1.2, rgb(255, 238, 210)
+	pl.Parent = lamp
+	spot(set, O, "Center", 0, 0, 0, 0)
+	spot(set, O, "BedSeat", -8, 1, 3, 0)
+	spot(set, O, "BedSide", -3.5, 0, 4, 90)
+	spot(set, O, "DeskSeat", 8, 0.2, 6.4, 180)
+	spot(set, O, "Window", 0, 0, 8.5, 180)
+	spot(set, O, "Door", 9, 0, -6, 0)
+end
+
+-- classroom: board on the back wall, two rows of desks facing it, teacher's desk
+function KITS.classroom(set, O)
+	local W, D, H = 40, 32, 14
+	part(set, "Floor", Vector3.new(W, 1, D), CFrame.new(O + Vector3.new(0, -0.5, 0)), rgb(214, 196, 170), Enum.Material.WoodPlanks)
+	part(set, "Outside", Vector3.new(300, 1, 300), CFrame.new(O + Vector3.new(0, -1.2, 0)), rgb(108, 182, 84), Enum.Material.Grass)
+	local wall = rgb(240, 236, 210)
+	part(set, "WallBack", Vector3.new(W, H, 1), CFrame.new(O + Vector3.new(0, H / 2, D / 2)), wall)
+	part(set, "Board", Vector3.new(18, 6, 0.3), CFrame.new(O + Vector3.new(0, 7, D / 2 - 0.6)), rgb(46, 90, 66), Enum.Material.Slate)
+	part(set, "BoardFrame", Vector3.new(19, 0.5, 0.6), CFrame.new(O + Vector3.new(0, 3.8, D / 2 - 0.8)), rgb(170, 120, 80), Enum.Material.Wood)
+	part(set, "WallL", Vector3.new(1, H, D), CFrame.new(O + Vector3.new(-W / 2, H / 2, 0)), wall)
+	part(set, "WallRLow", Vector3.new(1, 4, D), CFrame.new(O + Vector3.new(W / 2, 2, 0)), wall)
+	part(set, "WallRTop", Vector3.new(1, 3, D), CFrame.new(O + Vector3.new(W / 2, H - 1.5, 0)), wall)
+	part(set, "Windows", Vector3.new(0.2, 7, D), CFrame.new(O + Vector3.new(W / 2, 7.5, 0)), rgb(190, 230, 255), Enum.Material.Glass).Transparency = 0.5
+	part(set, "Clock", Vector3.new(0.3, 2, 2), CFrame.new(O + Vector3.new(-W / 2 + 0.6, 10, 0)), rgb(250, 250, 250))
+	part(set, "TeacherDesk", Vector3.new(8, 3.5, 3.5), CFrame.new(O + Vector3.new(-10, 1.75, 11)), rgb(150, 100, 64), Enum.Material.Wood)
+	ball(part(set, "Apple", Vector3.new(0.8, 0.8, 0.8), CFrame.new(O + Vector3.new(-8, 3.9, 11)), rgb(220, 40, 40)))
+	local n = 0
+	for _, row in { 2, -6 } do
+		for _, col in { -10, 0, 10 } do
+			n += 1
+			part(set, "Desk" .. n, Vector3.new(4.5, 0.4, 3), CFrame.new(O + Vector3.new(col, 3.2, row + 1.8)), rgb(235, 225, 200), Enum.Material.Wood)
+			part(set, "DeskLeg" .. n, Vector3.new(3.8, 3, 0.3), CFrame.new(O + Vector3.new(col, 1.5, row + 3)), rgb(80, 80, 86), Enum.Material.Metal)
+			part(set, "Chair" .. n, Vector3.new(2.4, 0.4, 2.4), CFrame.new(O + Vector3.new(col, 2, row - 0.6)), rgb(80, 140, 220))
+			part(set, "ChairBack" .. n, Vector3.new(2.4, 2.4, 0.3), CFrame.new(O + Vector3.new(col, 3.4, row - 1.8)), rgb(80, 140, 220))
+			spot(set, O, "Desk" .. n .. "Seat", col, 0.2, row - 0.4, 180)
+		end
+	end
+	local lamp = part(set, "CeilingLamp", Vector3.new(12, 0.4, 2), CFrame.new(O + Vector3.new(0, H - 0.2, 0)), rgb(255, 250, 235), Enum.Material.Neon)
+	local pl = Instance.new("PointLight")
+	pl.Range, pl.Brightness, pl.Color = 34, 1.1, rgb(255, 245, 225)
+	pl.Parent = lamp
+	spot(set, O, "Teacher", 0, 0, 12, 0)
+	spot(set, O, "Front", 0, 0, 8, 0)
+	spot(set, O, "Aisle", 5, 0, -2, 180)
+	spot(set, O, "Door", -14, 0, -12, 0)
+end
+
+function Build.clear()
+	local set = workspace:FindFirstChild("SM_Set")
+	if set then
+		set:Destroy()
+	end
+	for _, c in workspace:GetChildren() do
+		if c:IsA("Model") and string.sub(c.Name, 1, 3) == "SM_" then
+			c:Destroy()
+		end
+	end
+	return "cleared"
+end
+
+function Build.kit(kind: string, name: string, x: number, z: number)
+	local f = KITS[kind]
+	assert(f, "unknown set kit " .. kind)
+	local root = workspace:FindFirstChild("SM_Set")
+	if not root then
+		root = Instance.new("Folder")
+		root.Name = "SM_Set"
+		root.Parent = workspace
+	end
+	local old = root:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	local set = Instance.new("Model")
+	set.Name = name
+	f(set, Vector3.new(x, 0, z))
+	set.Parent = root
+	local spots = {}
+	for _, p in set:GetChildren() do
+		if p:GetAttribute("SM_Spot") then
+			table.insert(spots, p.Name)
+		end
+	end
+	table.sort(spots)
+	return table.concat(spots, ",")
+end
+
+local function findPath(path: string)
+	local node = workspace
+	for seg in string.gmatch(path, "[^/]+") do
+		node = node and node:FindFirstChild(seg)
+	end
+	return node
+end
+
+-- spec = {hair = "id", shirt = id, pants = id, skin = {r,g,b}, scale = 1, start = "SM_Set/x/Spot" or {x,y,z,yaw}}
+function Build.avatar(name: string, spec)
+	local old = workspace:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	local d = Instance.new("HumanoidDescription")
+	local skin = if spec.skin then Color3.fromRGB(spec.skin[1], spec.skin[2], spec.skin[3]) else rgb(234, 184, 146)
+	for _, k in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
+		d[k] = skin
+	end
+	d.HairAccessory = tostring(spec.hair or "")
+	d.Shirt = tonumber(spec.shirt) or 0
+	d.Pants = tonumber(spec.pants) or 0
+	local r6 = spec.rig == "R6"
+	local m = game:GetService("Players"):CreateHumanoidModelFromDescription(d,
+		if r6 then Enum.HumanoidRigType.R6 else Enum.HumanoidRigType.R15)
+	m.Name = name
+	local a = m:FindFirstChild("Animate") -- the shot runtime plays the clips itself
+	if a then
+		a:Destroy()
+	end
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	if not hum:FindFirstChildOfClass("Animator") then
+		Instance.new("Animator").Parent = hum
+	end
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- no name tag over heads
+	-- root height above the soles at scale 1 (R6 = 3); the runtime stands characters on spots with it
+	local rootH = 3
+	if not r6 then
+		local low = math.huge
+		for _, n in { "LeftFoot", "RightFoot" } do
+			local f = m:FindFirstChild(n)
+			low = math.min(low, f.Position.Y - f.Size.Y / 2)
+		end
+		rootH = m.HumanoidRootPart.Position.Y - low
+	end
+	m:SetAttribute("SM_RootH", rootH)
+	if not r6 then
+		-- R15's default head is a dynamic-head mesh whose UVs don't fit classic face art: weld a classic head (the R6
+		-- head mesh) over it for our face decals, and hide the original (hair stays on its attachments)
+		local head = m:FindFirstChild("Head") :: BasePart
+		local fh = Instance.new("Part")
+		fh.Name = "SM_FaceHead"
+		fh.Size = Vector3.new(2, 1, 1)
+		fh.CanCollide, fh.CanQuery, fh.CanTouch, fh.Massless = false, false, false, true
+		fh.Color = head.Color
+		fh.TopSurface, fh.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		local sm = Instance.new("SpecialMesh")
+		sm.MeshType = Enum.MeshType.Head
+		sm.Scale = Vector3.new(1.25, 1.25, 1.25)
+		sm.Parent = fh
+		fh.CFrame = head.CFrame
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = head, fh
+		w.Parent = fh
+		local face = Instance.new("Decal")
+		face.Name = "face"
+		face.Texture = "rbxasset://textures/face.png"
+		face.Parent = fh
+		fh.Parent = m
+		head.Transparency = 1
+		for _, c in head:GetChildren() do
+			if c:IsA("Decal") then
+				c:Destroy()
+			end
+		end
+	end
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = false
+		end
+	end
+	local root = m:FindFirstChild("HumanoidRootPart")
+	root.Anchored = true
+	m.Parent = workspace
+	if spec.scale and spec.scale ~= 1 then
+		m:ScaleTo(spec.scale)
+	end
+	local sc = m:GetScale()
+	local feet, yaw = Vector3.zero, 0
+	if type(spec.start) == "string" then
+		local p = findPath(spec.start)
+		assert(p, "start spot not found: " .. spec.start)
+		feet = p.Position + Vector3.new(0, p.Size.Y / 2, 0)
+		local l = p.CFrame.LookVector
+		yaw = math.deg(math.atan2(-l.X, -l.Z))
+	elseif type(spec.start) == "table" then
+		feet = Vector3.new(spec.start[1], spec.start[2], spec.start[3])
+		yaw = spec.start[4] or 0
+	end
+	local want = CFrame.new(feet + Vector3.new(0, rootH * sc, 0)) * CFrame.Angles(0, math.rad(yaw), 0)
+	m:PivotTo(want * root.CFrame:Inverse() * m:GetPivot())
+	local acc = 0
+	for _, c in m:GetChildren() do
+		if c:IsA("Accessory") then
+			acc += 1
+		end
+	end
+	return string.format("%s: %s, accessories %d, scale %.2f", name, if r6 then "R6" else "R15", acc, sc)
+end
+
+return Build

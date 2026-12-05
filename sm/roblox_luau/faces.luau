@@ -8,7 +8,7 @@
 
 local Faces = {}
 
-Faces.EXPRESSIONS = { "neutral", "worried", "sad", "scared", "shocked" }
+Faces.EXPRESSIONS = { "neutral", "worried", "sad", "scared", "shocked", "happy", "laugh" }
 local KNOWN: { [string]: boolean } = {}
 for _, e in Faces.EXPRESSIONS do
 	KNOWN[e] = true
@@ -23,7 +23,8 @@ local function root(): string
 end
 
 function Faces.apply(character: Model, expression: string)
-	local head = character:FindFirstChild("Head") :: BasePart
+	-- R15 avatars from run.py build carry the face on a classic head welded over the dynamic head (SM_FaceHead)
+	local head = (character:FindFirstChild("SM_FaceHead") or character:FindFirstChild("Head")) :: BasePart
 	assert(head, character.Name .. " has no Head")
 	local decal = head:FindFirstChild("face") :: Decal?
 	if not decal then

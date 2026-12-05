@@ -220,6 +220,27 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
   Catalog (Roblox-made, R6-safe): hair 13745548 Cinnamon (long + headband), 376548738 Brown Charmer (short, reads male);
   shirt 398635081 Blue Plaid; pants 382537569 Black Jeans. 9244150641 (modern braided hair) did not attach to R6.
 
+- Porch-light got few views (user, 2026-12-04). Research: the genre's hits are BRIGHT, relatable (siblings, family,
+  school), the rule VISIBLE on screen, title "In This Town, [rule]", 2-3 s shots. Engine upgrades (2026-12-04):
+  - `run.py build <story>` (`sm/roblox_build.py` + `sm/roblox_luau/build.luau`): story `"sets"` {name: {kit}} with kits
+    yard/park/bedroom/classroom (named spots `SM_Set/<set>/<Spot>`, sets 400 studs apart) + character `"avatar"`
+    (catalog names in `roblox_build.CATALOG`, skin, scale, start spot). New places are copied from
+    `assets/roblox/template.rbxl` and opened in a new Studio window; a rebuild clears SM_Set + SM_* models.
+  - shot.luau runtime state per character (feet, yaw, lift, scale, tint, pose), placed by the root every frame. Cast
+    `at`, `walk` (walk cycle), `float` (bob), `scale` (ScaleTo), `tint` (Highlight), `fx` sparkle/poof (particles);
+    `lighting` presets day/golden/indoor/night (story or shot). Faces happy/laugh, pose cheer. faces.luau has its OWN
+    expression list (update it with roblox_faces). Stills call `Shot.finish()` so end states carry on.
+  - Seat spots sit 2 studs below the seat top (R6 sit pose). Characters standing near the camera line block shots:
+    hide them. A subset still render starts from the place's state, not the story's (floaters aren't floating).
+  - R15 avatars + Roblox's own animations (2026-12-04, user: "rigs animations are wrong and the models look very bad").
+    `Build.avatar` builds R15 by default (`"rig": "R6"` = old), stores `SM_RootH` (root height above the soles) and welds a
+    classic head `SM_FaceHead` over the dynamic head (its UVs garble our face decals; Faces.apply prefers SM_FaceHead).
+    Current R15 joints are AnimationConstraints (kinematic): pose offsets rotate `Attachment0.CFrame` (Motor6D: C0),
+    re-scaled from the model's own rest frame (fixed R6 offsets left gaps on scaled characters). Clips (idle 507766388,
+    walk 507777826, sit 2506281703, wave/point/cheer/laugh/dance 50777xxxx) are loaded by the client Animator in the
+    playtest; floating legs = knee/hip offsets scaled by height. Joint axes: +x forward, +z right arm out, -x knee bend.
+  - Test `stories/float-happy` ("In This Town, You Float When You're Happy", 15 shots ~45 s) is the writer's example.
+
 ## Drama engine (built 2026-11-26)
 User asked for "2D realistic novel" dramas like the trending micro-drama shorts, with a multicultural cast (not only
 Korean). The reference they sent (a 1h51m YouTube compilation) is LIVE-ACTION (filmed actors, English dub, burned-in
