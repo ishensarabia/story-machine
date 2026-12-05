@@ -401,6 +401,18 @@ function Build.avatar(name: string, spec)
 	d.Shirt = tonumber(spec.shirt) or 0
 	d.Pants = tonumber(spec.pants) or 0
 	local r6 = spec.rig == "R6"
+	-- layered (3D) clothing, R15 only: {{id, type = "TShirt" | "Shirt" | "Sweater" | "Jacket" | "Pants" | "Shorts" |
+	-- "DressSkirt" | "LeftShoe" | "RightShoe"}}; it wraps over the body (and the classic shirt/pants under it)
+	if spec.layered and not r6 then
+		local ORDER = { LeftShoe = 1, RightShoe = 1, Pants = 2, Shorts = 2, TShirt = 3, Shirt = 4, DressSkirt = 5,
+			Sweater = 6, Jacket = 7 }
+		local list = {}
+		for _, it in spec.layered do
+			table.insert(list, { AssetId = tonumber(it.id), AccessoryType = Enum.AccessoryType[it.type], IsLayered = true,
+				Order = ORDER[it.type] or 5 })
+		end
+		d:SetAccessories(list, false) -- false: keep the hair (rigid accessories)
+	end
 	local m = game:GetService("Players"):CreateHumanoidModelFromDescription(d,
 		if r6 then Enum.HumanoidRigType.R6 else Enum.HumanoidRigType.R15)
 	m.Name = name

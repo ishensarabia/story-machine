@@ -18,18 +18,21 @@
  },
  "characters": {
   "me": {
-   "note": "narrator, Max, 14: short brown hair, denim jacket, jeans",
+   "note": "narrator, Max, 14: short brown hair, light denim jacket over a striped tee, jeans, white high tops",
    "studio": "SM_Max",
    "avatar": {
     "hair": "short_brown",
     "shirt": "denim_jacket",
     "pants": "jeans",
     "skin": "tan",
-    "start": "SM_Set/yard/YardRight"
+    "start": "SM_Set/yard/YardRight",
+    "top": "tshirt_striped_white",
+    "jacket": "denim_light",
+    "shoes": "high_tops_white"
    }
   },
   "lily": {
-   "note": "Max's little sister, 8: long hair with a headband, teal top, jean shorts",
+   "note": "Max's little sister, 8: long hair with a headband, pink knit sweater, light jean shorts",
    "studio": "SM_Lily",
    "voice": "en-US-AnaNeural",
    "rate": "+4%",
@@ -39,29 +42,39 @@
     "pants": "jean_shorts",
     "skin": "tan",
     "scale": 0.8,
-    "start": "SM_Set/yard/Yard"
+    "start": "SM_Set/yard/Yard",
+    "top": "sweater_pink",
+    "bottom": "jean_shorts_light",
+    "shoes": "canvas_white"
    }
   },
   "dad": {
-   "note": "their dad: dark hair, blue plaid shirt, black jeans",
+   "note": "their dad: dark hair, brown leather jacket over a white tee, black jeans",
    "studio": "SM_Dad",
    "avatar": {
     "hair": "black_brooding",
     "shirt": "plaid_blue",
     "pants": "black_jeans",
     "skin": "tan",
-    "start": "SM_Set/yard/Porch"
+    "start": "SM_Set/yard/Porch",
+    "top": "tshirt_white",
+    "jacket": "leather_collar_brown",
+    "shoes": "canvas_gray"
    }
   },
   "ortiz": {
-   "note": "the cheerful neighbour, floating over the sidewalk",
+   "note": "the cheerful neighbour: orange zip hoodie, black bermuda shorts",
    "studio": "SM_Ortiz",
    "avatar": {
     "hair": "cool_guy",
     "shirt": "pattern",
     "pants": "green_jeans",
     "skin": "brown",
-    "start": "SM_Set/yard/SidewalkLeft"
+    "start": "SM_Set/yard/SidewalkLeft",
+    "top": "tshirt_gray",
+    "jacket": "zip_hoodie_orange",
+    "bottom": "bermuda_black",
+    "shoes": "high_tops_black"
    }
   }
  },

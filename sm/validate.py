@@ -187,9 +187,13 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             errors.append(f"lighting '{story['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
         if story.get("models"):
             errors.append("roblox stories don't use generated 'models' (the set and avatars are built in Studio)")
+        from sm.roblox_build import CATALOG
         for k, v in story.get("characters", {}).items():
             if not str(v.get("note", "")).strip():
                 warnings.append(f"character '{k}': add a 'note' describing the avatar to build")
+            for field, val in (v.get("avatar") or {}).items():   # catalog names (raw ids / lists pass)
+                if field in CATALOG and isinstance(val, str) and not val.isdigit() and val not in CATALOG[field]:
+                    errors.append(f"character '{k}': avatar {field} '{val}' unknown (have {sorted(CATALOG[field])})")
     own = story.get("models") or {}                 # generated for this story (sm/story_models.py)
     catalog = {**models.load(), **{k: {"kind": v.get("kind", "prop")} for k, v in own.items()}}
     for k, v in own.items():

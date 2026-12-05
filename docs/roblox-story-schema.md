@@ -34,16 +34,25 @@ Spots ending in `Seat` are for the `sit` pose: the character's hips rest on the 
 
 ### Avatars
 
-`"avatar": {"hair": ..., "shirt": ..., "pants": ..., "skin": ..., "scale": 1, "start": "SM_Set/yard/Porch"}`:
+`"avatar": {"hair": ..., "shirt": ..., "pants": ..., "top": ..., "jacket": ..., "bottom": ..., "shoes": ..., "skin": ..., "scale": 1, "start": "SM_Set/yard/Porch"}`:
 Roblox-made catalog items by name (or raw catalog ids). `start` = the spot where the character stands when no shot has
 moved them yet. `scale` 0.75-0.85 makes a kid. Avatars are R15 and breathe (idle animation) in every shot;
 `"rig": "R6"` builds an old-style R6 avatar instead (stiff joint poses, no animations).
 
 - hair: `long_brown`, `long_headband`, `short_brown`, `orange_messy`, `black_brooding`, `cool_guy`, `purple_stylish`,
-  `man_bun`, `bald`
+  `man_bun`, `down_to_earth`, `bald`
 - shirt: `striped_sweater`, `plaid_blue`, `teal`, `pizza`, `denim_jacket`, `black_hoodie`, `motorcycle`, `pattern`
 - pants: `jeans`, `black_jeans`, `green_jeans`, `jean_shorts`, `black_jeans_white_shoes`
 - skin: `light`, `fair`, `tan`, `brown`, `dark` (family members share one)
+
+3D (layered) clothing wraps around the body like real clothes and looks far better than the flat classic shirt/pants:
+dress every character in at least a 3D `top` or `jacket`, and a 3D `bottom` where one fits (it goes over the classic
+pants, so pick classic `pants` that match underneath).
+
+- top: `tshirt_gray`, `tshirt_black`, `tshirt_white`, `tshirt_striped_black`, `tshirt_striped_white`, `tie_top_white`, `tie_top_blue`, `sweater_black`, `sweater_beige`, `sweater_gray`, `sweater_pink`
+- jacket: `leather_black`, `leather_brown`, `leather_collar_brown`, `leather_collar_white`, `denim_light`, `denim_white`, `hooded_gray`, `zip_hoodie_black`, `zip_hoodie_teal`, `zip_hoodie_orange`
+- bottom: `cargo_brown`, `leather_pants_white`, `moto_pants_brown`, `bermuda_black`, `bermuda_light_blue`, `bermuda_salmon`, `bermuda_mint`, `jean_shorts_light`, `basketball_blue`, `basketball_red`, `skirt_ruffle_white`, `skirt_ruffle_red`, `skirt_chiffon_pink`, `skirt_chiffon_black`
+- shoes: `canvas_white`, `canvas_gray`, `high_tops_white`, `high_tops_black`
 
 ## Shot
 

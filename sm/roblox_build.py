@@ -44,7 +44,7 @@ SPACING = 400
 CATALOG = {
     "hair": {"long_brown": "12819292", "long_headband": "13745548", "short_brown": "376548738",
              "orange_messy": "12893901164", "black_brooding": "13655562", "cool_guy": "27171262",
-             "purple_stylish": "430062818", "man_bun": "343584973", "bald": ""},
+             "purple_stylish": "430062818", "man_bun": "343584973", "down_to_earth": "1772336109", "bald": ""},
     "shirt": {"striped_sweater": 11421837765, "plaid_blue": 398635081, "teal": 382537702, "pizza": 4047884939,
               "denim_jacket": 144076436, "black_hoodie": 6475383881, "motorcycle": 144076358,
               "pattern": 3670737444},
@@ -52,7 +52,33 @@ CATALOG = {
               "black_jeans_white_shoes": 398633812},
     "skin": {"light": [234, 184, 146], "fair": [245, 205, 175], "tan": [204, 142, 105], "brown": [160, 105, 75],
              "dark": [105, 68, 50]},
+    # layered (3D) clothing made by Roblox (catalog 2026-12-04), R15 only, worn over the classic shirt/pants:
+    # name -> [asset id, layered type]
+    "top": {"tshirt_gray": [9112474888, "TShirt"], "tshirt_black": [7178736794, "TShirt"],
+            "tshirt_white": [7178737816, "TShirt"], "tshirt_striped_black": [9119670803, "TShirt"],
+            "tshirt_striped_white": [9112483644, "TShirt"], "tie_top_white": [9240752338, "Shirt"],
+            "tie_top_blue": [9174384558, "Shirt"], "sweater_black": [9240757332, "Sweater"],
+            "sweater_beige": [6984769289, "Sweater"], "sweater_gray": [9240758221, "Sweater"],
+            "sweater_pink": [6984771334, "Sweater"]},
+    "jacket": {"leather_black": [7192549218, "Jacket"], "leather_brown": [6984767443, "Jacket"],
+               "leather_collar_brown": [7192547628, "Jacket"], "leather_collar_white": [7192546798, "Jacket"],
+               "denim_light": [8516609675, "Jacket"], "denim_white": [8516612751, "Jacket"],
+               "hooded_gray": [8516620262, "Jacket"], "zip_hoodie_black": [7192553841, "Jacket"],
+               "zip_hoodie_teal": [8648389231, "Jacket"], "zip_hoodie_orange": [6984765766, "Jacket"]},
+    "bottom": {"cargo_brown": [6984740059, "Pants"], "leather_pants_white": [7192681239, "Pants"],
+               "moto_pants_brown": [8721985925, "Pants"], "bermuda_black": [9174391966, "Shorts"],
+               "bermuda_light_blue": [9274782406, "Shorts"], "bermuda_salmon": [9240765837, "Shorts"],
+               "bermuda_mint": [9240767370, "Shorts"], "jean_shorts_light": [7192687500, "Shorts"],
+               "basketball_blue": [7192688494, "Shorts"], "basketball_red": [7192689453, "Shorts"],
+               "skirt_ruffle_white": [9240776381, "DressSkirt"], "skirt_ruffle_red": [7192696851, "DressSkirt"],
+               "skirt_chiffon_pink": [9240772455, "DressSkirt"], "skirt_chiffon_black": [7192691582, "DressSkirt"]},
+    "shoes": {   # name -> [[left id, "LeftShoe"], [right id, "RightShoe"]] (Roblox shoe bundles)
+        "canvas_white": [[9481782649, "LeftShoe"], [9481786623, "RightShoe"]],
+        "canvas_gray": [[9483690316, "LeftShoe"], [9483697460, "RightShoe"]],
+        "high_tops_white": [[9542380884, "LeftShoe"], [9542391112, "RightShoe"]],
+        "high_tops_black": [[9614791602, "LeftShoe"], [9614793581, "RightShoe"]]},
 }
+LAYERED = ("top", "jacket", "bottom", "shoes")
 
 
 def _long(src: str) -> str:
@@ -69,6 +95,18 @@ def avatar_spec(av: dict) -> dict:
         v = av.get(k)
         if isinstance(v, str) and v in CATALOG[k]:
             out[k] = CATALOG[k][v]
+    layered = []
+    for k in LAYERED:                     # 3D clothing: a catalog name, or [id, type] / [[id, type], ...] raw
+        v = out.pop(k, None)
+        if v is None:
+            continue
+        v = CATALOG[k].get(v, v) if isinstance(v, str) else v
+        if isinstance(v, str):
+            raise ValueError(f"avatar {k}: unknown catalog name {v!r} (have {sorted(CATALOG[k])})")
+        for id_, typ in (v if isinstance(v[0], list) else [v]):
+            layered.append({"id": id_, "type": typ})
+    if layered:
+        out["layered"] = layered
     return out
 
 

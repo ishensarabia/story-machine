@@ -121,7 +121,8 @@ Rules:
   spoken lines from the characters ("speaker", each speaking character with their own "voice"). Plain words for TTS,
   no symbols or emoji.
 - Places come from the set kits in the schema ("sets", built automatically): 1-2 sets, characters at named spots.
-  Every character gets an "avatar" from the listed catalog names and a "start" spot. 2-4 characters.
+  Every character gets an "avatar" from the listed catalog names and a "start" spot. 2-4 characters. Dress them in
+  the 3D clothing ("top"/"jacket"/"bottom"): it reads as modern Roblox; give each character a distinct colour.
 - Faces are the main acting tool: give each character in "cast" a face whenever their mood changes. Move people with
   "at"/"walk", and keep anyone who isn't in a shot out of the camera's line (another spot, or "hidden").
 - Use only the faces, poses, effects, camera moves, camera keys and sfx in the schema below. No kit props or "models".
