@@ -130,7 +130,11 @@ Rules:
   "In This Town, [the rule]" (or "In This World, ...").
 - Conflict within 5 seconds: who is the exception to the rule, and why does it hurt? Pay it off at the end with a
   warm twist or a part-2 cliffhanger ("Tomorrow, I'm finding out why.").
-- Fast cuts: one idea per shot, 5-12 words per line (2-3 seconds), 12-18 shots. Mix narration with a few short
+- Cut fast or viewers leave (measured 2026-12 on a well-performing short: a new picture every 1.2-1.4 s). Set
+  "tight": true and "rate" "+12%" to "+16%"; 3-9 words per line, one idea per shot, 20-30 shots; give any line over
+  about 4 words a second framing with "cuts" (at 0.5: a close-up, a high angle, a low angle). Never two shots in a row
+  with the same framing, and change the background often (different spots, a second set). Escalate: a quick run of
+  examples ("Not my teacher. Not the bus driver.") beats one long sentence. Mix narration with a few short
   spoken lines from the characters ("speaker", each speaking character with their own "voice"). Plain words for TTS,
   no symbols or emoji.
 - Places come from the set kits in the schema ("sets", built automatically): 1-2 sets, characters at named spots.
@@ -145,7 +149,7 @@ Rules:
   emotional beat a face close-up (dist 4-5). At most one wide shot, and not the first.
 - Sound sells the picture: an "sfx" on nearly every shot, timed to what is seen (see the schema's list).
 - Include "engine": "roblox", "title", "format": "{fmt}", "seed", "voice" (an upbeat narrator such as
-  "en-US-BrianNeural" or "en-US-AndrewNeural"), "rate" ("+4%" to "+8%"), "ambient" ("bright" for daytime),
+  "en-US-BrianNeural" or "en-US-AndrewNeural"), "rate" ("+12%" to "+16%"), "tight": true, "ambient" ("bright" for daytime),
   "lighting", "sets", "characters" (each with "note", "studio" and "avatar"), and "shots" with ids s01, s02, ...
   (each with "location", "note", "cast", "camera").
 

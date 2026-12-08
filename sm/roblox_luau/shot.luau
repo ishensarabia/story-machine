@@ -14,6 +14,7 @@
 --                    fx = {kind = "sparkle" | "poof", at = 0..1}, icon = {kind, at = 0..1}}},
 --   flash = {at = 0..1, seconds, color = {r,g,b}}, shake = {at = 0..1, seconds, strength}
 -- flash/shake/icon belong to their own shot only (nothing carries over).
+--   cuts = {{at = 0..1, camera = {...}}}: the camera switches during the shot; each framing runs its own move
 -- Character state (position, facing, float height, size, tint, pose) carries over from shot to shot.
 -- R15 characters are animated with Roblox's own avatar clips (idle, walk, sit, wave, point, cheer, laugh, dance);
 -- R6 characters (old places) are posed joint by joint.
@@ -858,6 +859,33 @@ local function frozenLookOf(c): Vector3?
 	return look
 end
 
+-- the framing in use at shot time t: the shot's camera, or the last of its "cuts" reached; u = progress within it
+local function framingAt(plan, t: number)
+	local cam, from, to, index = plan.camera, 0, 1, 0
+	for i, cut in plan.cuts or {} do
+		if t >= cut.at then
+			cam, from, index = cut.camera, cut.at, i
+		else
+			to = cut.at
+			break
+		end
+	end
+	return cam, math.clamp((t - from) / math.max(to - from, 1e-3), 0, 1), index
+end
+
+-- point the camera for shot time t; looks = the facing remembered per framing (read when it starts)
+local function frame(plan, t: number, looks): number
+	local cam, u, index = framingAt(plan, t)
+	if looks[index] == nil then
+		looks[index] = frozenLookOf(cam) or false
+	end
+	camFov = fovAt(cam, u)
+	local dist
+	camCF, dist = Shot.cameraAt(cam, u, looks[index] or nil)
+	focus(dist)
+	return dist
+end
+
 ---------------------------------------------------------------------------------------- screen flash, camera shake
 local function flashGui(color): (ScreenGui, Frame)
 	local gui = Instance.new("ScreenGui")
@@ -892,17 +920,22 @@ function Shot.still(plan, t: number?)
 	rate = 1
 	Shot.apply(plan)
 	stepActs(0, nil)
-	local frozen = frozenLookOf(plan.camera)
 	cuesUpTo(plan, at, {})
 	stepActs(at, nil)
 	task.wait(0.5) -- textures (faces) load, and a new pose's clip settles before the camera aims at the head
-	camFov = fovAt(plan.camera, at)
-	local dist
-	camCF, dist = Shot.cameraAt(plan.camera, at, frozen)
-	focus(dist)
+	frame(plan, at, {})
 	stepIcons(at, nil)
 	task.wait(0.2)
 	return "ok" -- no flash or shake in a still: they would hide the framing being checked
+end
+
+-- a further still of the same shot (another of its cuts), without starting the shot over
+function Shot.peek(plan, t: number)
+	stepActs(t, nil)
+	frame(plan, t, {})
+	stepIcons(t, nil)
+	task.wait(0.2)
+	return "ok"
 end
 
 -- after a still: leave the shot's end state so the next shot's still starts where the video would
@@ -920,11 +953,8 @@ function Shot.run(plan, seconds: number, speed: number?)
 	end
 	Shot.apply(plan)
 	stepActs(0, clock())
-	local frozen = frozenLookOf(plan.camera)
-	camFov = fovAt(plan.camera, 0)
-	local d0
-	camCF, d0 = Shot.cameraAt(plan.camera, 0, frozen)
-	focus(d0)
+	local looks = {}
+	frame(plan, 0, looks)
 	stepIcons(0, clock())
 	task.wait(0.8) -- recording warm-up + texture load
 	flash(Color3.fromRGB(255, 0, 255), 0.25)
@@ -936,9 +966,7 @@ function Shot.run(plan, seconds: number, speed: number?)
 		local t = (now - t0) / seconds
 		cuesUpTo(plan, t, fired)
 		stepActs(math.min(t, 1), now)
-		local dist
-		camCF, dist = Shot.cameraAt(plan.camera, math.min(t, 1), frozen)
-		focus(dist)
+		frame(plan, math.min(t, 1), looks)
 		if plan.shake then
 			camCF *= shakeCF(plan.shake, now - t0 - plan.shake.at * seconds)
 		end
@@ -950,7 +978,6 @@ function Shot.run(plan, seconds: number, speed: number?)
 			local u = math.clamp((now - t0 - f.at * seconds) / f.seconds, 0, 1)
 			flashFrame.BackgroundTransparency = u ^ 1.6
 		end
-		camFov = fovAt(plan.camera, math.min(t, 1))
 		stepIcons(math.min(t, 1), now)
 		if t >= 1 then
 			break

@@ -274,6 +274,13 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
   `frames_from_capture` picks frames by timestamp. Anything new that is timed in real seconds (tweens, particles,
   clips, delays) must be scaled by `rate`. school-test: every output frame distinct (one repeat in 524). The
   recording is now 1072x1920, not the 1616x2880 noted above.
+- A LOCKED Windows screen stops Studio drawing: video_capture / Shot.run time out ("no answer to tools/call"). Check
+  that before restarting anything (2026-12-07). Recording needs the screen unlocked and awake.
+- Pacing (2026-12-07, user's reference short: new picture every 1.2-1.4 s): story `"tight": true` (shots end after the
+  last word; default pads left ~20 s of silence in a 57 s video) and shot `cuts` (more framings per line; stills adds
+  `<shot>.cutN.jpg`). The roblox writer prompt asks for both. First use: `stories/shrink-unnoticed`.
+- "fewer source frames than needed" on many shots (2026-12-08): five Studio windows open and the GPU at ~87 C with low
+  clocks; closing the two extra test windows left 1 of 23 shots short. Close Studio windows you opened before recording.
 
 ## Drama engine (built 2026-11-26)
 User asked for "2D realistic novel" dramas like the trending micro-drama shorts, with a multicultural cast (not only

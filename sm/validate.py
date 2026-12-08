@@ -63,6 +63,24 @@ def _check_roblox_effects(s: dict, where: str, errors: list) -> None:
             errors.append(f"{where}: icon 'at' must be 0..1 (share of the shot)")
 
 
+def _check_roblox_cuts(s: dict, where: str, chars: dict, things: dict, errors: list) -> None:
+    """Shot "cuts": [{"at": 0..1, "camera": {...}}], later each time."""
+    last = 0
+    for q in s.get("cuts") or []:
+        at, cam = q.get("at"), q.get("camera") or {}
+        if not isinstance(at, (int, float)) or not last < at < 1:
+            errors.append(f"{where}: cuts need 'at' between 0 and 1, each later than the one before")
+        else:
+            last = at
+        if cam.get("move", "push_in") not in MOVES:
+            errors.append(f"{where}: cut camera move '{cam.get('move')}' unknown (have {sorted(MOVES)})")
+        tgt = cam.get("target")
+        if tgt and tgt not in chars and tgt not in things and "/" not in tgt:
+            errors.append(f"{where}: cut camera target '{tgt}' is neither a character nor a Workspace path")
+        if not tgt and not (cam.get("from") and cam.get("look")):
+            errors.append(f"{where}: a cut's camera needs a target, or from and look")
+
+
 def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
     """Roblox shots (docs/roblox-story-schema.md): sets are built in Studio, so no kit sets/props here; shot
     "props" only shows/hides the story's own asset-forge props."""
@@ -122,6 +140,7 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
         if c.get("turn") is not None and not isinstance(c["turn"], (int, float)):
             errors.append(f"{where}: cast turn must be degrees (a number)")
     _check_roblox_effects(s, where, errors)
+    _check_roblox_cuts(s, where, chars, things, errors)
     cues = s.get("light_cues") or []
     for lights in [s.get("lights") or {}] + [q.get("lights") or {} for q in cues]:
         for path, on in lights.items():

@@ -40,21 +40,27 @@ def shot_plan(story: dict, shot: dict) -> dict:
     faces = roblox_faces.shot_faces({"characters": story.get("characters", {}), "shots": [shot]})[shot["id"]]
     faces = {m: f for m, f in faces.items() if m not in beasts}
     poses = {names[c["who"]]: c["pose"] for c in shot.get("cast", []) if c.get("pose") and c.get("who") in names}
-    cam = dict(shot.get("camera") or {})
-    tgt = cam.get("target")
-    if tgt in names or tgt in things:
-        cam["target"] = names.get(tgt) or things[tgt]
-    if not tgt and not cam.get("from"):
-        cast = [c["who"] for c in shot.get("cast", []) if c.get("who") in names]
-        if not cast:
-            raise SystemExit(f"{shot['id']}: camera needs a target (a character or a Workspace path) or from/look")
-        cam["target"] = names[cast[0]]
+
+    def framing(spec: dict) -> dict:
+        cam = dict(spec or {})
+        tgt = cam.get("target")
+        if tgt in names or tgt in things:
+            cam["target"] = names.get(tgt) or things[tgt]
+        if not tgt and not cam.get("from"):
+            cast = [c["who"] for c in shot.get("cast", []) if c.get("who") in names and not c.get("hidden")]
+            if not cast:
+                raise SystemExit(f"{shot['id']}: camera needs a target (a character or a Workspace path) or from/look")
+            cam["target"] = names[cast[0]]
+        return cam
+
+    cam = framing(shot.get("camera"))
+    cuts = [{"at": c["at"], "camera": framing(c.get("camera"))} for c in shot.get("cuts") or []]
     cast = [c for c in shot.get("cast", []) if c.get("who") in names]
     hidden = {names[c["who"]]: bool(c.get("hidden")) for c in cast}     # listed without "hidden" = shown again
     acts = {names[c["who"]]: a for c in cast if (a := _act(c))}
     for k, p in (shot.get("props") or {}).items():                     # {"chest": {"hidden": true}}; carries over
         hidden[things[k]] = bool(p.get("hidden"))
-    return {"faces": faces, "poses": poses, "hidden": hidden, "acts": acts, "camera": cam,
+    return {"faces": faces, "poses": poses, "hidden": hidden, "acts": acts, "camera": cam, "cuts": cuts,
             "flash": _effect(shot.get("flash"), at=0, seconds=0.35, color=[255, 255, 255]),
             "shake": _effect(shot.get("shake"), at=0, seconds=0.6, strength=1),
             "lighting": shot.get("lighting") or story.get("lighting"),
@@ -234,6 +240,10 @@ def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None
                 if still:
                     _client(s, sid, f"return Shot.still({_plan_arg(plan)}, 0.5)")
                     _screenshot(s, sid, out_dir / f"{sh['id']}.jpg")
+                    ats = [c["at"] for c in plan["cuts"]] + [1.0]
+                    for i, (a, b) in enumerate(zip(ats, ats[1:]), 1):          # one more per cut: <shot>.cut1.jpg
+                        _client(s, sid, f"return Shot.peek({_plan_arg(plan)}, {(a + b) / 2:.4f})")
+                        _screenshot(s, sid, out_dir / f"{sh['id']}.cut{i}.jpg")
                     _client(s, sid, "return Shot.finish()")            # end state carries into the next shot
                     log(f"  [roblox] still {sh['id']}")
                     continue

@@ -12,6 +12,7 @@ Narration, voice, captions, ambient and sfx work exactly as in the Blender forma
 |---|---|
 | `engine` | `"roblox"` (required) |
 | `title`, `format`, `seed`, `voice`, `rate`, `ambient`, `idea` | as in README (`format`: `narrated_story` or `skit`) |
+| `tight` | `true` = each shot ends right after its last word (no pause). Use it for shorts. |
 | `lighting` | `day` (bright sunny, default look for upbeat stories), `golden` (late afternoon), `indoor` (soft room light), `night`. A shot can switch it with its own `lighting`; it carries over. |
 | `sets` | `{name: {"kit": kind}}`: the places, built automatically (kits below). One or two sets. A shot's `location` is a set name. |
 | `characters` | `{key: {"note": "...", "studio": "SM_Name", "avatar": {...}}}`: `note` = who they are and their look; `studio` = the Workspace model name, `SM_` + a capitalised name; `avatar` = how to build them (below). Keep the cast small (1-4). |
@@ -66,6 +67,7 @@ pants, so pick classic `pants` that match underneath).
 | `lighting` | switch the lighting preset from this shot on |
 | `cast` | `[{"who": key, "face": ..., "pose": ..., ...}]` for the characters that matter in the shot |
 | `camera` | how the camera moves (below) |
+| `cuts` | more framings of the same line: `[{"at": 0.5, "camera": {...}}]` switches camera 50% into the shot. Each framing runs its own move. Characters, faces and effects carry on. |
 | `flash` | a burst of screen colour that fades out, for a reveal or a hit: `true` (at the start), a time (`0.4` = 40% into the shot) or `{"at": 0.4, "seconds": 0.35, "color": [255, 255, 255]}`. Not magenta or green. This shot only. |
 | `shake` | the camera jolts and settles, for an impact or a roar: `true`, a time, or `{"at": 0.4, "seconds": 0.6, "strength": 1}` (strength 0.1-3). This shot only. |
 

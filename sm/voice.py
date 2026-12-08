@@ -19,6 +19,7 @@ FPS = 30
 LEAD = 0.12      # silence before the line starts (not on shot 1: the hook starts instantly)
 HOLD = 0.45      # silence after the line before the cut
 MIN_DUR = 1.8
+TIGHT_TAIL = 0.15   # story "tight": s kept after the last word
 
 
 async def _synth(text: str, voice: str, rate: str, mp3: Path) -> None:
@@ -143,7 +144,10 @@ def build_voice(story_dir: Path) -> dict:
             meta.write_text(json.dumps({"key": key, "words": words}, indent=1), encoding="utf-8")
         audio_dur = media_duration(mp3)
         lead = 0.0 if i == 0 else LEAD
-        frames = math.ceil(max(MIN_DUR, lead + audio_dur + s.get("hold", HOLD)) * FPS)
+        said = audio_dur
+        if story.get("tight") and words:        # fast cutting: end right after the last word, not after the silence
+            said = min(audio_dur, words[-1]["end"] + TIGHT_TAIL)
+        frames = math.ceil(max(0.8 if story.get("tight") else MIN_DUR, lead + said + s.get("hold", 0 if story.get("tight") else HOLD)) * FPS)
         dur = frames / FPS
         shots.append({"id": s["id"], "start": round(t, 4), "dur": dur, "frames": frames, "lead": lead,
                       "audio": str(mp3), "audio_dur": audio_dur,
