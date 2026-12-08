@@ -17,6 +17,10 @@ ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "happy", "laug
 ROBLOX_POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance"}  # shot.luau R15_POSES
 ROBLOX_LIGHTING = {"day", "golden", "indoor", "night"}                           # shot.luau LOOKS
 ROBLOX_FX = {"sparkle", "poof"}
+ROBLOX_ICONS = {"exclaim", "question", "heart", "broken_heart", "anger", "sweat", "idea", "sleep"}  # shot.luau ICONS
+# shot effects: key -> {field: (lowest, highest)}
+ROBLOX_SHOT_FX = {"flash": {"at": (0, 1), "seconds": (0.05, 2)},
+                  "shake": {"at": (0, 1), "seconds": (0.1, 3), "strength": (0.1, 3)}}
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
 WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
 SHOT_PAD = 0.55              # lead + hold added to each shot
@@ -26,6 +30,37 @@ def estimate_seconds(story: dict) -> float:
     from sm import languages
     wps = languages.LANGUAGES.get(story.get("language", "en"), {}).get("words_per_sec", WORDS_PER_SEC)
     return sum(len(s.get("line", "").split()) / wps + SHOT_PAD for s in story.get("shots", []))
+
+
+def _check_roblox_effects(s: dict, where: str, errors: list) -> None:
+    """Shot flash/shake (true, a time, or a dict) and cast icons."""
+    for key, ranges in ROBLOX_SHOT_FX.items():
+        v = s.get(key)
+        if v is None or isinstance(v, bool):
+            continue
+        given = v if isinstance(v, dict) else {"at": v}
+        extra = set(given) - set(ranges) - ({"color"} if key == "flash" else set())
+        if extra:
+            errors.append(f"{where}: {key} has unknown fields {sorted(extra)}")
+        for field, (low, high) in ranges.items():
+            x = given.get(field, low)
+            if not isinstance(x, (int, float)) or not low <= x <= high:
+                errors.append(f"{where}: {key} '{field}' must be {low}..{high}")
+        c = given.get("color")
+        if key == "flash" and c is not None:
+            if not (isinstance(c, list) and len(c) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 255 for x in c)):
+                errors.append(f"{where}: flash color must be [r, g, b] 0..255")
+            elif min(c[0], c[2]) - c[1] > 40 or c[1] - max(c[0], c[2]) > 40:
+                errors.append(f"{where}: flash color {c} is too close to the magenta/green markers the recording is cut at")
+    for c in s.get("cast", []):
+        icon = c.get("icon")
+        if not icon:
+            continue
+        given = icon if isinstance(icon, dict) else {"kind": icon}
+        if given.get("kind") not in ROBLOX_ICONS:
+            errors.append(f"{where}: icon must be one of {sorted(ROBLOX_ICONS)}")
+        if not 0 <= given.get("at", 0) <= 1:
+            errors.append(f"{where}: icon 'at' must be 0..1 (share of the shot)")
 
 
 def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
@@ -86,6 +121,7 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
             errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(ROBLOX_POSES)})")
         if c.get("turn") is not None and not isinstance(c["turn"], (int, float)):
             errors.append(f"{where}: cast turn must be degrees (a number)")
+    _check_roblox_effects(s, where, errors)
     cues = s.get("light_cues") or []
     for lights in [s.get("lights") or {}] + [q.get("lights") or {} for q in cues]:
         for path, on in lights.items():

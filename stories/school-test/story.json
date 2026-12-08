@@ -1,0 +1,334 @@
+{
+ "title": "School Front Test",
+ "format": "narrated_story",
+ "engine": "roblox",
+ "seed": 7,
+ "idea": "engine test: school set, flash, shake, icons, a prop appearing and disappearing",
+ "voice": "en-US-AndrewNeural",
+ "rate": "+6%",
+ "ambient": "bright",
+ "lighting": "day",
+ "sets": {
+  "school": {
+   "kit": "school"
+  }
+ },
+ "characters": {
+  "me": {
+   "note": "test kid: long brown hair, pink sweater, white skirt",
+   "studio": "SM_Wren",
+   "avatar": {
+    "hair": "long_brown",
+    "shirt": "striped_sweater",
+    "pants": "jeans",
+    "top": "sweater_pink",
+    "bottom": "skirt_ruffle_white",
+    "shoes": "canvas_white",
+    "skin": "fair",
+    "scale": 0.85,
+    "start": "SM_Set/school/Center"
+   }
+  },
+  "jace": {
+   "note": "test classmate: orange hair, orange zip hoodie",
+   "studio": "SM_Jace",
+   "avatar": {
+    "hair": "orange_messy",
+    "shirt": "pattern",
+    "pants": "black_jeans",
+    "jacket": "zip_hoodie_orange",
+    "bottom": "bermuda_black",
+    "shoes": "high_tops_black",
+    "skin": "light",
+    "scale": 0.9,
+    "start": "SM_Set/school/Right"
+   }
+  }
+ },
+ "props": {
+  "chest": {
+   "model": "asset-forge:treasure_chest_built",
+   "at": [
+    3.2,
+    0.15,
+    6,
+    0
+   ]
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "This is the new school set.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "wave",
+     "at": "SM_Set/school/Center"
+    },
+    {
+     "who": "jace",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     0,
+     9,
+     -34
+    ],
+    "look": [
+     0,
+     13,
+     26
+    ],
+    "fov": 58,
+    "amount": 0.12
+   },
+   "sfx": [],
+   "props": {
+    "chest": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "s02",
+   "line": "Something is missing here.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "me",
+     "face": "worried",
+     "pose": "stand",
+     "icon": "question"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "me",
+    "angle": -12,
+    "dist": 8,
+    "height": 0.6
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Then a chest appeared out of nowhere.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "me",
+     "face": "shocked",
+     "pose": "scared",
+     "icon": {
+      "kind": "exclaim",
+      "at": 0.45
+     }
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "from": [
+     1.4,
+     4.6,
+     -7
+    ],
+    "look": [
+     1.6,
+     3.4,
+     6.5
+    ],
+    "fov": 50
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 1.0
+    }
+   ],
+   "props": {
+    "chest": {
+     "hidden": false
+    }
+   },
+   "flash": 0.4,
+   "shake": {
+    "at": 0.4,
+    "strength": 1.4
+   }
+  },
+  {
+   "id": "s04",
+   "line": "Jace was not happy about it.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "jace",
+     "face": "worried",
+     "pose": "point",
+     "at": "SM_Set/school/Wall",
+     "icon": "anger"
+    },
+    {
+     "who": "me",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "jace",
+    "angle": 10,
+    "dist": 7.5,
+    "height": 0.5
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.8
+    }
+   ],
+   "shake": 0.3
+  },
+  {
+   "id": "s05",
+   "line": "The bus was already waiting.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "stand",
+     "at": "SM_Set/school/BusDoor",
+     "icon": "idea"
+    },
+    {
+     "who": "jace",
+     "face": "sad",
+     "at": [
+      29,
+      0.12,
+      7,
+      0
+     ],
+     "icon": "sweat"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "from": [
+     26.5,
+     5.5,
+     -13
+    ],
+    "look": [
+     27,
+     4.8,
+     12
+    ],
+    "fov": 55
+   },
+   "sfx": []
+  },
+  {
+   "id": "s06",
+   "line": "So I sat down and waited.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "sit",
+     "at": "SM_Set/school/BenchSeatL",
+     "icon": "heart"
+    },
+    {
+     "who": "jace",
+     "face": "neutral",
+     "pose": "sit",
+     "at": "SM_Set/school/BenchSeatR",
+     "icon": {
+      "kind": "sleep",
+      "at": 0.5
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     -12,
+     5.5,
+     4
+    ],
+    "look": [
+     -12,
+     4.2,
+     17
+    ],
+    "fov": 52
+   },
+   "sfx": []
+  },
+  {
+   "id": "s07",
+   "line": "And just like that, it was gone.",
+   "location": "school",
+   "cast": [
+    {
+     "who": "me",
+     "face": "shocked",
+     "pose": "stand",
+     "at": "SM_Set/school/Center",
+     "icon": "broken_heart"
+    },
+    {
+     "who": "jace",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "from": [
+     1.4,
+     4.6,
+     -7
+    ],
+    "look": [
+     1.6,
+     3.4,
+     6.5
+    ],
+    "fov": 50
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    }
+   ],
+   "props": {
+    "chest": {
+     "hidden": true
+    }
+   },
+   "flash": {
+    "at": 0,
+    "color": [
+     255,
+     220,
+     120
+    ]
+   }
+  }
+ ],
+ "place": "school-test.rbxl"
+}

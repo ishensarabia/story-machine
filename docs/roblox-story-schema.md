@@ -29,6 +29,7 @@ places to stand, sit or walk to, written `SM_Set/<set name>/<Spot>` (e.g. `SM_Se
 | `park` | sunny park: lawn, sand paths, two benches, trees, flowers, a pond, a swing set | Center, PathNear, PathFar, Lawn, LawnRight, Pond, Bench1SeatL, Bench1SeatR, Bench2Seat, Swing1Seat, Swing2Seat |
 | `bedroom` | pink bedroom open towards the camera: back window, bed, desk with laptop and chair, rug, bookshelf | Center, BedSeat, BedSide, DeskSeat, Window, Door |
 | `classroom` | green board, teacher's desk with an apple, 6 desks in two rows facing the board, big windows | Teacher, Front, Aisle, Door, Desk1Seat ... Desk6Seat (students face the board, away from the default camera) |
+| `school` | outside a brick school: two floors of windows, entrance steps and doors under a canopy, clock gable, name sign, flagpole, bench, and a yellow school bus parked on the right | Steps, Center, Left, Right, Walk, Sidewalk, Wall (brick and windows behind), Flagpole, BusDoor, BusRear, BenchSeatL, BenchSeatR |
 
 Spots ending in `Seat` are for the `sit` pose: the character's hips rest on the seat, back to the backrest, at any size. One character per seat (the park bench has two, Bench1SeatL and Bench1SeatR). Sets are 400 studs apart (first set at x = 0, second at x = 400).
 
@@ -65,6 +66,8 @@ pants, so pick classic `pants` that match underneath).
 | `lighting` | switch the lighting preset from this shot on |
 | `cast` | `[{"who": key, "face": ..., "pose": ..., ...}]` for the characters that matter in the shot |
 | `camera` | how the camera moves (below) |
+| `flash` | a burst of screen colour that fades out, for a reveal or a hit: `true` (at the start), a time (`0.4` = 40% into the shot) or `{"at": 0.4, "seconds": 0.35, "color": [255, 255, 255]}`. Not magenta or green. This shot only. |
+| `shake` | the camera jolts and settles, for an impact or a roar: `true`, a time, or `{"at": 0.4, "seconds": 0.6, "strength": 1}` (strength 0.1-3). This shot only. |
 
 Cast fields (all optional except `who`; everything carries over to later shots until changed):
 
@@ -80,6 +83,10 @@ Cast fields (all optional except `who`; everything carries over to later shots u
 | `tint` | glow colour `[r, g, b]` (0-255) over the character, `false` to remove; or `{"color": [...], "amount": 0.6, "during": [...]}` |
 | `fx` | a burst: `"sparkle"` (golden magic) or `"poof"` (white smoke), or `{"kind": "sparkle", "at": 0.3}` |
 | `hidden` | `true` = invisible until a later shot lists them without it |
+| `icon` | a reaction bubble popping up over their head: `exclaim`, `question`, `heart`, `broken_heart`, `anger`, `sweat`, `idea`, `sleep`, or `{"kind": "exclaim", "at": 0.4}`. This shot only. Leave headroom: not on a close-up closer than `dist` 5. |
+
+Use `flash` and `shake` for the one or two biggest moments (a reveal, an impact), with a `boom` or `roar` at the same
+time; `at` here is a share of the shot, while sfx `at` is in seconds.
 
 **Make the story's rule visible.** If happiness makes people float, show them floating; if lying makes you shrink,
 shrink them with `scale` + `poof`. The effect on screen is the hook.

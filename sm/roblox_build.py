@@ -3,7 +3,7 @@
     python run.py build <story>
 
 story.json:
-  "sets": {"yard": {"kit": "yard"}, "park": {"kit": "park"}}          kits: yard, park, bedroom, classroom
+  "sets": {"yard": {"kit": "yard"}, "park": {"kit": "park"}}          kits: yard, park, bedroom, classroom, school
   "characters": {"lily": {"studio": "SM_Lily", "avatar": {"hair": "long_headband", "shirt": "teal",
                  "pants": "jean_shorts", "skin": "light", "scale": 0.8, "start": "SM_Set/yard/Porch"}}}
 Each set is built into workspace.SM_Set.<name> (sets 400 studs apart), with named spots (SM_Set/<name>/<Spot>) for
@@ -38,6 +38,9 @@ KITS = {
     "classroom": "classroom: green board on the back wall, teacher's desk with an apple, 6 student desks in two rows "
                  "facing the board, big windows on the right. Spots: Teacher, Front, Aisle, Door, "
                  "Desk1Seat..Desk6Seat (students face the board, away from the default camera)",
+    "school": "outside the front of a brick school: two floors of windows, entrance steps and doors under a canopy, "
+              "clock gable, name sign, flagpole, bench, trees, and a yellow school bus parked on the right. Spots: "
+              "Steps, Center, Left, Right, Walk, Sidewalk, Wall, Flagpole, BusDoor, BusRear, BenchSeatL, BenchSeatR",
 }
 SPACING = 400
 # Roblox-made catalog items that work on R6 and R15 (checked 2026-12-03/04). Raw ids work too.

@@ -27,7 +27,9 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   faster-whisper "base" on CPU (already cached), mapped onto the script's own words.
 - edge-tts randomly drops requests, sometimes for a minute+ (NoAudioReceived) → voice.py backs off ~2 min
   over 7 tries; finished shots are cached, so a rerun resumes.
-- Blender 5.0 at `C:\Program Files\Blender Foundation\Blender 5.0\blender.exe` (override with BLENDER_EXE).
+- Blender 5.2.5 LTS is the default (`...\Blender Foundation\Blender 5.2\blender.exe`, switched 2026-12-06 after stills/make/autorig/rigged-pose
+  tests matched 5.0 to <1/255 mean diff); 5.0 stays installed as fallback; override with BLENDER_EXE. Only warning: `Material.use_nodes`
+  is removed in Blender 6.0 (build_scene.py:121, autorig.py:275).
   Eevee; compositor API changed in 5.x (bloom code tries 5.x then falls back).
 - Lamp bulbs sit inside glass, so lantern parts must have `visible_shadow = False` or the lights do nothing.
 - Street: road along X, facades at y=±5.4, auto lamps at y=±4.1 (x = -31 + 11k on +y side, +5.5 offset on -y side).
@@ -260,6 +262,18 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
   ffmpeg `bandpass` width defaults to Q, not Hz (a large `w` is near silent). Still open: more VFX (flash, shake,
   icon over a character), a school-front set, richer backgrounds. At full quality some captured frames share a
   timestamp and the JPG encoder fails intermittently: `frames_from_capture` renumbers them with `setpts`.
+- Effects + school kit (2026-12-07, test `stories/school-test`): shot `flash` / `shake`, cast `icon` (this shot only),
+  set kit `school`. Studio's screen_capture showed a ScreenGui but no BillboardGui (video not tested), so icons are
+  ScreenGuis projected onto the head each frame; Roblox caps text at 100 px (enlarge with UIScale). Stills show icons,
+  not flash/shake, and now aim the camera after the pose clip settles. Prop hidden/shown verified in a real render
+  (changes only at shot boundaries, not mid-shot). float-happy stills still work; the new look is darker on shaded
+  sides (pink reads plum, brown leather near black).
+- Capture frame rate (fixed 2026-12-07): at Level21 the game renders ~35 fps while recording and video_capture got only
+  ~20 (25-45% repeated frames). Level <=14 reaches ~28 but drops the background blur; blur off at 21 doesn't help.
+  Fix: `roblox_render.RECORD_RATE = 0.5` records in slow motion (`Shot.run(plan, seconds, rate)`) and
+  `frames_from_capture` picks frames by timestamp. Anything new that is timed in real seconds (tweens, particles,
+  clips, delays) must be scaled by `rate`. school-test: every output frame distinct (one repeat in 524). The
+  recording is now 1072x1920, not the 1616x2880 noted above.
 
 ## Drama engine (built 2026-11-26)
 User asked for "2D realistic novel" dramas like the trending micro-drama shorts, with a multicultural cast (not only

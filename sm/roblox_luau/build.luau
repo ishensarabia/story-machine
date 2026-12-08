@@ -304,6 +304,209 @@ function KITS.classroom(set, O)
 	spot(set, O, "Door", -14, 0, -12, 0)
 end
 
+-- a framed window on a wall whose front face is at z = fz (facing -Z). Each layer sits in front of the last, so no
+-- two faces share a plane.
+local function schoolWindow(parent, O, x, y, fz, w, h)
+	local trim, stone = rgb(246, 244, 236), rgb(214, 205, 186)
+	part(parent, "Frame", Vector3.new(w, h, 0.4), CFrame.new(O + Vector3.new(x, y, fz - 0.1)), trim)
+	part(parent, "Pane", Vector3.new(w - 0.7, h - 0.7, 0.2), CFrame.new(O + Vector3.new(x, y, fz - 0.35)), rgb(96, 148, 190), Enum.Material.Glass)
+	part(parent, "MullionV", Vector3.new(0.22, h - 0.6, 0.15), CFrame.new(O + Vector3.new(x, y, fz - 0.5)), trim)
+	part(parent, "MullionH", Vector3.new(w - 0.6, 0.22, 0.15), CFrame.new(O + Vector3.new(x, y + h * 0.18, fz - 0.52)), trim)
+	part(parent, "Sill", Vector3.new(w + 0.8, 0.45, 1), CFrame.new(O + Vector3.new(x, y - h / 2 - 0.2, fz - 0.4)), stone, Enum.Material.Concrete)
+	part(parent, "Lintel", Vector3.new(w + 0.6, 0.7, 0.7), CFrame.new(O + Vector3.new(x, y + h / 2 + 0.35, fz - 0.25)), stone, Enum.Material.Concrete)
+end
+
+-- lettering on a part's front (-Z) face
+local function lettering(p: BasePart, text: string, color: Color3)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 1
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(0.94, 0.8)
+	t.Position = UDim2.fromScale(0.03, 0.1)
+	t.BackgroundTransparency = 1
+	t.Text = text
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.TextColor3 = color
+	t.Parent = gui
+	gui.Parent = p
+end
+
+-- a disc facing the camera (cylinder axis turned onto Z)
+local function disc(parent, name, O, x, y, z, d, thick, color, mat)
+	local p = part(parent, name, Vector3.new(thick, d, d), CFrame.new(O + Vector3.new(x, y, z)) * CFrame.Angles(0, math.rad(90), 0), color, mat)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+local function schoolBuilding(set, O)
+	local m = Instance.new("Model")
+	m.Name = "School"
+	local brick, brickDark = rgb(214, 112, 82), rgb(184, 92, 70)
+	local stone, roof = rgb(222, 214, 196), rgb(70, 74, 92)
+	-- main block (front at z = 26) and two wings set a little back (front at z = 28)
+	part(m, "Main", Vector3.new(40, 23, 14), CFrame.new(O + Vector3.new(0, 11.5, 33)), brick, Enum.Material.Brick)
+	for _, side in { -1, 1 } do
+		part(m, "Wing", Vector3.new(30, 20, 12), CFrame.new(O + Vector3.new(side * 35, 10, 34)), brickDark, Enum.Material.Brick)
+		part(m, "WingPlinth", Vector3.new(30.4, 2, 0.6), CFrame.new(O + Vector3.new(side * 35, 1, 27.9)), stone, Enum.Material.Concrete)
+		part(m, "WingBand", Vector3.new(30.4, 0.6, 0.6), CFrame.new(O + Vector3.new(side * 35, 10.4, 27.9)), stone, Enum.Material.Concrete)
+		part(m, "WingCornice", Vector3.new(31, 1.4, 13), CFrame.new(O + Vector3.new(side * 35.2, 20.6, 33.8)), stone, Enum.Material.Concrete)
+		for _, wx in { 24.5, 31.5, 38.5, 45.5 } do
+			for _, wy in { 6, 15 } do
+				schoolWindow(m, O, side * wx, wy, 28, 4.6, 6)
+			end
+		end
+		-- brick pilasters framing the main block
+		part(m, "Pilaster", Vector3.new(1.8, 23, 1), CFrame.new(O + Vector3.new(side * 19.3, 11.5, 25.7)), brickDark, Enum.Material.Brick)
+		part(m, "Pilaster", Vector3.new(1.4, 23, 0.9), CFrame.new(O + Vector3.new(side * 7.6, 11.5, 25.75)), brickDark, Enum.Material.Brick)
+		for _, wx in { 11, 16 } do
+			for _, wy in { 6.6, 16.4 } do
+				schoolWindow(m, O, side * wx, wy, 26, 3.8, 6.4)
+			end
+		end
+		part(m, "Plinth", Vector3.new(12, 2.2, 0.6), CFrame.new(O + Vector3.new(side * 14, 1.1, 25.8)), stone, Enum.Material.Concrete)
+		part(m, "Band", Vector3.new(12, 0.6, 0.6), CFrame.new(O + Vector3.new(side * 14, 11.4, 25.8)), stone, Enum.Material.Concrete)
+	end
+	part(m, "Cornice", Vector3.new(42, 1.6, 16), CFrame.new(O + Vector3.new(0, 23.6, 33)), stone, Enum.Material.Concrete)
+	-- upper windows over the door
+	for _, wx in { -4, 0, 4 } do
+		schoolWindow(m, O, wx, 17.4, 26, 3.2, 5.4)
+	end
+	-- clock gable
+	part(m, "Gable", Vector3.new(13, 8, 3), CFrame.new(O + Vector3.new(0, 28.4, 27)), brick, Enum.Material.Brick)
+	for _, side in { -1, 1 } do
+		local r = part(m, "GableRoof", Vector3.new(4, 3.6, 7.4), CFrame.new(O + Vector3.new(side * 3.7, 34.2, 27)) * CFrame.Angles(0, math.rad(side * -90), 0), roof, Enum.Material.Slate, "WedgePart")
+		r.CanCollide = false
+	end
+	disc(m, "ClockRim", O, 0, 28.6, 25.4, 6.6, 0.4, rgb(48, 44, 56))
+	disc(m, "ClockFace", O, 0, 28.6, 25.15, 5.8, 0.2, rgb(250, 248, 238))
+	for i = 0, 11 do
+		local a = math.rad(i * 30)
+		part(m, "Tick", Vector3.new(0.18, if i % 3 == 0 then 0.7 else 0.4, 0.1),
+			CFrame.new(O + Vector3.new(math.sin(a) * 2.4, 28.6 + math.cos(a) * 2.4, 25)) * CFrame.Angles(0, 0, -a), rgb(48, 44, 56))
+	end
+	-- 8 o'clock, seen from -Z (screen right is -X)
+	for _, hand in { { 240, 1.5, 0.3, 24.92 }, { 0, 2.2, 0.2, 24.85 } } do
+		local a = math.rad(-hand[1])
+		part(m, "Hand", Vector3.new(hand[3], hand[2], 0.08),
+			CFrame.new(O + Vector3.new(math.sin(a) * hand[2] / 2, 28.6 + math.cos(a) * hand[2] / 2, hand[4])) * CFrame.Angles(0, 0, -a), rgb(40, 36, 48))
+	end
+	-- name board
+	local sign = part(m, "Sign", Vector3.new(13.4, 2.2, 0.5), CFrame.new(O + Vector3.new(0, 13.1, 25.4)), rgb(36, 74, 96))
+	lettering(sign, "MAPLE HILL SCHOOL", rgb(252, 240, 200))
+	-- entrance: landing with steps, double doors, canopy on two columns
+	local doorC = rgb(34, 96, 100)
+	part(m, "DoorFrame", Vector3.new(9.6, 9.4, 0.5), CFrame.new(O + Vector3.new(0, 6.2, 25.8)), stone, Enum.Material.Concrete)
+	for _, side in { -1, 1 } do
+		part(m, "Door", Vector3.new(4, 8.4, 0.4), CFrame.new(O + Vector3.new(side * 2.1, 5.7, 25.45)), doorC, Enum.Material.Wood)
+		part(m, "DoorPane", Vector3.new(2.6, 3.6, 0.15), CFrame.new(O + Vector3.new(side * 2.1, 7.2, 25.18)), rgb(130, 180, 214), Enum.Material.Glass)
+		part(m, "Handle", Vector3.new(0.3, 1.2, 0.3), CFrame.new(O + Vector3.new(side * 0.55, 5, 25.05)), rgb(230, 196, 90), Enum.Material.Metal)
+		part(m, "Column", Vector3.new(0.9, 9.4, 0.9), CFrame.new(O + Vector3.new(side * 6, 6.2, 20.6)), rgb(246, 244, 236))
+		part(m, "Rail", Vector3.new(0.3, 0.3, 5), CFrame.new(O + Vector3.new(side * 6.6, 4, 17.4)) * CFrame.Angles(math.rad(-15), 0, 0), rgb(60, 62, 70), Enum.Material.Metal)
+	end
+	part(m, "Canopy", Vector3.new(15, 0.9, 7), CFrame.new(O + Vector3.new(0, 11.35, 22.6)), rgb(36, 74, 96))
+	part(m, "Landing", Vector3.new(14, 1.5, 6), CFrame.new(O + Vector3.new(0, 0.75, 23)), stone, Enum.Material.Concrete)
+	part(m, "Step", Vector3.new(14, 1, 1.4), CFrame.new(O + Vector3.new(0, 0.5, 19.3)), stone, Enum.Material.Concrete)
+	part(m, "Step", Vector3.new(14, 0.5, 1.4), CFrame.new(O + Vector3.new(0, 0.25, 17.9)), stone, Enum.Material.Concrete)
+	m.Parent = set
+end
+
+-- a yellow school bus, nose towards -X, its door side towards the camera (-Z). x0 = front bumper, z = its middle.
+local function schoolBus(set, O, x0, z)
+	local m = Instance.new("Model")
+	m.Name = "Bus"
+	local yellow, black, glass = rgb(250, 190, 30), rgb(30, 30, 34), rgb(80, 120, 160)
+	local function at(x, y, dz)
+		return CFrame.new(O + Vector3.new(x0 + x, y, z + dz))
+	end
+	local front = -3.5 -- the door side
+	part(m, "Hood", Vector3.new(3.6, 3, 6), at(2.2, 3.4, 0), yellow)
+	part(m, "Grille", Vector3.new(0.3, 2, 3.4), at(0.3, 3.2, 0), black, Enum.Material.Metal)
+	part(m, "Body", Vector3.new(20, 4, 7), at(14, 3.9, 0), yellow)
+	part(m, "Upper", Vector3.new(20, 3, 6.8), at(14, 7.35, 0), yellow)
+	part(m, "Roof", Vector3.new(19.4, 0.7, 6.2), at(14, 9.2, 0), rgb(246, 238, 210))
+	part(m, "Windshield", Vector3.new(0.2, 2.5, 5.8), at(3.85, 7.3, 0), glass, Enum.Material.Glass)
+	for i = 0, 5 do
+		part(m, "Window", Vector3.new(2.3, 2.2, 0.15), at(10 + i * 2.65, 7.35, front + 0.05), glass, Enum.Material.Glass)
+	end
+	part(m, "DoorFrame", Vector3.new(2.8, 6.4, 0.2), at(6.4, 5.2, front - 0.02), black)
+	for _, dx in { -0.62, 0.62 } do
+		part(m, "DoorGlass", Vector3.new(1.05, 5.6, 0.15), at(6.4 + dx, 5.35, front - 0.16), glass, Enum.Material.Glass)
+	end
+	for _, y in { 3.2, 5.5 } do
+		part(m, "Stripe", Vector3.new(15.6, 0.35, 0.15), at(16, y, front - 0.06), black)
+	end
+	local board = part(m, "Board", Vector3.new(8, 0.9, 0.2), at(15, 9, front + 0.15), yellow)
+	lettering(board, "SCHOOL BUS", black)
+	part(m, "StopArm", Vector3.new(1.6, 1.6, 0.2), at(9, 4.4, front - 0.2), rgb(210, 44, 40))
+	for _, wx in { 3, 20 } do
+		for _, wz in { front + 0.3, -front - 0.3 } do
+			disc(m, "Tyre", O, x0 + wx, 1.6, z + wz, 3.2, 1.1, black)
+			disc(m, "Hub", O, x0 + wx, 1.6, z + wz + (if wz < 0 then -0.6 else 0.6), 1.4, 0.2, rgb(200, 204, 210), Enum.Material.Metal)
+		end
+		part(m, "Arch", Vector3.new(4, 0.5, 0.3), at(wx, 3.4, front - 0.35), black)
+	end
+	part(m, "BumperF", Vector3.new(0.8, 0.9, 7.2), at(0.2, 1.9, 0), black, Enum.Material.Metal)
+	part(m, "BumperR", Vector3.new(0.8, 0.9, 7.2), at(24.2, 1.9, 0), black, Enum.Material.Metal)
+	for _, dz in { -2.2, 2.2 } do
+		part(m, "Headlight", Vector3.new(0.3, 0.8, 0.8), at(0.3, 3.6, dz), rgb(255, 248, 210), Enum.Material.Neon)
+	end
+	part(m, "Mirror", Vector3.new(0.4, 1.4, 0.8), at(2, 6, front - 0.6), black)
+	part(m, "MirrorArm", Vector3.new(0.2, 0.2, 1.6), at(2, 5.4, front + 0.2), black, Enum.Material.Metal)
+	m.Parent = set
+end
+
+-- outside a school's front: the building at the back, a paved forecourt, the bus lane on the right, street in front
+function KITS.school(set, O)
+	part(set, "Grass", Vector3.new(220, 1, 200), CFrame.new(O + Vector3.new(0, -0.5, 20)), rgb(108, 182, 84), Enum.Material.Grass)
+	part(set, "Forecourt", Vector3.new(34, 0.15, 36), CFrame.new(O + Vector3.new(-1, 0.075, 8)), rgb(200, 192, 180), Enum.Material.Cobblestone)
+	part(set, "BusLane", Vector3.new(44, 0.12, 20), CFrame.new(O + Vector3.new(38, 0.06, 10)), rgb(84, 86, 94), Enum.Material.Asphalt)
+	part(set, "Kerb", Vector3.new(0.6, 0.35, 20), CFrame.new(O + Vector3.new(16.3, 0.175, 10)), rgb(230, 226, 214), Enum.Material.Concrete)
+	part(set, "Sidewalk", Vector3.new(220, 0.3, 5), CFrame.new(O + Vector3.new(0, 0.15, -12.5)), rgb(205, 205, 200), Enum.Material.Concrete)
+	part(set, "Street", Vector3.new(220, 0.2, 14), CFrame.new(O + Vector3.new(0, 0.1, -22)), rgb(70, 72, 78), Enum.Material.Asphalt)
+	for sx = -100, 100, 10 do
+		part(set, "Dash", Vector3.new(4, 0.05, 0.4), CFrame.new(O + Vector3.new(sx, 0.22, -22)), rgb(245, 220, 120))
+	end
+	schoolBuilding(set, O)
+	schoolBus(set, O, 18, 14)
+	-- planting along the walls
+	for _, x in { -46, -40, -34, -28, -22, -16, -11, 11, 16 } do
+		bush(set, O, x, 24.5, if x % 4 == 0 then rgb(76, 160, 70) else rgb(92, 174, 78))
+	end
+	flowers(set, O, -17, 21.5, 8)
+	flowers(set, O, 9, 21.5, 7)
+	for _, t in { { -30, 8, 1.2 }, { -44, -2, 1 }, { -58, 24, 1.4 }, { 62, 20, 1.3 }, { -26, 48, 2 }, { 24, 50, 2.2 }, { 54, 46, 1.8 }, { -52, 50, 1.9 } } do
+		tree(set, O, t[1], t[2], t[3])
+	end
+	-- flagpole
+	part(set, "Flagpole", Vector3.new(0.45, 24, 0.45), CFrame.new(O + Vector3.new(-16, 12, 12)), rgb(214, 218, 224), Enum.Material.Metal)
+	ball(part(set, "FlagBall", Vector3.new(0.9, 0.9, 0.9), CFrame.new(O + Vector3.new(-16, 24.4, 12)), rgb(236, 198, 80), Enum.Material.Metal))
+	part(set, "Flag", Vector3.new(5, 3, 0.15), CFrame.new(O + Vector3.new(-13.3, 22.2, 12)), rgb(54, 122, 150), Enum.Material.Fabric)
+	part(set, "FlagStripe", Vector3.new(5, 0.8, 0.2), CFrame.new(O + Vector3.new(-13.3, 22.2, 12)), rgb(250, 214, 90), Enum.Material.Fabric)
+	-- bench against the planting, bike rack, bin
+	local b = bench(set, O, -12, 17, 0, "Bench")
+	for i = 0, 4 do
+		part(set, "RackPost", Vector3.new(0.25, 2.2, 2), CFrame.new(O + Vector3.new(-26 + i * 1.4, 1.1, 19)), rgb(90, 96, 110), Enum.Material.Metal)
+	end
+	part(set, "Bin", Vector3.new(1.6, 2.6, 1.6), CFrame.new(O + Vector3.new(12.5, 1.45, 19)), rgb(46, 110, 80), Enum.Material.Metal)
+	spot(set, O, "Steps", 0, 1.5, 21.5, 0)
+	spot(set, O, "Center", 0, 0.15, 7, 0)
+	spot(set, O, "Left", -6, 0.15, 9, 0)
+	spot(set, O, "Right", 6, 0.15, 9, 0)
+	spot(set, O, "Walk", 0, 0.15, -6, 0)
+	spot(set, O, "Sidewalk", 0, 0.3, -12.5, 0)
+	spot(set, O, "Wall", -13, 0.15, 11, 0)
+	spot(set, O, "Flagpole", -13, 0.15, 6, 0)
+	spot(set, O, "BusDoor", 24, 0.12, 7, 0)
+	spot(set, O, "BusRear", 35, 0.12, 6, 0)
+	local s1, s2 = b * CFrame.new(-2, 0, 0.75), b * CFrame.new(2, 0, 0.75)
+	seat(set, Vector3.zero, "BenchSeatL", s1.X, 2.2, s1.Z, 0)
+	seat(set, Vector3.zero, "BenchSeatR", s2.X, 2.2, s2.Z, 0)
+end
+
 function Build.clear()
 	local set = workspace:FindFirstChild("SM_Set")
 	if set then

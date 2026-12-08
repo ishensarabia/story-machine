@@ -46,14 +46,35 @@ def marker_span(video: Path) -> tuple[int, int]:
     return start, grn[0]
 
 
+def frame_times(video: Path) -> list[float]:
+    """Each decoded frame's timestamp (s), in the order marker_span counts them."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "frame=best_effort_timestamp_time", "-of", "csv=p=0", str(video)],
+                         capture_output=True, text=True, check=True).stdout
+    return [float(x.split(",")[0]) for x in out.split() if x.split(",")[0] not in ("", "N/A")]
+
+
+def pick_frames(times: list[float], n_frames: int) -> list[int]:
+    """For n_frames spread evenly in TIME from the first to the last timestamp, the index of the nearest frame."""
+    times = np.asarray(times, float)
+    want = np.linspace(times[0], times[-1], n_frames)
+    after = np.clip(np.searchsorted(times, want), 1, max(len(times) - 1, 1))
+    before = after - 1
+    if len(times) == 1:
+        return [0] * n_frames
+    return [int(a if times[a] - w < w - times[b] else b) for w, a, b in zip(want, after, before)]
+
+
 def frames_from_capture(video: Path, out_dir: Path, n_frames: int, rolled: bool = False, size=(1080, 1920)) -> int:
     """Write exactly n_frames upright portrait JPGs (f_0001.jpg...) from the marked part of a recording, picked
-    evenly across the move so it lasts exactly n_frames at the story fps (the capture rate wobbles a little).
+    evenly in time across the move so it lasts exactly n_frames at the story fps: a slow-motion recording is squeezed
+    back to normal speed here, and uneven capture intervals don't turn into uneven motion.
     rolled=True is the old landscape capture with the camera rolled 90 deg; the default is a portrait recording
     (custom device simulator device, see CLAUDE.md). The picture is centre-cropped to exactly 9:16 first.
     Returns how many source frames the move had."""
     start, end = marker_span(video)
     w, h = size
+    times = frame_times(video)[start:end]
     # setpts: at full graphics quality some captured frames share a timestamp, which the JPG encoder rejects
     vf = f"select='between(n\\,{start}\\,{end - 1})',setpts=N/30/TB" + (",transpose=1" if rolled else "") + \
          f",crop='min(iw\\,ih*{w}/{h})':'min(ih\\,iw*{h}/{w})',scale={w}:{h}:flags=lanczos,{VIGNETTE}"
@@ -66,7 +87,11 @@ def frames_from_capture(video: Path, out_dir: Path, n_frames: int, rolled: bool 
         src = sorted(Path(tmp).glob("s_*.jpg"))
         if not src:
             raise RuntimeError(f"{video.name}: nothing extracted between the markers")
-        for k in range(n_frames):
-            pick = src[round(k * (len(src) - 1) / max(n_frames - 1, 1))]
-            shutil.copyfile(pick, out_dir / f"f_{k + 1:04d}.jpg")
+        # by timestamp; by position if the two ffmpeg passes disagree about the frames
+        if len(times) == len(src) and times[-1] > times[0]:
+            picks = pick_frames(times, n_frames)
+        else:
+            picks = [round(k * (len(src) - 1) / max(n_frames - 1, 1)) for k in range(n_frames)]
+        for k, i in enumerate(picks):
+            shutil.copyfile(src[i], out_dir / f"f_{k + 1:04d}.jpg")
     return len(src)

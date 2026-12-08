@@ -3,13 +3,17 @@
 -- pushes it, starts a playtest and calls it on the CLIENT once per shot:
 --   Shot.setup()                       hide CoreGui, take the camera
 --   Shot.still(plan, 0.5)              the shot frozen at t (0..1 of the shot) for a still
---   Shot.run(plan, seconds)            MAGENTA flash, the shot, GREEN flash (the recording is cut at the markers)
+--   Shot.run(plan, seconds, rate)      MAGENTA flash, the shot, GREEN flash (the recording is cut at the markers).
+--                                      rate < 1 plays it in slow motion (everything: camera, clips, particles, effects)
+--                                      so the recorder gets enough frames; frames_from_capture squeezes it back.
 -- plan (built by roblox_render.shot_plan):
 --   faces = {Model = expr}, poses = {Model = pose}, hidden = {Model = bool}, lighting = "day" | "golden" | "night" | ...,
 --   lights = {path = bool}, light_cues = {{at, lights}}, camera = {...},
 --   acts = {Model = {at = path | {x,y,z[,yaw]}, turn = deg, walk = {to = path | {x,y,z}, during = {a,b}},
 --                    float = {h = studs, during}, scale = {s, during}, tint = {color = {r,g,b}, amount, during},
---                    fx = {kind = "sparkle" | "poof", at = 0..1}}}
+--                    fx = {kind = "sparkle" | "poof", at = 0..1}, icon = {kind, at = 0..1}}},
+--   flash = {at = 0..1, seconds, color = {r,g,b}}, shake = {at = 0..1, seconds, strength}
+-- flash/shake/icon belong to their own shot only (nothing carries over).
 -- Character state (position, facing, float height, size, tint, pose) carries over from shot to shot.
 -- R15 characters are animated with Roblox's own avatar clips (idle, walk, sit, wave, point, cheer, laugh, dance);
 -- R6 characters (old places) are posed joint by joint.
@@ -170,6 +174,7 @@ end
 -- rootH = root height above the soles at scale 1 (R6: 3; R15: measured by the builder, attribute SM_RootH).
 local states = {}
 local shotSeconds = 3 -- length of the shot being run (walk clip speed)
+local rate = 1 -- playback speed while recording (< 1 = slow motion); anything timed in real seconds uses it
 
 local function yawOf(cf: CFrame): number
 	local l = cf.LookVector
@@ -281,14 +286,14 @@ end
 local function playClip(model: Model, s, name: string, hold: number?)
 	local tr = clip(model, s, name)
 	if s.track and s.track ~= tr then
-		s.track:Stop(0.25)
+		s.track:Stop(0.25 / rate)
 	end
 	s.track = tr
 	tr.Looped = hold == nil
 	if not tr.IsPlaying then
-		tr:Play(0.25)
+		tr:Play(0.25 / rate)
 	end
-	tr:AdjustSpeed(1)
+	tr:AdjustSpeed(rate)
 	if hold then
 		task.spawn(function()
 			local t0 = os.clock()
@@ -325,7 +330,7 @@ local function pose(model: Model, name: string)
 	end
 	if name == "wave" then
 		table.insert(animators, RunService.RenderStepped:Connect(function()
-			local swing = math.sin(os.clock() * 9) * 0.35 -- forearm-less R6: swing the raised arm sideways
+			local swing = math.sin(os.clock() * rate * 9) * 0.35 -- forearm-less R6: swing the raised arm sideways
 			setJoint(model, s, "Right Shoulder", CFrame.Angles(0, 0, math.rad(160)) * CFrame.Angles(swing, 0, 0))
 		end))
 	end
@@ -337,12 +342,12 @@ local function walkStart(model: Model, s, speed: number)
 	if s.r15 then
 		local tr = clip(model, s, "walk")
 		if s.track and s.track ~= tr then
-			s.track:Stop(0.15)
+			s.track:Stop(0.15 / rate)
 		end
 		s.track = tr
 		tr.Looped = true
-		tr:Play(0.15)
-		tr:AdjustSpeed(math.clamp(speed / (10 * s.scale), 0.45, 1.6))
+		tr:Play(0.15 / rate)
+		tr:AdjustSpeed(math.clamp(speed / (10 * s.scale), 0.45, 1.6) * rate)
 	end
 end
 
@@ -434,11 +439,94 @@ local function burst(model: Model, kind: string)
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8 * k), NumberSequenceKeypoint.new(1, 0) })
 	e.Color = ColorSequence.new(if kind == "poof" then Color3.new(1, 1, 1) else Color3.fromRGB(255, 240, 160))
 	e.Drag = 3
+	e.TimeScale = rate
 	e.Parent = root
 	e:Emit(if kind == "poof" then 25 else 45)
-	task.delay(2, function()
+	task.delay(2 / rate, function()
 		e:Destroy()
 	end)
+end
+
+---------------------------------------------------------------------------------------------- reaction icons
+-- a pop-in mark over a head: {text, colour} (no colour = an emoji, drawn as it is). Drawn on a ScreenGui placed over
+-- the head each frame: Studio's screen_capture (stills) left BillboardGuis out.
+local ICONS = {
+	exclaim = { "!", Color3.fromRGB(255, 214, 40) }, question = { "?", Color3.fromRGB(80, 200, 255) },
+	heart = { "❤️" }, broken_heart = { "💔" }, anger = { "💢" }, sweat = { "💧" }, idea = { "💡" }, sleep = { "💤" },
+}
+local icons = {} -- model -> {gui, spec}
+
+local function clearIcons()
+	for _, e in icons do
+		e.gui:Destroy()
+	end
+	table.clear(icons)
+end
+
+local function makeIcon(model: Model, spec)
+	local I = ICONS[spec.kind]
+	assert(I, "unknown icon " .. tostring(spec.kind))
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SM_Icon"
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.DisplayOrder = 500 -- under the flash and the cut markers
+	gui.ResetOnSpawn = false
+	gui.Enabled = false
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.BackgroundTransparency = 1
+	label.Text = I[1]
+	-- Roblox caps text at 100 px: draw it at that size and enlarge it with a UIScale
+	label.Size = UDim2.fromOffset(120, 120)
+	label.TextSize = 100
+	label.Font = Enum.Font.FredokaOne
+	label.TextColor3 = I[2] or Color3.new(1, 1, 1)
+	if I[2] then
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Color3.fromRGB(30, 24, 40)
+		stroke.Thickness = 7
+		stroke.Parent = label
+	end
+	local size = Instance.new("UIScale")
+	size.Parent = label
+	label.Parent = gui
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	icons[model] = { gui = gui, spec = spec, label = label, size = size }
+end
+
+-- place and pop the icons at shot time t, for the camera as it is now; clock = nil in stills (shown full size whatever
+-- its "at")
+local function stepIcons(t: number, clock: number?)
+	local view = workspace.CurrentCamera.ViewportSize
+	local aspect = view.X / view.Y
+	for model, e in icons do
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+		local head = model:FindFirstChild("SM_FaceHead") or model:FindFirstChild("Head")
+		local top, w
+		if model:GetAttribute("SM_Creature") then
+			local cf, size = model:GetBoundingBox()
+			top, w = cf.Position.Y + size.Y / 2, math.max(1.9, size.Y * 0.24)
+		else
+			local k = model:GetScale()
+			top, w = (if head then (head :: BasePart).Position.Y else root.Position.Y + 1.5 * k) + 1.05 * k, 1.7 * k
+		end
+		local age = if clock then (t - (e.spec.at or 0)) * shotSeconds else 1
+		local bob = if clock then math.sin(clock * 5) * 0.06 * w else 0
+		local rel = camCF:PointToObjectSpace(Vector3.new(root.Position.X, top + w * 0.55 + bob, root.Position.Z))
+		local tall = 2 * -rel.Z * math.tan(math.rad(camFov) / 2) -- studs the frame is high at the icon
+		e.gui.Enabled = age >= 0 and tall > 0
+		if e.gui.Enabled then
+			local u = math.clamp(age / 0.25, 0, 1)
+			local pop = if u < 0.7 then u / 0.7 * 1.2 else 1.2 - (u - 0.7) / 0.3 * 0.2
+			local high, wide = w / tall, w / (tall * aspect)
+			-- kept inside the frame when there is little headroom
+			local x = math.clamp(0.5 + rel.X / (tall * aspect), wide * 0.6, math.max(wide * 0.6, 1 - wide * 0.6))
+			local y = math.max(0.5 - rel.Y / tall, high * 0.6 + 0.03)
+			e.label.Position = UDim2.fromScale(x, y)
+			e.size.Scale = high * pop * view.Y / 100
+		end
+	end
 end
 
 -- a creature's clip at shot time t (0..1): the gait follows the ground covered while walking (pose "run" gallops);
@@ -467,6 +555,7 @@ local active = {} -- {model, act, from = {...}}
 
 local function beginActs(plan)
 	table.clear(active)
+	clearIcons()
 	for name, act in plan.acts or {} do
 		local model = workspace:WaitForChild(name) :: Model
 		local s = stateOf(model)
@@ -512,6 +601,9 @@ local function beginActs(plan)
 			end
 		end
 		table.insert(active, { model = model, act = act, from = from, to = to, fired = false })
+		if act.icon and not (plan.hidden or {})[name] then
+			makeIcon(model, act.icon)
+		end
 	end
 end
 
@@ -766,19 +858,51 @@ local function frozenLookOf(c): Vector3?
 	return look
 end
 
+---------------------------------------------------------------------------------------- screen flash, camera shake
+local function flashGui(color): (ScreenGui, Frame)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SM_Flash"
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.DisplayOrder = 900 -- under the cut markers
+	gui.ResetOnSpawn = false
+	local f = Instance.new("Frame")
+	f.Size = UDim2.fromScale(1, 1)
+	f.BackgroundColor3 = Color3.fromRGB(color[1], color[2], color[3])
+	f.BorderSizePixel = 0
+	f.Parent = gui
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	return gui, f
+end
+
+-- the camera's jolt `age` seconds after the shake starts: a fast wobble in angle (same look near or far), dying out
+local function shakeCF(spec, age: number): CFrame
+	if age < 0 or age >= spec.seconds then
+		return CFrame.identity
+	end
+	local k = (1 - age / spec.seconds) ^ 2 * spec.strength
+	local function n(row: number): number
+		return math.clamp(math.noise(age * 19, row, 0.37) * 2.2, -1, 1)
+	end
+	return CFrame.Angles(math.rad(n(1.5) * 2.2 * k), math.rad(n(7.5) * 1.6 * k), math.rad(n(13.5) * 2 * k))
+end
+
 function Shot.still(plan, t: number?)
 	local at = t or 0.5
+	rate = 1
 	Shot.apply(plan)
 	stepActs(0, nil)
 	local frozen = frozenLookOf(plan.camera)
 	cuesUpTo(plan, at, {})
 	stepActs(at, nil)
+	task.wait(0.5) -- textures (faces) load, and a new pose's clip settles before the camera aims at the head
 	camFov = fovAt(plan.camera, at)
 	local dist
 	camCF, dist = Shot.cameraAt(plan.camera, at, frozen)
 	focus(dist)
-	task.wait(0.5) -- textures (faces) load
-	return "ok"
+	stepIcons(at, nil)
+	task.wait(0.2)
+	return "ok" -- no flash or shake in a still: they would hide the framing being checked
 end
 
 -- after a still: leave the shot's end state so the next shot's still starts where the video would
@@ -788,35 +912,56 @@ function Shot.finish()
 end
 
 -- the shot itself; blocks until the end marker is gone
-function Shot.run(plan, seconds: number)
+function Shot.run(plan, seconds: number, speed: number?)
 	shotSeconds = seconds
+	rate = speed or 1
+	local function clock(): number -- the shot's own time
+		return os.clock() * rate
+	end
 	Shot.apply(plan)
-	stepActs(0, os.clock())
+	stepActs(0, clock())
 	local frozen = frozenLookOf(plan.camera)
 	camFov = fovAt(plan.camera, 0)
 	local d0
 	camCF, d0 = Shot.cameraAt(plan.camera, 0, frozen)
 	focus(d0)
+	stepIcons(0, clock())
 	task.wait(0.8) -- recording warm-up + texture load
 	flash(Color3.fromRGB(255, 0, 255), 0.25)
-	local t0 = os.clock()
+	local t0 = clock()
 	local fired = {}
+	local flashed: ScreenGui?, flashFrame: Frame? = nil, nil
 	while true do
-		local now = os.clock()
+		local now = clock()
 		local t = (now - t0) / seconds
 		cuesUpTo(plan, t, fired)
 		stepActs(math.min(t, 1), now)
 		local dist
 		camCF, dist = Shot.cameraAt(plan.camera, math.min(t, 1), frozen)
 		focus(dist)
+		if plan.shake then
+			camCF *= shakeCF(plan.shake, now - t0 - plan.shake.at * seconds)
+		end
+		local f = plan.flash
+		if f and t >= f.at then
+			if not flashed then
+				flashed, flashFrame = flashGui(f.color)
+			end
+			local u = math.clamp((now - t0 - f.at * seconds) / f.seconds, 0, 1)
+			flashFrame.BackgroundTransparency = u ^ 1.6
+		end
 		camFov = fovAt(plan.camera, math.min(t, 1))
+		stepIcons(math.min(t, 1), now)
 		if t >= 1 then
 			break
 		end
 		RunService.RenderStepped:Wait()
 	end
+	if flashed then
+		flashed:Destroy()
+	end
 	flash(Color3.fromRGB(0, 255, 0), 0.3)
-	return string.format("%.2f", os.clock() - t0)
+	return string.format("%.2f", clock() - t0)
 end
 
 return Shot

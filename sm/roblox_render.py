@@ -22,6 +22,9 @@ from sm.studio_mcp import Studio, StudioError
 LUAU = Path(__file__).resolve().parent / "roblox_luau"
 DEVICE = "SM Portrait 1080"
 WARMUP = 8.0                                                           # s after the playtest starts
+# At full graphics quality the game renders ~35 fps while recording and the recorder gets only ~20: shots are played
+# in slow motion and squeezed back (2026-12-07; half speed = ~40 source frames per second of video, 30 are needed).
+RECORD_RATE = 0.5
 POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance"}   # shot.luau R15_POSES/R6_POSES
 
 
@@ -52,13 +55,23 @@ def shot_plan(story: dict, shot: dict) -> dict:
     for k, p in (shot.get("props") or {}).items():                     # {"chest": {"hidden": true}}; carries over
         hidden[things[k]] = bool(p.get("hidden"))
     return {"faces": faces, "poses": poses, "hidden": hidden, "acts": acts, "camera": cam,
+            "flash": _effect(shot.get("flash"), at=0, seconds=0.35, color=[255, 255, 255]),
+            "shake": _effect(shot.get("shake"), at=0, seconds=0.6, strength=1),
             "lighting": shot.get("lighting") or story.get("lighting"),
             "lights": shot.get("lights") or {}, "light_cues": shot.get("light_cues") or []}
 
 
+def _effect(v, **defaults) -> dict | None:
+    """A shot's flash/shake: true, a time (share of the shot) or {at, ...} -> every field filled in."""
+    if v is None or v is False:
+        return None
+    given = {} if v is True else v if isinstance(v, dict) else {"at": v}
+    return {**defaults, **given}
+
+
 def _act(c: dict) -> dict:
     """A cast entry's movement/effects in the client's form (shorthands expanded): at, turn, walk, float, scale,
-    tint, fx. See docs/roblox-story-schema.md."""
+    tint, fx, icon. See docs/roblox-story-schema.md."""
     a = {}
     if c.get("at") is not None:
         a["at"] = c["at"]
@@ -77,6 +90,9 @@ def _act(c: dict) -> dict:
     fx = c.get("fx")
     if fx:
         a["fx"] = fx if isinstance(fx, dict) else {"kind": fx, "at": 0.3}
+    icon = c.get("icon")
+    if icon:
+        a["icon"] = icon if isinstance(icon, dict) else {"kind": icon, "at": 0.15}
     return a
 
 
@@ -224,14 +240,16 @@ def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None
                 n = tl[sh["id"]]["frames"]
                 s.record(sid, True)
                 try:
-                    took = _client(s, sid, f"return Shot.run({_plan_arg(plan)}, {n / fps:.4f})", timeout=n / fps + 90)
+                    took = _client(s, sid, f"return Shot.run({_plan_arg(plan)}, {n / fps:.4f}, {RECORD_RATE})",
+                                   timeout=n / fps / RECORD_RATE + 90)
                 finally:
                     video = _recording(s.record(sid, False))
                 try:
                     src = roblox.frames_from_capture(video, out_dir / sh["id"], n)
                 finally:
                     shutil.rmtree(video.parent, ignore_errors=True)     # recordings are big; frames are what we keep
-                log(f"  [roblox] {sh['id']}: {n} frames from {src} recorded ({took} s move)")
+                log(f"  [roblox] {sh['id']}: {n} frames from {src} recorded ({took} s move)"
+                    + ("" if src >= n else "  WARNING: fewer source frames than needed, motion will stutter"))
         finally:
             try:
                 s.play(sid, False)
