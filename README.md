@@ -13,7 +13,7 @@ Engines (story `"engine"`, see docs/engines.md): `blender` (default, this README
 |---|---|---|
 | Stills | `python run.py stills <story>` | one preview image per shot, ~1s each: check layout/camera first |
 | Voice | `python run.py voice <story>` | edge-tts narration per shot (free, no key) + whisper word timings → `build/timeline.json` |
-| Render | `python run.py render <story> [--final]` | headless Blender 5.0 (Eevee) renders every shot; preview = 540x960 |
+| Render | `python run.py render <story> [--final]` | headless Blender 5.2 (Eevee) renders every shot; preview = 540x960 |
 | Assemble | `python run.py assemble <story> [--final]` | joins shots, mixes narration + ambient + SFX (synthesized, no downloads), burns captions → `output/` |
 | All | `python run.py make <story> [--final]` | voice + render + assemble |
 

@@ -7,15 +7,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_SCRIPT = ROOT / "sm" / "blender" / "build_scene.py"
-DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.0\blender.exe")
+_BLENDER_DIR = Path(r"C:\Program Files\Blender Foundation")
+# 5.2 LTS first (tested 2026-12-06), 5.0 as the fallback.
+DEFAULT_BLENDERS = [_BLENDER_DIR / "Blender 5.2" / "blender.exe", _BLENDER_DIR / "Blender 5.0" / "blender.exe"]
 
 
 def blender_exe() -> Path:
     exe = os.environ.get("BLENDER_EXE")
     if exe:
         return Path(exe)
-    if DEFAULT_BLENDER.exists():
-        return DEFAULT_BLENDER
+    for cand in DEFAULT_BLENDERS:
+        if cand.exists():
+            return cand
     found = shutil.which("blender")
     if found:
         return Path(found)

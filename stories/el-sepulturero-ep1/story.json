@@ -132,7 +132,8 @@
      "type": "thud",
      "at": "end-0.8"
     }
-   ]
+   ],
+   "sound": "the faint buzz of the hanging lamp in an empty, quiet room"
   },
   {
    "id": "s04",
@@ -153,17 +154,14 @@
    "flow": true,
    "speaker": "mauro",
    "line": "¡Otra ronda! ¡Hoy invita el funerario!",
-   "motion": "a slow push toward the swinging doors, warm light and laughter spilling out onto the street"
+   "motion": "a slow push toward the swinging doors, warm light spilling out onto the street",
+   "sound": "muffled men's voices and laughter and clinking glasses from inside the cantina, a dog barking far away"
   },
   {
    "id": "s05",
    "location": "cantina",
    "shot": "over_shoulder",
    "cast": [
-    {
-     "who": "tomas",
-     "expression": "seen from behind, back of his head and black suit shoulder blurred in the foreground"
-    },
     {
      "who": "mauro",
      "expression": "mocking grin, eyebrows raised",
@@ -182,7 +180,9 @@
    "flow": true,
    "speaker": "mauro",
    "line": "¡Funerario! Gracias a mí no te falta chamba, ¿eh?",
-   "motion": "he raises his glass and laughs, leaning back on his stool"
+   "motion": "he raises his glass and laughs, leaning back on his stool",
+   "sound": "low murmur of a few men talking and clinking glasses in a quiet cantina, a ceiling fan turning",
+   "image": "seen over the shoulder of a man in a black suit: the back of his head with short black combed-back hair and his black suit shoulder fill the left foreground, out of focus, his face not visible; the man at the bar faces the camera, sharp and in focus"
   },
   {
    "id": "s06",
@@ -208,7 +208,8 @@
      "type": "sting",
      "at": "end-1.0"
     }
-   ]
+   ],
+   "sound": "the cantina goes quiet; only a ceiling fan turning and a glass set down on the bar"
   },
   {
    "id": "s07",
@@ -266,7 +267,7 @@
     "move": "push_in",
     "amount": 0.12
    },
-   "seed": 4404,
+   "seed": 4405,
    "flow": true,
    "speaker": "tomas",
    "line": "¿Entonces por qué hablas en voz baja?",
@@ -304,7 +305,7 @@
    "location": "chapel_day",
    "shot": "close",
    "flow": true,
-   "seed": 4404,
+   "seed": 4405,
    "cast": [
     {
      "who": "tomas",

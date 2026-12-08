@@ -57,13 +57,16 @@ def veo_prompt(story: dict, shot: dict) -> str:
     """A prompt to paste into Flow for this shot (with its start picture)."""
     chars = story.get("characters") or {}
     locs = story.get("locations") or {}
-    parts = [f"Vertical 9:16 live-action short drama, realistic, natural light. "
+    parts = [f"Vertical 9:16 raw live-action footage, realistic, natural light, on-set sound only. "
              f"{FRAMING.get(shot.get('shot', 'medium'), 'Medium shot')}"]
     if shot.get("image"):
         parts.append(_clean(shot["image"]))
-    for c in shot.get("cast") or []:
+    cast = shot.get("cast") or []
+    for c in cast:
         ch = chars.get(c.get("who"), {})
         bit = _clean(ch.get("look"))
+        if len(cast) > 1:                      # ep1 s05: "Mauro says" with two unnamed men -> the wrong one talked
+            bit = f"{ch.get('name') or c.get('who')}: {bit}"
         if c.get("expression"):
             bit += f", {_clean(c['expression'])}"
         if c.get("action"):
@@ -83,11 +86,11 @@ def veo_prompt(story: dict, shot: dict) -> str:
         # is over (glasses duplicated). Pin all three down, and keep the after-line part short and silent so the
         # clip can be cut right after the line (import_clip trims what is left).
         if spk in [c.get("who") for c in shot.get("cast") or []] or not shot.get("cast") and not shot.get("image"):
-            parts.append(f"{who} says exactly this one line{lang}, with real emotion, and nothing else: "
-                         f"\"{_spoken(shot['line'], chars)}\"")
+            parts.append(f"{who} talks{lang} in a plain, natural conversational speaking voice and says exactly "
+                         f"this one line and nothing else: {_spoken(shot['line'], chars)}")
         else:                                  # off-screen voice: don't let Veo add the speaker to the picture
-            parts.append(f"{who} is off screen and never appears; only their voice is heard{lang}, saying exactly "
-                         f"this one line and nothing else: \"{_spoken(shot['line'], chars)}\"")
+            parts.append(f"{who} is off screen and never appears; only their plain talking voice is heard{lang}, "
+                         f"saying exactly this one line and nothing else: {_spoken(shot['line'], chars)}")
         if others:
             s = "s" if len(others) == 1 else ""
             parts.append(f"{' and '.join(others)} only listen{s} and react{s} with their face, "
@@ -100,8 +103,17 @@ def veo_prompt(story: dict, shot: dict) -> str:
     if shot.get("motion"):                     # all-video episodes: what moves in this clip
         parts.append(_clean(shot["motion"]))
     parts.append("Subtle natural camera movement, believable acting, accurate lip sync. "
-                 "No subtitles, no captions, no text on screen, no music")
-    return ". ".join(p for p in parts if p) + "."
+                 "No subtitles, no captions, no text on screen")
+    # el-sepulturero-ep1 s03/s04: Veo added a film score and the line came out SUNG, even with "no music" at the end,
+    # and a longer ban ("no song, no singing, ...") didn't help s03: naming music seems to invite it, and "short
+    # drama" reads as a film with a score. So: raw footage, a plain talking voice, and the audio described as what
+    # IS heard (shot `sound`, else the room), with one short "no score".
+    sound = _clean(shot.get("sound")) or "the quiet natural sound of the room"
+    voice = "the spoken line and " if spk else ""
+    parts.append(f"Audio: live on-set sound only: {voice}{sound}; silence underneath, no score")
+    # ep1 s05: the quoted line came back as burned-in gibberish subtitles ("no subtitles" was ignored); Veo is known to
+    # caption quoted dialogue, so the line follows a colon without quotes (and no stray "." after its own ? or !).
+    return re.sub(r"([?!.])\. ", r"\1 ", ". ".join(p for p in parts if p) + ".")
 
 
 def _spoken(line: str, chars: dict) -> str:

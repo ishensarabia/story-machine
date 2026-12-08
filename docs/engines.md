@@ -6,7 +6,7 @@ mix), the review page, cleanup and the clip-machine hand-off.
 
 | engine | looks like | made by | schema | formats | needs |
 |---|---|---|---|---|---|
-| `blender` | blocky primitive-shape 3D, explainer kit | `sm/render.py` -> headless Blender (`sm/blender/`) | README.md | explainer, narrated_story, skit | Blender 5.0 |
+| `blender` | blocky primitive-shape 3D, explainer kit | `sm/render.py` -> headless Blender (`sm/blender/`) | README.md | explainer, narrated_story, skit | Blender 5.2 |
 | `roblox` | real Roblox avatars, Roblox lighting | `sm/roblox_render.py` -> Roblox Studio over MCP | docs/roblox-story-schema.md | narrated_story, skit | Studio open with the story's place; set + avatars built first |
 | `drama` | photoreal AI stills, slow camera moves, a voice per character | `sm/drama_render.py` -> FLUX.1 schnell in ComfyUI + PIL crops | docs/drama-story-schema.md | drama | ComfyUI running (WSL) |
 

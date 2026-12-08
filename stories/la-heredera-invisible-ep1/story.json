@@ -1,0 +1,195 @@
+{
+  "title": "La Heredera Invisible, ep. 1",
+  "format": "drama",
+  "engine": "drama",
+  "language": "es",
+  "seed": 77,
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-4%",
+  "ambient": "tension",
+  "look": "large elegant colonial mansion, bright afternoon light, natural colours",
+  "idea": "Serie: una cocinera humillada por la familia rica de la casa resulta ser la heredera secreta. Ep. 1: la acusan de robar el collar de la patrona el dia que se lee el testamento; la carta de Doña Aurora lo cambia todo.",
+  "characters": {
+    "valeria": {
+      "name": "Valeria",
+      "voice": "es-CO-SalomeNeural",
+      "rate": "-4%",
+      "look": "a Colombian woman of twenty-four with warm light brown skin, a round face with soft cheeks, large dark brown eyes, long dark wavy hair tied back in a low ponytail, a small beauty mark above her upper lip, slim build, wearing a plain pale blue housekeeper dress with a white apron",
+      "acting": "Quiet and proud, holds back tears with a trembling chin, speaks softly but never begs; her eyes stay steady on whoever accuses her"
+    },
+    "camila": {
+      "name": "Camila",
+      "voice": "es-AR-ElenaNeural",
+      "look": "a Latina woman in her mid forties with fair olive skin, a sharp angular face, straight shoulder-length auburn hair in a sleek blowout, thin arched eyebrows, red lipstick, large pearl earrings, slim build, wearing an elegant black dress",
+      "acting": "Cold, theatrical and condescending; points, sighs, raises her chin; when cornered her voice goes thin and her eyes dart"
+    },
+    "rodrigo": {
+      "name": "Rodrigo",
+      "voice": "es-MX-JorgeNeural",
+      "rate": "-4%",
+      "look": "a Latino man in his late forties with light olive skin, a heavy square jaw, receding black hair slicked back with grey at the temples, a thin moustache, a slightly heavy build, wearing a charcoal grey suit and white shirt with no tie",
+      "acting": "Arrogant and impatient; speaks loudly, crosses his arms, snorts; his bluster collapses into stunned silence when he loses control"
+    },
+    "paredes": {
+      "name": "Licenciado Paredes",
+      "voice": "es-CL-LorenzoNeural",
+      "look": "a Latino man in his sixties with brown skin, thick white hair, round gold-rimmed glasses, a neat grey moustache, wearing a brown three-piece suit and holding a leather briefcase",
+      "acting": "A calm old notary who has waited for this moment; speaks slowly and precisely, almost kindly, and lets every sentence land"
+    }
+  },
+  "locations": {
+    "mansion_ext": "the front of a large old colonial mansion with white walls, a terracotta tile roof, arched windows, a tall wooden double door and a courtyard with potted plants, bright afternoon",
+    "salon": "the grand living room of a rich colonial mansion in the afternoon, a long polished dark wood table, high ceiling, tall windows with sheer curtains, a large oil portrait of an elderly woman on the wall, leather armchairs"
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "location": "salon",
+      "shot": "close",
+      "cast": [
+        {"who": "valeria", "expression": "eyes glistening, lips pressed together, standing very straight", "action": "standing alone in front of the long table, hands clenched on her apron"}
+      ],
+      "camera": {"move": "push_in", "amount": 0.14},
+      "seed": 7701,
+      "flow": true,
+      "line": "Doña Aurora murió ayer. Hoy su familia me llama ladrona.",
+      "sfx": [{"type": "sting", "at": 0.35}]
+    },
+    {
+      "id": "s02",
+      "location": "mansion_ext",
+      "shot": "establishing",
+      "cast": [],
+      "image": "the mansion front seen from the street through its iron gate, a black funeral wreath of white flowers hanging on the door",
+      "camera": {"move": "push_in", "amount": 0.1},
+      "line": "Seis años cocinando en esta casa. Y nadie sabe mi apellido."
+    },
+    {
+      "id": "s03",
+      "location": "salon",
+      "shot": "two_shot",
+      "speaker": "camila",
+      "cast": [
+        {"who": "camila", "expression": "chin raised, lips curled in contempt", "action": "pointing a finger at the other woman"},
+        {"who": "valeria", "expression": "stunned, wide eyes", "action": "standing with her head slightly bowed"}
+      ],
+      "camera": {"move": "handheld", "amount": 0.1},
+      "line": "Revisen su bolsa. Esta empleada se robó el collar de la señora."
+    },
+    {
+      "id": "s04",
+      "location": "salon",
+      "shot": "close",
+      "speaker": "valeria",
+      "cast": [
+        {"who": "valeria", "expression": "tears running down her cheeks, steady hurt eyes, trembling chin"}
+      ],
+      "camera": {"move": "push_in", "amount": 0.1},
+      "line": "Yo no tomé nada, señora. Se lo juro por mi madre."
+    },
+    {
+      "id": "s05",
+      "location": "salon",
+      "shot": "insert",
+      "cast": [],
+      "image": "a worn brown cloth handbag open on the polished table and a heavy emerald necklace in gold lying on top of it, a man's hand pulling it out",
+      "camera": {"move": "push_in", "amount": 0.12},
+      "line": "Alguien lo puso ahí. Lo supe en el instante en que lo vi.",
+      "sfx": [{"type": "thud", "at": 0.2}]
+    },
+    {
+      "id": "s06",
+      "location": "salon",
+      "shot": "close",
+      "speaker": "rodrigo",
+      "cast": [
+        {"who": "rodrigo", "expression": "furious, nostrils flared, a cruel half smile", "action": "arms crossed over his chest"}
+      ],
+      "camera": {"move": "push_in", "amount": 0.1},
+      "line": "Lárgate de mi casa antes de que llame a la policía."
+    },
+    {
+      "id": "s07",
+      "location": "salon",
+      "shot": "medium",
+      "cast": [
+        {"who": "paredes", "expression": "calm and serious", "action": "standing in the open double doorway of the room holding a cream envelope with a red wax seal"}
+      ],
+      "camera": {"move": "push_in", "amount": 0.1},
+      "speaker": "paredes",
+      "line": "Nadie sale de esta casa. Doña Aurora dejó una carta para hoy.",
+      "sfx": [{"type": "thud", "at": 0.1}]
+    },
+    {
+      "id": "s08",
+      "location": "salon",
+      "shot": "close",
+      "speaker": "paredes",
+      "cast": [
+        {"who": "paredes", "expression": "gentle, knowing, eyes on the room over his glasses"}
+      ],
+      "react": {"who": "camila", "expression": "the colour draining from her face, mouth slightly open", "at": 0.6},
+      "camera": {"move": "push_in", "amount": 0.1},
+      "line": "Dice que su verdadera heredera está en esta sala."
+    },
+    {
+      "id": "s09",
+      "location": "salon",
+      "shot": "close",
+      "speaker": "rodrigo",
+      "cast": [
+        {"who": "rodrigo", "expression": "indignant, jaw clenched, pounding the table with one fist"}
+      ],
+      "camera": {"move": "handheld", "amount": 0.1},
+      "line": "Yo soy su único hijo. La heredera soy yo."
+    },
+    {
+      "id": "s10",
+      "location": "salon",
+      "shot": "over_shoulder",
+      "speaker": "paredes",
+      "cast": [
+        {"who": "paredes", "expression": "firm, unhurried", "action": "breaking the red wax seal of the envelope"},
+        {"who": "rodrigo", "expression": "tense, seen from behind"}
+      ],
+      "camera": {"move": "push_in", "amount": 0.1},
+      "line": "No, señor. Es Valeria Montoya, hija de Elena. Su sobrina."
+    },
+    {
+      "id": "s11",
+      "location": "salon",
+      "shot": "close",
+      "cast": [
+        {"who": "valeria", "expression": "frozen in shock, eyes wide, a tear falling, lips parting"}
+      ],
+      "camera": {"move": "push_in", "amount": 0.16, "focus": [0.5, 0.35]},
+      "flow": true,
+      "line": "Por eso la señora siempre me guardaba el postre favorito de mi mamá.",
+      "sfx": [{"type": "sting", "at": 0.1}]
+    },
+    {
+      "id": "s12",
+      "location": "salon",
+      "shot": "close",
+      "speaker": "camila",
+      "cast": [
+        {"who": "camila", "expression": "panicked, forced laugh, eyes darting", "action": "clutching her pearl earring"}
+      ],
+      "camera": {"move": "handheld", "amount": 0.1},
+      "line": "Esa carta es falsa. ¡Es un truco de esta muchacha!"
+    },
+    {
+      "id": "s13",
+      "location": "salon",
+      "shot": "close",
+      "speaker": "paredes",
+      "cast": [
+        {"who": "paredes", "expression": "a slow, almost sad smile, eyes steady"}
+      ],
+      "react": {"who": "camila", "expression": "completely frozen, terror in her eyes", "at": 0.7},
+      "camera": {"move": "push_in", "amount": 0.1},
+      "line": "Hay un segundo sobre, para quien puso el collar en su bolsa.",
+      "sfx": [{"type": "sting", "at": 0.8}]
+    }
+  ]
+}
