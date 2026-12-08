@@ -58,7 +58,7 @@ pants, so pick classic `pants` that match underneath).
 
 | key | meaning |
 |---|---|
-| `id`, `line`, `sfx` | as in README (`line` = narration; keep it short: 2-3 seconds, 5-12 words) |
+| `id`, `line`, `sfx` | as in README (`line` = narration; keep it short: 2-3 seconds, 5-12 words). Roblox also has `roar`, `boom` (big reveal or impact), `riser` (before a reveal), `gasp`, `sparkle`, `sad`: put at least one on nearly every shot, timed with `at` (seconds into the shot) to what happens on screen |
 | `speaker` | a character key when that character says the line (their `voice`), else the narrator |
 | `location` | a key of `sets` (or `scene`) |
 | `note` | what the viewer should see in this shot |
@@ -88,6 +88,24 @@ shrink them with `scale` + `poof`. The effect on screen is the hook.
 
 Light objects the builder made switchable (in hand-built places): `"lights": {"SM_Set/PorchLight": true}` at the
 start of the shot, `"light_cues": [{"at": 0.4, "lights": {...}}]` during it. Light states carry over.
+
+## Creatures and props (asset-forge models)
+
+Only models listed as available may be used. Nothing is uploaded; they are rebuilt during the playtest.
+
+- **Creature** (rigged): a character with `"model": "asset-forge:<name>"` and a `"start"` spot instead of `avatar`
+  (optional `turn` degrees, `scale`). In `cast` it takes `at`, `walk`, `turn`, `hidden`, `scale`, and `pose` = one of
+  its clips (`idle`, `walk`, `run`, `attack`, `hit`, `roar`). No `face`. `walk` with `"pose": "run"` runs.
+  `attack`, `hit` and `roar` play once, then it idles.
+- **Prop** (still object): top level `"props": {"chest": {"model": "asset-forge:<name>", "at": "SM_Set/yard/Yard",
+  "turn": 0, "scale": 1}}`. A shot can show or hide it: `"props": {"chest": {"hidden": true}}` (carries over).
+  The camera can target it by its key.
+
+Creatures are big (often 3-4x a character): use `dist` 25-45 (less when scaled down, in proportion) and keep other
+characters well clear of them. Use a `park` set listed FIRST and stand creatures on its open ground with coordinates
+`[x, 0.5, z, 0]`: x -25..25, z -20..-50 (facing the camera; trees and benches are at z > -10). A character sharing a
+shot with a creature goes there too, e.g. `"at": [0, 0.5, -45, 0]`, with the creature a few studs beside or behind.
+Aim `torso` at a creature (`"aim": "torso"`).
 
 ## Camera
 

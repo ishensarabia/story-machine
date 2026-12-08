@@ -12,10 +12,11 @@ from __future__ import annotations
 import base64
 import json
 import shutil
+import subprocess
 import time
 from pathlib import Path
 
-from sm import roblox, roblox_faces
+from sm import roblox, roblox_faces, roblox_models
 from sm.studio_mcp import Studio, StudioError
 
 LUAU = Path(__file__).resolve().parent / "roblox_luau"
@@ -31,12 +32,15 @@ def studio_names(story: dict) -> dict[str, str]:
 def shot_plan(story: dict, shot: dict) -> dict:
     """What the client needs for one shot (faces/poses by Studio model name, camera with the target resolved)."""
     names = studio_names(story)
+    things = {k: roblox_models.studio_name(k, v) for k, v in (story.get("props") or {}).items()}
+    beasts = {names[k] for k in roblox_models.creatures(story)}        # creatures have no face
     faces = roblox_faces.shot_faces({"characters": story.get("characters", {}), "shots": [shot]})[shot["id"]]
+    faces = {m: f for m, f in faces.items() if m not in beasts}
     poses = {names[c["who"]]: c["pose"] for c in shot.get("cast", []) if c.get("pose") and c.get("who") in names}
     cam = dict(shot.get("camera") or {})
     tgt = cam.get("target")
-    if tgt in names:
-        cam["target"] = names[tgt]
+    if tgt in names or tgt in things:
+        cam["target"] = names.get(tgt) or things[tgt]
     if not tgt and not cam.get("from"):
         cast = [c["who"] for c in shot.get("cast", []) if c.get("who") in names]
         if not cast:
@@ -45,6 +49,8 @@ def shot_plan(story: dict, shot: dict) -> dict:
     cast = [c for c in shot.get("cast", []) if c.get("who") in names]
     hidden = {names[c["who"]]: bool(c.get("hidden")) for c in cast}     # listed without "hidden" = shown again
     acts = {names[c["who"]]: a for c in cast if (a := _act(c))}
+    for k, p in (shot.get("props") or {}).items():                     # {"chest": {"hidden": true}}; carries over
+        hidden[things[k]] = bool(p.get("hidden"))
     return {"faces": faces, "poses": poses, "hidden": hidden, "acts": acts, "camera": cam,
             "lighting": shot.get("lighting") or story.get("lighting"),
             "lights": shot.get("lights") or {}, "light_cues": shot.get("light_cues") or []}
@@ -84,11 +90,13 @@ def _long(src: str) -> str:
 
 def _push_modules(s: Studio, sid: str, root: str) -> None:
     code = "local RS = game:GetService('ReplicatedStorage')\n"
-    for name, file in (("SM_Faces", "faces.luau"), ("SM_Shot", "shot.luau")):
+    for name, file in (("SM_Faces", "faces.luau"), ("SM_Models", "models.luau"), ("SM_Shot", "shot.luau")):
         src = (LUAU / file).read_text(encoding="utf-8")
         code += (f"do local m = RS:FindFirstChild('{name}') or Instance.new('ModuleScript')\n"
                  f"m.Name = '{name}'; m.Source = {_long(src)}; m.Parent = RS end\n")
-    code += f"RS.SM_Faces:SetAttribute('Root', '{root}')\nreturn 'ok'"
+    code += f"RS.SM_Faces:SetAttribute('Root', '{root}')\n"
+    # Realistic = sharp shadows from every light (the places were Soft); set per render, so old places get it too
+    code += "game:GetService('Lighting').LightingStyle = Enum.LightingStyle.Realistic\nreturn 'ok'"
     s.luau(sid, code)
 
 
@@ -165,7 +173,11 @@ def _screenshot(s: Studio, sid: str, path: Path) -> None:
     res = s._request("tools/call", {"name": "screen_capture", "arguments": {"studio_id": sid, "capture_id": path.stem}})
     for c in res.get("content", []):
         if c.get("type") == "image":
-            path.write_bytes(base64.b64decode(c["data"]))
+            raw = path.with_name(path.stem + ".raw.jpg")
+            raw.write_bytes(base64.b64decode(c["data"]))
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", roblox.VIGNETTE, "-q:v", "2",
+                            str(path)], check=True)
+            raw.unlink()
             return
     raise StudioError(f"screen_capture returned no image: {str(res)[:300]}")
 
@@ -186,14 +198,19 @@ def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None
         tl, fps = {x["id"]: x for x in t["shots"]}, t["fps"]
     out_dir.mkdir(parents=True, exist_ok=True)
     root = roblox_faces.install()
+    specs, staged = roblox_models.install(story)
     with Studio(timeout=180) as s:
         sid = _find_studio(s, story_dir, story)
         _push_modules(s, sid, root)
+        roblox_models.push(s, sid, specs)
         prev = json.loads(s.luau(sid, DEVICE_ON % {"dev": DEVICE}))
         log(f"  [roblox] capture viewport {prev.pop('viewport')}")
+        quality = s.luau(sid, "return settings().Rendering.QualityLevel.Name").strip()
         try:
             s.play(sid, True)
             _wait_client(s, sid)
+            # playtests run at a low graphics level (no shadows or background blur): full quality while recording
+            s.luau(sid, "settings().Rendering.QualityLevel = Enum.QualityLevel.Level21 return 'ok'", "Client")
             _client(s, sid, "return Shot.setup()")
             time.sleep(WARMUP)                     # lights fade in over the first seconds of a playtest
             for sh in todo:
@@ -219,5 +236,7 @@ def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None
             try:
                 s.play(sid, False)
             finally:
+                roblox_models.remove(s, sid, staged)
+                s.luau(sid, f"settings().Rendering.QualityLevel = Enum.QualityLevel['{quality}'] return 'ok'")
                 s.luau(sid, DEVICE_OFF % {"scaling": prev.get("scaling", "FitToWindow"),
                                           "orient": prev.get("orient", "LandscapeLeft"), "device": prev["device"]})

@@ -244,6 +244,23 @@ assemble (captions/SFX), review page and clip-machine hand-off are shared; Blend
     playtest; floating legs = knee/hip offsets scaled by height. Joint axes: +x forward, +z right arm out, -x knee bend.
   - Test `stories/float-happy` ("In This Town, You Float When You're Happy", 15 shots ~45 s) is the writer's example.
 
+- asset-forge props and creatures (2026-12-07): `sm/roblox_models.py` + `sm/roblox_luau/models.luau`; schema in
+  docs/roblox-story-schema.md "Creatures and props"; test `stories/creature-test` (vampire, hellhound, chest).
+  Rebuilt on the playtest client from asset-forge's exports (read-only, no upload, colour map only). Each
+  EditableMesh must be swapped for a `FixedSize` copy or the client's memory budget runs out after a few. Creatures
+  are posed by writing Motor6D.C0 from the anims JSON (no Animator). Park: area z < -12 is open ground for big ones.
+  Toolbox models are not supported yet.
+- Roblox look (2026-12-07, user compared with a bright viral short): playtests run at a LOW graphics level (3 of 21),
+  which silently drops shadows and depth of field; the editor view shows them, recordings didn't. roblox_render sets
+  `settings().Rendering.QualityLevel = Level21` on the client while recording and restores it. It also sets
+  `Lighting.LightingStyle = Realistic` per render (places were Soft; small difference next to the quality level).
+  shot.luau `day` was retuned (angled sun via GeographicLatitude, contrast, less saturation) + `SM_Depth` blur
+  focused on the camera subject; ffmpeg vignette on stills and frames (`roblox.VIGNETTE`). Frame closely (subject
+  fills the frame, face close-up per emotional beat). New synth sfx roar/boom/riser/gasp/sparkle/sad (assemble.SFX);
+  ffmpeg `bandpass` width defaults to Q, not Hz (a large `w` is near silent). Still open: more VFX (flash, shake,
+  icon over a character), a school-front set, richer backgrounds. At full quality some captured frames share a
+  timestamp and the JPG encoder fails intermittently: `frames_from_capture` renumbers them with `setpts`.
+
 ## Drama engine (built 2026-11-26)
 User asked for "2D realistic novel" dramas like the trending micro-drama shorts, with a multicultural cast (not only
 Korean). The reference they sent (a 1h51m YouTube compilation) is LIVE-ACTION (filmed actors, English dub, burned-in

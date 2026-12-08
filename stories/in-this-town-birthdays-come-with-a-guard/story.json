@@ -1,0 +1,619 @@
+{
+ "title": "In This Town, Birthdays Come With A Guardian Monster",
+ "format": "narrated_story",
+ "engine": "roblox",
+ "idea": "In this town, every kid gets a guardian monster on their birthday. A shy girl gets the scariest one, a demonic hound, and the others laugh until it protects her.",
+ "seed": 4127,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+6%",
+ "ambient": "bright",
+ "lighting": "day",
+ "sets": {
+  "park": {
+   "kit": "park"
+  }
+ },
+ "characters": {
+  "me": {
+   "note": "narrator, Wren, 9, shy birthday girl: long brown hair, pink knit sweater, white ruffle skirt, white canvas shoes",
+   "studio": "SM_Wren",
+   "voice": "en-US-AnaNeural",
+   "rate": "+4%",
+   "avatar": {
+    "hair": "long_brown",
+    "shirt": "striped_sweater",
+    "pants": "jeans",
+    "top": "sweater_pink",
+    "bottom": "skirt_ruffle_white",
+    "shoes": "canvas_white",
+    "skin": "fair",
+    "scale": 0.8,
+    "start": "SM_Set/park/Center"
+   }
+  },
+  "jace": {
+   "note": "loud classmate, 10: messy orange hair, orange zip hoodie, black bermuda shorts",
+   "studio": "SM_Jace",
+   "voice": "en-US-GuyNeural",
+   "rate": "+8%",
+   "avatar": {
+    "hair": "orange_messy",
+    "shirt": "pattern",
+    "pants": "black_jeans",
+    "jacket": "zip_hoodie_orange",
+    "bottom": "bermuda_black",
+    "shoes": "high_tops_black",
+    "skin": "light",
+    "scale": 0.85,
+    "start": "SM_Set/park/Lawn"
+   }
+  },
+  "mia": {
+   "note": "Jace's friend, 10: purple hair, teal zip hoodie, light jean shorts",
+   "studio": "SM_Mia",
+   "avatar": {
+    "hair": "purple_stylish",
+    "shirt": "teal",
+    "pants": "jean_shorts",
+    "jacket": "zip_hoodie_teal",
+    "bottom": "jean_shorts_light",
+    "shoes": "high_tops_white",
+    "skin": "brown",
+    "scale": 0.82,
+    "start": "SM_Set/park/LawnRight"
+   }
+  },
+  "hound": {
+   "note": "Wren's guardian monster, the demonic hound, scaled down",
+   "studio": "SM_Hound",
+   "model": "asset-forge:hellhound",
+   "scale": 0.55,
+   "start": "SM_Set/park/PathFar"
+  }
+ },
+ "props": {
+  "present": {
+   "model": "asset-forge:treasure_chest_built",
+   "at": [
+    4,
+    0.5,
+    -41,
+    0
+   ],
+   "turn": 0,
+   "scale": 1
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "In this town, birthdays come with a guardian monster.",
+   "location": "park",
+   "note": "the huge demonic hound roars beside tiny, nervous Wren",
+   "cast": [
+    {
+     "who": "me",
+     "face": "worried",
+     "pose": "stand",
+     "at": [
+      0,
+      0.5,
+      -40,
+      0
+     ],
+     "turn": 0
+    },
+    {
+     "who": "hound",
+     "at": [
+      -0.8,
+      0.5,
+      -30,
+      0
+     ],
+     "turn": 0,
+     "scale": 0.55,
+     "pose": "roar"
+    },
+    {
+     "who": "jace",
+     "hidden": true
+    },
+    {
+     "who": "mia",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     0,
+     4,
+     -52
+    ],
+    "look": [
+     -0.5,
+     4.6,
+     -36
+    ],
+    "fov": 50,
+    "amount": 0.2
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0,
+     "volume": 1.0
+    },
+    {
+     "type": "roar",
+     "at": 0.3,
+     "volume": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "I'm really shy, so I wished for something tiny and fluffy.",
+   "location": "park",
+   "note": "flashback to before opening: Wren hopeful next to her present box, no hound yet",
+   "cast": [
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "stand",
+     "at": [
+      0,
+      0.5,
+      -40,
+      0
+     ],
+     "turn": 0
+    },
+    {
+     "who": "hound",
+     "at": [
+      4,
+      0.5,
+      -36,
+      0
+     ],
+     "turn": 0,
+     "scale": 0.2,
+     "hidden": true
+    },
+    {
+     "who": "jace",
+     "hidden": true
+    },
+    {
+     "who": "mia",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     2.4,
+     4,
+     -53
+    ],
+    "look": [
+     2.4,
+     2.6,
+     -40.5
+    ],
+    "fov": 50,
+    "amount": 0.18
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 1.6,
+     "volume": 0.8
+    },
+    {
+     "type": "pop",
+     "at": 0.1,
+     "volume": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Instead, my present box gave me the scariest one ever.",
+   "location": "park",
+   "note": "the hound grows out of nowhere next to the box and roars",
+   "cast": [
+    {
+     "who": "hound",
+     "at": [
+      4,
+      0.5,
+      -36,
+      0
+     ],
+     "turn": 0,
+     "scale": {
+      "s": 0.55,
+      "during": [
+       0.12,
+       0.55
+      ]
+     },
+     "fx": {
+      "kind": "poof",
+      "at": 0.12
+     },
+     "pose": "roar"
+    },
+    {
+     "who": "me",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     4,
+     3.5,
+     -55
+    ],
+    "look": [
+     4,
+     3.8,
+     -37
+    ],
+    "fov": 50,
+    "amount": 0.12
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0,
+     "volume": 0.7
+    },
+    {
+     "type": "boom",
+     "at": 0.5,
+     "volume": 1.0
+    },
+    {
+     "type": "whoosh",
+     "at": 0.5,
+     "volume": 1.0
+    },
+    {
+     "type": "roar",
+     "at": 1.6,
+     "volume": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Ha! Even your own monster wants to eat you!",
+   "speaker": "jace",
+   "location": "park",
+   "note": "Jace points and laughs, Mia laughs beside him",
+   "cast": [
+    {
+     "who": "jace",
+     "face": "laugh",
+     "pose": "point",
+     "at": [
+      12.4,
+      0.5,
+      -40,
+      0
+     ]
+    },
+    {
+     "who": "mia",
+     "face": "laugh",
+     "pose": "laugh",
+     "at": [
+      15.1,
+      0.5,
+      -40,
+      0
+     ]
+    },
+    {
+     "who": "me",
+     "hidden": true
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     13.75,
+     3.6,
+     -50
+    ],
+    "look": [
+     13.75,
+     2.7,
+     -40
+    ],
+    "fov": 50,
+    "amount": 0.12
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1,
+     "volume": 1.0
+    },
+    {
+     "type": "pop",
+     "at": 1.1,
+     "volume": 0.8
+    },
+    {
+     "type": "sting",
+     "at": 2.6,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s04b",
+   "line": "I wanted to disappear.",
+   "location": "park",
+   "note": "close-up: she's crushed",
+   "cast": [
+    {
+     "who": "me",
+     "face": "sad",
+     "pose": "stand",
+     "at": [
+      0,
+      0.5,
+      -40,
+      0
+     ],
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "me",
+    "angle": 8,
+    "dist": 4.6,
+    "height": 0.2,
+    "amount": 0.2
+   },
+   "sfx": [
+    {
+     "type": "sad",
+     "at": 0.1,
+     "volume": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "Then Jace marched over to steal my birthday box.",
+   "location": "park",
+   "note": "Jace walks up to the present box with a grin",
+   "cast": [
+    {
+     "who": "jace",
+     "face": "happy",
+     "pose": "stand",
+     "at": [
+      12,
+      0.5,
+      -41,
+      0
+     ],
+     "walk": {
+      "to": [
+       7,
+       0.5,
+       -41
+      ],
+      "during": [
+       0,
+       0.85
+      ],
+      "face": 70
+     }
+    },
+    {
+     "who": "me",
+     "hidden": true
+    },
+    {
+     "who": "mia",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "from": [
+     6,
+     3.8,
+     -51.5
+    ],
+    "look": [
+     6,
+     2.4,
+     -41
+    ],
+    "fov": 50,
+    "amount": 0.18
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.3,
+     "volume": 0.6,
+     "count": 5,
+     "gap": 0.55
+    },
+    {
+     "type": "riser",
+     "at": 2.4,
+     "volume": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "He never touched it. My hound stepped in and roared.",
+   "location": "park",
+   "note": "the hound is suddenly between Jace and the box, roaring; Jace stumbles back",
+   "cast": [
+    {
+     "who": "hound",
+     "at": [
+      9,
+      0.5,
+      -33,
+      0
+     ],
+     "turn": 0,
+     "pose": "roar",
+     "scale": 0.55
+    },
+    {
+     "who": "jace",
+     "face": "scared",
+     "pose": "scared",
+     "at": [
+      7,
+      0.5,
+      -43,
+      0
+     ],
+     "turn": 0
+    },
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "stand",
+     "at": [
+      12,
+      0.5,
+      -38,
+      0
+     ],
+     "turn": 0
+    },
+    {
+     "who": "mia",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     9,
+     4,
+     -55
+    ],
+    "look": [
+     9,
+     4,
+     -37
+    ],
+    "fov": 52,
+    "amount": 0.12
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0,
+     "volume": 1.0
+    },
+    {
+     "type": "roar",
+     "at": 0.15,
+     "volume": 1.0
+    },
+    {
+     "type": "gasp",
+     "at": 1.5,
+     "volume": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "Turns out the scariest monsters guard the quietest kids.",
+   "location": "park",
+   "note": "Wren beams and waves, her hound standing calmly at her side",
+   "cast": [
+    {
+     "who": "me",
+     "face": "happy",
+     "pose": "wave",
+     "at": [
+      0,
+      0.5,
+      -40,
+      0
+     ],
+     "turn": 0,
+     "fx": {
+      "kind": "sparkle",
+      "at": 0.3
+     }
+    },
+    {
+     "who": "hound",
+     "at": [
+      -1.4,
+      0.5,
+      -31,
+      0
+     ],
+     "turn": 0,
+     "pose": "idle"
+    },
+    {
+     "who": "jace",
+     "hidden": true
+    },
+    {
+     "who": "mia",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "from": [
+     0.2,
+     4,
+     -49.5
+    ],
+    "look": [
+     -0.4,
+     4,
+     -38
+    ],
+    "fov": 50,
+    "amount": 0.18
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 1.2,
+     "volume": 1.0
+    },
+    {
+     "type": "ding",
+     "at": "end-1.0",
+     "volume": 0.7
+    }
+   ]
+  }
+ ],
+ "place": "in-this-town-birthdays-come-with-a-guard.rbxl"
+}

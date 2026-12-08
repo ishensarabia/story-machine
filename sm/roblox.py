@@ -16,6 +16,7 @@ import numpy as np
 
 PROBE_W, PROBE_H = 32, 18             # tiny decode, just to find the marker frames
 MAGENTA, GREEN = (255, 0, 255), (0, 255, 0)
+VIGNETTE = "vignette=angle=PI/5.8"    # darkened edges draw the eye to the subject (stills and frames)
 
 
 def _is(frame: np.ndarray, rgb) -> bool:
@@ -53,8 +54,9 @@ def frames_from_capture(video: Path, out_dir: Path, n_frames: int, rolled: bool 
     Returns how many source frames the move had."""
     start, end = marker_span(video)
     w, h = size
-    vf = f"select='between(n\\,{start}\\,{end - 1})'" + (",transpose=1" if rolled else "") + \
-         f",crop='min(iw\\,ih*{w}/{h})':'min(ih\\,iw*{h}/{w})',scale={w}:{h}:flags=lanczos"
+    # setpts: at full graphics quality some captured frames share a timestamp, which the JPG encoder rejects
+    vf = f"select='between(n\\,{start}\\,{end - 1})',setpts=N/30/TB" + (",transpose=1" if rolled else "") + \
+         f",crop='min(iw\\,ih*{w}/{h})':'min(ih\\,iw*{h}/{w})',scale={w}:{h}:flags=lanczos,{VIGNETTE}"
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("f_*.jpg"):
         old.unlink()

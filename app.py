@@ -345,7 +345,11 @@ def shot_rows(story: dict) -> list[dict]:
     rows = []
     for s in story.get("shots", []):
         props = []
-        for p in s.get("props", []):
+        shot_props = s.get("props") or []
+        if isinstance(shot_props, dict):          # roblox: {"chest": {"hidden": true}}
+            props = [f"{k} ({'hidden' if v.get('hidden') else 'shown'})" for k, v in shot_props.items()]
+            shot_props = []
+        for p in shot_props:
             if "use" in p:
                 props.append(f"[{p['use']}: {len(groups.get(p['use'], []))} props]")
             elif p.get("type") == "label":

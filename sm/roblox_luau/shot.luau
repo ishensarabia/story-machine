@@ -22,6 +22,7 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local Lighting = game:GetService("Lighting")
 local Faces = require(script.Parent:WaitForChild("SM_Faces"))
+local Models = require(script.Parent:WaitForChild("SM_Models")) -- asset-forge props and creatures
 
 local Shot = {}
 
@@ -65,10 +66,10 @@ Shot.POSES = R15_POSES
 
 -- lighting presets (client-side Lighting; a shot's "lighting" stays until another shot changes it)
 local LOOKS = {
-	day = { ClockTime = 13.5, Brightness = 2.6, Ambient = Color3.fromRGB(120, 124, 135),
-		OutdoorAmbient = Color3.fromRGB(150, 152, 165), ExposureCompensation = 0.1,
-		atmo = { 0.22, Color3.fromRGB(205, 225, 255), Color3.fromRGB(110, 120, 140), 0 },
-		cc = { 0.04, 0.22, Color3.fromRGB(255, 252, 246) }, bloom = { 0.35, 1.6 } },
+	day = { ClockTime = 14.6, GeographicLatitude = 30, Brightness = 3.2, Ambient = Color3.fromRGB(108, 108, 120),
+		OutdoorAmbient = Color3.fromRGB(122, 126, 144), ExposureCompensation = 0.42,
+		atmo = { 0.24, Color3.fromRGB(205, 222, 250), Color3.fromRGB(110, 120, 142), 0 },
+		cc = { 0.2, -0.04, Color3.fromRGB(255, 245, 234) }, bloom = { 0.35, 1.6 } },
 	golden = { ClockTime = 17.4, Brightness = 2.4, Ambient = Color3.fromRGB(120, 105, 100),
 		OutdoorAmbient = Color3.fromRGB(150, 128, 118), ExposureCompensation = 0.1,
 		atmo = { 0.3, Color3.fromRGB(255, 205, 160), Color3.fromRGB(150, 110, 90), 0.4 },
@@ -89,6 +90,8 @@ local function setLook(name: string)
 	for _, k in { "ClockTime", "Brightness", "Ambient", "OutdoorAmbient", "ExposureCompensation" } do
 		Lighting[k] = L[k]
 	end
+	Lighting.GeographicLatitude = L.GeographicLatitude or 0 -- angles the sun so shadows fall beside the subject
+	Lighting.GlobalShadows = true
 	local atmo = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
 	atmo.Density, atmo.Color, atmo.Decay, atmo.Haze = L.atmo[1], L.atmo[2], L.atmo[3], L.atmo[4]
 	atmo.Offset = 0
@@ -100,9 +103,23 @@ local function setLook(name: string)
 	if bloom then
 		bloom.Intensity, bloom.Threshold = L.bloom[1], L.bloom[2]
 	end
-	local dof = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
-	if dof then
-		dof.Enabled = false
+	for _, e in Lighting:GetChildren() do
+		if e:IsA("DepthOfFieldEffect") then
+			e.Enabled = false
+		end
+	end
+	-- soft background blur behind the subject; the camera keeps FocusDistance on it (focus() below)
+	local depth = Lighting:FindFirstChild("SM_Depth") or Instance.new("DepthOfFieldEffect")
+	depth.Name, depth.NearIntensity, depth.FarIntensity = "SM_Depth", 0, 0.3
+	depth.Enabled = true
+	depth.Parent = Lighting
+end
+
+local function focus(dist: number)
+	local depth = Lighting:FindFirstChild("SM_Depth")
+	if depth then
+		depth.FocusDistance = dist
+		depth.InFocusRadius = dist * 0.3 + 4
 	end
 end
 
@@ -114,6 +131,7 @@ function Shot.setup()
 	pcall(function()
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
 	end)
+	Models.load()
 	local cam = workspace.CurrentCamera
 	RunService:BindToRenderStep("SM_Camera", Enum.RenderPriority.Last.Value + 1, function()
 		cam.CameraType = Enum.CameraType.Scriptable -- the default camera module keeps resetting it
@@ -188,11 +206,15 @@ local function stateOf(model: Model)
 		local rh = rootHOf(model, root)
 		s = { feet = root.Position - Vector3.new(0, rh * sc, 0), yaw = yawOf(root.CFrame), baseYaw = yawOf(root.CFrame),
 			lift = 0, scale = sc, tint = 0, tintColor = Color3.new(0.5, 0.5, 0.5), pose = "stand", rootH = rh,
-			r15 = isR15(model), legK = 0, joints = {}, clips = {},
+			r15 = isR15(model) and not model:GetAttribute("SM_Creature"), creature = model:GetAttribute("SM_Creature"),
+			legK = 0, joints = {}, clips = {},
 			-- sitting (builder measurements, scale 1): root above the thigh bottoms, root -> back of the hips
 			sitH = model:GetAttribute("SM_SitH") or (if isR15(model) then 1.25 else 1),
 			sitBack = model:GetAttribute("SM_SitBack") or 0.5,
 			seat = nil } -- {pos = seat surface at its back edge} while on a seat spot
+		if s.creature then
+			s.pose = "idle" -- a creature's pose is the name of one of its asset-forge clips
+		end
 		states[model] = s
 	end
 	return s
@@ -281,6 +303,10 @@ end
 
 local function pose(model: Model, name: string)
 	local s = stateOf(model)
+	if s.creature then
+		s.pose = if name == "stand" then "idle" else name
+		return
+	end
 	if s.r15 then
 		assert(R15_POSES[name], model.Name .. ": unknown pose " .. name)
 		s.pose = name
@@ -321,7 +347,7 @@ local function walkStart(model: Model, s, speed: number)
 end
 
 local function walkStep(model: Model, s, phase: number)
-	if s.r15 then
+	if s.r15 or s.creature then
 		return
 	end
 	local sw = math.sin(phase) * 38
@@ -403,7 +429,9 @@ local function burst(model: Model, kind: string)
 	e.SpreadAngle = Vector2.new(180, 180)
 	e.Lifetime = NumberRange.new(0.6, 1.2)
 	e.LightEmission = if kind == "poof" then 0.2 else 1
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 0) })
+	local k = if model:GetAttribute("SM_Creature") then 4 else 1 -- a creature needs a much bigger cloud
+	e.Speed = NumberRange.new(4 * k, 9 * k)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8 * k), NumberSequenceKeypoint.new(1, 0) })
 	e.Color = ColorSequence.new(if kind == "poof" then Color3.new(1, 1, 1) else Color3.fromRGB(255, 240, 160))
 	e.Drag = 3
 	e.Parent = root
@@ -411,6 +439,27 @@ local function burst(model: Model, kind: string)
 	task.delay(2, function()
 		e:Destroy()
 	end)
+end
+
+-- a creature's clip at shot time t (0..1): the gait follows the ground covered while walking (pose "run" gallops);
+-- a one-shot clip (attack, hit, roar) plays once from the start of the shot, then idles
+local function animateCreature(model: Model, s, t: number, still: boolean)
+	if s.walking then
+		local gait = if s.pose == "run" then "run" else "walk"
+		local stride = s.rootH * s.scale * (if gait == "run" then 2.2 else 1.1) -- studs per cycle
+		Models.pose(model, gait, (s.walked or 0) / stride * Models.length(model, gait))
+		return
+	end
+	local name, time = s.pose, t * shotSeconds
+	local length, loops = Models.length(model, name)
+	if not loops then
+		if still then
+			time = length * 0.4 -- the telling moment of the move
+		elseif time > length then
+			name, time = "idle", time - length
+		end
+	end
+	Models.pose(model, name, time)
 end
 
 -- one shot's character actions: snapshot "from" values at the start, interpolate to the targets at t
@@ -491,6 +540,7 @@ local function stepActs(t: number, clock: number?)
 					local span = math.max(((d[2] or 1) - (d[1] or 0)) * shotSeconds, 0.3)
 					walkStart(e.model, s, len / span * 1.25) -- eased: the middle runs faster than the average
 				end
+				s.walked = len * k
 				walkStep(e.model, s, len * k / (1.6 * s.scale) * math.pi)
 			elseif s.walking then
 				walkEnd(e.model, s)
@@ -527,6 +577,9 @@ local function stepActs(t: number, clock: number?)
 			applyJoints(model, s)
 		end
 		placeRoot(model, s, bob)
+		if s.creature then
+			animateCreature(model, s, t, clock == nil)
+		end
 	end
 end
 
@@ -574,6 +627,15 @@ function Shot.apply(plan)
 			end
 		end
 	end
+	for _, m in workspace:GetChildren() do -- creatures idle from the first shot; a one-shot clip doesn't repeat
+		if m:IsA("Model") and m:GetAttribute("SM_Creature") then
+			local s = stateOf(m)
+			local _, loops = Models.length(m, s.pose)
+			if not loops then
+				s.pose = "idle"
+			end
+		end
+	end
 	for _, c in animators do
 		c:Disconnect()
 	end
@@ -616,8 +678,10 @@ local function aimOf(target: string, aim: string?): (Vector3, Vector3)
 	if inst:IsA("Model") then
 		local root = (inst:FindFirstChild("HumanoidRootPart") or inst.PrimaryPart) :: BasePart?
 		local head = inst:FindFirstChild("Head") :: BasePart?
-		local torso = (inst:FindFirstChild("Torso") or inst:FindFirstChild("UpperTorso")) :: BasePart?
-		local at = if aim == "torso" and torso then torso.Position elseif head then head.Position else inst:GetPivot().Position
+		local torso = (inst:FindFirstChild("Torso") or inst:FindFirstChild("UpperTorso") or inst:FindFirstChild("Chest")) :: BasePart?
+		local middle = inst:GetPivot().Position -- a prop's pivot is its base: aim half way up
+			+ Vector3.new(0, (inst:GetAttribute("SM_Height") or 0) * inst:GetScale() / 2, 0)
+		local at = if aim == "torso" and torso then torso.Position elseif head then head.Position else middle
 		local look = (if root then root.CFrame else inst:GetPivot()).LookVector
 		return at, look
 	end
@@ -669,7 +733,7 @@ function Shot.cameraAt(c, t: number, frozenLook: Vector3?): CFrame
 	elseif m == "rise" or m == "drop" then
 		from += Vector3.new(0, (if m == "rise" then 1 else -1) * amt * dist * (e - 0.5), 0)
 	end
-	return CFrame.lookAt(from, at)
+	return CFrame.lookAt(from, at), (from - at).Magnitude
 end
 
 local function flash(color: Color3, seconds: number)
@@ -710,7 +774,9 @@ function Shot.still(plan, t: number?)
 	cuesUpTo(plan, at, {})
 	stepActs(at, nil)
 	camFov = fovAt(plan.camera, at)
-	camCF = Shot.cameraAt(plan.camera, at, frozen)
+	local dist
+	camCF, dist = Shot.cameraAt(plan.camera, at, frozen)
+	focus(dist)
 	task.wait(0.5) -- textures (faces) load
 	return "ok"
 end
@@ -728,7 +794,9 @@ function Shot.run(plan, seconds: number)
 	stepActs(0, os.clock())
 	local frozen = frozenLookOf(plan.camera)
 	camFov = fovAt(plan.camera, 0)
-	camCF = Shot.cameraAt(plan.camera, 0, frozen)
+	local d0
+	camCF, d0 = Shot.cameraAt(plan.camera, 0, frozen)
+	focus(d0)
 	task.wait(0.8) -- recording warm-up + texture load
 	flash(Color3.fromRGB(255, 0, 255), 0.25)
 	local t0 = os.clock()
@@ -738,7 +806,9 @@ function Shot.run(plan, seconds: number)
 		local t = (now - t0) / seconds
 		cuesUpTo(plan, t, fired)
 		stepActs(math.min(t, 1), now)
-		camCF = Shot.cameraAt(plan.camera, math.min(t, 1), frozen)
+		local dist
+		camCF, dist = Shot.cameraAt(plan.camera, math.min(t, 1), frozen)
+		focus(dist)
 		camFov = fovAt(plan.camera, math.min(t, 1))
 		if t >= 1 then
 			break

@@ -29,11 +29,21 @@ def estimate_seconds(story: dict) -> float:
 
 
 def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
-    """Roblox shots (docs/roblox-story-schema.md): sets are built in Studio, so no kit sets/props here."""
+    """Roblox shots (docs/roblox-story-schema.md): sets are built in Studio, so no kit sets/props here; shot
+    "props" only shows/hides the story's own asset-forge props."""
+    from sm import roblox_models
     chars = story.get("characters", {})
     scene = story.get("scene") or {}
-    if s.get("props") or isinstance(s.get("set"), dict):
+    things = story.get("props") or {}
+    shot_props = s.get("props") or {}
+    if isinstance(s.get("set"), dict) or not isinstance(shot_props, dict):
         errors.append(f"{where}: roblox stories have no kit sets/props; describe places and objects in 'scene'")
+    else:
+        for k, v in shot_props.items():
+            if k not in things or not isinstance(v, dict) or set(v) - {"hidden"}:
+                errors.append(f"{where}: props '{k}' must be a story prop with only 'hidden' (have {sorted(things)})")
+    beasts = roblox_models.creatures(story)
+    have = roblox_models.available() if beasts else {}
     places = {**scene, **(story.get("sets") or {})}
     if places and s.get("location") not in places:
         errors.append(f"{where}: location '{s.get('location')}' not in scene/sets (have {sorted(places)})")
@@ -61,9 +71,18 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
     for c in s.get("cast", []):
         if c.get("who") not in chars:
             errors.append(f"{where}: cast '{c.get('who')}' not in characters")
-        if c.get("face", "neutral") not in ROBLOX_FACES:
+        beast = c.get("who") in beasts
+        if beast:
+            clips = have.get(chars[c["who"]]["model"][len(roblox_models.PREFIX):], {}).get("clips", [])
+            if c.get("face"):
+                errors.append(f"{where}: creature '{c['who']}' has no face")
+            if c.get("pose") not in (None, "stand", *clips):
+                errors.append(f"{where}: creature '{c['who']}' has no clip '{c['pose']}' (have {clips})")
+            if c.get("walk") is not None and "walk" not in clips:
+                errors.append(f"{where}: creature '{c['who']}' has no walk clip, so it can't walk")
+        if not beast and c.get("face", "neutral") not in ROBLOX_FACES:
             errors.append(f"{where}: face '{c.get('face')}' unknown (have {sorted(ROBLOX_FACES)})")
-        if c.get("pose", "stand") not in ROBLOX_POSES:
+        if not beast and c.get("pose", "stand") not in ROBLOX_POSES:
             errors.append(f"{where}: pose '{c.get('pose')}' unknown (have {sorted(ROBLOX_POSES)})")
         if c.get("turn") is not None and not isinstance(c["turn"], (int, float)):
             errors.append(f"{where}: cast turn must be degrees (a number)")
@@ -81,7 +100,7 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
     tgt = cam.get("target")
     if not tgt and not cam.get("from") and not s.get("cast"):
         errors.append(f"{where}: roblox camera needs a target (character or Workspace path like SM_Set/LitWindow)")
-    elif tgt and tgt not in chars and "/" not in tgt:
+    elif tgt and tgt not in chars and tgt not in things and "/" not in tgt:
         warnings.append(f"{where}: camera target '{tgt}' is neither a character nor a Workspace path (SM_Set/Part)")
     if cam.get("from") and not cam.get("look") and not tgt:
         errors.append(f"{where}: camera 'from' needs 'look' or a target")
@@ -187,7 +206,23 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             errors.append(f"lighting '{story['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
         if story.get("models"):
             errors.append("roblox stories don't use generated 'models' (the set and avatars are built in Studio)")
+        from sm import roblox_models
         from sm.roblox_build import CATALOG
+        beasts = roblox_models.creatures(story)
+        refs = [(f"character '{k}'", story["characters"][k], "start", True) for k in sorted(beasts)]
+        refs += [(f"prop '{k}'", v, "at", False) for k, v in (story.get("props") or {}).items()]
+        for who, spec, place, creature in refs:
+            try:
+                info = roblox_models.info(spec.get("model", ""))
+            except ValueError as e:
+                errors.append(f"{who}: {e}")
+                continue
+            if creature and not info["rigged"]:
+                errors.append(f"{who}: '{info['name']}' isn't rigged; list it under 'props' instead")
+            if not creature and info["rigged"]:
+                errors.append(f"{who}: '{info['name']}' is a rigged creature; make it a character")
+            if spec.get(place) is None:
+                errors.append(f"{who}: needs '{place}' (a spot path or [x, y, z(, yaw)])")
         for k, v in story.get("characters", {}).items():
             if not str(v.get("note", "")).strip():
                 warnings.append(f"character '{k}': add a 'note' describing the avatar to build")
@@ -203,7 +238,7 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             errors.append(f"story model '{k}': kind must be prop or character")
     if len(own) > MAX_MODELS:
         warnings.append(f"{len(own)} story models: each takes ~12 min to generate (max {MAX_MODELS} suggested)")
-    used = {p.get("model") for s in story.get("shots", []) for p in s.get("props", [])} |            {g.get("model") for grp in story.get("groups", {}).values() for g in grp} |            {c.get("model") for c in story.get("characters", {}).values()}
+    used = {p.get("model") for s in story.get("shots", []) for p in s.get("props", []) if isinstance(p, dict)} |            {g.get("model") for grp in story.get("groups", {}).values() for g in grp} |            {c.get("model") for c in story.get("characters", {}).values()}
     for k in own:
         if k not in used:
             warnings.append(f"story model '{k}' is declared but never used (it would be generated for nothing)")
@@ -212,7 +247,8 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         return ["story has no shots"], []
     chars = story.get("characters", {})
     for who, look in chars.items():
-        if look.get("model") and look["model"] not in catalog:
+        if look.get("model") and look["model"] not in catalog and not (
+                rbx and str(look["model"]).startswith("asset-forge:")):
             errors.append(f"character '{who}': model '{look['model']}' not in the model library")
     groups = story.get("groups", {})
     if story.get("ambient", "night") not in AMBIENT:

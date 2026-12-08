@@ -1,0 +1,193 @@
+{
+ "engine": "roblox",
+ "title": "Creature test",
+ "format": "narrated_story",
+ "seed": 7,
+ "voice": "en-US-BrianNeural",
+ "rate": "+4%",
+ "ambient": "bright",
+ "lighting": "day",
+ "sets": {
+  "park": {
+   "kit": "park"
+  }
+ },
+ "characters": {
+  "kid": {
+   "studio": "SM_Kid",
+   "note": "boy, teal shirt, jeans",
+   "avatar": {
+    "hair": "short_brown",
+    "shirt": "teal",
+    "pants": "jeans",
+    "skin": "light",
+    "start": "SM_Set/park/PathNear"
+   }
+  },
+  "vampire": {
+   "note": "giant stone vampire",
+   "model": "asset-forge:giant_vampire",
+   "start": [
+    -12,
+    0.5,
+    -30,
+    0
+   ]
+  },
+  "hound": {
+   "note": "demonic hound",
+   "model": "asset-forge:hellhound",
+   "start": [
+    14,
+    0.5,
+    -22,
+    0
+   ]
+  }
+ },
+ "props": {
+  "chest": {
+   "model": "asset-forge:treasure_chest_built",
+   "at": "SM_Set/park/Center"
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "In this park, something guards the chest.",
+   "location": "park",
+   "note": "In this park, something guards the chest.",
+   "cast": [
+    {
+     "who": "kid",
+     "face": "shocked"
+    }
+   ],
+   "camera": {
+    "target": "chest",
+    "dist": 12,
+    "angle": 20,
+    "height": 4,
+    "move": "push_in"
+   }
+  },
+  {
+   "id": "s02",
+   "line": "First, the giant woke up.",
+   "location": "park",
+   "note": "First, the giant woke up.",
+   "cast": [
+    {
+     "who": "vampire",
+     "pose": "roar"
+    }
+   ],
+   "camera": {
+    "target": "vampire",
+    "dist": 44,
+    "angle": 12,
+    "height": -3,
+    "move": "push_in",
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s03",
+   "line": "Then its hound came running.",
+   "location": "park",
+   "note": "Then its hound came running.",
+   "cast": [
+    {
+     "who": "hound",
+     "pose": "run",
+     "walk": [
+      10,
+      0.5,
+      -40
+     ]
+    }
+   ],
+   "camera": {
+    "target": "hound",
+    "dist": 46,
+    "angle": 50,
+    "height": 5,
+    "move": "static",
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s04",
+   "line": "It snapped at the air.",
+   "location": "park",
+   "note": "It snapped at the air.",
+   "cast": [
+    {
+     "who": "hound",
+     "pose": "attack",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "target": "hound",
+    "dist": 40,
+    "angle": 40,
+    "height": 3,
+    "move": "push_in",
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s05",
+   "line": "The giant stepped closer.",
+   "location": "park",
+   "note": "The giant stepped closer.",
+   "cast": [
+    {
+     "who": "vampire",
+     "pose": "idle",
+     "walk": [
+      -8,
+      0.5,
+      -42
+     ]
+    }
+   ],
+   "camera": {
+    "target": "vampire",
+    "dist": 46,
+    "angle": 22,
+    "height": -2,
+    "move": "static",
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s06",
+   "line": "So I ran.",
+   "location": "park",
+   "note": "So I ran.",
+   "cast": [
+    {
+     "who": "kid",
+     "face": "scared",
+     "pose": "scared",
+     "at": [
+      0,
+      0.5,
+      -60,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "target": "kid",
+    "dist": 9,
+    "angle": 8,
+    "height": 0.5,
+    "move": "push_in"
+   }
+  }
+ ],
+ "place": "creature-test.rbxl"
+}

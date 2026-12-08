@@ -20,6 +20,14 @@ SFX = {
     "whoosh": ("0.6*(random(0)*2-1)*sin(PI*t/0.8)", 0.8, "bandpass=f=900:w=600"),
     "pop": ("0.55*sin(2*PI*(520*t+2600*t*t))*exp(-22*t)", 0.22, "anull"),          # label pops in
     "tick": ("0.5*sin(2*PI*2200*t)*exp(-90*t)", 0.08, "highpass=f=800"),
+    "roar": ("0.7*(sin(2*PI*(85*t-14*t*t))+0.5*sin(2*PI*(171*t-28*t*t))+0.7*(random(0)*2-1))"
+             "*(0.65+0.35*sin(2*PI*27*t))*min(1,t/0.15)*exp(-1.5*t)", 1.8, "lowpass=f=900,highpass=f=45"),
+    "boom": ("0.9*sin(2*PI*(75*t-20*t*t))*exp(-3*t)+0.5*(random(0)*2-1)*exp(-18*t)", 1.4, "lowpass=f=500"),
+    "riser": ("0.3*(random(0)*2-1)*(t/1.2)^2+0.2*sin(2*PI*(220*t+260*t*t))*(t/1.2)", 1.2, "highpass=f=300"),
+    "gasp": ("0.9*(random(0)*2-1)*sin(PI*t/0.45)^2*(t/0.45)", 0.45, "highpass=f=900,lowpass=f=3500"),
+    "sparkle": ("0.18*(sin(2*PI*1568*t)+gt(t,0.08)*sin(2*PI*2093*t)+gt(t,0.16)*sin(2*PI*2637*t))*exp(-4*t)",
+                1.0, "anull"),
+    "sad": ("0.35*sin(2*PI*(440*t-70*t*t))*min(1,t/0.05)*exp(-1.8*t)", 1.2, "lowpass=f=2000"),
 }
 AMBIENT = {
     "night": ["anoisesrc=c=brown:a=0.6:d={T},lowpass=f=260,highpass=f=40,volume=0.35",

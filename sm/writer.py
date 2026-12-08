@@ -97,6 +97,19 @@ def _length_rule(fmt: str, seconds: int | None) -> str:
             f"Usually 25-50 seconds. (Narration runs about {validate.WORDS_PER_SEC} words per second.)")
 
 
+def _roblox_models() -> str:
+    """The asset-forge models a roblox story may use (docs/roblox-story-schema.md "Creatures and props")."""
+    from sm import roblox_models
+    have = roblox_models.available()
+    if not have:
+        return "- No asset-forge creatures or props are available."
+    rows = [f"  - asset-forge:{n}: {'creature, clips ' + '/'.join(m['clips']) if m['rigged'] else 'prop'}, "
+            f"{m['studs']} studs tall" + (f", {m['description']}" if m["description"] else "")
+            for n, m in sorted(have.items()) if not m["rigged"] or m["clips"]]
+    return ("- Optional creatures and props, only when the idea calls for one (most stories need none):\n"
+            + "\n".join(rows))
+
+
 def build_prompt_roblox(idea: str, fmt: str, seconds: int | None = None) -> str:
     if fmt not in ROBLOX_FORMATS:
         raise ValueError(f"the roblox engine films characters: use one of {ROBLOX_FORMATS}, not {fmt}")
@@ -126,8 +139,11 @@ Rules:
 - Faces are the main acting tool: give each character in "cast" a face whenever their mood changes. Move people with
   "at"/"walk", and keep anyone who isn't in a shot out of the camera's line (another spot, or "hidden").
 - Use only the faces, poses, effects, camera moves, camera keys and sfx in the schema below. No kit props or "models".
-- Frame for a vertical 9:16 phone screen: one subject per shot (two only side by side), close-ups for emotion, at
-  most one wide shot.
+{_roblox_models()}
+- Frame for a vertical 9:16 phone screen: one subject per shot (two only side by side). Fill the frame: the subject
+  takes up most of its height (character dist 4-7, never small in a wide empty view), including shot 1. Give every
+  emotional beat a face close-up (dist 4-5). At most one wide shot, and not the first.
+- Sound sells the picture: an "sfx" on nearly every shot, timed to what is seen (see the schema's list).
 - Include "engine": "roblox", "title", "format": "{fmt}", "seed", "voice" (an upbeat narrator such as
   "en-US-BrianNeural" or "en-US-AndrewNeural"), "rate" ("+4%" to "+8%"), "ambient" ("bright" for daytime),
   "lighting", "sets", "characters" (each with "note", "studio" and "avatar"), and "shots" with ids s01, s02, ...
