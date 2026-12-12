@@ -86,6 +86,8 @@ Something should enter or change in EVERY shot, timed to the word that names it 
   after the count; or "vs": another card's "at" id prints a computed ratio ("60× less than beef").
   Chart "tone", "delta": true (badge with the change from the first bar to the highlighted one, e.g. −75%),
   "insight": "Frees an area ≈ US + China + EU + Australia" (one line, max ~48 chars).
+- Each card stays on screen at least ~2.5 s (charts ~3.5 s): the shot holds after the line if needed, so a number
+  may be the last word of a line.
 - Cards stay above the caption band. Only numbers the narrator says, with the same values.
 
 ## Writing

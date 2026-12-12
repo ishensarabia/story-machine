@@ -35,6 +35,24 @@ NUMBER_WORDS = {"zero", "one", "two", "three", "four", "five", "six", "seven", "
                 "billion", "half", "percent"}
 
 
+def read_time(spec: dict, chart: bool = False) -> float:
+    """Seconds an overlay must stay on screen to be read: pop + count + reading the number (+ its meaning line)."""
+    if chart:
+        t = 2.2 + 0.2 * len(spec.get("items", []))
+        return t + (1.0 if spec.get("insight") or spec.get("delta") else 0.0)
+    return 1.5 + (1.0 if spec.get("means") or spec.get("vs") else 0.0)
+
+
+def min_shot_dur(shot: dict, tl_shot: dict) -> float:
+    """Shortest shot (s) that keeps every stat/chart of it on screen for its read_time."""
+    need = 0.0
+    for sp in shot.get("stats", []):
+        need = max(need, start_time(sp, tl_shot) + read_time(sp))
+    if shot.get("chart"):
+        need = max(need, start_time(shot["chart"], tl_shot) + read_time(shot["chart"], chart=True))
+    return need
+
+
 def has_overlays(story: dict) -> bool:
     return any(s.get("stats") or s.get("chart") for s in story.get("shots", []))
 

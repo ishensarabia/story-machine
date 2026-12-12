@@ -403,6 +403,9 @@ default look for new explainers (blocky stays available without "style"). First 
   Impact pass (user: "users wouldn't understand how much it impacts"): tone bad/good colours, % ring / trend arrow,
   `means` line after the count (or `vs` -> computed ratio), chart `delta` badge + `insight`. Text widths in
   `_width` are calibrated on rendered stills (the first guess was ~40% too wide and cards covered props).
+- Reading time (user 2026-12-12: a card "cut too fast"): with `tight` the number word is often the line's last word,
+  so cards got 0.45-0.9 s. voice.py now holds a shot until `overlays.min_shot_dur` (each card's start + read_time:
+  1.5 s, +1.0 with a meaning line; charts 2.2 + 0.2/bar, +1.0 with delta/insight). Vegan: 38.3 -> 45.1 s.
 - Writer's real-style example is now `stories/what-if-everyone-went-vegan-tomorrow` (the dinner story was published
   and discarded 2026-12-12; its story.json + builds/ scripts are in git history, commit 3808d58).
 
