@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
 import kit  # noqa: E402
 import terrain  # noqa: E402
 import real  # noqa: E402
@@ -51,6 +52,42 @@ def _label(spec: dict, i: int) -> str:
     return (f"{kind} '{what}' #{i}" if what else f"{kind} #{i}").replace(chr(10), " ")
 
 
+ID_OBJS: dict = {}     # prop id -> the objects it built (for on-screen number anchors)
+
+
+def write_anchors(shot: dict, cam, frames: int, path: str, still: bool) -> None:
+    """Screen position (0..1, from bottom-left, + depth) of each stat's "at" (prop id: top centre of its box, or a
+    world point) every 2nd frame, for the overlay cards drawn at assembly (sm/overlays.py)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    want = {}
+    for st in shot.get("stats", []):
+        at = st.get("at")
+        if isinstance(at, str) and at in ID_OBJS:
+            want[at] = ("id", at, st.get("anchor", "top"))
+        elif isinstance(at, list) and len(at) == 3:
+            want[json.dumps(at)] = ("pt", at, None)
+    if not want:
+        return
+    sc = bpy.context.scene
+    keep = sc.frame_current
+    fr = [keep] if still else sorted(set(range(1, frames + 1, 2)) | {frames})
+    out = {"frames": fr, "points": {k: [] for k in want}}
+    for f in fr:
+        sc.frame_set(f)
+        for k, (kind, at, where) in want.items():
+            if kind == "id":
+                lo, hi = kit._world_bbox(ID_OBJS[at])
+                co = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z if where == "top" else (lo.z + hi.z) / 2))
+            else:
+                co = Vector(at)
+            v = world_to_camera_view(sc, cam, co)
+            out["points"][k].append([round(v.x, 4), round(v.y, 4), round(v.z, 3)])
+    sc.frame_set(keep)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f)
+
+
 def build_shot(story: dict, shot: dict, groups: list | None = None) -> tuple[dict, list]:
     """groups (optional) collects (label, objects) per prop / cast member for the clipping check."""
     targets = {}
@@ -65,6 +102,7 @@ def build_shot(story: dict, shot: dict, groups: list | None = None) -> tuple[dic
         groups.append((_label(p, i), [o for o in bpy.data.objects if o not in before]))
         if p.get("id"):
             targets[p["id"]] = focus
+            ID_OBJS[p["id"]] = groups[-1][1]
         if p.get("appear") and not (p["type"] == "arrow" and p.get("anim") == "grow"):
             kit.appear(root, p["appear"])
         if p.get("moves"):
@@ -280,6 +318,7 @@ def main():
         frames = frames_by_id.get(sid, 90)
         t_build = time.time()
         kit.reset()
+        ID_OBJS.clear()
         kit.FRAMES, kit.FPS, kit.STILL = frames, FPS, a.still
         kit.LOOK = {**(real.REAL_LOOK if REAL else {}), **(story.get("look") or {})}
         groups = []
@@ -308,9 +347,11 @@ def main():
             for h in flick[:6]:
                 print(f"[sm] flicker {sid}: {h['a']} and {h['b']} share a plane ({h['samples']} spots)", flush=True)
             flicker_report[sid] = flick
+            write_anchors(shot, cam, frames, os.path.join(a.out, f"{sid}.anchors.json"), True)
             sc.render.filepath = os.path.join(a.out, f"{sid}.jpg")
             bpy.ops.render.render(write_still=True)
         else:
+            write_anchors(shot, cam, frames, os.path.join(a.out, sid, "anchors.json"), False)
             sc.render.filepath = os.path.join(a.out, sid, "f_")
             t_render = time.time()
             bpy.ops.render.render(animation=True)

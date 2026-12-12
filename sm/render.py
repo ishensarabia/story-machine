@@ -52,3 +52,6 @@ def run_blender(story_dir: Path, out_dir: Path, quality: str, still: bool, shots
     print(f"  blender finished in {time.time() - t0:.0f}s (log: {log})")
     if proc.returncode != 0 or crashed:      # a script that dies while loading still exits 0
         raise SystemExit(f"Blender failed (exit {proc.returncode}); see {log}")
+    if still:                                # number cards / charts drawn onto the stills for the check
+        from sm import overlays
+        overlays.burn_stills(story_dir, out_dir, set(shots.split(",")) if shots else None)

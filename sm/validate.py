@@ -32,6 +32,50 @@ WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
 SHOT_PAD = 0.55              # lead + hold added to each shot
 
 
+def _number_ok(v) -> bool:
+    if isinstance(v, list):
+        return 1 <= len(v) <= 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _check_overlays(s: dict, where: str, ids: set, errors: list, warnings: list) -> None:
+    """Shot "stats" (number cards pinned to props) and "chart" (bar-chart card), drawn by sm/overlays.py."""
+    stats = s.get("stats", [])
+    if not isinstance(stats, list):
+        errors.append(f"{where}: stats must be a list")
+        stats = []
+    for i, st in enumerate(stats):
+        w = f"{where} stats[{i}]"
+        if not _number_ok(st.get("value")):
+            errors.append(f"{w}: value must be a number or [low, high]")
+        at = st.get("at")
+        if isinstance(at, str) and at not in ids:
+            errors.append(f"{w}: at '{at}' is not the id of a prop in this shot")
+        elif at is not None and not isinstance(at, str) and not (isinstance(at, list) and len(at) == 3):
+            errors.append(f"{w}: at must be a prop id or [x, y, z]")
+        if len(str(st.get("label", ""))) > 22:
+            warnings.append(f"{w}: label over 22 characters gets hard to read on a phone")
+        if st.get("anchor", "top") not in ("top", "center"):
+            errors.append(f"{w}: anchor must be top or center")
+    if len(stats) > 3:
+        warnings.append(f"{where}: more than 3 stats in one shot crowd the frame")
+    ch = s.get("chart")
+    if ch is not None:
+        items = ch.get("items") if isinstance(ch, dict) else None
+        if not items or not isinstance(items, list):
+            errors.append(f"{where}: chart needs 'items' [{{label, value}}, ...]")
+        else:
+            for i, it in enumerate(items):
+                if not _number_ok(it.get("value")) or not it.get("label"):
+                    errors.append(f"{where} chart.items[{i}]: needs a label and a number value")
+            if len(items) > 5:
+                warnings.append(f"{where}: chart with more than 5 bars is hard to read")
+        if ch.get("place", "top") not in ("top", "middle"):
+            errors.append(f"{where}: chart place must be top or middle")
+        if stats:
+            warnings.append(f"{where}: stats and a chart in the same shot can overlap; use one")
+
+
 def estimate_seconds(story: dict) -> float:
     from sm import languages
     wps = languages.LANGUAGES.get(story.get("language", "en"), {}).get("words_per_sec", WORDS_PER_SEC)
@@ -359,6 +403,7 @@ def check(story: dict) -> tuple[list[str], list[str]]:
                 props += groups.get(p["use"], [])
             else:
                 props.append(p)
+        _check_overlays(s, where, {p.get("id") for p in props if p.get("id")}, errors, warnings)
         for p in props:
             t = p.get("type")
             if t not in props_ok:

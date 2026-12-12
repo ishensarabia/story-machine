@@ -244,6 +244,10 @@ Rules:
   words). A long sentence may run across two or three shots, each with its own picture.
 - Show, don't label: never use "label" props or any text in the scene. Turn numbers and ideas into objects and
   motion (towers of cubes, plots that glow, a balance scale, gas puffing out, things falling).
+- Every number the narrator says also appears on screen as an overlay (not part of the scene): shot "stats" (a
+  number card pinned to the prop that shows it, "on" = the spoken number word) or, for a comparison of 2-4
+  values, a "chart". Same values as the line, short labels (max ~20 characters), 1-3 cards per shot, one
+  "highlight" on the key number. Give the prop an "id" so the card can point at it.
 - Something enters or changes in every shot ("moves", gas, co2 build, algae), timed to the word that names it, with
   a matching sfx. Mark 1-2 "keywords" per shot.
 - Use only the sets, props, moves, camera fields and sfx in the schema below. Every string camera target must be the

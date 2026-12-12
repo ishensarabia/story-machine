@@ -212,6 +212,12 @@ def assemble(story_dir: Path, quality: str) -> Path:
     from sm import engines
     write_captions(tl, work / "captions.ass", story.get("captions") or engines.of_story(story).captions,
                    _keyword_set(story))
+    from sm import overlays
+    if overlays.has_overlays(story):            # number cards / bar charts (layers 11+, above the captions' 0)
+        ass = (work / "captions.ass").read_text(encoding="utf-8")
+        ass = ass.replace("\n[Events]", overlays.STYLES + "\n[Events]", 1)
+        ass += "\n".join(overlays.ass_events(story, tl, frames_root)) + "\n"
+        (work / "captions.ass").write_text(ass, encoding="utf-8")
     out_dir = ROOT / "output"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{story_dir.name}_{quality}.mp4"

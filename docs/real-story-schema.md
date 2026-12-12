@@ -70,6 +70,18 @@ with overshoot), slide (in from "from": [dx, dy, dz]), grow (rises out of the gr
 glow (orange highlight from "at"), puff (dust at its base). Entrances keep the prop hidden until "at".
 Something should enter or change in EVERY shot, timed to the word that names it (~2.6 words per second).
 
+## Numbers on screen (overlays drawn over the video, not in the scene)
+- Shot "stats": [{"value": 60 | [9, 16], "unit": "kg" | "%" | "years", "prefix": "~" | "−" (optional),
+  "label": "per kg of beef" (short), "at": prop id (or [x, y, z]), "on": "sixty" (the spoken word that makes it
+  pop in; default the line's first number word), "highlight": true (yellow number), "count": false (no count-up),
+  "anchor": "top" | "center"}]. A dark card with the number counting up, a leader line and an orange dot on the
+  prop; it follows the prop as the camera moves. Without "at" it sits in the top third. 1-3 per shot.
+- Shot "chart": {"title": "Farmland needed", "items": [{"label": "Today", "value": 100, "unit": "%"},
+  {"label": "Vegan world", "value": 25, "unit": "%", "highlight": true}], "on": word, "place": "top" | "middle"}:
+  a bar-chart card, bars grow one after another (highlight = orange bar). For comparisons of 2-4 values.
+  Use stats or a chart in a shot, not both.
+- Cards stay above the caption band. Only numbers the narrator says, with the same values.
+
 ## Writing
 - Hook in shot 1 (under 8 words), a chain of concrete visual steps, an escalation, and a short payoff line.
 - Show, don't label: numbers become things (a tower of 60 cubes vs 6 vs 1, plots that glow, a scale that balances).

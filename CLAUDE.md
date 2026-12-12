@@ -395,6 +395,11 @@ default look for new explainers (blocky stays available without "style"). First 
   mirror. water_surface now = dark body colour (x0.4, noise patches, no specular) + Glossy mixed by Layer Weight
   Fresnel capped at `reflect` (0.5), two ripple bumps, a wet-mud `bank` (0.6 m) and `_clear_tufts` deletes grass
   blades over water + bank. Plate glaze #c6c1b7, rough 0.62, specular 0.25, no coat (white + coat blew out).
+- Number overlays (2026-12-11, user asked for numbers next to the graphics): shot `stats` (cards pinned to a prop id,
+  count-up, leader line) and `chart` (bar-chart card), `sm/overlays.py`, drawn as ASS events (layers 11+) in the
+  captions pass, one step per 2 frames. Blender writes `anchors.json` (prop box top projected per 2nd frame; stills:
+  `<shot>.anchors.json`); `render.run_blender` burns overlays onto stills (clean render kept as `<shot>.clean.jpg`).
+  Pop-in on the spoken word ("on", default the first number word); counts always finish 0.4 s before the cut.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.
