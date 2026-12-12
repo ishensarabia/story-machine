@@ -738,7 +738,7 @@
     },
     {
       "id": "s09",
-      "line": "Farm runoff feeding algae drops by about half too,",
+      "line": "Farm runoff washes manure and fertilizer into rivers.",
       "set": {
         "type": "land",
         "sky": "day",
@@ -775,8 +775,252 @@
           "alpha": 0.9,
           "moves": [
             {
+              "do": "slide",
+              "from": [
+                0,
+                -2.5,
+                0
+              ],
+              "at": 1.1,
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "type": "cloud",
+          "pos": [
+            1.0,
+            1.2,
+            0.05
+          ],
+          "size": 0.6,
+          "color": "#7a5a30",
+          "alpha": 0.9,
+          "seed": 7,
+          "moves": [
+            {
+              "do": "slide",
+              "from": [
+                0,
+                -2.5,
+                0
+              ],
+              "at": 1.8,
+              "dur": 1.0
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "target": "river",
+        "distance": 9,
+        "angle": -10,
+        "move": "push_in",
+        "amount": 0.1,
+        "lens": 32,
+        "height": 2.2,
+        "look_up": -0.8
+      },
+      "sfx": [
+        {
+          "type": "whoosh",
+          "at": 1.1
+        },
+        {
+          "type": "whoosh",
+          "at": 1.8
+        }
+      ],
+      "keywords": [
+        "runoff",
+        "fertilizer"
+      ]
+    },
+    {
+      "id": "s09b",
+      "line": "It feeds huge algae blooms that turn the water green.",
+      "set": {
+        "type": "land",
+        "sky": "day",
+        "ground": "mud",
+        "tufts": [
+          0,
+          -3,
+          6
+        ]
+      },
+      "props": [
+        {
+          "type": "water_surface",
+          "id": "river",
+          "pos": [
+            0,
+            4,
+            0.02
+          ],
+          "size": [
+            40,
+            6
+          ],
+          "algae": 0.9,
+          "algae_at": 0.9,
+          "spread": 8,
+          "algae_color": "#4e7f2a"
+        },
+        {
+          "type": "cloud",
+          "pos": [
+            -1.2,
+            1.4,
+            0.05
+          ],
+          "size": 0.7,
+          "color": "#6b4a2a",
+          "alpha": 0.9
+        },
+        {
+          "type": "cloud",
+          "pos": [
+            1.0,
+            1.2,
+            0.05
+          ],
+          "size": 0.6,
+          "color": "#7a5a30",
+          "alpha": 0.9,
+          "seed": 7
+        }
+      ],
+      "camera": {
+        "target": "river",
+        "distance": 8,
+        "angle": 12,
+        "move": "push_in",
+        "amount": 0.1,
+        "lens": 32,
+        "height": 2.2,
+        "look_up": -0.8
+      },
+      "sfx": [
+        {
+          "type": "riser",
+          "at": 0.9
+        }
+      ],
+      "keywords": [
+        "algae",
+        "green"
+      ]
+    },
+    {
+      "id": "s09c",
+      "line": "When the algae rot, they use up the oxygen, and fish suffocate.",
+      "set": {
+        "type": "land",
+        "sky": "day",
+        "ground": "mud",
+        "tufts": [
+          0,
+          -3,
+          6
+        ]
+      },
+      "props": [
+        {
+          "type": "water_surface",
+          "id": "river",
+          "pos": [
+            0,
+            4,
+            0.02
+          ],
+          "size": [
+            40,
+            6
+          ],
+          "color": "#1c2416",
+          "algae": 0.75,
+          "spread": 8,
+          "algae_color": "#3d3a10"
+        }
+      ],
+      "camera": {
+        "target": "river",
+        "distance": 7,
+        "angle": -4,
+        "move": "push_in",
+        "amount": 0.12,
+        "lens": 32,
+        "height": 1.6,
+        "look_up": -0.8
+      },
+      "sfx": [
+        {
+          "type": "sad",
+          "at": 1.6
+        }
+      ],
+      "keywords": [
+        "oxygen",
+        "suffocate"
+      ],
+      "stats": [
+        {
+          "value": 400,
+          "unit": "+",
+          "label": "dead zones worldwide",
+          "at": "river",
+          "on": "oxygen",
+          "tone": "bad",
+          "means": "One in the Gulf ≈ New Jersey"
+        }
+      ]
+    },
+    {
+      "id": "s09d",
+      "line": "A vegan world cuts that runoff by about half,",
+      "set": {
+        "type": "land",
+        "sky": "day",
+        "ground": "mud",
+        "tufts": [
+          0,
+          -3,
+          6
+        ]
+      },
+      "props": [
+        {
+          "type": "water_surface",
+          "id": "river",
+          "pos": [
+            0,
+            4,
+            0.02
+          ],
+          "size": [
+            40,
+            6
+          ],
+          "algae": 0.9,
+          "algae_out": 1.2,
+          "spread": 8,
+          "algae_color": "#4e7f2a"
+        },
+        {
+          "type": "cloud",
+          "pos": [
+            -1.2,
+            1.4,
+            0.05
+          ],
+          "size": 0.7,
+          "color": "#6b4a2a",
+          "alpha": 0.9,
+          "moves": [
+            {
               "do": "out",
-              "at": 1.6,
+              "at": 1.2,
               "dur": 0.8
             }
           ]
@@ -795,7 +1039,7 @@
           "moves": [
             {
               "do": "out",
-              "at": 2.0,
+              "at": 1.6,
               "dur": 0.8
             }
           ]
@@ -813,16 +1057,16 @@
       },
       "sfx": [
         {
-          "type": "whoosh",
-          "at": 1.6
+          "type": "sparkle",
+          "at": 1.2
         },
         {
           "type": "whoosh",
-          "at": 2.0
+          "at": 1.6
         }
       ],
       "keywords": [
-        "algae"
+        "half"
       ],
       "stats": [
         {
@@ -833,7 +1077,7 @@
           "on": "half",
           "tone": "good",
           "trend": "down",
-          "means": "fewer algae dead zones"
+          "means": "less algae, more oxygen"
         }
       ]
     },

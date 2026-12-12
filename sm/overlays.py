@@ -107,7 +107,7 @@ def _width(text: str, size: float, black: bool, bold: bool = True) -> float:
 
 
 def _sep(unit: str) -> str:
-    return "" if unit.startswith(("%", "x", "\u00d7")) else " "
+    return "" if unit.startswith(("%", "x", "\u00d7", "+")) else " "
 
 
 def _num(v: float) -> str:

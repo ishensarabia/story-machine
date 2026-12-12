@@ -394,7 +394,8 @@ default look for new explainers (blocky stays available without "style"). First 
   without raytracing a Principled water surface reflects only the bright sky probe at grazing angles = flat sky-blue
   mirror. water_surface now = dark body colour (x0.4, noise patches, no specular) + Glossy mixed by Layer Weight
   Fresnel capped at `reflect` (0.5), two ripple bumps, a wet-mud `bank` (0.6 m) and `_clear_tufts` deletes grass
-  blades over water + bank. Plate glaze #c6c1b7, rough 0.62, specular 0.25, no coat (white + coat blew out).
+  blades over water + bank. Algae: `algae_color`, `algae_out` (bloom clears); algae specular is 0.1 (a sky sheen
+  turned dark scum grey; pbr `rough` MULTIPLIES roughness, i.e. makes things shinier). Plate glaze #c6c1b7, rough 0.62, specular 0.25, no coat (white + coat blew out).
 - Number overlays (2026-12-11, user asked for numbers next to the graphics): shot `stats` (cards pinned to a prop id,
   count-up, leader line) and `chart` (bar-chart card), `sm/overlays.py`, drawn as ASS events (layers 11+) in the
   captions pass, one step per 2 frames. Blender writes `anchors.json` (prop box top projected per 2nd frame; stills:

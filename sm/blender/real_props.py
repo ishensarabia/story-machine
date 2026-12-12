@@ -495,7 +495,7 @@ def _clear_tufts(g, hx, hy):
 
 
 def water_surface(spec, parent=None):
-    """Flat water (lake/sea) size [w, d], color; algae (0..1 green bloom cover), algae_at (s): the bloom spreads in.
+    """Flat water (lake/sea) size [w, d], color; algae (0..1 green bloom cover), algae_at (s): the bloom spreads in; algae_out (s): it clears; algae_color.
     reflect (0..1, default 0.5): strongest sky reflection; bank (m, default 0.6, 0 = none): wet-mud edge.
     Grass tufts over the water and bank are removed."""
     g, p, s = _root(spec, "water")
@@ -549,7 +549,10 @@ def water_surface(spec, parent=None):
                 name="bank")
     _clear_tufts(g, w / 2 + bank + 0.05, d / 2 + bank + 0.05)
     if spec.get("algae"):
-        alg = pbr("grass", "#7fd04a", tile=0.6, vary=0.3, bump=0.3)
+        alg = pbr("grass", spec.get("algae_color", "#7fd04a"), tile=0.6, vary=0.3, bump=0.3)
+        ab = alg.node_tree.nodes.get("Principled BSDF")       # matte scum: a sky sheen turned dark colours grey
+        if "Specular IOR Level" in ab.inputs:
+            ab.inputs["Specular IOR Level"].default_value = 0.1
         rng = random.Random(9)
         sp = min(spec.get("spread", 10.0), w / 2.2, d / 2.2)          # bloom stays around the focus
         for _ in range(int(60 * spec["algae"])):
@@ -559,6 +562,11 @@ def water_surface(spec, parent=None):
             if spec.get("algae_at") is not None and not kit.STILL:
                 f0 = int((spec["algae_at"] + rng.uniform(0, 2.0)) * kit.FPS) + 1
                 for f, v in ((1, 1e-3), (f0, 1e-3), (f0 + 12, 1.0)):
+                    ob.scale = (v, v, 1)
+                    ob.keyframe_insert("scale", frame=f)
+            if spec.get("algae_out") is not None and not kit.STILL:   # bloom clears: blobs shrink away
+                f1 = int((spec["algae_out"] + rng.uniform(0, 1.5)) * kit.FPS) + 1
+                for f, v in ((f1, 1.0), (f1 + 15, 1e-3)):
                     ob.scale = (v, v, 1)
                     ob.keyframe_insert("scale", frame=f)
     return g, p.copy()

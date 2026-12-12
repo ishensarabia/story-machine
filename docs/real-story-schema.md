@@ -48,7 +48,7 @@ Sizes are at scale 1.
 - "balance": balance scale, pans 3 m apart (x = -1.5 and +1.5), pan tops at z = 1.31, "tilt" deg (+ = left down).
 - "plots": n x n farm plots seen from above, "n", "size" (each, m), "share" (0-1 of them are pasture), "glow": s
   (the pasture plots glow orange from then). Use "tufts": false in that shot.
-- "water_surface": flat lake/sea/river, "size": [w, d], "color", "algae": 0-1, "algae_at": s (bloom spreads in),
+- "water_surface": flat lake/sea/river, "size": [w, d], "color", "algae": 0-1, "algae_at": s (bloom spreads in), "algae_out": s (bloom clears), "algae_color",
   "spread" (m around its pos), "reflect" (0-1 sky reflection, default 0.5), "bank" (mud edge in m, default 0.6;
   grass tufts over the water and bank are removed automatically).
 - "co2": tower of dark cubes, one per unit: "count", "cols" (cubes per side of a layer), "size" (cube m),
