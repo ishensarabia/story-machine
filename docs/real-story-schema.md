@@ -80,6 +80,12 @@ Something should enter or change in EVERY shot, timed to the word that names it 
   {"label": "Vegan world", "value": 25, "unit": "%", "highlight": true}], "on": word, "place": "top" | "middle"}:
   a bar-chart card, bars grow one after another (highlight = orange bar). For comparisons of 2-4 values.
   Use stats or a chart in a shot, not both.
+- Impact (so viewers get what the number MEANS): stat "tone": "bad" (red) | "good" (green) colours the number,
+  dot and accent; percentages without a prefix get a ring that fills, "trend": "up" | "down" draws an arrow;
+  "means": "but only 18% of our calories" (max ~28 chars, a correct, well-known equivalent or contrast) appears
+  after the count; or "vs": another card's "at" id prints a computed ratio ("60× less than beef").
+  Chart "tone", "delta": true (badge with the change from the first bar to the highlighted one, e.g. −75%),
+  "insight": "Frees an area ≈ US + China + EU + Australia" (one line, max ~48 chars).
 - Cards stay above the caption band. Only numbers the narrator says, with the same values.
 
 ## Writing

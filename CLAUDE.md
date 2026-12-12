@@ -400,6 +400,11 @@ default look for new explainers (blocky stays available without "style"). First 
   captions pass, one step per 2 frames. Blender writes `anchors.json` (prop box top projected per 2nd frame; stills:
   `<shot>.anchors.json`); `render.run_blender` burns overlays onto stills (clean render kept as `<shot>.clean.jpg`).
   Pop-in on the spoken word ("on", default the first number word); counts always finish 0.4 s before the cut.
+  Impact pass (user: "users wouldn't understand how much it impacts"): tone bad/good colours, % ring / trend arrow,
+  `means` line after the count (or `vs` -> computed ratio), chart `delta` badge + `insight`. Text widths in
+  `_width` are calibrated on rendered stills (the first guess was ~40% too wide and cards covered props).
+- Writer's real-style example is now `stories/what-if-everyone-went-vegan-tomorrow` (the dinner story was published
+  and discarded 2026-12-12; its story.json + builds/ scripts are in git history, commit 3808d58).
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

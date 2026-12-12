@@ -213,7 +213,8 @@
           "label": "of all farmland",
           "at": "plots",
           "on": "seventy",
-          "highlight": true
+          "tone": "bad",
+          "means": "but only 18% of our calories"
         }
       ]
     },
@@ -362,6 +363,9 @@
       "chart": {
         "title": "Farmland needed",
         "on": "seventy",
+        "tone": "good",
+        "delta": true,
+        "insight": "Frees an area ≈ US + China + EU + Australia",
         "items": [
           {
             "label": "Today",
@@ -651,7 +655,9 @@
           "unit": "years",
           "label": "methane lifetime",
           "at": "gas",
-          "on": "twelve"
+          "on": "twelve",
+          "tone": "good",
+          "means": "CO2 lingers for centuries"
         }
       ]
     },
@@ -718,19 +724,15 @@
       ],
       "stats": [
         {
-          "value": 100,
-          "unit": "%",
-          "label": "today",
-          "at": "now",
-          "on": "emissions"
-        },
-        {
+          "prefix": "−",
           "value": 50,
           "unit": "%",
-          "label": "vegan world",
+          "label": "food emissions",
           "at": "half",
           "on": "half",
-          "highlight": true
+          "tone": "good",
+          "trend": "down",
+          "means": "≈ 13% of world emissions"
         }
       ]
     },
@@ -829,7 +831,9 @@
           "unit": "%",
           "label": "farm runoff",
           "on": "half",
-          "highlight": true
+          "tone": "good",
+          "trend": "down",
+          "means": "fewer algae dead zones"
         }
       ]
     },
@@ -1081,7 +1085,8 @@
           "label": "of fossil emissions",
           "at": "tower",
           "on": "nine",
-          "highlight": true
+          "tone": "good",
+          "means": "≈ 330–550 billion t of CO2"
         }
       ]
     },

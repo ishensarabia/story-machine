@@ -69,20 +69,22 @@ def _fmt(v: float, dec: int) -> str:
     return f"{v:,.{dec}f}"
 
 
-def _width(text: str, size: float, black: bool) -> float:
-    """Rough rendered width (Arial / Arial Black): good enough to size a card around the text."""
+def _width(text: str, size: float, black: bool, bold: bool = True) -> float:
+    """Rough rendered width (Arial Black / Arial bold / Arial regular), calibrated on rendered stills."""
     w = 0.0
     for c in text:
         if c == " ":
             w += 0.28
-        elif c in ",.":
-            w += 0.32
+        elif c in ",.:;'":
+            w += 0.3
         elif c.isdigit():
             w += 0.68 if black else 0.56
         elif c.isupper():
-            w += 0.8 if black else 0.7
+            w += 0.8 if black else (0.7 if bold else 0.66)
+        elif c.isalpha():
+            w += 0.64 if black else (0.56 if bold else 0.5)
         else:
-            w += 0.66 if black else 0.55
+            w += 0.6
     return w * size
 
 
@@ -189,14 +191,81 @@ def _stat_text(spec: dict, c: float) -> tuple[str, str]:
     return pre + cur, pre + fin
 
 
+TONES = {"bad": "&H3C5AFF&", "good": "&H84DC3D&"}      # #FF5A3C red-orange / #3DDC84 green (ASS is BGR)
+
+
+def _accent(spec: dict) -> str:
+    return TONES.get(spec.get("tone"), ORANGE)
+
+
+def _top_value(v) -> float:
+    return max(v) if isinstance(v, list) else v
+
+
+def _icon(spec: dict) -> str | None:
+    """Left-hand picture of the number: a ring that fills for a plain percentage, an arrow for a trend."""
+    if spec.get("trend") in ("up", "down"):
+        return spec["trend"]
+    v = spec.get("value")
+    if spec.get("unit") == "%" and not spec.get("prefix") and not isinstance(v, list) and 0 < v <= 100:
+        return "ring"
+    return None
+
+
+def resolve_means(stats: list) -> None:
+    """Fill each stat's plain-language line: its own "means", else a ratio against the stat named by "vs"
+    (an "at" id in the same shot), computed from the two values ("10x more than chicken")."""
+    by_at = {st.get("at"): st for st in stats if isinstance(st.get("at"), str)}
+    for st in stats:
+        st["_means"] = st.get("means", "")
+        o = by_at.get(st.get("vs"))
+        if st["_means"] or not o:
+            continue
+        mine, theirs = _top_value(st.get("value", 0)), _top_value(o.get("value", 0))
+        if not mine or not theirs:
+            continue
+        r = mine / theirs
+        name = o.get("label") or st["vs"]
+        if r >= 1.5:
+            st["_means"] = f"{r:.0f}× more than {name}" if r >= 3 else f"{r:.1f}× more than {name}"
+        elif r <= 1 / 1.5:
+            st["_means"] = f"{1 / r:.0f}× less than {name}" if 1 / r >= 3 else f"{1 / r:.1f}× less than {name}"
+
+
 def _stat_box(spec: dict) -> tuple[float, float]:
     _, fin = _stat_text(spec, 1.0)
     unit = spec.get("unit", "")
     nw = _width(fin, 84, True) + (_width(_sep(unit) + unit, 46, True) if unit else 0)
-    lw = _width(spec.get("label", "").upper(), 34, False) * 1.08 if spec.get("label") else 0
-    w = max(nw, lw) + 64
-    h = 112 + (46 if spec.get("label") else 0)
+    lw = (_width(spec.get("label", "").upper(), 32, False) + 2 * len(spec.get("label", ""))) if spec.get("label") else 0
+    mw = _width(spec.get("_means", ""), 38, False, bold=False) if spec.get("_means") else 0
+    icon = 96 + 22 if _icon(spec) else 0
+    w = 30 + 10 + icon + max(nw, lw, mw) + 34
+    h = 24 + 88 + (40 if spec.get("label") else 0) + (52 if spec.get("_means") else 0) + 22
     return w, h
+
+
+def _arc(cx, cy, r_out, r_in, frac, steps=72):
+    """Filled ring segment from 12 o'clock clockwise over frac of a turn: (left, top, drawing)."""
+    import math
+    n = max(2, int(steps * frac) + 1)
+    angs = [-math.pi / 2 + math.tau * frac * i / (n - 1) for i in range(n)]
+    pts = [(cx + r_out * math.cos(a), cy + r_out * math.sin(a)) for a in angs]
+    pts += [(cx + r_in * math.cos(a), cy + r_in * math.sin(a)) for a in reversed(angs)]
+    lx, ty = min(q[0] for q in pts), min(q[1] for q in pts)
+    d = "m " + " l ".join(f"{_num(x - lx)} {_num(y - ty)}" for x, y in pts)
+    return lx, ty, d
+
+
+def _arrow(size: float, up: bool) -> str:
+    """Block arrow (shaft + head) in a size x size box."""
+    n, sz = _num, size
+    head, shaft = sz * 0.55, sz * 0.36
+    if up:
+        return (f"m {n(sz / 2)} 0 l {n(sz)} {n(head)} l {n(sz / 2 + shaft / 2)} {n(head)} l {n(sz / 2 + shaft / 2)} {n(sz)} "
+                f"l {n(sz / 2 - shaft / 2)} {n(sz)} l {n(sz / 2 - shaft / 2)} {n(head)} l 0 {n(head)}")
+    return (f"m {n(sz / 2)} {n(sz)} l {n(sz)} {n(sz - head)} l {n(sz / 2 + shaft / 2)} {n(sz - head)} "
+            f"l {n(sz / 2 + shaft / 2)} 0 l {n(sz / 2 - shaft / 2)} 0 l {n(sz / 2 - shaft / 2)} {n(sz - head)} "
+            f"l 0 {n(sz - head)}")
 
 
 def stat_layout(stats: list, t: float, frame: float, anchors: dict | None) -> list:
@@ -255,12 +324,18 @@ def stat_layout(stats: list, t: float, frame: float, anchors: dict | None) -> li
     return out
 
 
+def _ltext(x, y, text, colour, opacity, scale=1.0):
+    """Left-aligned (vertically centred) text."""
+    return (f"{{\\an4\\pos({x:.1f},{y:.1f})\\1c{colour}\\1a{_alpha(opacity)}"
+            f"\\fscx{scale * 100:.1f}\\fscy{scale * 100:.1f}}}{text}")
+
+
 def stat_events(c: dict, t: float, t_end: float) -> list[tuple[int, str, str]]:
     spec, dt = c["spec"], t - c["t0"]
     fade = min(_clamp(dt / 0.15, 0, 1), _clamp((t_end - t) / 0.2, 0, 1)) * c.get("vis", 1.0)
     pop = _out_back(dt / 0.35)
-    hi = spec.get("highlight", False)
-    accent = ORANGE
+    accent = _accent(spec)
+    ncol = TONES.get(spec.get("tone")) or (YELLOW if spec.get("highlight") else WHITE)
     ev = []
     cx, cy, w, h = c["cx"], c["cy"], c["w"], c["h"]
     if c["a"] is not None:                             # leader line + dot on the object
@@ -272,8 +347,8 @@ def stat_events(c: dict, t: float, t_end: float) -> list[tuple[int, str, str]]:
         grow = _out_cubic(dt / 0.25)
         ex, ey2 = ax + (tx - ax) * grow, ay + (ty - ay) * grow
         if abs(ey2 - ay) + abs(ex - ax) > 6:
-            lx, ty, d = _line(ax, ay, ex, ey2, 4)
-            ev.append((1, "D", _shape(lx, ty, d, WHITE, fade * 0.9)))
+            lx, ly, d = _line(ax, ay, ex, ey2, 4)
+            ev.append((1, "D", _shape(lx, ly, d, WHITE, fade * 0.9)))
         ring = _clamp(dt / 0.7, 0, 1)                  # one pulse ring when it lands
         if ring < 1:
             r = 12 + 34 * _out_cubic(ring)
@@ -281,22 +356,65 @@ def stat_events(c: dict, t: float, t_end: float) -> list[tuple[int, str, str]]:
         ev.append((2, "D", _shape(ax, ay, circle(13), WHITE, fade, an=5, scale=pop)))
         ev.append((3, "D", _shape(ax, ay, circle(9), accent, fade, an=5, scale=pop)))
     s = pop
+
+    def P(x, y):                                       # card-space -> screen, scaled about the card centre
+        return cx + (x - cx) * s, cy + (y - cy) * s
+
+    left, top = cx - w / 2, cy - h / 2
     ev.append((2, "D", _shape(cx, cy, rrect(w, h, 26), INK, fade, CARD_ALPHA, an=5, scale=s)))
-    ev.append((3, "D", _shape(cx - (w / 2 - 6) * s, cy - (h / 2 - 22) * s, rrect(8, h - 44, 4), accent, fade,
-                              scale=s)))                                     # accent bar on the card's left edge
+    bx, by = P(left + 6, top + 22)
+    ev.append((3, "D", _shape(bx, by, rrect(8, h - 44, 4), accent, fade, scale=s)))   # accent bar, left edge
     span = _clamp(t_end - c["t0"] - 0.4, 0.2, 0.9)      # the count always lands before the cut
-    cur, _ = _stat_text(spec, _out_cubic(dt / span))
+    prog = _out_cubic(dt / span)
+    icon = _icon(spec)
+    x_text = left + 40 + (96 + 22 if icon else 0)
+    if icon:
+        icx, icy = left + 40 + 48, top + h / 2
+        if icon == "ring":                             # ring fills to the percentage while the number counts
+            gx, gy = P(icx, icy)
+            lx, ly, d = _arc(0, 0, 44 * s, 31 * s, 0.9999)                    # faint full track
+            ev.append((3, "D", _shape(gx + lx, gy + ly, d, WHITE, fade, 0xC0)))
+            frac = spec["value"] / 100 * (prog if spec.get("count", True) else 1)
+            if frac > 0.005:
+                lx, ly, d = _arc(0, 0, 44 * s, 31 * s, min(frac, 1.0))
+                ev.append((4, "D", _shape(gx + lx, gy + ly, d, accent, fade)))
+        else:
+            ix, iy = P(icx, icy + (-1 if icon == "up" else 1) * 8 * (1 - _out_cubic(dt / 0.6)))
+            ev.append((4, "D", _shape(ix, iy, _arrow(64, icon == "up"), accent, fade, an=5, scale=s)))
+    y = top + 24 + 44
+    cur, _ = _stat_text(spec, prog)
     unit = spec.get("unit", "")
     num = cur + (f"{{\\fs46}}{_sep(unit)}{unit}" if unit else "")
-    ny = cy - (22 if spec.get("label") else 0) * s
-    ev.append((4, "N", _text(cx + 4 * s, ny, num, YELLOW if hi else WHITE, fade, s)))
+    tx, ty = P(x_text, y)
+    ev.append((5, "N", _ltext(tx, ty, num, ncol, fade, s)))
+    y += 44
     if spec.get("label"):
-        ev.append((4, "L", _text(cx + 4 * s, cy + (h / 2 - 40) * s,
-                                 "{\\fs34\\fsp2}" + spec["label"].upper(), accent, fade, s)))
+        tx, ty = P(x_text, y + 18)
+        ev.append((5, "L", _ltext(tx, ty, "{\\fs32\\fsp2}" + spec["label"].upper(), accent, fade, s)))
+        y += 40
+    if spec.get("_means"):                             # the plain-language meaning lands after the count
+        tm = min(span + 0.1, max(0.0, t_end - c["t0"] - 0.8))   # on screen for at least 0.5 s before the cut
+        m = _clamp((dt - tm) / 0.3, 0, 1)
+        if m > 0:
+            tx, ty = P(x_text + 24 * (1 - _out_cubic(m)), y + 28)
+            ev.append((5, "L", _ltext(tx, ty, "{\\fs38\\b0}" + spec["_means"], WHITE, fade * m, s)))
     return ev
 
 
 # ---------------------------------------------------------------- bar chart card
+def _delta(spec: dict) -> str:
+    """Change from the first bar to the highlighted one, e.g. "-75%"."""
+    items = spec.get("items", [])
+    hl = next((it for it in items if it.get("highlight")), None)
+    if not spec.get("delta") or not items or hl is None or hl is items[0]:
+        return ""
+    f, v = _top_value(items[0]["value"]), _top_value(hl["value"])
+    if not f:
+        return ""
+    pct = (v - f) / f * 100
+    return ("+" if pct > 0 else "−") + f"{abs(pct):.0f}%"
+
+
 def chart_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[int, str, str]]:
     if t < t0:
         return []
@@ -306,9 +424,10 @@ def chart_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[in
         return []
     fade = min(_clamp(dt / 0.2, 0, 1), _clamp((t_end - t) / 0.2, 0, 1))
     s = 0.92 + 0.08 * _out_cubic(dt / 0.3)
-    title = spec.get("title", "")
+    accent = _accent(spec)
+    title, delta, insight = spec.get("title", ""), _delta(spec), spec.get("insight", "")
     row, x0c, wc = 96, 70, W - 140
-    hc = 56 + (70 if title else 0) + row * len(items)
+    hc = 56 + (70 if title or delta else 0) + row * len(items) + (62 if insight else 0)
     yc = {"top": 190, "middle": 560}.get(spec.get("place", "top"), 190)
     cx, cy = W / 2, yc + hc / 2
     ev = [(2, "D", _shape(cx, cy, rrect(wc, hc, 30), INK, fade, CARD_ALPHA, an=5, scale=s))]
@@ -316,42 +435,58 @@ def chart_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[in
     def P(x, y):                                   # card-space point -> screen (scaled about the card centre)
         return cx + (x - cx) * s, cy + (y - cy) * s
 
+    grow_t = [_clamp(t_end - t0 - 0.15 * i - 0.4, 0.2, 0.8) for i in range(len(items))]
+    done = max(0.15 * i + g for i, g in enumerate(grow_t))      # when the last bar has finished growing
+    after = _clamp((dt - done) / 0.3, 0, 1)
     y = yc + 34
-    if title:
-        tx, ty = P(cx, y + 22)
-        ev.append((4, "L", _text(tx, ty, "{\\fs36\\fsp2}" + title.upper(), ORANGE, fade, s)))
+    if title or delta:
+        if title:
+            tx, ty = P(x0c + 40, y + 22)
+            ev.append((4, "L", _ltext(tx, ty, "{\\fs36\\fsp2}" + title.upper(), ORANGE, fade, s)))
+        if delta and after > 0:                    # the change itself, as a badge, once the bars are in
+            bw_, bh_ = _width(delta, 46, True) + 40, 62
+            bx, by = P(x0c + wc - 30 - bw_ / 2, y + 22)
+            pop = _out_back(after)
+            ev.append((4, "D", _shape(bx, by, rrect(bw_, bh_, 31), accent, fade, an=5, scale=s * pop)))
+            ev.append((5, "N", _text(bx, by, "{\\fs46}" + delta, INK, fade, s * pop)))
         y += 70
     lab_w = max(_width(it.get("label", ""), 44, False) for it in items) + 34
-    vmax = max(max(it["value"]) if isinstance(it["value"], list) else it["value"] for it in items) or 1
+    vmax = max(_top_value(it["value"]) for it in items) or 1
     bx0, bx1 = x0c + 36 + lab_w, x0c + wc - 200
     for i, it in enumerate(items):
         ti = dt - 0.15 * i
         if ti < 0:
             y += row
             continue
-        g = _out_cubic(ti / _clamp(t_end - t0 - 0.15 * i - 0.4, 0.2, 0.8))
-        v = max(it["value"]) if isinstance(it["value"], list) else it["value"]
+        g = _out_cubic(ti / grow_t[i])
+        v = _top_value(it["value"])
         ry = y + row / 2
         lx, ly = P(x0c + 36 + lab_w / 2 - 17, ry)
         ev.append((4, "L", _text(lx, ly, "{\\fs44}" + it.get("label", ""), WHITE, fade * _clamp(ti / 0.2, 0, 1), s)))
         bw = max(10.0, (bx1 - bx0) * v / vmax * g)
         hl = it.get("highlight", False)
         px, py = P(bx0, ry - 22)
-        ev.append((3, "D", _shape(px, py, rrect(bw, 44, 12), ORANGE if hl else WHITE, fade,
+        ev.append((3, "D", _shape(px, py, rrect(bw, 44, 12), accent if hl else WHITE, fade,
                                   0 if hl else 0x30, scale=s)))
         cur, _ = _stat_text(it, g)
         unit = it.get("unit", spec.get("unit", ""))
         txt = cur + (f"{{\\fs34}}{_sep(unit)}{unit}" if unit else "")
         vx, vy = P(bx0 + bw + 20 + _width(cur, 50, True) / 2 + (_width(_sep(unit) + unit, 34, True) / 2 if unit else 0), ry)
-        ev.append((4, "N", _text(vx, vy, "{\\fs50}" + txt, YELLOW if hl else WHITE, fade, s)))
+        ev.append((4, "N", _text(vx, vy, "{\\fs50}" + txt, (TONES.get(spec.get("tone")) or YELLOW) if hl else WHITE,
+                                 fade, s)))
         y += row
+    if insight and after > 0:                      # one-line takeaway under the bars
+        tx, ty = P(x0c + 40 + 20 * (1 - _out_cubic(after)), y + 26)
+        ev.append((4, "L", _ltext(tx, ty, "{\\fs38\\b0}" + insight, WHITE, fade * after, s)))
     return ev
 
 
 # ---------------------------------------------------------------- one moment / whole video
 def shot_events(shot: dict, tl_shot: dict | None, anchors: dict | None, t: float, dur: float, fps: float):
     """All overlay events of one shot at t seconds into it."""
-    stats = [(sp, start_time(sp, tl_shot)) for sp in shot.get("stats", [])]
+    specs = [dict(sp) for sp in shot.get("stats", [])]
+    resolve_means(specs)
+    stats = [(sp, start_time(sp, tl_shot)) for sp in specs]
     ev = []
     for c in stat_layout(stats, t, t * fps + 1, anchors):
         ev += stat_events(c, t, dur)

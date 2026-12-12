@@ -34,7 +34,7 @@ DRAMA_SCHEMA = ROOT / "docs" / "drama-story-schema.md"
 DRAMA_EXAMPLE = ROOT / "stories" / "drama-test" / "story.json"
 # Blender explainers default to the realistic mid-poly look (docs/real-look.md); style "blocky" = the old kit prompt.
 REAL_SCHEMA = ROOT / "docs" / "real-story-schema.md"
-REAL_EXAMPLE = ROOT / "stories" / "what-your-dinner-does-to-the-planet" / "story.json"
+REAL_EXAMPLE = ROOT / "stories" / "what-if-everyone-went-vegan-tomorrow" / "story.json"
 STYLES = {"real": "Realistic (textured, mid-poly)", "blocky": "Blocky (primitive kit)"}
 
 
@@ -246,8 +246,13 @@ Rules:
   motion (towers of cubes, plots that glow, a balance scale, gas puffing out, things falling).
 - Every number the narrator says also appears on screen as an overlay (not part of the scene): shot "stats" (a
   number card pinned to the prop that shows it, "on" = the spoken number word) or, for a comparison of 2-4
-  values, a "chart". Same values as the line, short labels (max ~20 characters), 1-3 cards per shot, one
-  "highlight" on the key number. Give the prop an "id" so the card can point at it.
+  values, a "chart". Same values as the line, short labels (max ~20 characters), 1-3 cards per shot. Give the
+  prop an "id" so the card can point at it.
+- Make the IMPACT obvious, not just the number: "tone" bad (red) or good (green) on every card; "means" = a short
+  plain-language meaning (max ~28 characters) that lands after the count: a well-established, correct equivalent
+  or contrast ("but only 18% of our calories", "CO2 lingers for centuries"), never a made-up figure; or "vs" =
+  the "at" of another card in the shot, which prints a computed ratio ("60x less than beef"). Charts: "delta": true
+  shows the change from the first bar to the highlighted one as a badge, "insight" = one short takeaway line.
 - Something enters or changes in every shot ("moves", gas, co2 build, algae), timed to the word that names it, with
   a matching sfx. Mark 1-2 "keywords" per shot.
 - Use only the sets, props, moves, camera fields and sfx in the schema below. Every string camera target must be the

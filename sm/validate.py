@@ -57,6 +57,14 @@ def _check_overlays(s: dict, where: str, ids: set, errors: list, warnings: list)
             warnings.append(f"{w}: label over 22 characters gets hard to read on a phone")
         if st.get("anchor", "top") not in ("top", "center"):
             errors.append(f"{w}: anchor must be top or center")
+        if st.get("tone") not in (None, "bad", "good"):
+            errors.append(f"{w}: tone must be bad or good")
+        if st.get("trend") not in (None, "up", "down"):
+            errors.append(f"{w}: trend must be up or down")
+        if len(str(st.get("means", ""))) > 32:
+            warnings.append(f"{w}: means over 32 characters gets hard to read on a phone")
+        if st.get("vs") is not None and st["vs"] not in {o.get("at") for o in stats if o is not st}:
+            errors.append(f"{w}: vs '{st['vs']}' must be the 'at' of another stat in this shot")
     if len(stats) > 3:
         warnings.append(f"{where}: more than 3 stats in one shot crowd the frame")
     ch = s.get("chart")
@@ -70,6 +78,12 @@ def _check_overlays(s: dict, where: str, ids: set, errors: list, warnings: list)
                     errors.append(f"{where} chart.items[{i}]: needs a label and a number value")
             if len(items) > 5:
                 warnings.append(f"{where}: chart with more than 5 bars is hard to read")
+        if ch.get("tone") not in (None, "bad", "good"):
+            errors.append(f"{where}: chart tone must be bad or good")
+        if ch.get("delta") and items and not any(it.get("highlight") for it in items[1:]):
+            warnings.append(f"{where}: chart delta compares the first bar with the highlighted one; highlight a later bar")
+        if len(str(ch.get("insight", ""))) > 48:
+            warnings.append(f"{where}: chart insight over 48 characters won't fit one line")
         if ch.get("place", "top") not in ("top", "middle"):
             errors.append(f"{where}: chart place must be top or middle")
         if stats:
