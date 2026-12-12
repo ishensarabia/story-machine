@@ -110,5 +110,50 @@
   "source_file": "scipunk/1795464100_pixal3d_00012_.glb",
   "src_turn_fix": 0.0,
   "turn_fix": 0.0
+ },
+ "what_your_dinner_does_to_beans": {
+  "added": "2026-12-11 13:06",
+  "anims": [],
+  "description": "bowl of baked beans",
+  "file": "what_your_dinner_does_to_beans/what-your-dinner-does-to-the-planet_beans_build.glb",
+  "height": 0.45,
+  "kind": "prop",
+  "license": "own (Claude-built)",
+  "local": "beans",
+  "prompt": "bowl of baked beans",
+  "source": "claude-build",
+  "story": "what-your-dinner-does-to-the-planet",
+  "temp": true,
+  "turn_fix": 0.0
+ },
+ "what_your_dinner_does_to_chicken": {
+  "added": "2026-12-11 13:05",
+  "anims": [],
+  "description": "white hen",
+  "file": "what_your_dinner_does_to_chicken/what-your-dinner-does-to-the-planet_chicken_build.glb",
+  "height": 0.8,
+  "kind": "prop",
+  "license": "own (Claude-built)",
+  "local": "chicken",
+  "prompt": "white hen",
+  "source": "claude-build",
+  "story": "what-your-dinner-does-to-the-planet",
+  "temp": true,
+  "turn_fix": 0.0
+ },
+ "what_your_dinner_does_to_cow": {
+  "added": "2026-12-11 13:05",
+  "anims": [],
+  "description": "dairy cow",
+  "file": "what_your_dinner_does_to_cow/what-your-dinner-does-to-the-planet_cow_build.glb",
+  "height": 1.7,
+  "kind": "prop",
+  "license": "own (Claude-built)",
+  "local": "cow",
+  "prompt": "dairy cow",
+  "source": "claude-build",
+  "story": "what-your-dinner-does-to-the-planet",
+  "temp": true,
+  "turn_fix": 0.0
  }
 }

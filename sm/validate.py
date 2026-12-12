@@ -21,6 +21,12 @@ ROBLOX_ICONS = {"exclaim", "question", "heart", "broken_heart", "anger", "sweat"
 # shot effects: key -> {field: (lowest, highest)}
 ROBLOX_SHOT_FX = {"flash": {"at": (0, 1), "seconds": (0.05, 2)},
                   "shake": {"at": (0, 1), "seconds": (0.1, 3), "strength": (0.1, 3)}}
+# story "style": "real" (sm/blender/real.py + real_props.py, docs/real-look.md) adds these on top of the above
+REAL_SETS = {"land", "room"}
+REAL_PROPS = {"cow", "deer", "chicken", "plate", "burger", "beans", "peas", "cloud", "gas", "co2", "pointer", "car", "plane", "ship",
+              "balance", "plots", "water_surface"}
+PROP_MOVES = {"drop", "pop", "slide", "grow", "fall", "sink", "out", "bob", "spin", "glow", "puff"}   # real.animate
+REAL_SKIES = {"day", "clear", "golden", "overcast"}                                           # sm/textures.SKIES
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
 WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
 SHOT_PAD = 0.55              # lead + hold added to each shot
@@ -287,8 +293,11 @@ def check(story: dict) -> tuple[list[str], list[str]]:
     own = story.get("models") or {}                 # generated for this story (sm/story_models.py)
     catalog = {**models.load(), **{k: {"kind": v.get("kind", "prop")} for k, v in own.items()}}
     for k, v in own.items():
-        if not str(v.get("describe", "")).strip():
-            errors.append(f"story model '{k}': needs a 'describe' (what to generate)")
+        if v.get("build"):
+            if not str(v["build"]).endswith(".py") or ".." in str(v["build"]):
+                errors.append(f"story model '{k}': 'build' must be a .py path inside the story folder")
+        elif not str(v.get("describe", "")).strip():
+            errors.append(f"story model '{k}': needs a 'describe' (what to generate) or a 'build' script")
         if v.get("kind", "prop") not in ("prop", "character"):
             errors.append(f"story model '{k}': kind must be prop or character")
     if len(own) > MAX_MODELS:
@@ -325,9 +334,23 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         if drama:
             _check_drama_shot(story, s, where, errors, warnings)
             continue
+        real = story.get("style") == "real"
+        sets_ok, props_ok = (SETS | REAL_SETS, PROPS | REAL_PROPS) if real else (SETS, PROPS)
         st = (s.get("set") or {}).get("type", "street")
-        if st not in SETS:
-            errors.append(f"{where}: set type '{st}' unknown (have {sorted(SETS)})")
+        if st not in sets_ok:
+            errors.append(f"{where}: set type '{st}' unknown (have {sorted(sets_ok)})")
+        if real:
+            sky = (s.get("set") or {}).get("sky")
+            if isinstance(sky, str) and sky not in REAL_SKIES:
+                errors.append(f"{where}: sky '{sky}' unknown (have {sorted(REAL_SKIES)})")
+            for p in s.get("props", []):
+                mv = p.get("moves") or []
+                for m in [mv] if isinstance(mv, (str, dict)) else mv:
+                    verb = m if isinstance(m, str) else m.get("do")
+                    if verb not in PROP_MOVES:
+                        errors.append(f"{where}: move '{verb}' unknown (have {sorted(PROP_MOVES)})")
+        elif any(p.get("moves") for p in s.get("props", [])):
+            warnings.append(f"{where}: prop 'moves' only work with story \"style\": \"real\"")
         ids, props, gear_ids = set(), [], set()
         for p in s.get("props", []):
             if "use" in p:
@@ -338,8 +361,8 @@ def check(story: dict) -> tuple[list[str], list[str]]:
                 props.append(p)
         for p in props:
             t = p.get("type")
-            if t not in PROPS:
-                errors.append(f"{where}: prop type '{t}' unknown (have {sorted(PROPS)})")
+            if t not in props_ok:
+                errors.append(f"{where}: prop type '{t}' unknown (have {sorted(props_ok)})")
                 continue
             for key in PROP_REQUIRED.get(t, []):
                 if key not in p:

@@ -1,0 +1,75 @@
+# Real-style explainer schema (story "style": "real")
+
+Explainers render in the realistic mid-poly look: textured ground and walls, a real sky with clouds, soft shadows,
+smooth rounded props, objects that drop / pop / slide in, an orange glow on the thing being talked about, one-word
+captions with key words in yellow. NO text signs or labels in the scene: the narration and captions carry the words,
+the picture shows things happening.
+
+Units are metres, Z is up. Props face -Y (toward a camera in front). `pos` is [x, y] on the ground or [x, y, z]
+for the bottom of the prop (e.g. on a table top). `turn` rotates around Z in degrees, `scale` multiplies the size.
+
+## Story fields
+"style": "real" (required), "format": "explainer", "tight": true, "rate": "+8%" to "+12%", "voice",
+"ambient": "bright" (outdoor/indoor day) or "tension", "seed", "characters": {}, "shots".
+
+## Shot fields
+- "line": narration, 4-12 words. Shots are short (1.5-3 s): one picture per beat, a new picture every ~2 s.
+- "set": one of
+  - {"type": "land", "sky": "day"|"clear"|"golden"|"overcast", "ground": texture (default "grass"; also
+    "forest_floor", "mud", "sand", "soil", "gravel", "asphalt"), "tufts": [x, y, radius] of real grass around the
+    subject (default [0, 0, 10]; false for top-down views or non-grass ground), "treeline": true|false,
+    "hills": true|false, "trees": [[x, y, height], ...]}. Outdoor ground at z = 0.
+  - {"type": "room"}: a wooden table in a bright room. TABLE TOP IS AT z = 0.78; the table is 2.4 m (x) by
+    1.4 m (y), centred on the origin; camera target "table" = its middle. Small things (food, plates) go here.
+- "props": list (below). Give an "id" to anything the camera aims at.
+- "camera": {"target": prop id or [x, y, z], "distance", "angle" (deg around the target, 0 = in front at -Y,
+  positive = to the right), "height" (camera z), "look_up" (raise/lower the aim point), "lens" (30-35),
+  "move": push_in|pull_out|pan_left|pan_right|tilt_up|tilt_down|orbit|rise|drop|static, "amount",
+  "fstop" (background blur, default 4; 0 = off), "handheld" (default 0.025; 0 = off), "sun" (deg left of the camera
+  the sunlight comes from, default 40)}.
+  FRAMING: vertical 9:16 is narrow: the visible half-width is about 0.34 x distance (lens 30). Frame ONE subject so
+  it fills the frame: a cow (2.3 m long) at distance 3-5, a burger on a table at 0.5-0.6, a table spread at 1.4-2.
+  Use low angles (camera height below the subject's top) for heroes, high angles for overviews. Keep the subject in
+  the upper two thirds: captions sit at ~70% of the frame height.
+- "sfx": [{"type", "at": seconds or "end-1.0"}] from the shared list (README), plus "burp". Put a pop / thud /
+  whoosh on every entrance.
+- "keywords": words of the line drawn yellow in the captions (numbers are always yellow). 1-2 per shot.
+
+## Props (mid-poly, real style)
+Sizes are at scale 1.
+- "cow": Holstein, 2.3 m long, head top ~1.55 m. Mouth at about (0, -1.5, 1.15) before turn. "color", "spots".
+- "deer": wild deer, 1.6 m long, ~1.5 m to the antler tips; "antlers": false for a doe, "color".
+- "chicken": white hen 0.55 m tall.
+- Animals that exist as props (cow, deer, chicken) are used as props, never as generated "models".
+- "plate": 0.27 m across, food sits at its pos z + 0.012. "burger": 0.14 m across, 0.1 m tall,
+  "patty": "beef"|"bean". "beans": bowl 0.16 m. "peas": bowl 0.13 m.
+- "car" (3.6 m long), "plane" (9 m), "ship" (12 m): use "scale" to make toy-sized versions on a table or scale pan.
+- "tree": mid-poly broadleaf, "height" (default 6), "seed" (shape).
+- "balance": balance scale, pans 3 m apart (x = -1.5 and +1.5), pan tops at z = 1.31, "tilt" deg (+ = left down).
+- "plots": n x n farm plots seen from above, "n", "size" (each, m), "share" (0-1 of them are pasture), "glow": s
+  (the pasture plots glow orange from then). Use "tufts": false in that shot.
+- "water_surface": flat lake/sea/river, "size": [w, d], "color", "algae": 0-1, "algae_at": s (bloom spreads in),
+  "spread" (m around its pos).
+- "co2": tower of dark cubes, one per unit: "count", "cols" (cubes per side of a layer), "size" (cube m),
+  "build": seconds over which the cubes pop in, "at".
+- "gas": volumetric smoke puffs (burps, exhaust, steam): pos = where it comes out, "dir" [x, y, z] drift in m/s,
+  "bursts": [s, ...] + "per" (puffs each) or "rate" (puffs/s), "size" (final m), "life" (s), "color", "density",
+  "glow_at": s + "glow" (turns glowing orange: heat).
+- "cloud": soft solid cloud blob (cartoon smoke, mud), "size", "color", "alpha".
+- "pointer": bobbing red arrow pointing down at its pos (the tip).
+- "shape": {"kind": box|cyl|cone|sphere, "size"/"radius"/"height", "tex": texture name (grass, soil, plaster,
+  brick, concrete, planks, floor_wood, table_wood, metal, rust, corrugated, roof_tiles, tiles, rock, sand, mud,
+  gravel, asphalt, bark, fabric) or "color"}: build anything else (walls, slabs, crates, pipes) from textured shapes.
+- Also usable: arrow, gear, pipe, cutaway from the README kit. Do NOT use "label" (no text in the scene).
+
+## Moves (any prop): "moves": [{"do": verb, "at": s, "dur": s, ...}]
+drop (falls from "height" m above, squashes and puffs dust on landing; "dust": false for food), pop (scales in
+with overshoot), slide (in from "from": [dx, dy, dz]), grow (rises out of the ground), fall (tips over toward
+"dir" deg: 90 = away from a camera in front), sink (into the ground), out (shrinks away), bob, spin ("speed"),
+glow (orange highlight from "at"), puff (dust at its base). Entrances keep the prop hidden until "at".
+Something should enter or change in EVERY shot, timed to the word that names it (~2.6 words per second).
+
+## Writing
+- Hook in shot 1 (under 8 words), a chain of concrete visual steps, an escalation, and a short payoff line.
+- Show, don't label: numbers become things (a tower of 60 cubes vs 6 vs 1, plots that glow, a scale that balances).
+- Facts must be correct; never invent numbers.

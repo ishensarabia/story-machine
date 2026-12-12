@@ -11,3 +11,11 @@ config/comfy_workflow_*.json
 
 # Roblox Studio lock files
 *.rbxl.lock
+
+# CC0 textures / HDRI skies: re-download with `python -m sm.textures`
+assets/hdri/
+assets/textures/
+# scratch + crash dumps + raw Flow downloads
+/build/
+*.stackdump
+stories/*/*.mp4

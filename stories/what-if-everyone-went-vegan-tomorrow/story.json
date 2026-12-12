@@ -1,0 +1,1212 @@
+{
+ "title": "What If Everyone Went Vegan Tomorrow?",
+ "format": "explainer",
+ "style": "real",
+ "seed": 33,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+10%",
+ "tight": true,
+ "ambient": "bright",
+ "characters": {},
+ "shots": [
+  {
+   "id": "s01",
+   "line": "What if everyone went vegan tomorrow?",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ]
+    },
+    {
+     "type": "burger",
+     "pos": [
+      0,
+      0,
+      0.792
+     ],
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.9,
+       "dur": 0.4
+      }
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "patty": "bean",
+     "pos": [
+      0,
+      0,
+      0.792
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.3,
+       "height": 0.4,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "burger",
+    "distance": 0.5,
+    "angle": 25,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 35,
+    "height": 0.88
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.9
+    },
+    {
+     "type": "thud",
+     "at": 1.6
+    }
+   ],
+   "keywords": [
+    "vegan"
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "Day one: farms stop breeding new animals.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "cow",
+     "id": "cow",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": -25,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.1,
+       "height": 5
+      },
+      {
+       "do": "out",
+       "at": 1.5,
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "cow",
+    "distance": 5.0,
+    "angle": 15,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 1.1,
+    "look_up": -0.2
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.45
+    },
+    {
+     "type": "whoosh",
+     "at": 1.5
+    }
+   ],
+   "keywords": [
+    "breeding"
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Today, livestock use seventy-seven percent of all farmland.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": false
+   },
+   "props": [
+    {
+     "type": "plots",
+     "id": "plots",
+     "pos": [
+      0,
+      0,
+      0.01
+     ],
+     "n": 5,
+     "size": 2.2,
+     "share": 0.77,
+     "glow": 1.1,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "type": "pointer",
+     "pos": [
+      -1.1,
+      -1.1,
+      0.8
+     ],
+     "scale": 1.6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.3
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "plots",
+    "distance": 10,
+    "angle": -15,
+    "move": "orbit",
+    "amount": 18,
+    "lens": 32,
+    "height": 9
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.1
+    },
+    {
+     "type": "sparkle",
+     "at": 1.1
+    }
+   ],
+   "keywords": [
+    "livestock"
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "A vegan world would need seventy-five percent less farmland,",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "ground": "soil",
+    "tufts": false
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.9,
+      1.9,
+      0.08
+     ],
+     "tex": "grass",
+     "pos": [
+      -1.1,
+      1.1
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      },
+      {
+       "do": "sink",
+       "at": 2.0
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.9,
+      1.9,
+      0.08
+     ],
+     "tex": "grass",
+     "pos": [
+      1.1,
+      1.1
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.25
+      },
+      {
+       "do": "sink",
+       "at": 2.2
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.9,
+      1.9,
+      0.08
+     ],
+     "tex": "grass",
+     "pos": [
+      -1.1,
+      -1.1
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.4
+      },
+      {
+       "do": "sink",
+       "at": 2.4
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "id": "keep",
+     "size": [
+      1.9,
+      1.9,
+      0.08
+     ],
+     "tex": "grass",
+     "pos": [
+      1.1,
+      -1.1
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.55
+      },
+      {
+       "do": "glow",
+       "at": 2.8
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "distance": 7,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 6
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1
+    },
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "whoosh",
+     "at": 2.0
+    },
+    {
+     "type": "ding",
+     "at": 2.8
+    }
+   ],
+   "keywords": [
+    "less"
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "and still feed everyone on Earth.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "id": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "scale": 2.2
+    },
+    {
+     "type": "beans",
+     "pos": [
+      -0.12,
+      0.04,
+      0.807
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "type": "peas",
+     "pos": [
+      0.12,
+      0.06,
+      0.807
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "type": "burger",
+     "patty": "bean",
+     "pos": [
+      0,
+      -0.12,
+      0.807
+     ],
+     "scale": 0.7,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "plate",
+    "distance": 0.9,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 35,
+    "height": 1.5
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 0.7
+    },
+    {
+     "type": "pop",
+     "at": 1.0
+    }
+   ],
+   "keywords": [
+    "everyone"
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "The freed land slowly grows back into forest.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     10
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -4.5,
+      4.5
+     ],
+     "height": 6.4,
+     "seed": 1,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.6,
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      4.2,
+      5.0
+     ],
+     "height": 6.8,
+     "seed": 2,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.9,
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      -1.8,
+      8.0
+     ],
+     "height": 7.2,
+     "seed": 3,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.2,
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      2.0,
+      9.0
+     ],
+     "height": 7.0,
+     "seed": 4,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.5,
+       "dur": 1.0
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "id": "tree",
+     "pos": [
+      0,
+      2
+     ],
+     "height": 6.0,
+     "seed": 5,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.8,
+       "dur": 1.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "tree",
+    "distance": 9,
+    "angle": -10,
+    "move": "rise",
+    "amount": 1.5,
+    "lens": 32,
+    "height": 1.5,
+    "look_up": 2.2
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.6
+    },
+    {
+     "type": "sparkle",
+     "at": 1.8
+    }
+   ],
+   "keywords": [
+    "forest"
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "Methane breaks down in the air in about twelve years.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "gas",
+     "id": "gas",
+     "pos": [
+      0,
+      0,
+      1.0
+     ],
+     "dir": [
+      0.1,
+      -0.05,
+      0.5
+     ],
+     "bursts": [
+      0.2,
+      0.5
+     ],
+     "per": 4,
+     "size": 1.0,
+     "life": 3.0,
+     "density": 14,
+     "color": "#b5c77f"
+    }
+   ],
+   "camera": {
+    "target": "gas",
+    "distance": 5.0,
+    "angle": -20,
+    "move": "tilt_up",
+    "amount": 1.0,
+    "lens": 32,
+    "height": 1.3
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    },
+    {
+     "type": "tick",
+     "at": 2.6
+    }
+   ],
+   "keywords": [
+    "methane"
+   ]
+  },
+  {
+   "id": "s08",
+   "line": "So food's emissions could fall by up to half.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "co2",
+     "pos": [
+      -0.2,
+      0.05,
+      0.78
+     ],
+     "count": 40,
+     "cols": 2,
+     "size": 0.06
+    },
+    {
+     "type": "co2",
+     "id": "half",
+     "pos": [
+      0.2,
+      0.05,
+      0.78
+     ],
+     "count": 20,
+     "cols": 2,
+     "size": 0.06,
+     "build": 1.0,
+     "at": 1.1
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.05,
+     1.05
+    ],
+    "distance": 1.4,
+    "angle": -10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.1
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 1.1
+    },
+    {
+     "type": "pop",
+     "at": 2.1
+    }
+   ],
+   "keywords": [
+    "emissions",
+    "half"
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "Farm runoff feeding algae drops by about half too,",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "ground": "mud",
+    "tufts": [
+     0,
+     -3,
+     6
+    ]
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "id": "river",
+     "pos": [
+      0,
+      4,
+      0.02
+     ],
+     "size": [
+      40,
+      6
+     ]
+    },
+    {
+     "type": "cloud",
+     "pos": [
+      -1.2,
+      1.4,
+      0.05
+     ],
+     "size": 0.7,
+     "color": "#6b4a2a",
+     "alpha": 0.9,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.6,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "cloud",
+     "pos": [
+      1.0,
+      1.2,
+      0.05
+     ],
+     "size": 0.6,
+     "color": "#7a5a30",
+     "alpha": 0.9,
+     "seed": 7,
+     "moves": [
+      {
+       "do": "out",
+       "at": 2.0,
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "river",
+    "distance": 9,
+    "angle": -10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 2.2,
+    "look_up": -0.8
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 1.6
+    },
+    {
+     "type": "whoosh",
+     "at": 2.0
+    }
+   ],
+   "keywords": [
+    "algae"
+   ]
+  },
+  {
+   "id": "s10",
+   "line": "so rivers and coastal seas can slowly recover.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "ground": "sand",
+    "tufts": false,
+    "treeline": false
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "id": "sea",
+     "pos": [
+      0,
+      30,
+      0.05
+     ],
+     "size": [
+      200,
+      40
+     ],
+     "color": "#1f7a96"
+    },
+    {
+     "type": "tree",
+     "pos": [
+      -1.7,
+      7
+     ],
+     "height": 4.2,
+     "seed": 6,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.4,
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      1.9,
+      7.5
+     ],
+     "height": 4.6,
+     "seed": 7,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.9,
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     12,
+     1.8
+    ],
+    "distance": 12,
+    "angle": 0,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 2.2
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 1.4
+    },
+    {
+     "type": "whoosh",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "recover"
+   ]
+  },
+  {
+   "id": "s11",
+   "line": "Wild animals move back into the empty pastures.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "ground": "forest_floor",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -3.5,
+      4
+     ],
+     "height": 6.5,
+     "seed": 8
+    },
+    {
+     "type": "tree",
+     "pos": [
+      3.2,
+      5
+     ],
+     "height": 7,
+     "seed": 9
+    },
+    {
+     "type": "deer",
+     "id": "deer",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": 30,
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.3,
+       "dur": 1.0,
+       "from": [
+        -4,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "deer",
+    "distance": 4.5,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 0.9,
+    "look_up": 0.2
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.3
+    },
+    {
+     "type": "sparkle",
+     "at": 1.3
+    }
+   ],
+   "keywords": [
+    "Wild"
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "Regrown forests could absorb nine to sixteen years of fossil emissions.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "ground": "forest_floor",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -4,
+      3
+     ],
+     "height": 6.5,
+     "seed": 10
+    },
+    {
+     "type": "tree",
+     "pos": [
+      4.5,
+      5
+     ],
+     "height": 7,
+     "seed": 11
+    },
+    {
+     "type": "co2",
+     "id": "tower",
+     "pos": [
+      0.5,
+      0
+     ],
+     "count": 40,
+     "cols": 2,
+     "size": 0.3,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.0,
+       "dur": 2.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "tower",
+    "distance": 7,
+    "angle": -15,
+    "move": "tilt_down",
+    "amount": 1.2,
+    "lens": 32,
+    "height": 2.0,
+    "look_up": 0.5
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 1.0
+    },
+    {
+     "type": "riser",
+     "at": 1.6
+    }
+   ],
+   "keywords": [
+    "absorb",
+    "fossil"
+   ]
+  },
+  {
+   "id": "s13",
+   "line": "Decades later: more forest, cleaner water, more wildlife.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     -2,
+     4
+    ]
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "id": "lake",
+     "pos": [
+      0,
+      6,
+      0.02
+     ],
+     "size": [
+      10,
+      5
+     ],
+     "color": "#2a7f9e"
+    },
+    {
+     "type": "tree",
+     "pos": [
+      -6,
+      11
+     ],
+     "height": 7,
+     "seed": 12,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.6,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      -1.5,
+      12
+     ],
+     "height": 7.5,
+     "seed": 13,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.8,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      3,
+      11.5
+     ],
+     "height": 6.8,
+     "seed": 14,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.0,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      6.5,
+      10
+     ],
+     "height": 7.2,
+     "seed": 15,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.2,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "deer",
+     "pos": [
+      0.5,
+      1
+     ],
+     "turn": -30,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.6
+      }
+     ],
+     "id": "deer"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     3.5,
+     1.6
+    ],
+    "distance": 9,
+    "angle": -10,
+    "move": "pull_out",
+    "amount": 0.15,
+    "lens": 32,
+    "height": 2.6
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.6
+    },
+    {
+     "type": "sparkle",
+     "at": 1.6
+    },
+    {
+     "type": "pop",
+     "at": 2.6
+    }
+   ],
+   "keywords": [
+    "Decades"
+   ]
+  },
+  {
+   "id": "s14",
+   "line": "And every plant-based meal is a small step toward it.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "patty": "bean",
+     "pos": [
+      0,
+      0,
+      0.792
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.3,
+       "height": 0.4,
+       "dust": false
+      },
+      {
+       "do": "glow",
+       "at": 1.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "burger",
+    "distance": 0.55,
+    "angle": -30,
+    "move": "orbit",
+    "amount": 25,
+    "lens": 35,
+    "height": 0.9
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.6
+    },
+    {
+     "type": "ding",
+     "at": "end-1.0"
+    }
+   ],
+   "keywords": [
+    "plant-based",
+    "step"
+   ]
+  }
+ ],
+ "idea": "What would happen if everyone in the world went vegan: a timelapse of the benefits from day one to decades later. Sourced facts only: livestock use about 77% of farmland (Poore & Nemecek 2018 / Our World in Data); a plant-based world could cut farmland use by about 75% and still feed everyone, and cut food's greenhouse emissions by up to 49% and eutrophication (runoff) by about 49% (Poore & Nemecek 2018); methane lasts about 12 years in the atmosphere (IPCC); regrowing native vegetation on freed land could absorb the equivalent of 9-16 years of fossil fuel CO2 emissions (Hayek et al. 2021, Nature Sustainability); wildlife recovery shown qualitatively."
+}

@@ -406,12 +406,19 @@ if pick == "__new__":
     secs = c2.selectbox("Length", [None, 20, 30, 45, 60, 90],
                         format_func=lambda v: "Auto (fits the script)" if v is None else f"about {v}s",
                         help="Auto: the writer uses as many shots as the idea needs, with no padding.")
-    st.caption(writer.FORMATS[fmt] + (f" · {writer.ENGINES[engine]}" if engine != "blender" else ""))
+    style = "real"
+    if engine == "blender" and fmt == "explainer":
+        style = st.radio("Look", list(writer.STYLES), format_func=writer.STYLES.get, horizontal=True,
+                         help="Realistic: textured mid-poly scenes, things drop/pop in, no text signs (the default). "
+                              "Blocky: the old primitive-shape kit with labels.")
+        st.caption("Realistic explainers: check the stills, then render the final directly (~5-6 min for 40 s).")
+    else:
+        st.caption(writer.FORMATS[fmt] + (f" · {writer.ENGINES[engine]}" if engine != "blender" else ""))
     if st.button("✍️ Write script", type="primary", disabled=not idea.strip()):
         with st.status("Writing script (usually 1-3 minutes)...", expanded=True) as box:
             try:
                 d, story, warns = writer.write_story(idea.strip(), fmt, secs, log=box.write, engine=engine,
-                                                   language=lang)
+                                                   language=lang, style=style)
                 box.update(label=f"Script ready: {d.name}", state="complete")
                 st.session_state.pick = d.name
                 st.rerun()
@@ -928,15 +935,23 @@ with tab_stills:
 
 with tab_video:
     c1, c2, _ = st.columns([1, 1, 2])
-    if c1.button("Render preview", disabled=bool(job or errors), help="Half resolution, a few minutes"):
+    real = story.get("style") == "real"
+    if real:   # measured 2026-12-11: the 540p preview took ~70% as long as the full 1080p render
+        st.info("Realistic explainer: skip the preview. Check every still (Shots tab), then render the final "
+                "directly; a 540p preview costs almost as much time as the full 1080p video.")
+    if c1.button("Render preview", disabled=bool(job or errors), type="secondary",
+                 help="Half resolution" + (": almost as slow as final for realistic explainers" if real
+                                           else ", a few minutes")):
         start_job(name, ["make"], "preview")
         st.rerun()
-    if c2.button("Render final", disabled=bool(job or errors), help="Full 1080x1920, much slower"):
+    if c2.button("Render final", disabled=bool(job or errors), type="primary" if real else "secondary",
+                 help="Full 1080x1920" + (", ~5-6 min for 40 s (look.speed 'high': ~30 min)" if real else ", much slower")):
         start_job(name, ["make", "--final"], "final")
         st.rerun()
     vids = videos(name)
     if not vids:
-        st.caption("No video yet. Check the stills first, then render a preview.")
+        st.caption("No video yet. Check the stills first, then render "
+                   + ("the final." if real else "a preview."))
     vcols = st.columns(3)
     for k, (q, path) in enumerate(vids.items()):
         with vcols[k]:

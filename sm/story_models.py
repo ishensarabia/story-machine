@@ -5,17 +5,26 @@ story.json may declare its hero objects:
                "farmer":  {"describe": "a cheerful farmer in blue overalls", "kind": "character", "rig": "mia"}}
 and use them like library models ({"type": "model", "model": "tractor"} / characters {"model": "farmer"}).
 
+A model may instead declare `"build": "builds/cow.py"` (a path inside the story folder): a Blender script written
+against asset-forge's build_kit (imported read-only; nothing is written to asset-forge), run headless in ~1 min with
+no ComfyUI. Same filing, same cleanup.
+
 `ensure()` makes the missing ones with the user's ComfyUI (FLUX concept art -> image-to-3D workflow, ~12 min each),
 cleans props / auto-rigs characters, and files them in the library tagged {story, local, temp}. Blender resolves a
 story's local names to them. `dispose()` deletes them (the review page does it on approval)."""
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
 import time
 from pathlib import Path
 
 from sm import models
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSET_FORGE = Path(os.environ.get("ASSET_FORGE") or ROOT.parent / "asset-forge")
 
 MIN_PER_MODEL = 12           # concept art + TRELLIS on the RTX 3080 Ti, roughly
 MAX_MODELS = 4
@@ -40,11 +49,56 @@ def missing(story_dir: Path) -> dict:
     return {local: spec for local, spec in declared(story).items() if not key_for(story_dir.name, local, cat)}
 
 
+def _blender_exe() -> str:
+    from sm import render
+    return str(render.blender_exe())
+
+
+def build_model(story_dir: Path, local: str, spec: dict, log=print) -> str:
+    """Run the story's build script in headless Blender, export a .glb, file it as a temporary story model."""
+    script = (story_dir / spec["build"]).resolve()
+    if not script.is_file() or story_dir.resolve() not in script.parents:
+        raise FileNotFoundError(f"story model '{local}': build script {spec['build']} not found inside the story folder")
+    kit = ASSET_FORGE / "af" / "blender"
+    if not (kit / "build_kit.py").exists():
+        raise FileNotFoundError(f"asset-forge's build_kit not found at {kit} (set ASSET_FORGE)")
+    incoming = models.MODELS / "_incoming"
+    incoming.mkdir(parents=True, exist_ok=True)
+    glb = incoming / f"{story_dir.name}_{local}_build.glb"
+    cmd = [_blender_exe(), "-b", "--factory-startup", "-P", str(ROOT / "sm" / "blender" / "build_glb.py"), "--",
+           "--script", str(script), "--out", str(glb)]
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env={**os.environ, "AF_KIT": str(kit)})
+    out = p.stdout + p.stderr
+    if "Traceback" in out or "FAILED" in out or not glb.exists():
+        raise RuntimeError(f"build of '{local}' failed:\n" + "\n".join(out.splitlines()[-25:]))
+    for ln in out.splitlines():
+        if ln.startswith("[af] built"):
+            log("    " + ln[5:])
+    kind = spec.get("kind", "prop")
+    desc = spec.get("describe") or f"built from {spec['build']}"
+    key = models.add(glb, f"{story_dir.name[:24]}_{local}", float(spec.get("height", DEFAULT_HEIGHT[kind])), kind,
+                     desc, "claude-build", "own (Claude-built)", desc)
+    models.update(key, story=story_dir.name, local=local, temp=True)
+    for f in glb, glb.with_suffix(".blend"):
+        f.unlink(missing_ok=True)
+    return key
+
+
 def ensure(story_dir: Path, log=print) -> list[str]:
     """Generate every declared model that doesn't exist yet. Returns the new catalog keys."""
     todo = missing(story_dir)
     if not todo:
         return []
+    made = []
+    for local, spec in [(k, v) for k, v in todo.items() if v.get("build")]:
+        t0 = time.time()
+        log(f"building {local} from {spec['build']}")
+        made.append(build_model(story_dir, local, spec, log))
+        log(f"    {local} ready as '{made[-1]}' in {time.time() - t0:.0f} s")
+    todo = {k: v for k, v in todo.items() if not v.get("build")}
+    if not todo:
+        return made
     from sm import comfy
     ok, msg = comfy.server_status()
     if not ok:
@@ -52,7 +106,6 @@ def ensure(story_dir: Path, log=print) -> list[str]:
                            f"ComfyUI isn't reachable: {msg}. Start it (WSL: ~/apps/ComfyUI/start.sh) and rerun.")
     log(f"generating {len(todo)} story model(s): {', '.join(todo)} (~{MIN_PER_MODEL * len(todo)} min)")
     incoming = models.MODELS / "_incoming"
-    made = []
     for n, (local, spec) in enumerate(todo.items(), 1):
         t0 = time.time()
         kind = spec.get("kind", "prop")

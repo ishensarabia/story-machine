@@ -32,14 +32,25 @@ ROBLOX_SCHEMA = ROOT / "docs" / "roblox-story-schema.md"
 ROBLOX_EXAMPLE = ROOT / "stories" / "float-happy" / "story.json"
 DRAMA_SCHEMA = ROOT / "docs" / "drama-story-schema.md"
 DRAMA_EXAMPLE = ROOT / "stories" / "drama-test" / "story.json"
+# Blender explainers default to the realistic mid-poly look (docs/real-look.md); style "blocky" = the old kit prompt.
+REAL_SCHEMA = ROOT / "docs" / "real-story-schema.md"
+REAL_EXAMPLE = ROOT / "stories" / "what-your-dinner-does-to-the-planet" / "story.json"
+STYLES = {"real": "Realistic (textured, mid-poly)", "blocky": "Blocky (primitive kit)"}
+
+
+def is_real(engine: str, fmt: str, style: str = "real") -> bool:
+    return engine == "blender" and fmt == "explainer" and style == "real"
 
 
 def formats_for(engine: str) -> list[str]:
     return list(engines.get(engine).formats)
 
 
-def _schema(engine: str) -> str:
+def _schema(engine: str, real: bool = False) -> str:
     """The schema text the writer and its repair pass follow."""
+    if real:
+        return (f"{REAL_SCHEMA.read_text(encoding='utf-8')}\n\nShared parts (voice, ambient, sfx, camera, kit) from "
+                f"README:\n{(ROOT / 'README.md').read_text(encoding='utf-8')}")
     if engine == "drama":
         return (f"{DRAMA_SCHEMA.read_text(encoding='utf-8')}\n\nShared parts (voice, ambient, sfx) from "
                 f"README:\n{(ROOT / 'README.md').read_text(encoding='utf-8')}")
@@ -212,10 +223,51 @@ EXAMPLE drama story.json (structure and level of detail only; do not reuse its t
 Reply with the new story.json object only."""
 
 
+def build_prompt_real(idea: str, seconds: int | None = None) -> str:
+    """Blender explainer in the realistic mid-poly style (docs/real-story-schema.md)."""
+    return f"""Write a new story.json for this idea.
+
+IDEA: {idea}
+
+FORMAT: explainer in the REAL style: a "how it works" explainer shown with realistic mid-poly 3D scenes (textured
+ground, real sky, smooth props) where things drop, pop, slide, grow, fall and glow on cue, one-word captions, no
+text in the scene. Fast: a new picture every ~2 seconds.
+{_length_rule("explainer", seconds)}
+
+Rules:
+- Fully original writing and situations. Do not copy any existing creator, story, show or game.
+- Shot 1's line is the hook: under 8 words, makes the viewer need the answer (question, bold claim or strange fact).
+- Build a curiosity loop: each shot adds one concrete visual step; escalate; pay it off in the last shot with a short,
+  satisfying line (a practical takeaway, a reveal or a "so that's why").
+- Facts must be correct and simple; never invent numbers.
+- Lines are 4-12 words, spoken by a TTS narrator: plain words, no symbols or emoji (write "CO2" as CO2, numbers as
+  words). A long sentence may run across two or three shots, each with its own picture.
+- Show, don't label: never use "label" props or any text in the scene. Turn numbers and ideas into objects and
+  motion (towers of cubes, plots that glow, a balance scale, gas puffing out, things falling).
+- Something enters or changes in every shot ("moves", gas, co2 build, algae), timed to the word that names it, with
+  a matching sfx. Mark 1-2 "keywords" per shot.
+- Use only the sets, props, moves, camera fields and sfx in the schema below. Every string camera target must be the
+  id of a prop in that same shot (or "table" in a room set). Frame one subject tight for the 9:16 screen.
+- No clipping: things that sit on something rest exactly on its top surface (table top z = 0.78); props keep
+  clearance from each other. Blender checks this on every stills run.
+- Include "style": "real", "title", "format": "explainer", "seed", "voice": "en-US-AndrewNeural", "rate" ("+8%" to
+  "+12%"), "tight": true, "ambient", "characters": {{}}, and "shots" with ids s01, s02, ...
+
+SCHEMA:
+{_schema("blender", real=True)}
+
+EXAMPLE story.json of a good real-style explainer (structure, pacing and level of detail only; do not reuse its topic):
+{REAL_EXAMPLE.read_text(encoding="utf-8")}
+
+Reply with the new story.json object only."""
+
+
 def build_prompt(idea: str, fmt: str, seconds: int | None = None, engine: str = "blender",
-                 language: str = "en") -> str:
-    """The writer prompt for any engine; a non-English story gets the language rules (sm/languages.py) added."""
-    prompt = _engine_prompt(idea, fmt, seconds, engine)
+                 language: str = "en", style: str = "real") -> str:
+    """The writer prompt for any engine; a non-English story gets the language rules (sm/languages.py) added.
+    Blender explainers use the real style unless style="blocky"."""
+    prompt = build_prompt_real(idea, seconds) if is_real(engine, fmt, style) else _engine_prompt(idea, fmt, seconds,
+                                                                                                engine)
     rule = languages.writer_rule(language)
     if not rule:
         return prompt
@@ -271,29 +323,32 @@ Reply with the new story.json object only."""
 
 
 def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, log=print,
-                engine: str = "blender", language: str = "en") -> tuple[Path, dict, list[str]]:
+                engine: str = "blender", language: str = "en", style: str = "real") -> tuple[Path, dict, list[str]]:
     """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story.
     seconds=None lets the script decide its own length. engine = a key of sm/engines.ENGINES,
-    language = a key of sm/languages.LANGUAGES."""
+    language = a key of sm/languages.LANGUAGES, style = a key of STYLES (Blender explainers only)."""
     engines.get(engine)
     if language not in languages.LANGUAGES:
         raise ValueError(f"unknown language '{language}' (have {sorted(languages.LANGUAGES)})")
+    real = is_real(engine, fmt, style)
 
     def stamp(s: dict) -> dict:                    # validation, voice and rendering key off these
         if engine != "blender":
             s["engine"] = engine
         if language != "en":
             s["language"] = language
+        if real:
+            s["style"] = "real"
         return s
 
     log("asking Claude for a script...")
-    story = stamp(_extract_json(_claude(build_prompt(idea, fmt, seconds, engine, language))))
+    story = stamp(_extract_json(_claude(build_prompt(idea, fmt, seconds, engine, language, style))))
     errors, warnings = validate.check(story)
     if errors:
         log(f"{len(errors)} schema problems, asking Claude to fix them...")
         fix = ("This story.json has problems:\n- " + "\n- ".join(errors) +
                "\n\nFix them using only what the schema allows and reply with the full corrected JSON only.\n\n"
-               f"SCHEMA{' (README)' if engine == 'blender' else ''}:\n{_schema(engine)}\n"
+               f"SCHEMA{' (README)' if engine == 'blender' and not real else ''}:\n{_schema(engine, real)}\n"
                f"{languages.writer_rule(language)}\nJSON:\n{json.dumps(story, ensure_ascii=False)}")
         story = stamp(_extract_json(_claude(fix)))
         errors, warnings = validate.check(story)

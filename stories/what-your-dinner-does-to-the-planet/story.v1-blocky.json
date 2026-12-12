@@ -1,0 +1,927 @@
+{
+ "title": "What Your Dinner Does to the Planet",
+ "format": "explainer",
+ "seed": 21,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+4%",
+ "ambient": "bright",
+ "characters": {},
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Farm animals warm the planet as much as all cars, planes and ships.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cow",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": 0,
+     "height": 1.7
+    },
+    {
+     "type": "label",
+     "text": "AS MUCH AS ALL\nCARS, PLANES\nAND SHIPS?",
+     "pos": [
+      0,
+      0,
+      3.2
+     ],
+     "size": 0.5,
+     "bg": "#c0392b",
+     "appear": 0.6
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.6
+    ],
+    "distance": 6.5,
+    "angle": 0,
+    "height": 1.6,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    },
+    {
+     "type": "pop",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "Livestock cause about fourteen percent of human-made greenhouse gases, close to all transport combined.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.8,
+      1.8,
+      5
+     ],
+     "pos": [
+      -1.6,
+      0
+     ],
+     "color": "#a0643c"
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.8,
+      1.8,
+      5
+     ],
+     "pos": [
+      1.6,
+      0
+     ],
+     "color": "#7d8896",
+     "metal": 0.3
+    },
+    {
+     "type": "label",
+     "text": "LIVESTOCK\n14.5%",
+     "pos": [
+      -1.6,
+      0,
+      6.4
+     ],
+     "size": 0.5,
+     "bg": "#a0643c",
+     "appear": 0.8
+    },
+    {
+     "type": "label",
+     "text": "ALL\nTRANSPORT",
+     "pos": [
+      1.6,
+      0,
+      6.4
+     ],
+     "size": 0.5,
+     "bg": "#566170",
+     "appear": 2.4
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     3.2
+    ],
+    "distance": 12,
+    "angle": 0,
+    "height": 2.5,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.8
+    },
+    {
+     "type": "pop",
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Cows burp methane, a gas that traps far more heat than carbon dioxide over twenty years.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cow",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": 0,
+     "height": 1.7
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.25,
+     "pos": [
+      0.5,
+      0,
+      2.4
+     ],
+     "color": "#f2e6a0",
+     "alpha": 0.6,
+     "glow": 0.2,
+     "appear": 1.2
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.32,
+     "pos": [
+      -0.2,
+      0,
+      3.1
+     ],
+     "color": "#f2e6a0",
+     "alpha": 0.6,
+     "glow": 0.2,
+     "appear": 1.6
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.4,
+     "pos": [
+      0.4,
+      0,
+      3.9
+     ],
+     "color": "#f2e6a0",
+     "alpha": 0.6,
+     "glow": 0.2,
+     "appear": 2.0
+    },
+    {
+     "type": "label",
+     "text": "METHANE\nTRAPS HEAT",
+     "pos": [
+      0,
+      0,
+      5.4
+     ],
+     "size": 0.5,
+     "bg": "#c0392b",
+     "appear": 2.4
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     2.9
+    ],
+    "distance": 7.5,
+    "angle": 0,
+    "height": 2.2,
+    "move": "rise",
+    "amount": 0.8,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.2
+    },
+    {
+     "type": "pop",
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Per kilo, beef makes about sixty kilos of carbon dioxide equivalent. Chicken, six. Peas, one.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.2,
+      1.2,
+      6
+     ],
+     "pos": [
+      -2.2,
+      0
+     ],
+     "color": "#a0432f",
+     "appear": 0.6
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.2,
+      1.2,
+      0.6
+     ],
+     "pos": [
+      0,
+      0
+     ],
+     "color": "#e0a63a",
+     "appear": 3.6
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.2,
+      1.2,
+      0.1
+     ],
+     "pos": [
+      2.2,
+      0
+     ],
+     "color": "#58b04a",
+     "appear": 5.2
+    },
+    {
+     "type": "label",
+     "text": "BEEF\n60",
+     "pos": [
+      -2.2,
+      0,
+      7.2
+     ],
+     "size": 0.5,
+     "bg": "#a0432f",
+     "appear": 0.6
+    },
+    {
+     "type": "label",
+     "text": "CHICKEN\n6",
+     "pos": [
+      0,
+      0,
+      2.0
+     ],
+     "size": 0.4,
+     "bg": "#c78a1d",
+     "appear": 3.6
+    },
+    {
+     "type": "label",
+     "text": "PEAS\n1",
+     "pos": [
+      2.2,
+      0,
+      1.2
+     ],
+     "size": 0.4,
+     "bg": "#2e8b3e",
+     "appear": 5.2
+    },
+    {
+     "type": "label",
+     "text": "KG CO2 PER KG OF FOOD",
+     "pos": [
+      0,
+      0,
+      9.0
+     ],
+     "size": 0.45,
+     "bg": "#1f5fae"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     3.6
+    ],
+    "distance": 12,
+    "angle": 0,
+    "height": 2.5,
+    "move": "static",
+    "amount": 0,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 3.6
+    },
+    {
+     "type": "pop",
+     "at": 5.2
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "About seventy-seven percent of farmland feeds livestock, yet they give only eighteen percent of our calories.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.8,
+      1.8,
+      7.7
+     ],
+     "pos": [
+      -2.2,
+      0
+     ],
+     "color": "#7a8f3a"
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.8,
+      1.8,
+      1.8
+     ],
+     "pos": [
+      2.2,
+      0
+     ],
+     "color": "#f09a2a"
+    },
+    {
+     "type": "label",
+     "text": "77%\nFARMLAND",
+     "pos": [
+      -2.2,
+      0,
+      9.4
+     ],
+     "size": 0.5,
+     "bg": "#566b24",
+     "appear": 0.8
+    },
+    {
+     "type": "label",
+     "text": "18%\nCALORIES",
+     "pos": [
+      2.2,
+      0,
+      3.4
+     ],
+     "size": 0.5,
+     "bg": "#c0711a",
+     "appear": 3.4
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     4.4
+    ],
+    "distance": 14,
+    "angle": 0,
+    "height": 3,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.8
+    },
+    {
+     "type": "pop",
+     "at": 3.4
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "Animals burn most of their feed as body heat and movement, so little returns as food.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cow",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": 0,
+     "height": 1.7
+    },
+    {
+     "type": "arrow",
+     "from": [
+      0,
+      0,
+      4.4
+     ],
+     "to": [
+      0,
+      0,
+      2.3
+     ],
+     "color": "#e8b830",
+     "width": 0.7,
+     "anim": "pulse"
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -1.3,
+      0,
+      0.8
+     ],
+     "to": [
+      -3.0,
+      0,
+      0.8
+     ],
+     "color": "#ff4b3a",
+     "width": 0.55,
+     "anim": "pulse",
+     "appear": 2.4
+    },
+    {
+     "type": "arrow",
+     "from": [
+      1.4,
+      0,
+      0.8
+     ],
+     "to": [
+      2.4,
+      0,
+      0.8
+     ],
+     "color": "#58b04a",
+     "width": 0.2,
+     "anim": "none",
+     "appear": 4.2
+    },
+    {
+     "type": "label",
+     "text": "FEED",
+     "pos": [
+      0,
+      0,
+      5.2
+     ],
+     "size": 0.55,
+     "bg": "#c0711a",
+     "appear": 0.4
+    },
+    {
+     "type": "label",
+     "text": "HEAT +\nMOVING",
+     "pos": [
+      -2.2,
+      0,
+      1.9
+     ],
+     "size": 0.35,
+     "bg": "#c0392b",
+     "appear": 2.4
+    },
+    {
+     "type": "label",
+     "text": "FOOD",
+     "pos": [
+      2.0,
+      0,
+      1.5
+     ],
+     "size": 0.4,
+     "bg": "#1e8e4e",
+     "appear": 4.2
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     2.2
+    ],
+    "distance": 10,
+    "angle": 0,
+    "height": 1.6,
+    "move": "static",
+    "amount": 0,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 2.4
+    },
+    {
+     "type": "pop",
+     "at": 4.2
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "Cattle ranching is the leading driver of Amazon deforestation.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -3.8,
+      2
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      -1.4,
+      2
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      -2.6,
+      -0.6
+     ]
+    },
+    {
+     "type": "model",
+     "model": "cow",
+     "pos": [
+      2.4,
+      0
+     ],
+     "turn": 0,
+     "height": 1.7
+    },
+    {
+     "type": "label",
+     "text": "AMAZON\nFOREST",
+     "pos": [
+      -2.6,
+      0,
+      6.6
+     ],
+     "size": 0.5,
+     "bg": "#1e6e3a",
+     "appear": 0.6
+    },
+    {
+     "type": "label",
+     "text": "CATTLE\nRANCH",
+     "pos": [
+      2.4,
+      0,
+      3.2
+     ],
+     "size": 0.5,
+     "bg": "#a0432f",
+     "appear": 2.0
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     2.8
+    ],
+    "distance": 12,
+    "angle": 0,
+    "height": 2.4,
+    "move": "pan_right",
+    "amount": 0.8,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "line": "Fertiliser and manure wash into rivers, feeding algae and creating ocean dead zones.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "river",
+     "points": [
+      [
+       -1.5,
+       12
+      ],
+      [
+       -0.5,
+       7
+      ],
+      [
+       0,
+       2.8
+      ]
+     ],
+     "width": 1.4,
+     "bank": 0.35,
+     "flow": true,
+     "flow_color": "#9ccf3a",
+     "spacing": 1.0,
+     "speed": 2
+    },
+    {
+     "type": "water",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      6,
+      3,
+      2.4
+     ],
+     "level": 0.85,
+     "murk": 0.8,
+     "surface": {
+      "color": "#58c23a",
+      "appear": 3.0
+     }
+    },
+    {
+     "type": "label",
+     "text": "RUNOFF",
+     "pos": [
+      0,
+      5.5,
+      0.9
+     ],
+     "size": 0.5,
+     "bg": "#8a6a1c",
+     "appear": 0.6
+    },
+    {
+     "type": "label",
+     "text": "DEAD ZONE",
+     "pos": [
+      0,
+      0,
+      4.2
+     ],
+     "size": 0.55,
+     "bg": "#3b5a2a",
+     "appear": 4.4
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     1,
+     1.4
+    ],
+    "distance": 11,
+    "angle": 0,
+    "height": 3.2,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 4.4
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "Swapping beef for chicken or beans, even a few meals a week, cuts your footprint most.",
+   "set": {
+    "type": "void",
+    "floor": "#86c06c",
+    "sky": {
+     "top": "#5aa7ff",
+     "horizon": "#e8f5ff"
+    }
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cow",
+     "pos": [
+      -1.9999999999999998,
+      0
+     ],
+     "turn": 0,
+     "height": 1.7
+    },
+    {
+     "type": "model",
+     "model": "chicken",
+     "pos": [
+      0.6,
+      0
+     ],
+     "turn": 0,
+     "height": 0.8
+    },
+    {
+     "type": "model",
+     "model": "beans",
+     "pos": [
+      1.9999999999999998,
+      0
+     ],
+     "turn": 0,
+     "height": 0.35
+    },
+    {
+     "type": "arrow",
+     "from": [
+      -1.4,
+      0,
+      1.0
+     ],
+     "to": [
+      -0.1,
+      0,
+      1.0
+     ],
+     "color": "#1e8e4e",
+     "width": 0.35,
+     "anim": "pulse"
+    },
+    {
+     "type": "label",
+     "text": "SWAP SOME\nMEALS",
+     "pos": [
+      0,
+      0,
+      3.4
+     ],
+     "size": 0.6,
+     "bg": "#1e8e4e",
+     "appear": 0.8
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.2
+    ],
+    "distance": 9,
+    "angle": 0,
+    "height": 1.6,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 30
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.8
+    },
+    {
+     "type": "ding",
+     "at": "end-1.2"
+    }
+   ]
+  }
+ ],
+ "idea": "How eating meat affects the environment. Calm, factual, non-judgmental explainer, one clear idea per shot, hook in the first 2 seconds. Use only these well-established facts (Our World in Data / Poore & Nemecek 2018, UN FAO): livestock produce about 14.5% of human-caused greenhouse gas emissions (FAO), roughly the same as all cars, planes and ships combined; beef makes about 60 kg CO2-equivalent per kg versus about 1 kg for peas (Poore & Nemecek), chicken about 6, so beef is the big one; cows burp methane, a gas that traps far more heat than CO2 over 20 years; about 77% of farmland is used for livestock and their feed but they give only about 18% of the world's calories; cattle ranching is the leading driver of Amazon deforestation; fertiliser and manure runoff into rivers feed algae and ocean dead zones; feed crops need land and water, and animals turn most feed energy into body heat and movement, so far less comes back as food. Ending: payoff is practical and non-preachy: swapping some beef for chicken, beans or other plant foods, even a few meals a week, cuts the footprint most. No exact litre-per-kg water figures (contested).",
+ "models": {
+  "cow": {
+   "build": "builds/cow.py",
+   "describe": "dairy cow",
+   "height": 1.7
+  },
+  "chicken": {
+   "build": "builds/chicken.py",
+   "describe": "white hen",
+   "height": 0.8
+  },
+  "beans": {
+   "build": "builds/beans.py",
+   "describe": "bowl of baked beans",
+   "height": 0.45
+  }
+ }
+}

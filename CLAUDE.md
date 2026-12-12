@@ -93,6 +93,12 @@ queue + YouTube upload). Finished videos should eventually be handed to it, not 
   TRELLIS can take 30+ min when the GPU is shared (don't run Blender during generation): `comfy.wait_result` keeps
   waiting while ComfyUI still has the job (timeout 3600 s, up to 4x), and a rerun of `run.py models` picks up a job
   ComfyUI is still running (concept image staged in `_incoming`) instead of starting over.
+- Built story models (2026-12-11, `stories/what-your-dinner-does-to-the-planet`): a story model may declare
+  `{"build": "builds/cow.py", "height": 1.7}` instead of `describe`: a Blender script in the story folder written against
+  asset-forge's `build_kit` (imported read-only through the AF_KIT env var; NOTHING is written to asset-forge's library),
+  run by `story_models.build_model` -> `sm/blender/build_glb.py` -> .glb -> filed as {story, local, temp} like generated
+  models, so approval / discard deletes it. ~15 s each, no ComfyUI/GPU. Use `k.flat` colours only (node textures like
+  k.wood/k.stone don't survive glTF). Shared helpers for a story's scripts live in `builds/parts.py` (ell, cone).
 - Clipping check: stills runs report props/cast that cut into each other (BVH overlap of surfaces pulled 3 cm inward,
   so resting contact doesn't count) -> `[sm] clipping ...` + `build/stills/clipping.json`. Self-clipping inside one
   rigged character isn't checked.
@@ -364,6 +370,26 @@ subtitles, fast cuts); we can't film, so the engine is photoreal AI stills + slo
   `posts` in clip-machine's `build_posts` layout). Written by `claude -p` (no spoilers, story language, part-2/comment
   CTA), automatically after the first `make`, or `run.py post <story>` / review page "📣 Post" tab (copy buttons,
   editable). Engine tags (#roblox #robloxstory / #drama #minidrama / #animation) first, broad format tag last.
+
+## Realistic explainer look (2026-12-11, docs/real-look.md)
+User wants explainers to look like a viral architecture reel: semi-realistic MID-POLY (not high poly), PBR textures,
+HDRI sky, things dropping/popping in, orange highlights, one-word captions with yellow key words, no text signs.
+Story `"style": "real"` -> sm/blender/real.py (materials, sky, render, land/room sets, `moves`) + real_props.py
+(mid-poly props). CC0 textures/skies via `python -m sm.textures` (assets/textures, assets/hdri). It is now the
+default look for new explainers (blocky stays available without "style"). First story: what-your-dinner-does-to-the-planet.
+- Blender writes relative --out paths somewhere else: always pass absolute output paths when calling build_scene directly.
+- Grass blades need normals forced up (normals_split_custom_set_from_vertices) or they render as dark spikes.
+- ShaderNodeMix has hidden float/vector twins of "A"/"B": pick sockets by enabled + type (real._sock).
+- Writer: Blender explainers default to style real (`writer.build_prompt_real`, docs/real-story-schema.md, example =
+  the dinner story); `style="blocky"` / app "Look" radio keeps the old prompt. Final render = 32 samples (64 looked
+  identical, +30% time); story `look.samples` / `look.rt_half` override. Measured: ~2.2 s/frame final, ~47 min for 42 s.
+  Most of a frame's cost is fixed (scene update, shadows, volumes), not pixels: the 540p preview took ~70% of the final's
+  time and 720p (`look.final_height: 1280`, assemble upscales finals < 1920 with lanczos) saved only ~7% (timing noise
+  ±20% from GPU heat), so finals stay native 1080 and the app tells the user to skip previews for real-style stories.
+- Real style default `look.speed: "fast"` (real._fast, user asked for max 4-5 min renders): 8 samples, no raytracing/GI,
+  cheap shadows, volumes tile 8/32 samples, no motion blur, 720p upscaled; grass blades cast no shadow (a moving prop
+  made Eevee redraw ~500k blade shadows every frame = 2x time) and get darker roots + no specular instead. ~0.24 s/frame
+  everywhere (was 0.6-1.4), looks nearly the same. `"speed": "high"` = the full lighting. Log prints `[sm] timing`.
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

@@ -370,6 +370,7 @@ FRAMES = 90          # set by build_scene before each shot (animations loop or r
 STILL = False        # stills ignore "appear" so every element shows in the preview sheet
 _GEARS: dict = {}    # id -> gear info, so a gear can be "driven_by" another and mesh automatically
 _BILLBOARDS: list = []
+TEXMAT = None        # real style: real.pbr (texture name, tint) -> material, used by shape "tex"
 _FONT = None
 FONT_FILES = (r"C:\Windows\Fonts\ariblk.ttf", r"C:\Windows\Fonts\seguibl.ttf", r"C:\Windows\Fonts\arialbd.ttf")
 
@@ -679,7 +680,9 @@ def shape(spec, parent=None):
     p = _pos3(spec, 0.0)
     kind = spec.get("kind", "box")
     color = spec.get("color", "#b0b8c2")
-    if "alpha" in spec:
+    if spec.get("tex") and TEXMAT:                       # real style: texture set name (sm/blender/real.py)
+        m = TEXMAT(spec["tex"], spec.get("color"))
+    elif "alpha" in spec:
         m = glass_mat(color, spec["alpha"])
     else:
         m = mat(color, spec.get("rough", 0.7), color if spec.get("glow") else None, spec.get("glow", 0.0),

@@ -16,6 +16,8 @@ SFX = {
     "ding": ("0.5*sin(2*PI*1318*t)*exp(-3*t)+0.2*sin(2*PI*2636*t)*exp(-5*t)", 1.6, "anull"),
     "sting": ("0.45*(sin(2*PI*55*t)+0.7*sin(2*PI*58.3*t)+0.4*sin(2*PI*110*t))*min(1,t/0.5)*exp(-0.9*t)",
               3.0, "lowpass=f=1200"),
+    "burp": ("0.8*sin(2*PI*(70+25*sin(2*PI*17*t))*t)*min(1,t/0.03)*(1-t/0.55)*(1+0.5*sin(2*PI*31*t))", 0.55,
+             "lowpass=f=700"),
     "thud": ("1.0*sin(2*PI*60*t)*exp(-12*t)", 0.6, "lowpass=f=300"),
     "whoosh": ("0.6*(random(0)*2-1)*sin(PI*t/0.8)", 0.8, "bandpass=f=900:w=600"),
     "pop": ("0.55*sin(2*PI*(520*t+2600*t*t))*exp(-22*t)", 0.22, "anull"),          # label pops in
@@ -92,7 +94,20 @@ def _phrases(words: list[dict]) -> list[list[dict]]:
     return out
 
 
-def write_captions(tl: dict, path: Path, style: str = "words") -> None:
+KEY_COLOUR = r"{\c&H2AD4FF&}"      # ASS is BGR: #FFD42A yellow, the explainer-reel key-word colour
+NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+                "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+                "thousand", "million", "billion", "half", "percent", "eighteen", "fourteen", "seventy-seven"}
+
+
+def _keyword_set(story: dict) -> set | None:
+    """Real-style stories colour key words yellow: every number + each shot's "keywords" (case-insensitive)."""
+    if story.get("style") != "real":
+        return None
+    return NUMBER_WORDS | {_clean(k).lower() for s in story.get("shots", []) for k in s.get("keywords", [])}
+
+
+def write_captions(tl: dict, path: Path, style: str = "words", keys: set | None = None) -> None:
     # W = one-word pop captions, S = subtitle phrases (wrapped smartly onto up to two lines)
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n"
             f"WrapStyle: {0 if style == 'subtitles' else 2}\n\n"
@@ -123,9 +138,30 @@ def write_captions(tl: dict, path: Path, style: str = "words") -> None:
         for i, w in enumerate(ws):
             end = ws[i + 1]["start"] if i + 1 < len(ws) else min(w["end"] + 0.35, shot_end)
             end = max(end, w["start"] + 0.12)
-            text = r"{\fscx82\fscy82\t(0,70,\fscx100\fscy100)}" + _clean(w["word"])
+            word = _clean(w["word"])
+            text = r"{\fscx82\fscy82\t(0,70,\fscx100\fscy100)}" + word
+            if keys is not None and (word.lower() in keys or any(c.isdigit() for c in word)):
+                text = KEY_COLOUR + text
             lines.append(f"Dialogue: 0,{ts(w['start'])},{ts(end)},W,,0,0,0,,{text}")
     path.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _frame_height(frames_root: Path, tl: dict) -> int:
+    """Height of the first rendered frame (JPEG SOF marker), 0 if it can't be read."""
+    f = frames_root / tl["shots"][0]["id"] / "f_0001.jpg"
+    try:
+        b = f.read_bytes()
+    except OSError:
+        return 0
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF:
+            return 0
+        marker, size = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(b[i + 5:i + 7], "big")
+        i += 2 + size
+    return 0
 
 
 def assemble(story_dir: Path, quality: str) -> Path:
@@ -138,12 +174,14 @@ def assemble(story_dir: Path, quality: str) -> Path:
 
     # 1) video: one segment per shot (pad by cloning the last frame if a render came up short)
     concat = []
+    # final videos are always 1080x1920: frames rendered smaller (real style renders 720x1280) are upscaled here
+    up = ",scale=1080:1920:flags=lanczos" if quality == "final" and _frame_height(frames_root, tl) < 1920 else ""
     for s in tl["shots"]:
         seg = work / f"{s['id']}.mp4"
         if not (frames_root / s["id"] / "f_0001.jpg").exists():
             raise SystemExit(f"missing frames for {s['id']} in {frames_root}; run render first")
         ff(["-framerate", str(fps), "-i", str(frames_root / s["id"] / "f_%04d.jpg"),
-            "-vf", "tpad=stop_mode=clone:stop_duration=2", "-t", f"{s['dur']:.4f}",
+            "-vf", "tpad=stop_mode=clone:stop_duration=2" + up, "-t", f"{s['dur']:.4f}",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(fps), seg.name],
            cwd=work)
         concat.append(f"file '{seg.name}'")
@@ -172,7 +210,8 @@ def assemble(story_dir: Path, quality: str) -> Path:
 
     # 3) captions + final mux
     from sm import engines
-    write_captions(tl, work / "captions.ass", story.get("captions") or engines.of_story(story).captions)
+    write_captions(tl, work / "captions.ass", story.get("captions") or engines.of_story(story).captions,
+                   _keyword_set(story))
     out_dir = ROOT / "output"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{story_dir.name}_{quality}.mp4"

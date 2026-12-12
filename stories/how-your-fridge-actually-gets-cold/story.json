@@ -1,0 +1,1540 @@
+{
+ "title": "How Your Fridge Actually Gets Cold",
+ "format": "explainer",
+ "style": "real",
+ "seed": 33,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+10%",
+ "tight": true,
+ "ambient": "bright",
+ "characters": {},
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Your fridge doesn't make cold.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "id": "fridge",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3",
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.15,
+       "height": 0.5
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "cyl",
+     "radius": 0.01,
+     "height": 0.2,
+     "pos": [
+      0.12,
+      -0.065,
+      1.08
+     ],
+     "color": "#9aa3ab",
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.15,
+       "height": 0.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "fridge",
+    "distance": 0.95,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 32,
+    "height": 0.98
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0
+    },
+    {
+     "type": "thud",
+     "at": 0.45
+    }
+   ],
+   "keywords": [
+    "cold"
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "It pulls the heat out of your food.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "shape",
+     "kind": "cyl",
+     "radius": 0.01,
+     "height": 0.2,
+     "pos": [
+      0.12,
+      -0.065,
+      1.08
+     ],
+     "color": "#9aa3ab"
+    },
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      -0.3,
+      0.78
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "pos": [
+      0,
+      -0.3,
+      0.792
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.2
+      },
+      {
+       "do": "glow",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0,
+      -0.3,
+      0.92
+     ],
+     "dir": [
+      0,
+      0.12,
+      0.2
+     ],
+     "rate": 4,
+     "size": 0.15,
+     "life": 1.5,
+     "density": 8,
+     "color": "#ffd2a8",
+     "glow_at": 1.0,
+     "glow": 3.0
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     -0.15,
+     1.0
+    ],
+    "distance": 1.0,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 1.0
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.2
+    },
+    {
+     "type": "whoosh",
+     "at": 1.0
+    }
+   ],
+   "keywords": [
+    "heat"
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "A pipe inside carries a fluid called refrigerant.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "cutaway",
+     "id": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "open": [
+      "front"
+     ],
+     "color": "#eef1f3",
+     "inner": "#dfe6ea",
+     "wall": 0.02
+    },
+    {
+     "type": "pipe",
+     "id": "evap",
+     "points": [
+      [
+       -0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.0
+      ],
+      [
+       -0.11,
+       0.2,
+       1.0
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#7fd3ff",
+     "speed": 0.2,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.1,
+     1.15
+    ],
+    "distance": 0.95,
+    "angle": 0,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 32,
+    "height": 1.12
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    },
+    {
+     "type": "sparkle",
+     "at": 2.2
+    }
+   ],
+   "keywords": [
+    "refrigerant"
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Inside, it boils into a gas, even below freezing.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "cutaway",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "open": [
+      "front"
+     ],
+     "color": "#eef1f3",
+     "inner": "#dfe6ea",
+     "wall": 0.02
+    },
+    {
+     "type": "pipe",
+     "id": "evap",
+     "points": [
+      [
+       -0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.0
+      ],
+      [
+       -0.11,
+       0.2,
+       1.0
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#7fd3ff",
+     "speed": 0.2
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0,
+      0.17,
+      1.15
+     ],
+     "dir": [
+      0,
+      -0.06,
+      0.04
+     ],
+     "bursts": [
+      0.6,
+      1.1,
+      1.6
+     ],
+     "per": 3,
+     "size": 0.1,
+     "life": 1.4,
+     "density": 6,
+     "color": "#d6f1ff"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.15,
+     1.15
+    ],
+    "distance": 0.6,
+    "angle": 15,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 1.15
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.6
+    },
+    {
+     "type": "whoosh",
+     "at": 1.4
+    }
+   ],
+   "keywords": [
+    "boils",
+    "gas"
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "Boiling soaks up heat, so your food gets cold.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "cutaway",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "open": [
+      "front"
+     ],
+     "color": "#eef1f3",
+     "inner": "#dfe6ea",
+     "wall": 0.02
+    },
+    {
+     "type": "pipe",
+     "points": [
+      [
+       -0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.0
+      ],
+      [
+       -0.11,
+       0.2,
+       1.0
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#7fd3ff",
+     "speed": 0.2
+    },
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      0.0,
+      0.802
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "pos": [
+      0,
+      0.0,
+      0.814
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0,
+      0.0,
+      0.93
+     ],
+     "dir": [
+      0,
+      0.08,
+      0.12
+     ],
+     "rate": 4,
+     "size": 0.09,
+     "life": 1.4,
+     "density": 8,
+     "color": "#ffd2a8",
+     "glow_at": 0.4,
+     "glow": 2.5
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.05,
+     1.0
+    ],
+    "distance": 0.75,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 1.05
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.5
+    },
+    {
+     "type": "sparkle",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "heat",
+    "cold"
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "The warm gas then flows out to the compressor.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "pipe",
+     "points": [
+      [
+       -0.1,
+       0.27,
+       0.95
+      ],
+      [
+       -0.1,
+       0.38,
+       0.95
+      ],
+      [
+       -0.1,
+       0.38,
+       0.84
+      ],
+      [
+       -0.005,
+       0.38,
+       0.84
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#ffa040",
+     "speed": 0.15,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "id": "compressor",
+     "kind": "cyl",
+     "radius": 0.06,
+     "height": 0.1,
+     "pos": [
+      0.06,
+      0.38,
+      0.78
+     ],
+     "tex": "metal",
+     "color": "#2b2f33",
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.3
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "compressor",
+    "distance": 0.6,
+    "angle": 180,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 0.98
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 2.3
+    }
+   ],
+   "keywords": [
+    "compressor"
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "It squeezes the gas hard, and squeezed gas gets hot.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "pipe",
+     "points": [
+      [
+       -0.1,
+       0.27,
+       0.95
+      ],
+      [
+       -0.1,
+       0.38,
+       0.95
+      ],
+      [
+       -0.1,
+       0.38,
+       0.84
+      ],
+      [
+       -0.005,
+       0.38,
+       0.84
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#ffa040",
+     "speed": 0.15
+    },
+    {
+     "type": "shape",
+     "id": "compressor",
+     "kind": "cyl",
+     "radius": 0.06,
+     "height": 0.1,
+     "pos": [
+      0.06,
+      0.38,
+      0.78
+     ],
+     "tex": "metal",
+     "color": "#2b2f33",
+     "moves": [
+      {
+       "do": "bob",
+       "at": 0.3
+      },
+      {
+       "do": "glow",
+       "at": 2.2
+      }
+     ]
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0.06,
+      0.38,
+      0.92
+     ],
+     "dir": [
+      0,
+      0,
+      0.15
+     ],
+     "bursts": [
+      1.6,
+      2.2,
+      2.7
+     ],
+     "per": 3,
+     "size": 0.12,
+     "life": 1.3,
+     "density": 8,
+     "color": "#ffd2a8",
+     "glow_at": 1.8,
+     "glow": 3.0
+    }
+   ],
+   "camera": {
+    "target": "compressor",
+    "distance": 0.5,
+    "angle": 160,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 32,
+    "height": 0.92
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.4
+    },
+    {
+     "type": "riser",
+     "at": 1.6
+    }
+   ],
+   "keywords": [
+    "squeezes",
+    "hot"
+   ]
+  },
+  {
+   "id": "s08",
+   "line": "That hot gas runs through the coils on the back.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "shape",
+     "kind": "cyl",
+     "radius": 0.06,
+     "height": 0.1,
+     "pos": [
+      0.06,
+      0.38,
+      0.78
+     ],
+     "tex": "metal",
+     "color": "#2b2f33"
+    },
+    {
+     "type": "pipe",
+     "id": "coils",
+     "points": [
+      [
+       -0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.35
+      ],
+      [
+       0.13,
+       0.3,
+       1.35
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#3a3f44",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#ff8a2a",
+     "speed": 0.25,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.3,
+     1.15
+    ],
+    "distance": 0.85,
+    "angle": 180,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 1.12
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.5
+    },
+    {
+     "type": "whoosh",
+     "at": 1.7
+    }
+   ],
+   "keywords": [
+    "coils"
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "They dump that heat into your kitchen.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "pipe",
+     "id": "coils",
+     "points": [
+      [
+       -0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.35
+      ],
+      [
+       0.13,
+       0.3,
+       1.35
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#3a3f44",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#ff8a2a",
+     "speed": 0.25,
+     "moves": [
+      {
+       "do": "glow",
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0,
+      0.36,
+      1.15
+     ],
+     "dir": [
+      0,
+      0.2,
+      0.12
+     ],
+     "rate": 6,
+     "size": 0.2,
+     "life": 2.0,
+     "density": 8,
+     "color": "#ffd2a8",
+     "glow_at": 0.4,
+     "glow": 3.0
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.35,
+     1.18
+    ],
+    "distance": 1.0,
+    "angle": 145,
+    "move": "orbit",
+    "amount": 15,
+    "lens": 32,
+    "height": 1.15
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.4
+    },
+    {
+     "type": "riser",
+     "at": 0.9
+    }
+   ],
+   "keywords": [
+    "heat",
+    "kitchen"
+   ]
+  },
+  {
+   "id": "s10",
+   "line": "Cooled off, it turns back to liquid and loops inside.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "cutaway",
+     "id": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "open": [
+      "front"
+     ],
+     "color": "#eef1f3",
+     "inner": "#dfe6ea",
+     "wall": 0.02
+    },
+    {
+     "type": "pipe",
+     "points": [
+      [
+       -0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.3
+      ],
+      [
+       0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.2
+      ],
+      [
+       -0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.1
+      ],
+      [
+       0.11,
+       0.2,
+       1.0
+      ],
+      [
+       -0.11,
+       0.2,
+       1.0
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#7fd3ff",
+     "speed": 0.2
+    },
+    {
+     "type": "pipe",
+     "id": "loop",
+     "points": [
+      [
+       0.22,
+       0.32,
+       0.9
+      ],
+      [
+       0.22,
+       0.32,
+       1.48
+      ],
+      [
+       0.22,
+       -0.12,
+       1.48
+      ],
+      [
+       0.22,
+       -0.12,
+       0.9
+      ],
+      [
+       0.22,
+       0.32,
+       0.9
+      ]
+     ],
+     "radius": 0.01,
+     "color": "#b8c2c9",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#7fd3ff",
+     "speed": 0.3,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.3
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0.05,
+     0.1,
+     1.15
+    ],
+    "distance": 1.1,
+    "angle": 45,
+    "move": "orbit",
+    "amount": 15,
+    "lens": 32,
+    "height": 1.15
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.3
+    },
+    {
+     "type": "whoosh",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "liquid",
+    "loops"
+   ]
+  },
+  {
+   "id": "s11",
+   "line": "So that's why the back of your fridge feels warm.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "shape",
+     "kind": "cyl",
+     "radius": 0.06,
+     "height": 0.1,
+     "pos": [
+      0.06,
+      0.38,
+      0.78
+     ],
+     "tex": "metal",
+     "color": "#2b2f33"
+    },
+    {
+     "type": "pipe",
+     "id": "coils",
+     "points": [
+      [
+       -0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.35
+      ],
+      [
+       0.13,
+       0.3,
+       1.35
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#3a3f44",
+     "flanges": false,
+     "moves": [
+      {
+       "do": "glow",
+       "at": 1.9
+      }
+     ]
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0,
+      0.34,
+      1.1
+     ],
+     "dir": [
+      0,
+      0.08,
+      0.2
+     ],
+     "rate": 3,
+     "size": 0.15,
+     "life": 1.6,
+     "density": 5,
+     "color": "#ffd2a8",
+     "glow_at": 1.9,
+     "glow": 2.0
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.3,
+     1.15
+    ],
+    "distance": 0.7,
+    "angle": 200,
+    "move": "push_in",
+    "amount": 0.15,
+    "lens": 32,
+    "height": 1.1
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 1.2
+    },
+    {
+     "type": "sparkle",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "warm"
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "Dust those coils, and your fridge works less hard.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.34,
+      0.3,
+      0.62
+     ],
+     "pos": [
+      0,
+      0.1,
+      0.78
+     ],
+     "color": "#eef1f3"
+    },
+    {
+     "type": "pipe",
+     "id": "coils",
+     "points": [
+      [
+       -0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       0.95
+      ],
+      [
+       0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.05
+      ],
+      [
+       -0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.15
+      ],
+      [
+       0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.25
+      ],
+      [
+       -0.13,
+       0.3,
+       1.35
+      ],
+      [
+       0.13,
+       0.3,
+       1.35
+      ]
+     ],
+     "radius": 0.008,
+     "color": "#3a3f44",
+     "flanges": false,
+     "flow": true,
+     "flow_color": "#7fd3ff",
+     "speed": 0.25
+    },
+    {
+     "type": "cloud",
+     "pos": [
+      -0.07,
+      0.4,
+      1.08
+     ],
+     "size": 0.12,
+     "color": "#8a8a85",
+     "alpha": 0.85,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.5,
+       "dur": 0.6
+      }
+     ]
+    },
+    {
+     "type": "cloud",
+     "pos": [
+      0.07,
+      0.4,
+      1.22
+     ],
+     "size": 0.11,
+     "color": "#9a9890",
+     "alpha": 0.85,
+     "seed": 5,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.8,
+       "dur": 0.6
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.32,
+     1.15
+    ],
+    "distance": 0.8,
+    "angle": 160,
+    "move": "pull_out",
+    "amount": 0.15,
+    "lens": 32,
+    "height": 1.12
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.5
+    },
+    {
+     "type": "whoosh",
+     "at": 0.8
+    },
+    {
+     "type": "ding",
+     "at": "end-0.8"
+    }
+   ],
+   "keywords": [
+    "coils",
+    "less"
+   ]
+  }
+ ],
+ "idea": "How a fridge keeps food cold: the refrigerant evaporates inside and pulls heat out, the compressor squeezes it, the coils at the back dump the heat into your kitchen."
+}

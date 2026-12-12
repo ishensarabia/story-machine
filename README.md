@@ -104,6 +104,9 @@ concept art -> image-to-3D, ~12 min each, max ~4) the first time `stills`/`make`
 ```
 - `describe`: what it looks like (one object, colours, shape; no scene). `height` in metres. `kind`: `prop`
   (default) or `character` (auto-rigged, `rig`: `mia` default or `blender` for boxy blocky people).
+- Or build one by script (fast, no ComfyUI): `"cow": {"build": "builds/cow.py", "height": 1.7}`, a Blender script in
+  the story folder using asset-forge's `build_kit` (read-only; see `stories/what-your-dinner-does-to-the-planet/builds`).
+  Filed and cleaned up exactly like generated models.
 - Use them by their local name exactly like library models: `{"type": "model", "model": "fish", "pos": [x, y, z],
   "turn": 90, "tint": "#9aa0a6", "rot": [180, 0, 0]}` (tint greys it out, rot spins it about its centre: a
   dead fish belly-up). Characters: `"characters": {"farmer": {"model":

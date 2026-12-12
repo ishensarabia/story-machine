@@ -7,14 +7,27 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import kit  # noqa: E402
 import terrain  # noqa: E402
+import real  # noqa: E402
+import real_props  # noqa: E402
 
 kit.PROPS.update(terrain.PROPS)
+REAL = False         # story "style": "real" (docs/real-look.md): textures, HDRI sky, mid-poly props, moves
+
+
+def use_real():
+    global REAL
+    REAL = True
+    kit.SETS.update(real.SETS)
+    kit.PROPS.update(real.PROPS)
+    kit.PROPS.update(real_props.PROPS)
+    kit.TEXMAT = real.pbr
 
 FPS = 30
 
@@ -54,6 +67,8 @@ def build_shot(story: dict, shot: dict, groups: list | None = None) -> tuple[dic
             targets[p["id"]] = focus
         if p.get("appear") and not (p["type"] == "arrow" and p.get("anim") == "grow"):
             kit.appear(root, p["appear"])
+        if p.get("moves"):
+            real.animate(root, p)
     actors = []
     for i, c in enumerate(shot.get("cast", [])):
         before = set(bpy.data.objects)
@@ -239,7 +254,9 @@ def main():
     a = ap.parse_args(argv)
 
     story = json.load(open(a.story, encoding="utf-8"))
-    assets = Path(__file__).resolve().parents[2] / "assets" / "models"
+    if story.get("style") == "real":
+        use_real()
+    assets =Path(__file__).resolve().parents[2] / "assets" / "models"
     kit.ASSETS = assets
     if (assets / "catalog.json").exists():
         kit.CATALOG = json.load(open(assets / "catalog.json", encoding="utf-8"))
@@ -261,9 +278,10 @@ def main():
         if only and sid not in only:
             continue
         frames = frames_by_id.get(sid, 90)
+        t_build = time.time()
         kit.reset()
         kit.FRAMES, kit.FPS, kit.STILL = frames, FPS, a.still
-        kit.LOOK = story.get("look") or {}
+        kit.LOOK = {**(real.REAL_LOOK if REAL else {}), **(story.get("look") or {})}
         groups = []
         targets, actors = build_shot(story, shot, groups)
         for root, limbs, spec in actors:
@@ -273,7 +291,12 @@ def main():
                 kit.animate_character(root, limbs, spec, frames)
         cam = kit.camera(shot.get("camera", {}), targets, frames)
         kit.face_camera(cam)
-        kit.setup_render(a.quality, frames, FPS, story.get("look"))
+        if REAL:
+            cs = shot.get("camera", {})
+            real.aim_sun(cam, real.finish_camera(cam, cs), cs.get("sun", 40))
+            real.setup_render(a.quality, frames, FPS)
+        else:
+            kit.setup_render(a.quality, frames, FPS, story.get("look"))
         sc = bpy.context.scene
         if a.still:
             sc.frame_set(max(1, frames // 2))
@@ -289,7 +312,11 @@ def main():
             bpy.ops.render.render(write_still=True)
         else:
             sc.render.filepath = os.path.join(a.out, sid, "f_")
+            t_render = time.time()
             bpy.ops.render.render(animation=True)
+            t_end = time.time()
+            print(f"[sm] timing {sid}: build {t_render - t_build:.1f}s, render {t_end - t_render:.1f}s "
+                  f"({(t_end - t_render) / max(1, frames):.2f}s/frame)", flush=True)
         print(f"[sm] rendered {sid} ({frames} frames)", flush=True)
     if a.still:
         path = os.path.join(a.out, "clipping.json")
