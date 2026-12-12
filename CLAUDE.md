@@ -390,6 +390,11 @@ default look for new explainers (blocky stays available without "style"). First 
   cheap shadows, volumes tile 8/32 samples, no motion blur, 720p upscaled; grass blades cast no shadow (a moving prop
   made Eevee redraw ~500k blade shadows every frame = 2x time) and get darker roots + no specular instead. ~0.24 s/frame
   everywhere (was 0.6-1.4), looks nearly the same. `"speed": "high"` = the full lighting. Log prints `[sm] timing`.
+- Water/plate (user 2026-12-11: "plate reflects too much light, grass overlaps the water, water looks like a mirror"):
+  without raytracing a Principled water surface reflects only the bright sky probe at grazing angles = flat sky-blue
+  mirror. water_surface now = dark body colour (x0.4, noise patches, no specular) + Glossy mixed by Layer Weight
+  Fresnel capped at `reflect` (0.5), two ripple bumps, a wet-mud `bank` (0.6 m) and `_clear_tufts` deletes grass
+  blades over water + bank. Plate glaze #c6c1b7, rough 0.62, specular 0.25, no coat (white + coat blew out).
 
 ## Status (2026-11-21)
 - `last-lamp` (narrated story, 32s) and `water-tower` (explainer, 29s) previews in `output/`. Both unposted.

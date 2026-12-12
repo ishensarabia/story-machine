@@ -164,7 +164,12 @@ def plate(spec, parent=None):
     bmesh.ops.spin(bm, geom=verts + edges, cent=(0, 0, 0), axis=(0, 0, 1), angle=math.tau, steps=48)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     from real import smooth
-    smooth(kit._obj_from_bm("plate", bm, paint("#efece5", 0.42, vary=0.02, bump=0.0, coat=0.08), (0, 0, 0), g))
+    # off-white, satin glaze: #efece5 + coat blew out to pure white under the window light (user, 2026-12-11)
+    mat = paint("#c6c1b7", 0.62, vary=0.03, bump=0.0)
+    b = mat.node_tree.nodes.get("Principled BSDF")
+    if "Specular IOR Level" in b.inputs:
+        b.inputs["Specular IOR Level"].default_value = 0.25
+    smooth(kit._obj_from_bm("plate", bm, mat, (0, 0, 0), g))
     return g, p + Vector((0, 0, 0.012 * s))
 
 
@@ -469,28 +474,80 @@ def plots(spec, parent=None):
     return g, p + Vector((0, 0, 0.2 * s))
 
 
+def _clear_tufts(g, hx, hy):
+    """Delete grass blades (set's 'tufts' meshes) standing inside g's local rectangle |x| < hx, |y| < hy."""
+    import bmesh
+    bpy.context.view_layer.update()
+    inv = g.matrix_world.inverted()
+    for ob in [o for o in bpy.data.objects if o.name.startswith("tufts") and o.type == "MESH"]:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        mw = inv @ ob.matrix_world
+        doomed = [f for f in bm.faces
+                  if any(abs(q.x) < hx and abs(q.y) < hy for q in (mw @ v.co for v in f.verts))]
+        if doomed:
+            bmesh.ops.delete(bm, geom=doomed, context="FACES")
+            bm.to_mesh(ob.data)
+            for p in ob.data.polygons:
+                p.use_smooth = True
+            ob.data.normals_split_custom_set_from_vertices([(0.0, 0.0, 1.0)] * len(ob.data.vertices))
+        bm.free()
+
+
 def water_surface(spec, parent=None):
-    """Flat water (lake/sea) size [w, d], color; algae (0..1 green bloom cover), algae_at (s): the bloom spreads in."""
+    """Flat water (lake/sea) size [w, d], color; algae (0..1 green bloom cover), algae_at (s): the bloom spreads in.
+    reflect (0..1, default 0.5): strongest sky reflection; bank (m, default 0.6, 0 = none): wet-mud edge.
+    Grass tufts over the water and bank are removed."""
     g, p, s = _root(spec, "water")
     w, d = spec.get("size", [20, 20])
     m = bpy.data.materials.new("water")
     m.use_nodes = True
     nt = m.node_tree
+    # The water's own colour does most of the work; the sky shows only as a capped Fresnel rim. A plain
+    # Principled surface still turned into a sky-blue mirror at the low grazing camera angles (user, 2026-12-11).
     b = nt.nodes.get("Principled BSDF")
-    b.inputs["Base Color"].default_value = (*kit.hex_rgb(spec.get("color", "#1d4a5a")), 1)
-    b.inputs["Roughness"].default_value = 0.22                # soft, broken sky reflection (0.04 was a mirror)
-    if "Specular IOR Level" in b.inputs:
-        b.inputs["Specular IOR Level"].default_value = 0.25    # less sky, more of the water's own colour
+    out = nt.nodes.get("Material Output")
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    nz = nt.nodes.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 1.5
-    nz.inputs["Detail"].default_value = 4
-    bp = nt.nodes.new("ShaderNodeBump")
-    bp.inputs["Strength"].default_value = 0.25
-    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
-    nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
+    col = tuple(c * 0.4 for c in kit.hex_rgb(spec.get("color", "#1d4a5a")))   # water absorbs: dark body
+    nt.links.new(_mix(nt, (*col, 1), _variation(nt, tc.outputs["Object"], 0.45, scale=0.25), 1.0),
+                 b.inputs["Base Color"])                       # deep/shallow patches
+    b.inputs["Roughness"].default_value = 0.5
+    if "Specular IOR Level" in b.inputs:
+        b.inputs["Specular IOR Level"].default_value = 0.0
+    bp = None
+    for scale, strength in ((1.2, 0.3), (7.0, 0.18)):        # slow swell + small ripples
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = scale
+        nz.inputs["Detail"].default_value = 4
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        nb = nt.nodes.new("ShaderNodeBump")
+        nb.inputs["Strength"].default_value = strength
+        nt.links.new(nz.outputs["Fac"], nb.inputs["Height"])
+        if bp is not None:
+            nt.links.new(bp.outputs["Normal"], nb.inputs["Normal"])
+        bp = nb
     nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.12
+    nt.links.new(bp.outputs["Normal"], gl.inputs["Normal"])
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.3
+    nt.links.new(bp.outputs["Normal"], lw.inputs["Normal"])
+    cap = nt.nodes.new("ShaderNodeMath")
+    cap.operation = "MULTIPLY"
+    cap.inputs[1].default_value = spec.get("reflect", 0.5)
+    nt.links.new(lw.outputs["Fresnel"], cap.inputs[0])
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(cap.outputs[0], mx.inputs["Fac"])
+    nt.links.new(b.outputs["BSDF"], mx.inputs[1])
+    nt.links.new(gl.outputs["BSDF"], mx.inputs[2])
+    nt.links.new(mx.outputs["Shader"], out.inputs["Surface"])
     kit.box((w, d, 0.1), (0, 0, -0.05), m, g, name="water")
+    bank = spec.get("bank", 0.6)                               # wet-mud edge: no hard water/grass line
+    if bank and p.z > 0.006:
+        kit.box((w + 2 * bank, d + 2 * bank, 0.1), (0, 0, -0.05 - p.z / 2), pbr("mud", "#6b5a44", vary=0.2), g,
+                name="bank")
+    _clear_tufts(g, w / 2 + bank + 0.05, d / 2 + bank + 0.05)
     if spec.get("algae"):
         alg = pbr("grass", "#7fd04a", tile=0.6, vary=0.3, bump=0.3)
         rng = random.Random(9)

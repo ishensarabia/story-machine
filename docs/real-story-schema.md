@@ -49,7 +49,8 @@ Sizes are at scale 1.
 - "plots": n x n farm plots seen from above, "n", "size" (each, m), "share" (0-1 of them are pasture), "glow": s
   (the pasture plots glow orange from then). Use "tufts": false in that shot.
 - "water_surface": flat lake/sea/river, "size": [w, d], "color", "algae": 0-1, "algae_at": s (bloom spreads in),
-  "spread" (m around its pos).
+  "spread" (m around its pos), "reflect" (0-1 sky reflection, default 0.5), "bank" (mud edge in m, default 0.6;
+  grass tufts over the water and bank are removed automatically).
 - "co2": tower of dark cubes, one per unit: "count", "cols" (cubes per side of a layer), "size" (cube m),
   "build": seconds over which the cubes pop in, "at".
 - "gas": volumetric smoke puffs (burps, exhaust, steam): pos = where it comes out, "dir" [x, y, z] drift in m/s,
