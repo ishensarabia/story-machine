@@ -23,7 +23,8 @@ ROBLOX_SHOT_FX = {"flash": {"at": (0, 1), "seconds": (0.05, 2)},
                   "shake": {"at": (0, 1), "seconds": (0.1, 3), "strength": (0.1, 3)}}
 # story "style": "real" (sm/blender/real.py + real_props.py, docs/real-look.md) adds these on top of the above
 REAL_SETS = {"land", "room"}
-REAL_PROPS = {"cow", "deer", "chicken", "plate", "burger", "beans", "peas", "cloud", "gas", "co2", "pointer", "car", "plane", "ship",
+REAL_PROPS = {"cow", "deer", "chicken", "plate", "burger", "beans", "peas", "steak", "lentils", "tofu", "nuts",
+              "greens", "orange", "glass", "pills", "fish", "cloud", "gas", "co2", "pointer", "car", "plane", "ship",
               "balance", "plots", "water_surface"}
 PROP_MOVES = {"drop", "pop", "slide", "grow", "fall", "sink", "out", "bob", "spin", "glow", "puff"}   # real.animate
 REAL_SKIES = {"day", "clear", "golden", "overcast"}                                           # sm/textures.SKIES
@@ -319,8 +320,11 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             warnings.append("roblox story has no 'sets' or 'scene': nothing says where it happens")
         from sm.roblox_build import KITS
         for k, v in (story.get("sets") or {}).items():
-            if (v or {}).get("kit") not in KITS:
-                errors.append(f"set '{k}': kit must be one of {sorted(KITS)}")
+            if (v or {}).get("kit") == "toolbox":
+                if not (v.get("models") or v.get("ground")) or not (v.get("spots") or v.get("seats")):
+                    errors.append(f"set '{k}': a toolbox set needs 'models'/'ground' and 'spots'/'seats'")
+            elif (v or {}).get("kit") not in KITS:
+                errors.append(f"set '{k}': kit must be 'toolbox' or one of {sorted(KITS)}")
         if story.get("lighting") and story["lighting"] not in ROBLOX_LIGHTING:
             errors.append(f"lighting '{story['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
         if story.get("models"):
@@ -351,14 +355,19 @@ def check(story: dict) -> tuple[list[str], list[str]]:
     own = story.get("models") or {}                 # generated for this story (sm/story_models.py)
     catalog = {**models.load(), **{k: {"kind": v.get("kind", "prop")} for k, v in own.items()}}
     for k, v in own.items():
-        if v.get("build"):
+        if v.get("lib"):                            # explainer prop library (assets/explainer_props/<lib>/build.py)
+            from sm.story_models import LIBRARY
+            if not (LIBRARY / str(v["lib"]) / "build.py").is_file() or ".." in str(v["lib"]):
+                have = sorted(p.parent.name for p in LIBRARY.glob("*/build.py")) if LIBRARY.exists() else []
+                errors.append(f"story model '{k}': library prop '{v['lib']}' not found (have {have})")
+        elif v.get("build"):
             if not str(v["build"]).endswith(".py") or ".." in str(v["build"]):
                 errors.append(f"story model '{k}': 'build' must be a .py path inside the story folder")
         elif not str(v.get("describe", "")).strip():
             errors.append(f"story model '{k}': needs a 'describe' (what to generate) or a 'build' script")
         if v.get("kind", "prop") not in ("prop", "character"):
             errors.append(f"story model '{k}': kind must be prop or character")
-    if len(own) > MAX_MODELS:
+    if sum(1 for v in own.values() if not (v.get("build") or v.get("lib"))) > MAX_MODELS:
         warnings.append(f"{len(own)} story models: each takes ~12 min to generate (max {MAX_MODELS} suggested)")
     used = {p.get("model") for s in story.get("shots", []) for p in s.get("props", []) if isinstance(p, dict)} |            {g.get("model") for grp in story.get("groups", {}).values() for g in grp} |            {c.get("model") for c in story.get("characters", {}).values()}
     for k in own:
@@ -392,7 +401,7 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         if drama:
             _check_drama_shot(story, s, where, errors, warnings)
             continue
-        real = story.get("style") == "real"
+        real = story.get("style") in ("real", "toon")
         sets_ok, props_ok = (SETS | REAL_SETS, PROPS | REAL_PROPS) if real else (SETS, PROPS)
         st = (s.get("set") or {}).get("type", "street")
         if st not in sets_ok:

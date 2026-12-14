@@ -228,6 +228,183 @@ def peas(spec, parent=None):
     return g, p + Vector((0, 0, 0.05 * s))
 
 
+def _bowl(g, color="#f2efe6", r_top=0.075, r_bot=0.045, h=0.055):
+    """Glazed bowl; returns the z of its contents' surface."""
+    tube(r_bot, r_top, h, (0, 0, 0), paint(color, 0.2, vary=0.02, bump=0, coat=0.5), g, segs=32, name="bowl")
+    return h * 0.92
+
+
+def _scatter(g, rng, n, radius, z, size, mat, jitter=0.012, sub=1, name="bit"):
+    """n small ellipsoids heaped in a disc of `radius` (higher in the middle), random yaw."""
+    for _ in range(n):
+        a, r = rng.random() * math.tau, radius * math.sqrt(rng.random())
+        heap = jitter * (1 - (r / radius) ** 2) + rng.uniform(0, jitter * 0.4)
+        blob(size, (math.cos(a) * r, math.sin(a) * r, z + heap), mat, g,
+             rot=(rng.uniform(-20, 20), rng.uniform(-20, 20), rng.uniform(0, 180)), sub=sub, name=name)
+
+
+def steak(spec, parent=None):
+    """Steak, 0.19 m long, ~3 cm thick. cooked: true (default) = seared with grill marks, false = raw red."""
+    g, p, s = _root(spec, "steak")
+    cooked = spec.get("cooked", True)
+    meat = paint("#4a2414" if cooked else "#b4323a", 0.5, vary=0.3 if cooked else 0.18, bump=0.9, scale=18)
+    fat = paint("#c9a273" if cooked else "#f0e2d4", 0.5, vary=0.08, bump=0.3)
+    blob((0.1, 0.07, 0.016), (0.008, 0.012, 0.014), fat, g, name="fat")
+    blob((0.095, 0.066, 0.017), (0, 0, 0.016), meat, g, name="meat")
+    return g, p + Vector((0, 0, 0.02 * s))
+
+
+def lentils(spec, parent=None):
+    """Bowl of cooked lentils (0.15 m across). color: lentil colour (default brown-green)."""
+    g, p, s = _root(spec, "lentils")
+    z = _bowl(g, spec.get("bowl", "#e9e4d8"))
+    tube(0.071, 0.071, 0.004, (0, 0, z - 0.004), paint("#6e5a32", 0.6, vary=0.1), g, segs=32, name="bed")
+    _scatter(g, random.Random(11), 170, 0.066, z, (0.0045, 0.0045, 0.0018),
+             paint(spec.get("color", "#6a4422"), 0.4, vary=0.3, coat=0.3), jitter=0.01, name="lentil")
+    return g, p + Vector((0, 0, 0.05 * s))
+
+
+def tofu(spec, parent=None):
+    """Firm tofu: a cut block and cubes on a small dark slate (0.18 m)."""
+    g, p, s = _root(spec, "tofu")
+    rbox((0.18, 0.12, 0.008), (0, 0, 0), paint("#2b2b2e", 0.5, vary=0.05, bump=0.2), g, r=0.3, name="slate")
+    bean = paint(spec.get("color", "#efe4c8"), 0.75, vary=0.06, bump=0.5, scale=20, sheen=0.2)
+    rbox((0.085, 0.06, 0.04), (-0.03, 0.01, 0.008), bean, g, r=0.08, name="block")
+    for x, y, t in ((0.04, -0.02, 10), (0.065, 0.025, -15), (0.03, 0.035, 35)):
+        rbox((0.025, 0.025, 0.025), (x, y, 0.008), bean, g, rot=(0, 0, t), r=0.1, name="cube")
+    return g, p + Vector((0, 0, 0.03 * s))
+
+
+def nuts(spec, parent=None):
+    """Bowl of nuts (0.15 m). kind: walnut (default) | almond | mixed."""
+    g, p, s = _root(spec, "nuts")
+    z = _bowl(g, spec.get("bowl", "#7a5638"), r_top=0.07)
+    kind = spec.get("kind", "walnut")
+    rng = random.Random(13)
+    walnut = paint("#b0773e", 0.65, vary=0.2, bump=1.0, scale=40)
+    almond = paint("#9a5a30", 0.55, vary=0.15, bump=0.6, scale=30)
+    for i in range(26):
+        a, r = rng.random() * math.tau, 0.055 * math.sqrt(rng.random())
+        loc = (math.cos(a) * r, math.sin(a) * r, z + 0.014 * (1 - (r / 0.055) ** 2) + 0.004)
+        rot = (rng.uniform(-25, 25), rng.uniform(-25, 25), rng.uniform(0, 180))
+        if kind == "almond" or (kind == "mixed" and i % 2):
+            blob((0.013, 0.008, 0.006), loc, almond, g, rot=rot, name="almond")
+        else:
+            blob((0.014, 0.011, 0.008), loc, walnut, g, rot=rot, name="walnut")
+    return g, p + Vector((0, 0, 0.05 * s))
+
+
+def greens(spec, parent=None):
+    """Leafy greens, ~0.16 m across. kind: spinach (loose leaf pile, default) | broccoli (three florets) | kale."""
+    g, p, s = _root(spec, "greens")
+    kind = spec.get("kind", "spinach")
+    rng = random.Random(17)
+    if kind == "broccoli":
+        stem = paint("#8fb85a", 0.5, vary=0.1)
+        head = paint("#2f6b2a", 0.7, vary=0.2, bump=1.0, scale=45)
+        for x, y, t in ((-0.035, 0, 20), (0.04, 0.01, -15), (0, -0.035, 5)):
+            tube(0.012, 0.009, 0.06, (x, y, 0.012), stem, g, rot=(70, 0, t), segs=10, name="stem")
+            ty = y - 0.058 * math.cos(math.radians(t))   # stem tip: rot x 70 tips +Z toward -Y, then yaw t
+            tx = x + 0.058 * math.sin(math.radians(t))
+            for _ in range(7):
+                blob((0.017, 0.017, 0.014), (tx + rng.uniform(-0.014, 0.014), ty + rng.uniform(-0.014, 0.014),
+                     0.042 + rng.uniform(-0.004, 0.008)), head, g, name="floret")
+        return g, p + Vector((0, 0, 0.035 * s))
+    leaf = paint("#24561f" if kind == "kale" else "#2f6a24", 0.45, vary=0.22, bump=0.8 if kind == "kale" else 0.35,
+                 coat=0.2, scale=25)
+    for i in range(22):
+        a, r = rng.random() * math.tau, 0.06 * math.sqrt(rng.random())
+        blob((0.035, 0.022, 0.004), (math.cos(a) * r, math.sin(a) * r, 0.006 + 0.03 * (1 - (r / 0.06) ** 2)
+             + rng.uniform(0, 0.006)), leaf, g, rot=(rng.uniform(-35, 35), rng.uniform(-35, 35), rng.uniform(0, 180)),
+             name="leaf")
+    return g, p + Vector((0, 0, 0.03 * s))
+
+
+def _half_sphere(r, loc, mat, parent, name):
+    """Lower half of a sphere (cut face up, flat top at loc z + r)."""
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=r)
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    cut = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_outer=True)
+    edges = [e for e in cut["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+    bmesh.ops.holes_fill(bm, edges=edges)
+    from real import smooth
+    ob = smooth(kit._obj_from_bm(name, bm, mat, (loc[0], loc[1], loc[2] + r), parent))
+    for poly in ob.data.polygons:                      # the flat cut face stays flat-shaded
+        if poly.normal.z > 0.99:
+            poly.use_smooth = False
+    return ob
+
+
+def orange(spec, parent=None):
+    """Orange (7.5 cm), plus a half with the cut side up when cut: true (default)."""
+    g, p, s = _root(spec, "orange")
+    peel = paint("#f08a1c", 0.45, vary=0.1, bump=0.9, scale=90, coat=0.2)
+    r = 0.038
+    blob((r, r, r * 0.95), (-0.03, 0.02, r * 0.95), peel, g, name="orange")
+    blob((0.004, 0.004, 0.003), (-0.03, 0.02, r * 1.9), paint("#4a5a22", 0.6), g, sub=1, name="stalk")
+    if spec.get("cut", True):
+        _half_sphere(r, (0.05, -0.02, 0), peel, g, "half")
+        flesh = paint("#f7a53a", 0.3, vary=0.12, bump=0.6, scale=60, coat=0.5)
+        tube(r * 0.9, r * 0.9, 0.0015, (0.05, -0.02, r), flesh, g, segs=32, name="flesh")
+        pith = paint("#fbe8c8", 0.6, vary=0)
+        for k in range(10):
+            rbox((r * 0.82, 0.0012, 0.0008), (0.05, -0.02, r + 0.0012), pith, g,
+                 rot=(0, 0, k * 18), r=0.3, name="segment")
+    return g, p + Vector((0, 0, 0.035 * s))
+
+
+def glass(spec, parent=None):
+    """Glass of (plant) milk, 0.14 m tall. drink: colour of the drink (default soy milk #f2ead8)."""
+    g, p, s = _root(spec, "glass")
+    tube(0.036, 0.04, 0.115, (0, 0, 0.004), paint(spec.get("drink", "#f2ead8"), 0.35, vary=0.03, bump=0, coat=0.3),
+         g, segs=32, name="drink")
+    tube(0.038, 0.043, 0.14, (0, 0, 0), kit.glass_mat("#e8f0f2", 0.18), g, segs=32, name="glass")
+    return g, p + Vector((0, 0, 0.07 * s))
+
+
+def pills(spec, parent=None):
+    """Supplement bottle (0.1 m tall) with capsules spilled in front. color: capsule colour; bottle: false hides it."""
+    g, p, s = _root(spec, "pills")
+    if spec.get("bottle", True):
+        tube(0.03, 0.03, 0.085, (0, 0.02, 0), paint(spec.get("bottle_color", "#7a3d12"), 0.15, vary=0.02, bump=0,
+             coat=0.8), g, segs=32, name="bottle")
+        tube(0.032, 0.032, 0.022, (0, 0.02, 0.085), paint("#f4f1ea", 0.4, vary=0.02, bump=0.1), g, segs=32, name="cap")
+        rbox((0.036, 0.002, 0.028), (0, 0.02 - 0.0302, 0.03), paint("#f4f1ea", 0.6, vary=0), g, r=0.1, name="label")
+    cap = paint(spec.get("color", "#d8312a"), 0.25, vary=0.05, bump=0, coat=0.6)
+    rng = random.Random(19)
+    for _ in range(spec.get("count", 6)):
+        blob((0.011, 0.0045, 0.0045), (rng.uniform(-0.05, 0.05), rng.uniform(-0.06, -0.03), 0.0045), cap, g,
+             rot=(0, 0, rng.uniform(0, 180)), name="capsule")
+    return g, p + Vector((0, 0, 0.05 * s))
+
+
+def fish(spec, parent=None):
+    """Fish seen side-on (length along X, head at -X), 0.4 m long, centre 0.15 m above pos. Set pos z to about
+    -0.15 * scale to have it swim half-submerged at a water_surface. tilt: degrees nose-up (a leap)."""
+    g, p, s = _root(spec, "fish")
+    g.rotation_euler.y = math.radians(spec.get("tilt", 0))
+    body = paint(spec.get("color", "#9fb2ae"), 0.25, vary=0.1, bump=0.15, coat=0.7, metal=0.35)
+    back = paint(spec.get("back", "#3f5c58"), 0.3, vary=0.12, bump=0.2, coat=0.6, metal=0.2)
+    belly = paint("#eceee8", 0.3, vary=0.04, coat=0.6)
+    fin = paint(spec.get("fin", "#5d7470"), 0.45, vary=0.1)
+    z = 0.15
+    blob((0.15, 0.042, 0.062), (-0.03, 0, z), body, g, name="body")
+    blob((0.13, 0.034, 0.03), (-0.02, 0, z + 0.03), back, g, name="back")
+    blob((0.12, 0.035, 0.028), (-0.04, 0, z - 0.03), belly, g, name="belly")
+    blob((0.085, 0.022, 0.032), (0.1, 0, z + 0.003), body, g, name="tail_stalk")
+    for sz in (-1, 1):                                                       # forked tail
+        blob((0.055, 0.006, 0.02), (0.18, 0, z + sz * 0.026), fin, g, rot=(0, sz * 40, 0), name="tail")
+    blob((0.045, 0.005, 0.024), (-0.01, 0, z + 0.07), fin, g, rot=(0, -25, 0), name="dorsal")
+    blob((0.03, 0.004, 0.014), (0.07, 0, z - 0.045), fin, g, rot=(0, 25, 0), name="anal_fin")
+    blob((0.006, 0.02, 0.004), (-0.172, 0, z - 0.014), paint("#2b2420", 0.5), g, sub=1, name="mouth")
+    for sy in (-1, 1):
+        _eye((-0.13, sy * 0.03, z + 0.015), 0.011, g)
+        blob((0.028, 0.004, 0.012), (-0.08, sy * 0.042, z - 0.02), fin, g, rot=(0, 30, sy * 15), name="pectoral")
+    return g, p + Vector((0, 0, z * s))
+
+
 # ---------------------------------------------------------------- gas, smoke, data objects
 def cloud(spec, parent=None):
     """Soft gas cloud (burped methane, exhaust). size (m across), color, alpha (see-through, default 0.85)."""
@@ -556,7 +733,7 @@ def water_surface(spec, parent=None):
         rng = random.Random(9)
         sp = min(spec.get("spread", 10.0), w / 2.2, d / 2.2)          # bloom stays around the focus
         for _ in range(int(60 * spec["algae"])):
-            r = rng.uniform(0.4, 1.4)
+            r = rng.uniform(0.4, 1.4) * spec.get("algae_size", 1.0)
             ob = blob((r, r * rng.uniform(0.6, 1.0), 0.03), (rng.uniform(-sp, sp), rng.uniform(-sp, sp), 0.02), alg,
                       g, rot=(0, 0, rng.uniform(0, 180)), sub=3, name="algae")
             if spec.get("algae_at") is not None and not kit.STILL:
@@ -573,5 +750,7 @@ def water_surface(spec, parent=None):
 
 
 PROPS = {"cow": cow, "deer": deer, "chicken": chicken, "plate": plate, "burger": burger, "beans": beans, "peas": peas,
+         "steak": steak, "lentils": lentils, "tofu": tofu, "nuts": nuts, "greens": greens, "orange": orange,
+         "glass": glass, "pills": pills, "fish": fish,
          "cloud": cloud, "gas": gas, "co2": co2_block, "pointer": pointer, "car": car, "plane": plane, "ship": ship,
          "balance": balance, "plots": plots, "water_surface": water_surface}

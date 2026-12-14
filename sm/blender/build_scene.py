@@ -17,9 +17,11 @@ import kit  # noqa: E402
 import terrain  # noqa: E402
 import real  # noqa: E402
 import real_props  # noqa: E402
+import toon  # noqa: E402
 
 kit.PROPS.update(terrain.PROPS)
 REAL = False         # story "style": "real" (docs/real-look.md): textures, HDRI sky, mid-poly props, moves
+TOON = False         # story "style": "toon": the real scene re-shaded as a cel-shaded cartoon (toon.py)
 
 
 def use_real():
@@ -292,8 +294,10 @@ def main():
     a = ap.parse_args(argv)
 
     story = json.load(open(a.story, encoding="utf-8"))
-    if story.get("style") == "real":
+    if story.get("style") in ("real", "toon"):
         use_real()
+    global TOON
+    TOON = story.get("style") == "toon"
     assets =Path(__file__).resolve().parents[2] / "assets" / "models"
     kit.ASSETS = assets
     if (assets / "catalog.json").exists():
@@ -320,7 +324,7 @@ def main():
         kit.reset()
         ID_OBJS.clear()
         kit.FRAMES, kit.FPS, kit.STILL = frames, FPS, a.still
-        kit.LOOK = {**(real.REAL_LOOK if REAL else {}), **(story.get("look") or {})}
+        kit.LOOK = {**(real.REAL_LOOK if REAL else {}), **(toon.TOON_LOOK if TOON else {}), **(story.get("look") or {})}
         groups = []
         targets, actors = build_shot(story, shot, groups)
         for root, limbs, spec in actors:
@@ -334,6 +338,8 @@ def main():
             cs = shot.get("camera", {})
             real.aim_sun(cam, real.finish_camera(cam, cs), cs.get("sun", 40))
             real.setup_render(a.quality, frames, FPS)
+            if TOON:
+                toon.apply()
         else:
             kit.setup_render(a.quality, frames, FPS, story.get("look"))
         sc = bpy.context.scene

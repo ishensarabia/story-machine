@@ -487,15 +487,19 @@ def room(spec, story, targets):
     world(spec.get("sky", "clear"), spec.get("sky_strength", 1.0))
     w, d = spec.get("table", [2.4, 1.4])
     th = spec.get("height", 0.78)
-    kit.box((12, 12, 0.2), (0, 0, -0.1), pbr("floor_wood"), name="floor")
-    wall = pbr("plaster", spec.get("wall", "#e9dfcf"), vary=0.08)
-    kit.box((12, 0.2, 4.5), (0, 3.5, 2.25), wall, name="wall_back")
-    kit.box((0.2, 12, 4.5), (-4.0, 0, 2.25), wall, name="wall_left")
-    top = pbr(spec.get("top", "table_wood"), vary=0.05)
-    rbox((w, d, 0.06), (0, 0, th - 0.03), top, r=0.2, name="table_top")
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            tube(0.035, 0.03, th - 0.06, (sx * (w / 2 - 0.12), sy * (d / 2 - 0.12), 0), top, segs=10)
+    if kit.LOOK.get("toon_room"):                    # story "style": "toon": painted plank table + flat walls
+        import toon
+        toon.room(w, d, th)
+    else:
+        kit.box((12, 12, 0.2), (0, 0, -0.1), pbr("floor_wood"), name="floor")
+        wall = pbr("plaster", spec.get("wall", "#e9dfcf"), vary=0.08)
+        kit.box((12, 0.2, 4.5), (0, 3.5, 2.25), wall, name="wall_back")
+        kit.box((0.2, 12, 4.5), (-4.0, 0, 2.25), wall, name="wall_left")
+        top = pbr(spec.get("top", "table_wood"), vary=0.05)
+        rbox((w, d, 0.06), (0, 0, th - 0.03), top, r=0.2, name="table_top")
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                tube(0.035, 0.03, th - 0.06, (sx * (w / 2 - 0.12), sy * (d / 2 - 0.12), 0), top, segs=10)
     ld = bpy.data.lights.new("window", "AREA")
     ld.energy, ld.size = spec.get("light", 900), 3.0
     ld.color = kit.hex_rgb("#fff3e2")

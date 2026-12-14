@@ -21,13 +21,16 @@ from pathlib import Path
 W, H = 1080, 1920
 TOP, BOTTOM = 150, 1210            # cards stay above the caption band (one-word captions sit at ~1290-1400)
 SEG = 2                            # frames per overlay step (positions/counters update every 2 frames)
-ORANGE, YELLOW, WHITE, INK = "&H1E8CFF&", "&H2AD4FF&", "&HFFFFFF&", "&H141414&"
-CARD_ALPHA = 0x40                  # dark card, ~75% opaque
+ORANGE, YELLOW, WHITE, INK = "&H1E8CFF&", "&H2AD4FF&", "&HFFFFFF&", "&H231F1C&"
+GREY = "&HB4ADA7&"                 # #A7ADB4 small context text
+CARD_ALPHA = 0x14                  # charcoal card #1C1F23, ~92% opaque, thin light rim (explainer-reel look)
+FONT = Path("C:/Windows/Fonts/ARLRDBD.TTF")
+_FONTS: dict = {}
 K = 0.5523                         # bezier circle constant
 
-STYLES = ("Style: N,Arial Black,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1\n"
-          "Style: L,Arial,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1\n"
-          "Style: D,Arial,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n")
+STYLES = ("Style: N,Arial Rounded MT Bold,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1\n"
+          "Style: L,Arial Rounded MT Bold,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1\n"
+          "Style: D,Arial Rounded MT Bold,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n")
 
 NUMBER_WORDS = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
                 "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
@@ -87,8 +90,17 @@ def _fmt(v: float, dec: int) -> str:
     return f"{v:,.{dec}f}"
 
 
-def _width(text: str, size: float, black: bool, bold: bool = True) -> float:
-    """Rough rendered width (Arial Black / Arial bold / Arial regular), calibrated on rendered stills."""
+def _width(text: str, size: float, black: bool = False, bold: bool = True) -> float:
+    """Rendered width in the overlay font (Arial Rounded MT Bold, measured with PIL); rough estimate without it."""
+    if FONT.exists():
+        try:
+            from PIL import ImageFont
+            key = round(size)
+            if key not in _FONTS:
+                _FONTS[key] = ImageFont.truetype(str(FONT), key)
+            return _FONTS[key].getlength(text) * size / key
+        except Exception:
+            pass
     w = 0.0
     for c in text:
         if c == " ":
@@ -250,16 +262,40 @@ def resolve_means(stats: list) -> None:
             st["_means"] = f"{1 / r:.0f}× less than {name}" if 1 / r >= 3 else f"{1 / r:.1f}× less than {name}"
 
 
+TILE, PAD = 112, 32                  # icon tile size, card padding
+
+
 def _stat_box(spec: dict) -> tuple[float, float]:
+    """Card: [icon tile] small grey label / big white number, then a progress-bar row (percentages) or a
+    meaning line under both, full width."""
     _, fin = _stat_text(spec, 1.0)
     unit = spec.get("unit", "")
-    nw = _width(fin, 84, True) + (_width(_sep(unit) + unit, 46, True) if unit else 0)
-    lw = (_width(spec.get("label", "").upper(), 32, False) + 2 * len(spec.get("label", ""))) if spec.get("label") else 0
-    mw = _width(spec.get("_means", ""), 38, False, bold=False) if spec.get("_means") else 0
-    icon = 96 + 22 if _icon(spec) else 0
-    w = 30 + 10 + icon + max(nw, lw, mw) + 34
-    h = 24 + 88 + (40 if spec.get("label") else 0) + (52 if spec.get("_means") else 0) + 22
+    nw = _width(fin, 88) + (_width(_sep(unit) + unit, 52) if unit else 0)
+    lw = _width(_label(spec), 38)
+    top_w = TILE + 26 + max(nw, lw)
+    bar = _icon(spec) == "ring"
+    bw = (_width(spec.get("_means") or "", 36) + 50 + _width(fin + " %", 36)) if bar else 0
+    mw = _width(spec.get("_means", ""), 40) if spec.get("_means") and not bar else 0
+    w = 2 * PAD + max(top_w, bw, mw, 340 if bar else 0)
+    h = PAD + max(TILE, (46 if lw else 0) + 88) + (80 if bar else 0) + (64 if mw else 0) + PAD
     return w, h
+
+
+def _label(spec: dict) -> str:
+    """Small context line in sentence case ("protein per cup")."""
+    t = spec.get("label", "")
+    return t[:1].upper() + t[1:].lower() if t.isupper() else t
+
+
+def _glyph(kind: str, size: float) -> str:
+    """White glyph for the icon tile: arrow for trends, three rising bars otherwise."""
+    if kind in ("up", "down"):
+        return _arrow(size, kind == "up")
+    u = size / 9
+    n = _num
+    return " ".join(f"m {n(x * 3.2 * u)} {n(size)} l {n(x * 3.2 * u + 2.2 * u)} {n(size)} "
+                    f"l {n(x * 3.2 * u + 2.2 * u)} {n(size - hh * u)} l {n(x * 3.2 * u)} {n(size - hh * u)}"
+                    for x, hh in ((0, 4), (1, 6.5), (2, 9)))
 
 
 def _arc(cx, cy, r_out, r_in, frac, steps=72):
@@ -351,71 +387,75 @@ def _ltext(x, y, text, colour, opacity, scale=1.0):
 def stat_events(c: dict, t: float, t_end: float) -> list[tuple[int, str, str]]:
     spec, dt = c["spec"], t - c["t0"]
     fade = min(_clamp(dt / 0.15, 0, 1), _clamp((t_end - t) / 0.2, 0, 1)) * c.get("vis", 1.0)
-    pop = _out_back(dt / 0.35)
+    pop = 0.88 + 0.12 * _out_back(dt / 0.35)
     accent = _accent(spec)
-    ncol = TONES.get(spec.get("tone")) or (YELLOW if spec.get("highlight") else WHITE)
+    ncol = TONES.get(spec.get("tone")) or WHITE
     ev = []
     cx, cy, w, h = c["cx"], c["cy"], c["w"], c["h"]
-    if c["a"] is not None:                             # leader line + dot on the object
+    if c["a"] is not None:                             # thin white leader line + small dot on the object
         ax, ay = c["a"]
-        if c.get("side"):                              # card beside the object: line to its near edge
+        if c.get("side"):
             tx, ty = (cx - w / 2 if ax < cx else cx + w / 2), cy
         else:
             tx, ty = cx, (cy + h / 2 if ay > cy else cy - h / 2)
         grow = _out_cubic(dt / 0.25)
         ex, ey2 = ax + (tx - ax) * grow, ay + (ty - ay) * grow
         if abs(ey2 - ay) + abs(ex - ax) > 6:
-            lx, ly, d = _line(ax, ay, ex, ey2, 4)
-            ev.append((1, "D", _shape(lx, ly, d, WHITE, fade * 0.9)))
-        ring = _clamp(dt / 0.7, 0, 1)                  # one pulse ring when it lands
+            lx, ly, d = _line(ax, ay, ex, ey2, 3)
+            ev.append((1, "D", _shape(lx, ly, d, WHITE, fade * 0.95)))
+        ring = _clamp(dt / 0.7, 0, 1)
         if ring < 1:
-            r = 12 + 34 * _out_cubic(ring)
-            ev.append((1, "D", _shape(ax, ay, circle(r), accent, fade * (1 - ring) * 0.8, an=5)))
-        ev.append((2, "D", _shape(ax, ay, circle(13), WHITE, fade, an=5, scale=pop)))
-        ev.append((3, "D", _shape(ax, ay, circle(9), accent, fade, an=5, scale=pop)))
+            ev.append((1, "D", _shape(ax, ay, circle(8 + 26 * _out_cubic(ring)), WHITE, fade * (1 - ring) * 0.6, an=5)))
+        ev.append((2, "D", _shape(ax, ay, circle(12), WHITE, fade, an=5, scale=pop)))
+        ev.append((3, "D", _shape(ax, ay, circle(8), accent, fade, an=5, scale=pop)))
     s = pop
 
-    def P(x, y):                                       # card-space -> screen, scaled about the card centre
+    def P(x, y):
         return cx + (x - cx) * s, cy + (y - cy) * s
 
     left, top = cx - w / 2, cy - h / 2
-    ev.append((2, "D", _shape(cx, cy, rrect(w, h, 26), INK, fade, CARD_ALPHA, an=5, scale=s)))
-    bx, by = P(left + 6, top + 22)
-    ev.append((3, "D", _shape(bx, by, rrect(8, h - 44, 4), accent, fade, scale=s)))   # accent bar, left edge
-    span = _clamp(t_end - c["t0"] - 0.4, 0.2, 0.9)      # the count always lands before the cut
+    ev.append((2, "D", _shape(cx, cy, rrect(w + 5, h + 5, 37), WHITE, fade, 0xD8, an=5, scale=s)))   # light rim
+    ev.append((2, "D", _shape(cx, cy, rrect(w, h, 34), INK, fade, CARD_ALPHA, an=5, scale=s)))
+    span = _clamp(t_end - c["t0"] - 0.4, 0.2, 0.9)
     prog = _out_cubic(dt / span)
     icon = _icon(spec)
-    x_text = left + 40 + (96 + 22 if icon else 0)
-    if icon:
-        icx, icy = left + 40 + 48, top + h / 2
-        if icon == "ring":                             # ring fills to the percentage while the number counts
-            gx, gy = P(icx, icy)
-            lx, ly, d = _arc(0, 0, 44 * s, 31 * s, 0.9999)                    # faint full track
-            ev.append((3, "D", _shape(gx + lx, gy + ly, d, WHITE, fade, 0xC0)))
-            frac = spec["value"] / 100 * (prog if spec.get("count", True) else 1)
-            if frac > 0.005:
-                lx, ly, d = _arc(0, 0, 44 * s, 31 * s, min(frac, 1.0))
-                ev.append((4, "D", _shape(gx + lx, gy + ly, d, accent, fade)))
-        else:
-            ix, iy = P(icx, icy + (-1 if icon == "up" else 1) * 8 * (1 - _out_cubic(dt / 0.6)))
-            ev.append((4, "D", _shape(ix, iy, _arrow(64, icon == "up"), accent, fade, an=5, scale=s)))
-    y = top + 24 + 44
-    cur, _ = _stat_text(spec, prog)
+    tx0, ty0 = P(left + PAD, top + PAD)
+    ev.append((3, "D", _shape(tx0, ty0, rrect(TILE, TILE, 28), accent, fade, scale=s)))
+    gsz = 54
+    gx, gy = P(left + PAD + TILE / 2, top + PAD + TILE / 2 + (0 if icon in ("up", "down") else 0))
+    ev.append((4, "D", _shape(gx, gy, _glyph(icon or "bars", gsz), WHITE, fade, an=5, scale=s)))
+    x_text = left + PAD + TILE + 26
+    lab = _label(spec)
+    block = (46 if lab else 0) + 88
+    y = top + PAD + max(0, (TILE - block) / 2)
+    if lab:
+        px, py = P(x_text, y + 20)
+        ev.append((5, "L", _ltext(px, py, "{\\fs38}" + lab, GREY, fade, s)))
+        y += 46
+    cur, fin = _stat_text(spec, prog)
     unit = spec.get("unit", "")
-    num = cur + (f"{{\\fs46}}{_sep(unit)}{unit}" if unit else "")
-    tx, ty = P(x_text, y)
-    ev.append((5, "N", _ltext(tx, ty, num, ncol, fade, s)))
-    y += 44
-    if spec.get("label"):
-        tx, ty = P(x_text, y + 18)
-        ev.append((5, "L", _ltext(tx, ty, "{\\fs32\\fsp2}" + spec["label"].upper(), accent, fade, s)))
-        y += 40
-    if spec.get("_means"):                             # the plain-language meaning lands after the count
-        tm = min(span + 0.1, max(0.0, t_end - c["t0"] - 0.8))   # on screen for at least 0.5 s before the cut
+    num = "{\\fs88}" + cur + (f"{{\\fs52}}{_sep(unit)}{unit}" if unit else "")
+    px, py = P(x_text, y + 58)
+    ev.append((5, "N", _ltext(px, py, num, ncol, fade, s)))
+    y = top + PAD + max(TILE, block)
+    if icon == "ring":                                 # progress row: meaning left, percent right, slim bar
+        frac = _clamp(spec["value"] / 100 * (prog if spec.get("count", True) else 1), 0, 1)
+        px, py = P(left + PAD, y + 28)
+        ev.append((5, "L", _ltext(px, py, "{\\fs36}" + (spec.get("_means") or ""), GREY, fade, s)))
+        pct = f"{_fmt(spec['value'] * (prog if spec.get('count', True) else 1), _decimals(spec['value']))} %"
+        px, py = P(left + w - PAD - _width(pct, 36), y + 28)
+        ev.append((5, "L", _ltext(px, py, "{\\fs36}" + pct, WHITE, fade, s)))
+        bw = w - 2 * PAD
+        px, py = P(left + PAD, y + 58)
+        ev.append((3, "D", _shape(px, py, rrect(bw, 14, 7), WHITE, fade, 0xD0, scale=s)))
+        if frac > 0.01:
+            ev.append((4, "D", _shape(px, py, rrect(max(14, bw * frac), 14, 7), accent, fade, scale=s)))
+    elif spec.get("_means"):
+        tm = min(span + 0.1, max(0.0, t_end - c["t0"] - 0.8))
         m = _clamp((dt - tm) / 0.3, 0, 1)
         if m > 0:
-            tx, ty = P(x_text + 24 * (1 - _out_cubic(m)), y + 28)
-            ev.append((5, "L", _ltext(tx, ty, "{\\fs38\\b0}" + spec["_means"], WHITE, fade * m, s)))
+            px, py = P(left + PAD + 16 * (1 - _out_cubic(m)), y + 38)
+            ev.append((5, "L", _ltext(px, py, "{\\fs40}" + spec["_means"], WHITE, fade * m, s)))
     return ev
 
 
@@ -448,7 +488,8 @@ def chart_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[in
     hc = 56 + (70 if title or delta else 0) + row * len(items) + (62 if insight else 0)
     yc = {"top": 190, "middle": 560}.get(spec.get("place", "top"), 190)
     cx, cy = W / 2, yc + hc / 2
-    ev = [(2, "D", _shape(cx, cy, rrect(wc, hc, 30), INK, fade, CARD_ALPHA, an=5, scale=s))]
+    ev = [(2, "D", _shape(cx, cy, rrect(wc + 4, hc + 4, 32), WHITE, fade, 0xD8, an=5, scale=s)),
+          (2, "D", _shape(cx, cy, rrect(wc, hc, 30), INK, fade, CARD_ALPHA, an=5, scale=s))]
 
     def P(x, y):                                   # card-space point -> screen (scaled about the card centre)
         return cx + (x - cx) * s, cy + (y - cy) * s
@@ -460,7 +501,7 @@ def chart_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[in
     if title or delta:
         if title:
             tx, ty = P(x0c + 40, y + 22)
-            ev.append((4, "L", _ltext(tx, ty, "{\\fs36\\fsp2}" + title.upper(), ORANGE, fade, s)))
+            ev.append((4, "L", _ltext(tx, ty, "{\\fs36}" + title, GREY, fade, s)))
         if delta and after > 0:                    # the change itself, as a badge, once the bars are in
             bw_, bh_ = _width(delta, 46, True) + 40, 62
             bx, by = P(x0c + wc - 30 - bw_ / 2, y + 22)

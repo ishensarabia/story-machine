@@ -25,6 +25,9 @@ from sm import models
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSET_FORGE = Path(os.environ.get("ASSET_FORGE") or ROOT.parent / "asset-forge")
+# Explainer prop library (kept between stories): assets/explainer_props/<name>/build.py (+ meta.json, preview.png).
+# Only the script is kept; the .glb is built per story (~15 s) and disposed with it, so the library stays tiny.
+LIBRARY = ROOT / "assets" / "explainer_props"
 
 MIN_PER_MODEL = 12           # concept art + TRELLIS on the RTX 3080 Ti, roughly
 MAX_MODELS = 4
@@ -55,10 +58,19 @@ def _blender_exe() -> str:
 
 
 def build_model(story_dir: Path, local: str, spec: dict, log=print) -> str:
-    """Run the story's build script in headless Blender, export a .glb, file it as a temporary story model."""
-    script = (story_dir / spec["build"]).resolve()
-    if not script.is_file() or story_dir.resolve() not in script.parents:
-        raise FileNotFoundError(f"story model '{local}': build script {spec['build']} not found inside the story folder")
+    """Run the story's build script (or a library prop's: spec "lib") in headless Blender, export a .glb, file it as
+    a temporary story model. Library props build in asset-forge's detail mode (AF_HIFI) unless "hifi": false."""
+    if spec.get("lib"):
+        script = (LIBRARY / spec["lib"] / "build.py").resolve()
+        if not script.is_file() or LIBRARY.resolve() not in script.parents:
+            raise FileNotFoundError(f"story model '{local}': library prop '{spec['lib']}' not in {LIBRARY}")
+        meta = script.parent / "meta.json"
+        spec = {**(json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}), "build": str(script),
+                **spec}
+    else:
+        script = (story_dir / spec["build"]).resolve()
+        if not script.is_file() or story_dir.resolve() not in script.parents:
+            raise FileNotFoundError(f"story model '{local}': build script {spec['build']} not found inside the story folder")
     kit = ASSET_FORGE / "af" / "blender"
     if not (kit / "build_kit.py").exists():
         raise FileNotFoundError(f"asset-forge's build_kit not found at {kit} (set ASSET_FORGE)")
@@ -68,7 +80,8 @@ def build_model(story_dir: Path, local: str, spec: dict, log=print) -> str:
     cmd = [_blender_exe(), "-b", "--factory-startup", "-P", str(ROOT / "sm" / "blender" / "build_glb.py"), "--",
            "--script", str(script), "--out", str(glb)]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       env={**os.environ, "AF_KIT": str(kit)})
+                       env={**os.environ, "AF_KIT": str(kit),
+                            "AF_HIFI": "1" if spec.get("hifi", bool(spec.get("lib"))) else "0"})
     out = p.stdout + p.stderr
     if "Traceback" in out or "FAILED" in out or not glb.exists():
         raise RuntimeError(f"build of '{local}' failed:\n" + "\n".join(out.splitlines()[-25:]))
@@ -91,12 +104,12 @@ def ensure(story_dir: Path, log=print) -> list[str]:
     if not todo:
         return []
     made = []
-    for local, spec in [(k, v) for k, v in todo.items() if v.get("build")]:
+    for local, spec in [(k, v) for k, v in todo.items() if v.get("build") or v.get("lib")]:
         t0 = time.time()
-        log(f"building {local} from {spec['build']}")
+        log(f"building {local} from {spec.get('build') or 'library ' + spec['lib']}")
         made.append(build_model(story_dir, local, spec, log))
         log(f"    {local} ready as '{made[-1]}' in {time.time() - t0:.0f} s")
-    todo = {k: v for k, v in todo.items() if not v.get("build")}
+    todo = {k: v for k, v in todo.items() if not (v.get("build") or v.get("lib"))}
     if not todo:
         return made
     from sm import comfy
@@ -152,3 +165,41 @@ def dispose(story_name: str, log=print) -> list[str]:
     if gone:
         log(f"disposed {len(gone)} story model(s): {', '.join(gone)}")
     return gone
+
+
+def keepable(story_dir: Path) -> dict:
+    """Story-built models (a "build" script in the story folder) that could join the explainer prop library.
+    Value: the spec; spec "generic": true marks everyday things (food, furniture, animals) pre-ticked on approval."""
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    return {local: spec for local, spec in declared(story).items() if spec.get("build") and not spec.get("lib")}
+
+
+def keep(story_dir: Path, local: str, name: str | None = None, log=print) -> Path:
+    """Copy a story model's build script (and a builds/parts.py helper it imports) into the library as
+    assets/explainer_props/<name>/; the story can then be disposed. Only scripts are kept (a few KB each)."""
+    spec = keepable(story_dir)[local]
+    script = (story_dir / spec["build"]).resolve()
+    name = name or local
+    dest = LIBRARY / name
+    if (dest / "build.py").exists():
+        raise FileExistsError(f"library already has '{name}' ({dest}); pick another name")
+    dest.mkdir(parents=True)
+    shutil.copy2(script, dest / "build.py")
+    helper = script.parent / "parts.py"
+    if helper.exists() and "parts" in script.read_text(encoding="utf-8"):
+        shutil.copy2(helper, dest / "parts.py")
+    meta = {k: spec[k] for k in ("height", "kind", "describe") if k in spec}
+    (dest / "meta.json").write_text(json.dumps({**meta, "from_story": story_dir.name}, indent=1), encoding="utf-8")
+    log(f"kept '{local}' in the explainer prop library as '{name}'")
+    return dest
+
+
+def library() -> dict:
+    """{name: meta} of the explainer prop library, plus its size on disk in bytes under key "_bytes"."""
+    out, total = {}, 0
+    for d in sorted(LIBRARY.glob("*/build.py")) if LIBRARY.exists() else []:
+        meta = d.parent / "meta.json"
+        out[d.parent.name] = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
+        total += sum(f.stat().st_size for f in d.parent.rglob("*") if f.is_file())
+    out["_bytes"] = total
+    return out

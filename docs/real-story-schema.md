@@ -43,12 +43,17 @@ Sizes are at scale 1.
 - Animals that exist as props (cow, deer, chicken) are used as props, never as generated "models".
 - "plate": 0.27 m across, food sits at its pos z + 0.012. "burger": 0.14 m across, 0.1 m tall,
   "patty": "beef"|"bean". "beans": bowl 0.16 m. "peas": bowl 0.13 m.
+  "steak": 0.19 m long, "cooked": true|false (raw). "lentils": bowl 0.15 m. "tofu": block + cubes on a slate 0.18 m.
+  "nuts": bowl 0.15 m, "kind": walnut|almond|mixed. "greens": ~0.16 m, "kind": spinach|kale|broccoli.
+  "orange": whole + a cut half (0.15 m wide; "cut": false = whole only). "glass": glass of plant milk 0.14 m tall,
+  "drink": colour. "pills": supplement bottle 0.1 m tall + spilled capsules ("color", "count", "bottle": false).
+  "fish": 0.4 m long, side-on along X, head at -X, centre 0.15 m above pos; "tilt" deg nose-up for a leap.
 - "car" (3.6 m long), "plane" (9 m), "ship" (12 m): use "scale" to make toy-sized versions on a table or scale pan.
 - "tree": mid-poly broadleaf, "height" (default 6), "seed" (shape).
 - "balance": balance scale, pans 3 m apart (x = -1.5 and +1.5), pan tops at z = 1.31, "tilt" deg (+ = left down).
 - "plots": n x n farm plots seen from above, "n", "size" (each, m), "share" (0-1 of them are pasture), "glow": s
   (the pasture plots glow orange from then). Use "tufts": false in that shot.
-- "water_surface": flat lake/sea/river, "size": [w, d], "color", "algae": 0-1, "algae_at": s (bloom spreads in), "algae_out": s (bloom clears), "algae_color",
+- "water_surface": flat lake/sea/river, "size": [w, d], "color", "algae": 0-1, "algae_at": s (bloom spreads in), "algae_out": s (bloom clears), "algae_color", "algae_size" (patch size x, default 1 = 0.4-1.4 m; 0.15 = small flecks),
   "spread" (m around its pos), "reflect" (0-1 sky reflection, default 0.5), "bank" (mud edge in m, default 0.6;
   grass tufts over the water and bank are removed automatically).
 - "co2": tower of dark cubes, one per unit: "count", "cols" (cubes per side of a layer), "size" (cube m),
@@ -94,3 +99,14 @@ Something should enter or change in EVERY shot, timed to the word that names it 
 - Hook in shot 1 (under 8 words), a chain of concrete visual steps, an escalation, and a short payoff line.
 - Show, don't label: numbers become things (a tower of 60 cubes vs 6 vs 1, plots that glow, a scale that balances).
 - Facts must be correct; never invent numbers.
+
+## Library props (detailed models, kept between stories)
+Better-looking models built with asset-forge's build kit live in `assets/explainer_props/<name>/build.py`
+(current: fish). Declare them once per story and place them with the "model" prop:
+"models": {"fish": {"lib": "fish"}} and {"type": "model", "model": "fish", "pos": [x, y, z], "height": m,
+"rot": [x, y, z] deg, "turn": deg, "moves": [...]}. They build in ~10 s at the first stills run. Prefer a library
+prop over the simple built-in prop of the same thing (fish).
+
+## Toon look ("style": "toon")
+Same schema as "real"; the scene is re-shaded as a cel-shaded cartoon (flat light bands, blue-violet shadows,
+ink outlines, painted gradient sky). Optional "look": {"toon": {...}} overrides sm/blender/toon.py TOON values.

@@ -935,7 +935,7 @@ with tab_stills:
 
 with tab_video:
     c1, c2, _ = st.columns([1, 1, 2])
-    real = story.get("style") == "real"
+    real = story.get("style") in ("real", "toon")
     if real:   # measured 2026-12-11: the 540p preview took ~70% as long as the full 1080p render
         st.info("Realistic explainer: skip the preview. Check every still (Shots tab), then render the final "
                 "directly; a 540p preview costs almost as much time as the full 1080p video.")
@@ -1017,10 +1017,28 @@ with tab_approve:
     else:
         q = st.radio("Version", list(vids), horizontal=True, index=len(vids) - 1)
         note = st.text_input("Note (what to change, or anything for the upload)")
+        from sm import story_models as _sm
+        keep_pick = {}
+        candidates = _sm.keepable(STORIES / name) if (STORIES / name / "story.json").exists() else {}
+        if candidates:
+            st.markdown("**Models built for this story.** Tick the ones worth reusing in later explainers: only "
+                        "their build script is kept (a few KB) in `assets/explainer_props/`. Unticked ones are "
+                        "deleted when you approve.")
+            for local, spec in candidates.items():
+                keep_pick[local] = st.checkbox(f"Keep **{local}** in library — {spec.get('describe', spec['build'])}",
+                                               value=bool(spec.get("generic")), key=f"keep_{name}_{local}")
+        lib = _sm.library()
+        st.caption(f"Explainer prop library: {len(lib) - 1} props, {lib['_bytes'] / 1024:.0f} KB on disk.")
         c1, c2 = st.columns(2)
         if c1.button("✅ Approve", type="primary", disabled=bool(job)):
             set_status(name, "approved", video=str(vids[q].relative_to(ROOT)), quality=q, note=note)
             from sm import cleanup, story_models
+            for local, yes in keep_pick.items():
+                if yes:
+                    try:
+                        story_models.keep(STORIES / name, local, log=st.toast)
+                    except FileExistsError as e:
+                        st.warning(str(e))
             story_models.dispose(name, log=st.toast)       # the story's generated models were only for this video
             cleanup.trim(name, log=st.toast)               # rendered frames + scratch; the video stays in output/
             cleanup.sweep(log=lambda m: None)

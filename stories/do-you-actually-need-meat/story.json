@@ -1,0 +1,1202 @@
+{
+ "title": "Do You Actually Need Meat to Be Healthy?",
+ "format": "explainer",
+ "style": "toon",
+ "seed": 41,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+10%",
+ "tight": true,
+ "ambient": "bright",
+ "characters": {},
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Do you actually need meat to be healthy?",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": []
+    },
+    {
+     "type": "steak",
+     "id": "steak",
+     "pos": [
+      0,
+      0,
+      0.795
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.2,
+       "height": 0.35,
+       "dust": false
+      }
+     ],
+     "scale": 0.85
+    }
+   ],
+   "camera": {
+    "target": "steak",
+    "distance": 0.5,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 0.95
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.5
+    }
+   ],
+   "keywords": [
+    "meat"
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "This cow grew to about 700 kilos eating plants.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cow",
+     "id": "cow",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 1.7,
+     "turn": -25,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.1,
+       "height": 4
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "cow",
+    "distance": 4.2,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.0
+   },
+   "stats": [
+    {
+     "prefix": "~",
+     "value": 700,
+     "unit": "kg",
+     "label": "adult dairy cow",
+     "at": "cow",
+     "on": "700"
+    }
+   ],
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.5
+    }
+   ],
+   "keywords": [
+    "plants"
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "So where would your protein come from?",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0.15,
+      0,
+      0.78
+     ]
+    },
+    {
+     "type": "lentils",
+     "id": "lentils",
+     "pos": [
+      -0.13,
+      -0.02,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.0,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.8200000000000001
+    ],
+    "distance": 0.6,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 1.0
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.3
+    }
+   ],
+   "keywords": [
+    "protein"
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Most adults need about 46 to 56 grams a day.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "id": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": []
+    },
+    {
+     "type": "pointer",
+     "pos": [
+      0,
+      0,
+      0.82
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.4
+      }
+     ],
+     "scale": 0.15
+    }
+   ],
+   "camera": {
+    "target": "plate",
+    "distance": 0.65,
+    "angle": 0,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 35,
+    "height": 1.15
+   },
+   "stats": [
+    {
+     "value": [
+      46,
+      56
+     ],
+     "unit": "g",
+     "label": "protein per day",
+     "at": "plate",
+     "on": "46",
+     "highlight": true
+    }
+   ],
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    }
+   ],
+   "keywords": [
+    "grams"
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "One cup of lentils gives you 18.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "lentils",
+     "id": "lentils",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.3
+      },
+      {
+       "do": "glow",
+       "at": 1.2
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "lentils",
+    "distance": 0.45,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 0.98
+   },
+   "stats": [
+    {
+     "value": 18,
+     "unit": "g",
+     "label": "protein, 1 cup",
+     "at": "lentils",
+     "on": "18",
+     "tone": "good",
+     "means": "about a third of a day"
+    }
+   ],
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.3
+    }
+   ],
+   "keywords": [
+    "lentils"
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "Tofu, beans and nuts easily cover the rest.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "lentils",
+     "pos": [
+      -0.24,
+      0.08,
+      0.78
+     ]
+    },
+    {
+     "type": "tofu",
+     "id": "tofu",
+     "pos": [
+      -0.02,
+      -0.05,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.2,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "beans",
+     "pos": [
+      0.2,
+      0.06,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.6,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "nuts",
+     "pos": [
+      0.05,
+      0.16,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.0,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.04,
+     0.81
+    ],
+    "distance": 0.95,
+    "angle": 0,
+    "move": "pull_out",
+    "amount": 0.1,
+    "lens": 35,
+    "height": 1.25
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.45
+    },
+    {
+     "type": "thud",
+     "at": 0.85
+    },
+    {
+     "type": "thud",
+     "at": 1.25
+    }
+   ],
+   "keywords": [
+    "tofu",
+    "nuts"
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "Soy is even a complete protein, just like meat.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "tofu",
+     "id": "tofu",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": "tofu",
+    "distance": 0.4,
+    "angle": 30,
+    "move": "orbit",
+    "amount": 0.25,
+    "lens": 35,
+    "height": 0.92
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 0.9
+    }
+   ],
+   "keywords": [
+    "complete"
+   ]
+  },
+  {
+   "id": "s08",
+   "line": "Iron? Lentils and spinach are packed with it.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "lentils",
+     "pos": [
+      -0.09,
+      0,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "greens",
+     "id": "greens",
+     "pos": [
+      0.1,
+      0.02,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.0,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.8200000000000001
+    ],
+    "distance": 0.6,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 1.0
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.5
+    },
+    {
+     "type": "thud",
+     "at": 1.3
+    }
+   ],
+   "keywords": [
+    "Iron",
+    "spinach"
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "Eat them with vitamin C, and you absorb much more.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "greens",
+     "pos": [
+      -0.08,
+      0.04,
+      0.78
+     ]
+    },
+    {
+     "type": "orange",
+     "id": "orange",
+     "pos": [
+      0.1,
+      -0.02,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.5,
+       "dur": 0.5,
+       "from": [
+        0.5,
+        0,
+        0
+       ]
+      },
+      {
+       "do": "glow",
+       "at": 1.4
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "orange",
+    "distance": 0.5,
+    "angle": -10,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 0.98
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.5
+    }
+   ],
+   "keywords": [
+    "vitamin",
+    "absorb"
+   ]
+  },
+  {
+   "id": "s10",
+   "line": "Calcium? Fortified soy milk, tofu and broccoli.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "glass",
+     "id": "glass",
+     "pos": [
+      -0.12,
+      0.04,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "type": "tofu",
+     "pos": [
+      0.08,
+      0.1,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.4
+      }
+     ]
+    },
+    {
+     "type": "greens",
+     "kind": "broccoli",
+     "pos": [
+      0.1,
+      -0.1,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.9,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.8400000000000001
+    ],
+    "distance": 0.75,
+    "angle": 10,
+    "move": "pull_out",
+    "amount": 0.1,
+    "lens": 35,
+    "height": 1.05
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 1.4
+    },
+    {
+     "type": "thud",
+     "at": 2.2
+    }
+   ],
+   "keywords": [
+    "Calcium"
+   ]
+  },
+  {
+   "id": "s11",
+   "line": "Omega-3? Walnuts, chia, or algae oil.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "nuts",
+     "id": "nuts",
+     "pos": [
+      -0.08,
+      0,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.5,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "pills",
+     "pos": [
+      0.12,
+      0.03,
+      0.78
+     ],
+     "color": "#d9a32a",
+     "bottle_color": "#2f5a3a",
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.6,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0.02,
+     0,
+     0.8300000000000001
+    ],
+    "distance": 0.55,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 1.0
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.8
+    },
+    {
+     "type": "thud",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "Omega-3",
+    "algae"
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "That's where fish get theirs anyway.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": false,
+    "treeline": true
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "pos": [
+      0,
+      1.2,
+      0.02
+     ],
+     "size": [
+      40,
+      40
+     ]
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "id": "fish",
+     "pos": [
+      0,
+      1.2,
+      0.2
+     ],
+     "height": 0.3,
+     "rot": [
+      0,
+      28,
+      0
+     ],
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.1,
+       "dur": 0.7,
+       "from": [
+        0.45,
+        0,
+        -0.55
+       ]
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "fish",
+    "distance": 1.5,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 0.45
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.15
+    }
+   ],
+   "keywords": [
+    "fish"
+   ]
+  },
+  {
+   "id": "s13",
+   "line": "The one thing plants can't give you: B12.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "pills",
+     "id": "pills",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.6,
+       "height": 0.5,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "pills",
+    "distance": 0.45,
+    "angle": 15,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 0.92,
+    "look_up": 0.01
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0.3
+    },
+    {
+     "type": "thud",
+     "at": 2.0
+    }
+   ],
+   "keywords": [
+    "B12"
+   ]
+  },
+  {
+   "id": "s14",
+   "line": "Bacteria make it, so a cheap supplement covers it.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "pills",
+     "id": "pills",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "count": 10,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": "pills",
+    "distance": 0.4,
+    "angle": -25,
+    "move": "orbit",
+    "amount": 0.2,
+    "lens": 35,
+    "height": 0.9
+   },
+   "sfx": [
+    {
+     "type": "ding",
+     "at": 1.4
+    }
+   ],
+   "keywords": [
+    "supplement"
+   ]
+  },
+  {
+   "id": "s15",
+   "line": "Plot twist: farm animals get B12 added to their feed too.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0.6,
+     4
+    ]
+   },
+   "props": [
+    {
+     "type": "chicken",
+     "id": "chicken",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": -20,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.1,
+       "height": 2
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.5,
+      0.3,
+      0.1
+     ],
+     "tex": "planks",
+     "pos": [
+      0.3,
+      -0.35,
+      0
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.1
+      }
+     ]
+    },
+    {
+     "type": "pills",
+     "pos": [
+      0.3,
+      -0.35,
+      0.1
+     ],
+     "scale": 2.5,
+     "bottle": false,
+     "count": 8,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.3
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "chicken",
+    "distance": 1.5,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 0.5
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 1.3
+    }
+   ],
+   "keywords": [
+    "twist",
+    "feed"
+   ]
+  },
+  {
+   "id": "s16",
+   "line": "The world's largest group of dietitians agrees:",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      -0.02,
+      0.78
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "patty": "bean",
+     "pos": [
+      0,
+      -0.02,
+      0.795
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.3,
+       "height": 0.35,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "lentils",
+     "pos": [
+      -0.2,
+      0.1,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "type": "greens",
+     "kind": "broccoli",
+     "pos": [
+      0.2,
+      0.1,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "type": "glass",
+     "pos": [
+      -0.2,
+      -0.12,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.0
+      }
+     ]
+    },
+    {
+     "type": "orange",
+     "pos": [
+      0.17,
+      -0.12,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.2
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "burger",
+    "distance": 1.05,
+    "angle": 0,
+    "move": "pull_out",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 1.3
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 0.8
+    },
+    {
+     "type": "pop",
+     "at": 1.2
+    }
+   ],
+   "keywords": [
+    "dietitians"
+   ]
+  },
+  {
+   "id": "s17",
+   "line": "planned well, it's healthy at every age.",
+   "set": {
+    "type": "room"
+   },
+   "hold": 1.0,
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      -0.02,
+      0.78
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "patty": "bean",
+     "pos": [
+      0,
+      -0.02,
+      0.795
+     ],
+     "moves": [
+      {
+       "do": "glow",
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "type": "lentils",
+     "pos": [
+      -0.2,
+      0.1,
+      0.78
+     ]
+    },
+    {
+     "type": "greens",
+     "kind": "broccoli",
+     "pos": [
+      0.2,
+      0.1,
+      0.78
+     ]
+    },
+    {
+     "type": "glass",
+     "pos": [
+      -0.2,
+      -0.12,
+      0.78
+     ]
+    },
+    {
+     "type": "orange",
+     "pos": [
+      0.17,
+      -0.12,
+      0.78
+     ]
+    },
+    {
+     "type": "tofu",
+     "pos": [
+      -0.06,
+      0.24,
+      0.78
+     ]
+    },
+    {
+     "type": "nuts",
+     "pos": [
+      0.1,
+      0.25,
+      0.78
+     ]
+    }
+   ],
+   "camera": {
+    "target": "burger",
+    "distance": 1.0,
+    "angle": 25,
+    "move": "orbit",
+    "amount": 0.2,
+    "lens": 35,
+    "height": 1.4
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 0.4
+    }
+   ],
+   "keywords": [
+    "healthy",
+    "every"
+   ]
+  }
+ ],
+ "models": {
+  "cow": {
+   "lib": "cow"
+  },
+  "fish": {
+   "lib": "fish"
+  }
+ }
+}

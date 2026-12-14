@@ -421,3 +421,52 @@ default look for new explainers (blocky stays available without "style"). First 
 - ComfyUI workflow connected and tested; `comfy_test_guy` = generated + auto-rigged test character (poses + walk OK).
 - Next options: final render + post one test; hand-off to clip-machine queue; more sets (forest, school, elevator,
   shop, house interior); more character animation; optional Roblox Studio MCP backend.
+
+## Fresh cast and setting per story (2026-12-12)
+- User: never reuse characters or settings between stories. Sets: `"kit": "toolbox"` (`Build.toolbox`: ground boxes +
+  free Creator Store models at [x,y,z]/yaw/height + story-defined spots; scripts, sounds, spawns stripped; loaded with
+  `game:GetObjects`). Find models with the MCP `search_asset`, look at them in Studio first (Edit mode is night: set
+  Lighting.ClockTime = 14 to see). Avatars: any catalog id (hair as string, layered `[id, type]`: 64 TShirt, 65 Shirt,
+  69 Shorts, 72 DressSkirt); search with `AvatarEditorService:SearchCatalog` on a playtest client; leave `shirt` out or
+  the classic one peeks through. First use: `stories/turn-blue-when-you-lie` (beach).
+- A cast `tint: false` fades out over the whole shot; `{"amount": 0, "during": [0, 0.02]}` switches it off at once.
+- Shot `hold` (s) keeps a `tight` shot on screen after its line (payoffs).
+- Food props (2026-12-14, real style, first used in `stories/do-you-actually-need-meat`): steak, lentils, tofu, nuts,
+  greens (spinach|kale|broccoli), orange (+ cut half), glass (plant milk), pills (B12 bottle + capsules), fish.
+  Glow tints the whole prop orange: skip it on things that must keep their colour (steak, pills). Pointer is
+  land-sized: scale ~0.15 on a table. Food on a plate still trips the clipping check (rim slope); visually fine.
+- SFX variety (2026-12-14, all engines): `assemble.SFX[type]` is a LIST of synth variants; each hit picks one (never
+  the same twice in a row per type, seeded by story title+seed) with pitch 0.88-1.12 and gain 0.85-1.05 jitter.
+  Recorded files in `assets/sfx/<type>/` (wav/ogg/mp3/flac; own or CC0 only) join the variants. Whoosh was near
+  silent before (bandpass `w` without width_type=h is a Q). Kenney's CC0 packs need a browser download (blocked for
+  Claude): the user can drop them in by hand.
+- Fish prop: leap reads well (tilt ~28, pos z 0.2, slide up from below + white `gas` splash); half-submerged looked dead,
+  and small `algae_size` patches read as lily pads / stepping stones.
+
+## Toon look + explainer prop library (2026-12-14)
+User wants explainers to look like a viral toon-shaded explainer reel (cel shading, ink outlines, blue-violet
+shadows, painted textures, DETAILED models). Story `"style": "toon"` = real-style scene + `sm/blender/toon.py` pass
+(after real.setup_render): every Principled material -> Shader-to-RGB light bands (TOON bands) mixed base/shadow,
+glossy spot, Emission + the original Principled kept with a black base (so real.glow still works); inverted-hull
+outlines (Solidify, flipped normals, back-face-culled dark material; `use_even_offset` OFF: it shot a giant spike
+out of tiny faces and painted a whole wall black); camera-ray-only gradient sky; photo textures pulled 65% toward
+their mean colour AT the image node (before pbr's HSV/tint, else grass turned brown); Standard view transform.
+Test story `stories/toon-test` (5 shots of the meat video). Still open: toon room set (table/wall read dull grey-
+beige), toon water, cartoon clouds.
+- Explainer prop library: `assets/explainer_props/<name>/build.py` (+ meta.json height/kind/describe) written
+  against asset-forge's build_kit (k.loft, k.eye, k.horn, k.stud...; read-only via AF_KIT). Story
+  `"models": {"x": {"lib": "x"}}` builds it in AF_HIFI detail mode (~10 s) as a temp story model; only scripts are
+  kept (KB), the .glb is disposed with the story. Approve tab: story-built models (`build` scripts) get a "Keep in
+  library" checkbox (pre-ticked when the spec has `"generic": true`) -> story_models.keep() copies the script (+
+  builds/parts.py). First library prop: fish. Check every new prop from 4 angles (side, 3/4 front, 3/4 back, high)
+  in a throwaway toon story before using it. k.box bakes `loc` into the mesh: build at the origin, then set
+  location/rotation.
+- Library now: fish, cow (Holstein patches = noise-picked faces on a subdivided loft; subdivide the head WITHOUT smoothing
+  or it bulges through the muzzle). k.loft/k.horn parts set via matrix_world/rotation can be lost by join: bake the
+  transform into the mesh (`place()` in cow/build.py).
+- Toon room (real.room with kit.LOOK toon_room): painted plank table (toon.painted_wood, no outlines on planks), flat
+  wall + skirting, plank floor; toon water = flat blue + hard-edged ripple streaks (toon._water, objects named water*).
+- Overlay cards restyled after the reference reel (2026-12-14): charcoal card (#1C1F23 ~92%) with a light rim, coloured
+  icon tile (trend arrow or bars glyph), small grey sentence-case label, big rounded number, percentages as a slim
+  progress row with "82 %"; font Arial Rounded MT Bold, widths measured with PIL from C:/Windows/Fonts/ARLRDBD.TTF.
+  The reference's captions sit near the TOP (phrases, blue key word); ours are still one word, low, yellow.

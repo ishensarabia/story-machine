@@ -11,26 +11,77 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Synthesized sounds (ffmpeg aevalsrc) so nothing has to be downloaded.
+# Each sound effect has several synthesized variants (expr, seconds, post-filter). Every hit picks a variant (never the
+# same one twice in a row for a type) and gets its own pitch/volume jitter, so repeated thuds/pops don't sound cloned.
+# Recorded sounds dropped into assets/sfx/<type>/ (wav/ogg/mp3/flac, own or CC0) join the variants automatically.
+# ffmpeg bandpass: width_type=h, else w is a Q and a wide band is near silent.
 SFX = {
-    "knock": ("0.9*sin(2*PI*105*t)*exp(-38*t)+0.6*(random(0)*2-1)*exp(-70*t)", 0.3, "lowpass=f=900"),
-    "ding": ("0.5*sin(2*PI*1318*t)*exp(-3*t)+0.2*sin(2*PI*2636*t)*exp(-5*t)", 1.6, "anull"),
-    "sting": ("0.45*(sin(2*PI*55*t)+0.7*sin(2*PI*58.3*t)+0.4*sin(2*PI*110*t))*min(1,t/0.5)*exp(-0.9*t)",
-              3.0, "lowpass=f=1200"),
-    "burp": ("0.8*sin(2*PI*(70+25*sin(2*PI*17*t))*t)*min(1,t/0.03)*(1-t/0.55)*(1+0.5*sin(2*PI*31*t))", 0.55,
-             "lowpass=f=700"),
-    "thud": ("1.0*sin(2*PI*60*t)*exp(-12*t)", 0.6, "lowpass=f=300"),
-    "whoosh": ("0.6*(random(0)*2-1)*sin(PI*t/0.8)", 0.8, "bandpass=f=900:w=600"),
-    "pop": ("0.55*sin(2*PI*(520*t+2600*t*t))*exp(-22*t)", 0.22, "anull"),          # label pops in
-    "tick": ("0.5*sin(2*PI*2200*t)*exp(-90*t)", 0.08, "highpass=f=800"),
-    "roar": ("0.7*(sin(2*PI*(85*t-14*t*t))+0.5*sin(2*PI*(171*t-28*t*t))+0.7*(random(0)*2-1))"
-             "*(0.65+0.35*sin(2*PI*27*t))*min(1,t/0.15)*exp(-1.5*t)", 1.8, "lowpass=f=900,highpass=f=45"),
-    "boom": ("0.9*sin(2*PI*(75*t-20*t*t))*exp(-3*t)+0.5*(random(0)*2-1)*exp(-18*t)", 1.4, "lowpass=f=500"),
-    "riser": ("0.3*(random(0)*2-1)*(t/1.2)^2+0.2*sin(2*PI*(220*t+260*t*t))*(t/1.2)", 1.2, "highpass=f=300"),
-    "gasp": ("0.9*(random(0)*2-1)*sin(PI*t/0.45)^2*(t/0.45)", 0.45, "highpass=f=900,lowpass=f=3500"),
-    "sparkle": ("0.18*(sin(2*PI*1568*t)+gt(t,0.08)*sin(2*PI*2093*t)+gt(t,0.16)*sin(2*PI*2637*t))*exp(-4*t)",
-                1.0, "anull"),
-    "sad": ("0.35*sin(2*PI*(440*t-70*t*t))*min(1,t/0.05)*exp(-1.8*t)", 1.2, "lowpass=f=2000"),
+    "knock": [("0.9*sin(2*PI*105*t)*exp(-38*t)+0.6*(random(0)*2-1)*exp(-70*t)", 0.3, "lowpass=f=900"),
+              ("0.8*sin(2*PI*140*t)*exp(-45*t)+0.5*(random(0)*2-1)*exp(-90*t)", 0.25, "lowpass=f=1200")],
+    "ding": [("0.5*sin(2*PI*1318*t)*exp(-3*t)+0.2*sin(2*PI*2636*t)*exp(-5*t)", 1.6, "anull"),
+             ("0.45*sin(2*PI*1046.5*t)*exp(-3.5*t)+0.2*sin(2*PI*1568*t)*exp(-5*t)", 1.4, "anull"),
+             ("0.4*sin(2*PI*1175*t)*exp(-6*t)+0.4*gt(t,0.12)*sin(2*PI*1568*(t-0.12))*exp(-3.5*(t-0.12))", 1.5,
+              "anull")],
+    "sting": [("0.45*(sin(2*PI*55*t)+0.7*sin(2*PI*58.3*t)+0.4*sin(2*PI*110*t))*min(1,t/0.5)*exp(-0.9*t)",
+               3.0, "lowpass=f=1200")],
+    "burp": [("0.8*sin(2*PI*(70+25*sin(2*PI*17*t))*t)*min(1,t/0.03)*(1-t/0.55)*(1+0.5*sin(2*PI*31*t))", 0.55,
+              "lowpass=f=700")],
+    "thud": [("1.0*sin(2*PI*60*t)*exp(-12*t)", 0.6, "lowpass=f=300"),
+             ("0.9*sin(2*PI*(90*t-60*t*t))*exp(-16*t)+0.25*(random(0)*2-1)*exp(-40*t)", 0.5, "lowpass=f=450"),
+             ("0.8*(sin(2*PI*48*t)+0.4*sin(2*PI*96*t))*exp(-9*t)+0.2*(random(0)*2-1)*exp(-60*t)", 0.7,
+              "lowpass=f=260"),
+             ("0.7*sin(2*PI*120*t)*exp(-25*t)+0.4*(random(0)*2-1)*exp(-35*t)", 0.35, "lowpass=f=800")],
+    "whoosh": [("0.6*(random(0)*2-1)*sin(PI*t/0.8)", 0.8, "bandpass=f=900:width_type=h:w=600"),
+               ("0.6*(random(0)*2-1)*sin(PI*t/0.6)^2", 0.6, "bandpass=f=1500:width_type=h:w=1000"),
+               ("0.7*(random(0)*2-1)*sin(PI*t/1.0)^1.5", 1.0, "bandpass=f=550:width_type=h:w=450")],
+    "pop": [("0.55*sin(2*PI*(520*t+2600*t*t))*exp(-22*t)", 0.22, "anull"),          # label pops in
+            ("0.5*sin(2*PI*(900*t-1800*t*t))*exp(-25*t)", 0.18, "anull"),
+            ("0.6*sin(2*PI*(350*t+1200*t*t))*exp(-30*t)+0.15*(random(0)*2-1)*exp(-120*t)", 0.18, "lowpass=f=3000"),
+            ("0.4*sin(2*PI*880*t)*exp(-40*t)+0.4*gt(t,0.06)*sin(2*PI*1320*(t-0.06))*exp(-40*(t-0.06))", 0.25,
+             "anull")],
+    "tick": [("0.5*sin(2*PI*2200*t)*exp(-90*t)", 0.08, "highpass=f=800"),
+             ("0.45*sin(2*PI*1700*t)*exp(-110*t)+0.2*(random(0)*2-1)*exp(-200*t)", 0.07, "highpass=f=900")],
+    "roar": [("0.7*(sin(2*PI*(85*t-14*t*t))+0.5*sin(2*PI*(171*t-28*t*t))+0.7*(random(0)*2-1))"
+              "*(0.65+0.35*sin(2*PI*27*t))*min(1,t/0.15)*exp(-1.5*t)", 1.8, "lowpass=f=900,highpass=f=45")],
+    "boom": [("0.9*sin(2*PI*(75*t-20*t*t))*exp(-3*t)+0.5*(random(0)*2-1)*exp(-18*t)", 1.4, "lowpass=f=500"),
+             ("0.9*sin(2*PI*(60*t-12*t*t))*exp(-2.5*t)+0.6*(random(0)*2-1)*exp(-10*t)", 1.6, "lowpass=f=400")],
+    "riser": [("0.3*(random(0)*2-1)*(t/1.2)^2+0.2*sin(2*PI*(220*t+260*t*t))*(t/1.2)", 1.2, "highpass=f=300"),
+              ("0.3*(random(0)*2-1)*(t/1.4)^2+0.18*sin(2*PI*(165*t+300*t*t))*(t/1.4)", 1.4, "highpass=f=250")],
+    "gasp": [("0.9*(random(0)*2-1)*sin(PI*t/0.45)^2*(t/0.45)", 0.45, "highpass=f=900,lowpass=f=3500")],
+    "sparkle": [("0.18*(sin(2*PI*1568*t)+gt(t,0.08)*sin(2*PI*2093*t)+gt(t,0.16)*sin(2*PI*2637*t))*exp(-4*t)",
+                 1.0, "anull"),
+                ("0.18*(sin(2*PI*2637*t)+gt(t,0.07)*sin(2*PI*2093*t)+gt(t,0.14)*sin(2*PI*1568*t))*exp(-4*t)",
+                 1.0, "anull"),
+                ("0.15*(sin(2*PI*2093*t)+gt(t,0.05)*sin(2*PI*2349*t)+gt(t,0.1)*sin(2*PI*2637*t)"
+                 "+gt(t,0.15)*sin(2*PI*3136*t))*exp(-5*t)", 0.9, "anull")],
+    "sad": [("0.35*sin(2*PI*(440*t-70*t*t))*min(1,t/0.05)*exp(-1.8*t)", 1.2, "lowpass=f=2000")],
 }
+SFX_DIR = ROOT / "assets" / "sfx"
+SFX_EXT = (".wav", ".ogg", ".mp3", ".flac")
+SFX_PITCH, SFX_GAIN = (0.88, 1.12), (0.85, 1.05)     # per-hit jitter ranges
+
+
+def _sfx_variants(kind: str) -> list:
+    """Synth variants (tuples) + recorded files (Paths) for one sfx type."""
+    folder = SFX_DIR / kind
+    files = sorted(f for f in folder.iterdir() if f.suffix.lower() in SFX_EXT) if folder.is_dir() else []
+    return list(SFX[kind]) + files
+
+
+def _sfx_plan(story: dict, events: list) -> list:
+    """One (variant, pitch, gain) per event: seeded by the story, no type repeats its previous variant."""
+    import random
+    rng = random.Random(f"{story.get('title', '')}|{story.get('seed', 0)}")
+    last, out = {}, []
+    for kind, _at, _vol in events:
+        vs = _sfx_variants(kind)
+        idx = [i for i in range(len(vs)) if i != last.get(kind)] or [0]
+        i = rng.choice(idx)
+        last[kind] = i
+        out.append((vs[i], rng.uniform(*SFX_PITCH), rng.uniform(*SFX_GAIN)))
+    return out
+
+
 AMBIENT = {
     "night": ["anoisesrc=c=brown:a=0.6:d={T},lowpass=f=260,highpass=f=40,volume=0.35",
               "aevalsrc='0.06*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.08*t))':d={T}"],
@@ -102,7 +153,7 @@ NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", 
 
 def _keyword_set(story: dict) -> set | None:
     """Real-style stories colour key words yellow: every number + each shot's "keywords" (case-insensitive)."""
-    if story.get("style") != "real":
+    if story.get("style") not in ("real", "toon"):
         return None
     return NUMBER_WORDS | {_clean(k).lower() for s in story.get("shots", []) for k in s.get("keywords", [])}
 
@@ -133,11 +184,15 @@ def write_captions(tl: dict, path: Path, style: str = "words", keys: set | None 
             for i, g in enumerate(groups):
                 end = groups[i + 1][0]["start"] if i + 1 < len(groups) else min(g[-1]["end"] + 0.4, shot_end)
                 text = " ".join(w["word"] for w in g).replace("{", "(").replace("}", ")")
-                lines.append(f"Dialogue: 0,{ts(g[0]['start'])},{ts(max(end, g[0]['start'] + 0.3))},S,,0,0,0,,{text}")
+                end = end if i + 1 < len(groups) else max(end, g[0]["start"] + 0.3)   # never under the next phrase
+                lines.append(f"Dialogue: 0,{ts(g[0]['start'])},{ts(end)},S,,0,0,0,,{text}")
             continue
+        starts = []                     # one word on screen at a time: each shows >= 0.1 s, the next waits its turn
+        for w in ws:
+            starts.append(max(w["start"], starts[-1] + 0.1) if starts else w["start"])
         for i, w in enumerate(ws):
-            end = ws[i + 1]["start"] if i + 1 < len(ws) else min(w["end"] + 0.35, shot_end)
-            end = max(end, w["start"] + 0.12)
+            end = starts[i + 1] if i + 1 < len(ws) else max(min(w["end"] + 0.35, shot_end), starts[i] + 0.12)
+            w = {**w, "start": starts[i]}
             word = _clean(w["word"])
             text = r"{\fscx82\fscy82\t(0,70,\fscx100\fscy100)}" + word
             if keys is not None and (word.lower() in keys or any(c.isdigit() for c in word)):
@@ -195,11 +250,17 @@ def assemble(story_dir: Path, quality: str) -> Path:
         ms = int((s["start"] + s["lead"]) * 1000)
         filters.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
         mix.append(f"[n{k}]")
-    for j, (kind, at, vol) in enumerate(_sfx_events(story, tl)):
-        expr, dur, post = SFX[kind]
+    events = _sfx_events(story, tl)
+    for j, ((kind, at, vol), (var, pitch, gain)) in enumerate(zip(events, _sfx_plan(story, events))):
         ms = int(at * 1000)
-        filters.append(f"aevalsrc='{expr}':d={dur}:s=44100,{post},aformat=channel_layouts=stereo,"
-                       f"volume={0.7 * vol},adelay={ms}|{ms}[x{j}]")
+        shift = f"asetrate={44100 * pitch:.0f},aresample=44100"
+        if isinstance(var, Path):                      # recorded sound: its own input
+            inputs += ["-i", str(var)]
+            src = f"[{len(inputs) // 2 - 1}:a]aresample=44100,{shift}"
+        else:
+            expr, dur, post = var
+            src = f"aevalsrc='{expr}':d={dur}:s=44100,{post},{shift}"
+        filters.append(f"{src},aformat=channel_layouts=stereo,volume={0.7 * vol * gain:.3f},adelay={ms}|{ms}[x{j}]")
         mix.append(f"[x{j}]")
     for j, src in enumerate(AMBIENT.get(story.get("ambient", "night"), [])):
         filters.append(src.format(T=f"{total:.2f}") + f",aformat=sample_rates=44100:channel_layouts=stereo[a{j}]")
