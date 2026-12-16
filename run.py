@@ -5,6 +5,7 @@
     python run.py render   <story> [--final]  render all shot frames (preview = half res; engine from story.json:
                                               blender / roblox / drama, see sm/engines.py)
     python run.py assemble <story> [--final]  join shots, mix audio, burn captions -> output/
+    python run.py audio    <story>            just the sound (voice + score + sfx) -> output/<story>_audio.m4a, no frames needed
     python run.py make     <story> [--final]  voice + render + assemble (+ post text if the story has none yet)
     python run.py build    <story>            roblox: build the story's "sets" + character avatars in Studio
     python run.py post     <story>            (re)write the post title, description and hashtags -> stories/<story>/post.json
@@ -86,7 +87,7 @@ def model_cmd(a) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="story-machine")
-    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "make", "post", "build", "models", "dispose", "discard", "cleanup",
+    ap.add_argument("cmd", choices=["stills", "voice", "render", "assemble", "audio", "make", "post", "build", "models", "dispose", "discard", "cleanup",
                                     "free-memory", "model-add", "model-gen", "model-preview", "model-rig", "model-view"])
     ap.add_argument("story", nargs="?", default="-", help="story name (or model name for model-* commands)")
     ap.add_argument("--final", action="store_true", help="full 1080x1920 quality (slower)")
@@ -153,6 +154,11 @@ def main() -> int:
         if not (d / "build" / "timeline.json").exists():
             voice.build_voice(d)
         eng.render(d, q, a.shots)
+    if a.cmd == "audio":
+        if not (d / "build" / "timeline.json").exists():
+            voice.build_voice(d)
+        print(f"\n  done -> {assemble.assemble_audio(d)}")
+        return 0
     if a.cmd in ("assemble", "make"):
         out = assemble.assemble(d, q)
         print(f"\n  done -> {out}")

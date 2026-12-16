@@ -25,7 +25,7 @@ WARMUP = 8.0                                                           # s after
 # At full graphics quality the game renders ~35 fps while recording and the recorder gets only ~20: shots are played
 # in slow motion and squeezed back (2026-12-07; half speed = ~40 source frames per second of video, 30 are needed).
 RECORD_RATE = 0.5
-POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance"}   # shot.luau R15_POSES/R6_POSES
+POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance", "lie", "lie_front", "kneel"}   # shot.luau R15_POSES/R6_POSES
 
 
 def studio_names(story: dict) -> dict[str, str]:
@@ -63,8 +63,19 @@ def shot_plan(story: dict, shot: dict) -> dict:
     return {"faces": faces, "poses": poses, "hidden": hidden, "acts": acts, "camera": cam, "cuts": cuts,
             "flash": _effect(shot.get("flash"), at=0, seconds=0.35, color=[255, 255, 255]),
             "shake": _effect(shot.get("shake"), at=0, seconds=0.6, strength=1),
-            "lighting": shot.get("lighting") or story.get("lighting"),
+            "lighting": shot.get("lighting") or _entering(story, shot).get("lighting") or story.get("lighting"),
+            "effects": shot["effects"] if "effects" in shot else _entering(story, shot).get("effects", story.get("effects")),
             "lights": shot.get("lights") or {}, "light_cues": shot.get("light_cues") or []}
+
+
+def _entering(story: dict, shot: dict) -> dict:
+    """The set's spec (its default lighting / effects) when this shot moves to a new location, else {} (so a night
+    scene that runs over several shots keeps its look)."""
+    shots = story.get("shots") or []
+    i = next((n for n, x in enumerate(shots) if x.get("id") == shot.get("id")), 0)
+    if i and shots[i - 1].get("location") == shot.get("location"):
+        return {}
+    return (story.get("sets") or {}).get(shot.get("location")) or {}
 
 
 def _effect(v, **defaults) -> dict | None:
@@ -150,6 +161,32 @@ return svc:GetDeviceAsync()
 """
 
 
+def _show_studio_window(story_dir: Path, log=print) -> None:
+    """A minimized Studio window records as black frames (and the Windows screen lock does the same): restore the
+    window that has this story's place open. Only that window; the user's other Studio windows stay as they are."""
+    import ctypes
+    import sys
+    if sys.platform != "win32":
+        return
+    u = ctypes.windll.user32
+    found = []
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+    def visit(hwnd, _):
+        buf = ctypes.create_unicode_buffer(400)
+        u.GetWindowTextW(hwnd, buf, 400)
+        if "Roblox Studio" in buf.value and story_dir.name in buf.value:
+            found.append(hwnd)
+        return True
+    u.EnumWindows(visit, 0)
+    for hwnd in found:
+        if u.IsIconic(hwnd):
+            u.ShowWindow(hwnd, 9)                   # SW_RESTORE
+            u.SetForegroundWindow(hwnd)
+            time.sleep(2)
+            log("  [roblox] Studio was minimized: restored its window (a minimized window records black)")
+
+
 def _find_studio(s: Studio, story_dir: Path, story: dict) -> str:
     place = story.get("place", "scene.rbxl")
     open_ = s.studios()
@@ -223,6 +260,7 @@ def render(story_dir: Path, out_dir: Path, still: bool, shots: str | None = None
     specs, staged = roblox_models.install(story)
     with Studio(timeout=180) as s:
         sid = _find_studio(s, story_dir, story)
+        _show_studio_window(story_dir, log)
         _push_modules(s, sid, root)
         roblox_models.push(s, sid, specs)
         prev = json.loads(s.luau(sid, DEVICE_ON % {"dev": DEVICE}))

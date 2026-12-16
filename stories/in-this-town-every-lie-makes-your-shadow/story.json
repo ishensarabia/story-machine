@@ -1,0 +1,5232 @@
+{
+ "title": "In This Town, Every Lie Makes Your Shadow Longer",
+ "format": "narrated_story",
+ "engine": "roblox",
+ "seed": 4127,
+ "idea": "In this town, every lie makes your shadow longer",
+ "voice": "en-US-AvaNeural",
+ "rate": "+34%",
+ "tight": true,
+ "ambient": "bright",
+ "lighting": "day",
+ "sets": {
+  "square": {
+   "kit": "toolbox",
+   "bed": "crowd",
+   "ground": [
+    {
+     "size": [
+      170,
+      1,
+      150
+     ],
+     "at": [
+      0,
+      -0.5,
+      0
+     ],
+     "color": [
+      188,
+      182,
+      170
+     ],
+     "material": "Concrete"
+    },
+    {
+     "size": [
+      110,
+      0.14,
+      1.6
+     ],
+     "at": [
+      0,
+      0.05,
+      -7
+     ],
+     "color": [
+      214,
+      32,
+      38
+     ],
+     "material": "SmoothPlastic"
+    },
+    {
+     "size": [
+      12,
+      0.1,
+      12
+     ],
+     "at": [
+      -14,
+      0.03,
+      4.5
+     ],
+     "color": [
+      74,
+      76,
+      92
+     ],
+     "material": "Concrete"
+    },
+    {
+     "size": [
+      7,
+      1,
+      5
+     ],
+     "at": [
+      -14,
+      0.5,
+      6.5
+     ],
+     "color": [
+      120,
+      88,
+      62
+     ],
+     "material": "WoodPlanks"
+    },
+    {
+     "size": [
+      44,
+      16,
+      10
+     ],
+     "at": [
+      -14,
+      8,
+      -39
+     ],
+     "color": [
+      190,
+      92,
+      72
+     ],
+     "material": "Brick"
+    },
+    {
+     "size": [
+      4,
+      7,
+      0.4
+     ],
+     "at": [
+      -14,
+      3.5,
+      -33.9
+     ],
+     "color": [
+      70,
+      110,
+      150
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      3.4,
+      4,
+      0.4
+     ],
+     "at": [
+      -27,
+      9,
+      -33.9
+     ],
+     "color": [
+      176,
+      220,
+      240
+     ],
+     "material": "Glass"
+    },
+    {
+     "size": [
+      3.4,
+      4,
+      0.4
+     ],
+     "at": [
+      -21,
+      9,
+      -33.9
+     ],
+     "color": [
+      176,
+      220,
+      240
+     ],
+     "material": "Glass"
+    },
+    {
+     "size": [
+      3.4,
+      4,
+      0.4
+     ],
+     "at": [
+      -7,
+      9,
+      -33.9
+     ],
+     "color": [
+      176,
+      220,
+      240
+     ],
+     "material": "Glass"
+    },
+    {
+     "size": [
+      3.4,
+      4,
+      0.4
+     ],
+     "at": [
+      -1,
+      9,
+      -33.9
+     ],
+     "color": [
+      176,
+      220,
+      240
+     ],
+     "material": "Glass"
+    },
+    {
+     "size": [
+      2,
+      0.4,
+      3
+     ],
+     "at": [
+      0,
+      7,
+      21.4
+     ],
+     "color": [
+      226,
+      70,
+      80
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      2,
+      0.4,
+      3
+     ],
+     "at": [
+      2,
+      7,
+      21.4
+     ],
+     "color": [
+      248,
+      244,
+      236
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      2,
+      0.4,
+      3
+     ],
+     "at": [
+      4,
+      7,
+      21.4
+     ],
+     "color": [
+      226,
+      70,
+      80
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      2,
+      0.4,
+      3
+     ],
+     "at": [
+      6,
+      7,
+      21.4
+     ],
+     "color": [
+      248,
+      244,
+      236
+     ],
+     "material": "Fabric"
+    }
+   ],
+   "models": [
+    {
+     "find": "clock tower",
+     "fit": [
+      11,
+      34,
+      11
+     ],
+     "at": [
+      -14,
+      0,
+      17
+     ],
+     "yaw": 0,
+     "id": 3222443523,
+     "name": "clock tower"
+    },
+    {
+     "find": "school bus",
+     "fit": [
+      7.5,
+      8,
+      20
+     ],
+     "at": [
+      22,
+      0,
+      8
+     ],
+     "yaw": 0,
+     "id": 1972763122,
+     "name": "School Bus"
+    },
+    {
+     "find": "birthday cake",
+     "fit": [
+      1.8,
+      1.8,
+      1.8
+     ],
+     "at": [
+      -11.8,
+      1,
+      6
+     ],
+     "yaw": 0,
+     "id": 5002633399,
+     "name": "Birthday Cake"
+    }
+   ],
+   "spots": {
+    "Center": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Left": [
+     -5,
+     0,
+     2,
+     0
+    ],
+    "Right": [
+     5,
+     0,
+     2,
+     0
+    ],
+    "Platform": [
+     -14,
+     1,
+     6,
+     0
+    ],
+    "Shade": [
+     -14,
+     0,
+     1.5,
+     0
+    ],
+    "ShadeEdge": [
+     -14,
+     0,
+     0,
+     0
+    ],
+    "BusStop": [
+     13,
+     0,
+     0,
+     0
+    ]
+   },
+   "seats": {},
+   "buildings": [
+    {
+     "at": [
+      -40,
+      36
+     ],
+     "size": [
+      18,
+      0,
+      11
+     ],
+     "floors": 2,
+     "wall": [
+      240,
+      222,
+      200
+     ],
+     "roof": [
+      170,
+      76,
+      64
+     ],
+     "door": [
+      90,
+      130,
+      170
+     ],
+     "door_x": 0
+    },
+    {
+     "at": [
+      8,
+      36
+     ],
+     "size": [
+      18,
+      0,
+      11
+     ],
+     "floors": 2,
+     "wall": [
+      214,
+      226,
+      236
+     ],
+     "roof": [
+      84,
+      96,
+      120
+     ],
+     "door": [
+      160,
+      80,
+      60
+     ],
+     "door_x": 0
+    },
+    {
+     "at": [
+      32,
+      36
+     ],
+     "size": [
+      16,
+      0,
+      11
+     ],
+     "floors": 2,
+     "wall": [
+      238,
+      206,
+      150
+     ],
+     "roof": [
+      120,
+      70,
+      64
+     ],
+     "door": [
+      70,
+      110,
+      90
+     ],
+     "door_x": 0
+    }
+   ],
+   "props": [
+    {
+     "kind": "lamp",
+     "at": [
+      -32,
+      -2
+     ],
+     "yaw": 0
+    },
+    {
+     "kind": "lamp",
+     "at": [
+      30,
+      -2
+     ],
+     "yaw": 0
+    },
+    {
+     "kind": "tree",
+     "at": [
+      -44,
+      14
+     ],
+     "s": 0.9
+    },
+    {
+     "kind": "tree",
+     "at": [
+      40,
+      14
+     ],
+     "s": 1.0
+    },
+    {
+     "kind": "bench",
+     "at": [
+      6,
+      -2.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "lighting": "overcast",
+   "effects": [
+    "mist"
+   ]
+  },
+  "street": {
+   "kit": "toolbox",
+   "bed": "birds",
+   "ground": [
+    {
+     "size": [
+      160,
+      1,
+      48
+     ],
+     "at": [
+      0,
+      -0.5,
+      21
+     ],
+     "color": [
+      112,
+      176,
+      88
+     ],
+     "material": "Grass"
+    },
+    {
+     "size": [
+      160,
+      1,
+      40
+     ],
+     "at": [
+      0,
+      -0.6,
+      -23
+     ],
+     "color": [
+      92,
+      94,
+      102
+     ],
+     "material": "Concrete"
+    },
+    {
+     "size": [
+      3.6,
+      0.1,
+      13
+     ],
+     "at": [
+      0,
+      0.06,
+      7.5
+     ],
+     "color": [
+      200,
+      194,
+      184
+     ],
+     "material": "Concrete"
+    }
+   ],
+   "models": [
+    {
+     "find": "parked car",
+     "fit": [
+      12,
+      5,
+      6
+     ],
+     "at": [
+      9,
+      0,
+      -13.5
+     ],
+     "yaw": 90,
+     "id": 7223715706,
+     "name": "Parked car"
+    }
+   ],
+   "spots": {
+    "Front": [
+     0,
+     0,
+     4,
+     0
+    ],
+    "FrontRight": [
+     2.6,
+     0,
+     4.5,
+     0
+    ],
+    "Door": [
+     0,
+     0,
+     11.5,
+     0
+    ],
+    "DoorRight": [
+     2.7,
+     0,
+     10.5,
+     0
+    ],
+    "Neighbour": [
+     -3,
+     0,
+     0,
+     180
+    ]
+   },
+   "seats": {},
+   "roads": [
+    {
+     "at": [
+      0,
+      -10
+     ],
+     "len": 160,
+     "width": 14,
+     "dir": "x"
+    }
+   ],
+   "buildings": [
+    {
+     "at": [
+      -24,
+      22
+     ],
+     "size": [
+      16,
+      0,
+      11
+     ],
+     "floors": 2,
+     "wall": [
+      236,
+      214,
+      150
+     ],
+     "roof": [
+      150,
+      64,
+      56
+     ],
+     "door": [
+      70,
+      110,
+      150
+     ],
+     "door_x": -3
+    },
+    {
+     "at": [
+      0,
+      22
+     ],
+     "size": [
+      16,
+      0,
+      11
+     ],
+     "floors": 2,
+     "wall": [
+      196,
+      222,
+      206
+     ],
+     "roof": [
+      96,
+      86,
+      110
+     ],
+     "door": [
+      150,
+      70,
+      56
+     ],
+     "door_x": 0
+    },
+    {
+     "at": [
+      24,
+      22
+     ],
+     "size": [
+      16,
+      0,
+      11
+     ],
+     "floors": 2,
+     "wall": [
+      232,
+      188,
+      176
+     ],
+     "roof": [
+      70,
+      92,
+      120
+     ],
+     "door": [
+      240,
+      232,
+      220
+     ],
+     "door_x": 3
+    }
+   ],
+   "props": [
+    {
+     "kind": "tree",
+     "at": [
+      -11,
+      11
+     ],
+     "s": 0.8
+    },
+    {
+     "kind": "tree",
+     "at": [
+      12,
+      11
+     ],
+     "s": 0.9
+    },
+    {
+     "kind": "lamp",
+     "at": [
+      -14,
+      -2.2
+     ],
+     "yaw": 0
+    },
+    {
+     "kind": "lamp",
+     "at": [
+      16,
+      -2.2
+     ],
+     "yaw": 0
+    },
+    {
+     "kind": "hedge",
+     "at": [
+      -9,
+      16.5
+     ],
+     "len": 8
+    },
+    {
+     "kind": "hedge",
+     "at": [
+      9,
+      16.5
+     ],
+     "len": 8
+    },
+    {
+     "kind": "fence",
+     "at": [
+      -24,
+      5
+     ],
+     "len": 14
+    },
+    {
+     "kind": "fence",
+     "at": [
+      24,
+      5
+     ],
+     "len": 14
+    }
+   ],
+   "lighting": "day",
+   "effects": [
+    "sunrays",
+    "warm"
+   ]
+  },
+  "kitchen": {
+   "kit": "toolbox",
+   "bed": "room",
+   "ground": [
+    {
+     "size": [
+      27,
+      1,
+      24
+     ],
+     "at": [
+      0,
+      -0.5,
+      -2
+     ],
+     "color": [
+      168,
+      120,
+      80
+     ],
+     "material": "WoodPlanks"
+    },
+    {
+     "size": [
+      27,
+      14,
+      1
+     ],
+     "at": [
+      0,
+      7,
+      8.5
+     ],
+     "color": [
+      236,
+      222,
+      198
+     ],
+     "material": "SmoothPlastic"
+    },
+    {
+     "size": [
+      1,
+      14,
+      18
+     ],
+     "at": [
+      -13,
+      7,
+      -1
+     ],
+     "color": [
+      228,
+      212,
+      188
+     ],
+     "material": "SmoothPlastic"
+    },
+    {
+     "size": [
+      1,
+      14,
+      18
+     ],
+     "at": [
+      13,
+      7,
+      -1
+     ],
+     "color": [
+      228,
+      212,
+      188
+     ],
+     "material": "SmoothPlastic"
+    },
+    {
+     "size": [
+      27,
+      1,
+      19
+     ],
+     "at": [
+      0,
+      14.5,
+      -0.5
+     ],
+     "color": [
+      242,
+      234,
+      218
+     ],
+     "material": "SmoothPlastic"
+    },
+    {
+     "size": [
+      4,
+      4,
+      0.3
+     ],
+     "at": [
+      -8.5,
+      8,
+      7.9
+     ],
+     "color": [
+      190,
+      220,
+      245
+     ],
+     "material": "Glass"
+    },
+    {
+     "size": [
+      5,
+      1,
+      9
+     ],
+     "at": [
+      -8.5,
+      0.5,
+      3
+     ],
+     "color": [
+      132,
+      86,
+      54
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      4.6,
+      0.6,
+      8.6
+     ],
+     "at": [
+      -8.5,
+      1.3,
+      3
+     ],
+     "color": [
+      244,
+      200,
+      88
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      3.4,
+      0.5,
+      1.5
+     ],
+     "at": [
+      -8.5,
+      1.8,
+      6.4
+     ],
+     "color": [
+      250,
+      248,
+      242
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      5,
+      1,
+      9
+     ],
+     "at": [
+      -2,
+      0.5,
+      3
+     ],
+     "color": [
+      132,
+      86,
+      54
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      4.6,
+      0.6,
+      8.6
+     ],
+     "at": [
+      -2,
+      1.3,
+      3
+     ],
+     "color": [
+      112,
+      186,
+      136
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      3.4,
+      0.5,
+      1.5
+     ],
+     "at": [
+      -2,
+      1.8,
+      6.4
+     ],
+     "color": [
+      250,
+      248,
+      242
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      7,
+      1,
+      9
+     ],
+     "at": [
+      7.7,
+      0.5,
+      3
+     ],
+     "color": [
+      112,
+      72,
+      46
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      6.6,
+      0.6,
+      8.6
+     ],
+     "at": [
+      7.7,
+      1.3,
+      3
+     ],
+     "color": [
+      226,
+      132,
+      84
+     ],
+     "material": "Fabric"
+    },
+    {
+     "size": [
+      5,
+      0.5,
+      1.5
+     ],
+     "at": [
+      7.7,
+      1.8,
+      6.4
+     ],
+     "color": [
+      250,
+      248,
+      242
+     ],
+     "material": "Fabric"
+    }
+   ],
+   "models": [
+    {
+     "find": "floor lamp",
+     "fit": [
+      2.4,
+      7,
+      2.4
+     ],
+     "at": [
+      2.2,
+      0,
+      4
+     ],
+     "yaw": 0,
+     "id": 16292599501,
+     "name": "Floor Lamp"
+    },
+    {
+     "find": "wooden table",
+     "fit": [
+      4.5,
+      3,
+      4
+     ],
+     "at": [
+      9.5,
+      0,
+      -5
+     ],
+     "yaw": 0,
+     "id": 14003564911,
+     "name": "Old Wooden Table"
+    },
+    {
+     "find": "wooden chair",
+     "fit": [
+      2.2,
+      4,
+      2.2
+     ],
+     "at": [
+      9.5,
+      0,
+      -8.5
+     ],
+     "yaw": 180,
+     "id": 5158346011,
+     "name": "Wooden Chair"
+    },
+    {
+     "find": "bookshelf",
+     "fit": [
+      4,
+      8,
+      3
+     ],
+     "at": [
+      -10.6,
+      0,
+      -5
+     ],
+     "yaw": 90,
+     "id": 56449804,
+     "name": "Bookshelf"
+    }
+   ],
+   "spots": {
+    "Rug": [
+     0,
+     0,
+     -4,
+     0
+    ],
+    "LampSide": [
+     2.2,
+     0,
+     0,
+     0
+    ],
+    "JunieBed": [
+     -8.5,
+     1.6,
+     3,
+     0
+    ],
+    "OtisBed": [
+     -2,
+     1.6,
+     3,
+     0
+    ],
+    "MomBed": [
+     7.7,
+     1.6,
+     3,
+     0
+    ]
+   },
+   "seats": {
+    "JunieSeat": [
+     -8.5,
+     1.6,
+     0.9,
+     0
+    ],
+    "OtisSeat": [
+     -0.9,
+     1.6,
+     0.9,
+     0
+    ],
+    "BesideSeat": [
+     -3.2,
+     1.6,
+     0.9,
+     0
+    ]
+   },
+   "lighting": "lamplit",
+   "effects": [
+    "warm",
+    "soft"
+   ]
+  },
+  "bridge": {
+   "kit": "toolbox",
+   "bed": "water",
+   "ground": [
+    {
+     "size": [
+      90,
+      1,
+      24
+     ],
+     "at": [
+      0,
+      -0.5,
+      -14
+     ],
+     "color": [
+      126,
+      164,
+      96
+     ],
+     "material": "Grass"
+    },
+    {
+     "size": [
+      200,
+      1,
+      60
+     ],
+     "at": [
+      0,
+      -2.5,
+      20
+     ],
+     "color": [
+      52,
+      122,
+      164
+     ],
+     "material": "Glass"
+    },
+    {
+     "size": [
+      8,
+      1,
+      44
+     ],
+     "at": [
+      0,
+      -0.5,
+      20
+     ],
+     "color": [
+      150,
+      106,
+      68
+     ],
+     "material": "WoodPlanks"
+    },
+    {
+     "size": [
+      0.4,
+      2.5,
+      43
+     ],
+     "at": [
+      -3.8,
+      1.25,
+      20
+     ],
+     "color": [
+      112,
+      76,
+      48
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      0.4,
+      2.5,
+      43
+     ],
+     "at": [
+      3.8,
+      1.25,
+      20
+     ],
+     "color": [
+      112,
+      76,
+      48
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      1.4,
+      9,
+      1.4
+     ],
+     "at": [
+      -4.8,
+      4.5,
+      -2.8
+     ],
+     "color": [
+      84,
+      86,
+      96
+     ],
+     "material": "Slate"
+    },
+    {
+     "size": [
+      1.4,
+      9,
+      1.4
+     ],
+     "at": [
+      4.8,
+      4.5,
+      -2.8
+     ],
+     "color": [
+      84,
+      86,
+      96
+     ],
+     "material": "Slate"
+    },
+    {
+     "size": [
+      11.4,
+      1.2,
+      1.6
+     ],
+     "at": [
+      0,
+      9.6,
+      -2.8
+     ],
+     "color": [
+      84,
+      86,
+      96
+     ],
+     "material": "Slate"
+    },
+    {
+     "size": [
+      0.4,
+      7,
+      3.6
+     ],
+     "at": [
+      -4.3,
+      3.5,
+      -5.4
+     ],
+     "color": [
+      58,
+      44,
+      36
+     ],
+     "material": "Metal"
+    },
+    {
+     "size": [
+      0.4,
+      7,
+      3.6
+     ],
+     "at": [
+      4.3,
+      3.5,
+      -5.4
+     ],
+     "color": [
+      58,
+      44,
+      36
+     ],
+     "material": "Metal"
+    },
+    {
+     "size": [
+      140,
+      1,
+      60
+     ],
+     "at": [
+      0,
+      -0.5,
+      72
+     ],
+     "color": [
+      88,
+      124,
+      76
+     ],
+     "material": "Grass"
+    },
+    {
+     "size": [
+      14,
+      0.6,
+      6
+     ],
+     "at": [
+      0,
+      0.3,
+      53
+     ],
+     "color": [
+      146,
+      104,
+      68
+     ],
+     "material": "WoodPlanks"
+    },
+    {
+     "size": [
+      1.7,
+      1.5,
+      1.5
+     ],
+     "at": [
+      -2.4,
+      1.35,
+      54.1
+     ],
+     "color": [
+      116,
+      74,
+      44
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      2,
+      0.3,
+      2
+     ],
+     "at": [
+      -2.4,
+      2.25,
+      54
+     ],
+     "color": [
+      176,
+      118,
+      70
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      2,
+      2.4,
+      0.3
+     ],
+     "at": [
+      -2.4,
+      3.4,
+      55.2
+     ],
+     "color": [
+      176,
+      118,
+      70
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      1.2,
+      1,
+      1.3
+     ],
+     "at": [
+      0,
+      1.1,
+      54.1
+     ],
+     "color": [
+      90,
+      130,
+      110
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      1.5,
+      0.3,
+      1.7
+     ],
+     "at": [
+      0,
+      1.75,
+      54.1
+     ],
+     "color": [
+      120,
+      190,
+      150
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      1.5,
+      1.6,
+      0.3
+     ],
+     "at": [
+      0,
+      2.5,
+      55.2
+     ],
+     "color": [
+      120,
+      190,
+      150
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      1.7,
+      1.5,
+      1.5
+     ],
+     "at": [
+      2.4,
+      1.35,
+      54.1
+     ],
+     "color": [
+      116,
+      74,
+      44
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      2,
+      0.3,
+      2
+     ],
+     "at": [
+      2.4,
+      2.25,
+      54
+     ],
+     "color": [
+      176,
+      118,
+      70
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      2,
+      2.4,
+      0.3
+     ],
+     "at": [
+      2.4,
+      3.4,
+      55.2
+     ],
+     "color": [
+      176,
+      118,
+      70
+     ],
+     "material": "Wood"
+    }
+   ],
+   "models": [
+    {
+     "find": "log cabin",
+     "fit": [
+      16,
+      14,
+      12
+     ],
+     "at": [
+      0,
+      0,
+      63
+     ],
+     "yaw": 0,
+     "id": 4696763099,
+     "name": "Log cabin"
+    },
+    {
+     "find": "log cabin",
+     "fit": [
+      16,
+      14,
+      12
+     ],
+     "at": [
+      25,
+      0,
+      68
+     ],
+     "yaw": 0,
+     "id": 4696763099,
+     "name": "Log cabin"
+    },
+    {
+     "find": "pine tree",
+     "fit": [
+      10,
+      22,
+      10
+     ],
+     "at": [
+      -14,
+      0,
+      54
+     ],
+     "yaw": 0,
+     "id": 1121397999,
+     "name": "Pine tree"
+    },
+    {
+     "find": "pine tree",
+     "fit": [
+      10,
+      22,
+      10
+     ],
+     "at": [
+      14,
+      0,
+      54
+     ],
+     "yaw": 60,
+     "id": 1121397999,
+     "name": "Pine tree"
+    },
+    {
+     "find": "pine tree",
+     "fit": [
+      10,
+      22,
+      10
+     ],
+     "at": [
+      -25,
+      0,
+      64
+     ],
+     "yaw": 120,
+     "id": 1121397999,
+     "name": "Pine tree"
+    },
+    {
+     "find": "pine tree",
+     "fit": [
+      10,
+      22,
+      10
+     ],
+     "at": [
+      -12,
+      0,
+      74
+     ],
+     "yaw": 200,
+     "id": 1121397999,
+     "name": "Pine tree"
+    },
+    {
+     "find": "lantern",
+     "fit": [
+      1.4,
+      2.4,
+      1.4
+     ],
+     "at": [
+      -5.6,
+      0.6,
+      54
+     ],
+     "yaw": 0,
+     "id": 14520739958,
+     "name": "Lantern"
+    }
+   ],
+   "spots": {
+    "GateTown": [
+     0,
+     0,
+     -7,
+     0
+    ],
+    "GateLeft": [
+     -2.2,
+     0,
+     -6,
+     0
+    ],
+    "GateRight": [
+     2.2,
+     0,
+     -6.5,
+     0
+    ],
+    "BridgeStart": [
+     0,
+     0,
+     4,
+     0
+    ],
+    "BridgeFar": [
+     0,
+     0,
+     30,
+     0
+    ],
+    "Porch": [
+     0,
+     0.6,
+     51.2,
+     0
+    ],
+    "PorchRight": [
+     4.6,
+     0.6,
+     52.4,
+     0
+    ]
+   },
+   "seats": {
+    "JunieSeat": [
+     -2.4,
+     2.4,
+     54.95,
+     0
+    ],
+    "OtisSeat": [
+     0,
+     1.9,
+     54.9,
+     0
+    ],
+    "MomSeat": [
+     2.4,
+     2.4,
+     54.95,
+     0
+    ]
+   },
+   "lighting": "dawn",
+   "effects": [
+    "mist",
+    "sunrays"
+   ]
+  }
+ },
+ "characters": {
+  "narrator": {
+   "note": "Junie, the narrator, 12: light brown skin, long hair with a headband, bright orange-yellow raincoat-style zip jacket, blue jeans, high tops",
+   "studio": "SM_Junie",
+   "avatar": {
+    "hair": "long_headband",
+    "shirt": "teal",
+    "pants": "jeans",
+    "top": "tshirt_white",
+    "jacket": "zip_hoodie_orange",
+    "shoes": "high_tops_white",
+    "skin": [
+     198,
+     146,
+     108
+    ],
+    "scale": 0.85,
+    "start": "SM_Set/street/Front"
+   }
+  },
+  "otis": {
+   "note": "Otis, 6, Junie's tiny brother: light brown skin, short dark hair, striped top, mint shorts over green trousers",
+   "studio": "SM_Otis",
+   "avatar": {
+    "hair": "black_brooding",
+    "shirt": "striped_sweater",
+    "pants": "green_jeans",
+    "top": "tshirt_striped_white",
+    "bottom": "bermuda_mint",
+    "shoes": "canvas_white",
+    "skin": [
+     198,
+     146,
+     108
+    ],
+    "scale": 0.6,
+    "start": "SM_Set/street/FrontRight"
+   }
+  },
+  "mayor": {
+   "note": "Mayor Pell, 60: pale skin, slick hair, all-white suit with a tie, white shoes; always in the shade until the climax",
+   "studio": "SM_Pell",
+   "avatar": {
+    "hair": "cool_guy",
+    "pants": "black_jeans_white_shoes",
+    "top": "tie_top_white",
+    "jacket": "leather_collar_white",
+    "bottom": "leather_pants_white",
+    "shoes": "canvas_white",
+    "skin": [
+     246,
+     226,
+     212
+    ],
+    "scale": 1.1,
+    "start": "SM_Set/square/Platform"
+   }
+  },
+  "finch": {
+   "note": "Finch, 40, the bridge guard: tan skin, messy ginger hair, blue uniform shirt and tie, black trousers and boots",
+   "studio": "SM_Finch",
+   "avatar": {
+    "hair": "orange_messy",
+    "pants": "black_jeans",
+    "top": "tie_top_blue",
+    "shoes": "high_tops_black",
+    "skin": "tan",
+    "scale": 1.05,
+    "start": "SM_Set/square/Right"
+   }
+  },
+  "mom": {
+   "note": "Mom, 35: light brown skin, long wavy brown hair, soft beige sweater, brown trousers",
+   "studio": "SM_Mom",
+   "avatar": {
+    "hair": "long_brown",
+    "pants": "jeans",
+    "top": "sweater_beige",
+    "bottom": "cargo_brown",
+    "shoes": "canvas_gray",
+    "skin": [
+     198,
+     146,
+     108
+    ],
+    "scale": 1,
+    "start": "SM_Set/bridge/PorchRight"
+   }
+  },
+  "teacher": {
+   "note": "Junie's old teacher: bald, fair skin, white shirt and tie, brown leather jacket",
+   "studio": "SM_Teacher",
+   "avatar": {
+    "hair": "bald",
+    "pants": "jeans",
+    "top": "tie_top_white",
+    "jacket": "leather_brown",
+    "shoes": "canvas_gray",
+    "skin": "fair",
+    "scale": 1,
+    "start": "SM_Set/square/Center"
+   }
+  },
+  "townswoman": {
+   "note": "unnamed townswoman and neighbour: dark skin, purple hair, pink sweater, black skirt",
+   "studio": "SM_Townswoman",
+   "avatar": {
+    "hair": "purple_stylish",
+    "pants": "black_jeans",
+    "top": "sweater_pink",
+    "bottom": "skirt_chiffon_black",
+    "shoes": "canvas_white",
+    "skin": "dark",
+    "scale": 1,
+    "start": "SM_Set/square/Left"
+   }
+  },
+  "shadow": {
+   "note": "the story's shadow: an all-black figure pressed flat into the ground or a wall and scaled up, so only a thin black human shape shows; used for whoever's shadow matters in the shot",
+   "studio": "SM_Shadow",
+   "avatar": {
+    "hair": "bald",
+    "skin": [
+     8,
+     8,
+     12
+    ],
+    "scale": 1,
+    "start": [
+     0,
+     -1.9,
+     -6,
+     0
+    ],
+    "flat": [
+     8,
+     8,
+     12
+    ]
+   }
+  }
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "line": "In this town, every lie makes your shadow longer.",
+   "location": "square",
+   "mood": "mystery",
+   "lighting": "day",
+   "note": "The old teacher lies in bright sun and his black shadow shoots out across the stones over the red line",
+   "cast": [
+    {
+     "who": "teacher",
+     "face": "worried",
+     "pose": "arms_out",
+     "at": "SM_Set/square/Center"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      0,
+      -1.9,
+      -6,
+      0
+     ],
+     "scale": {
+      "s": 2.4,
+      "during": [
+       0.1,
+       0.6
+      ]
+     }
+    },
+    {
+     "who": "townswoman",
+     "face": "shocked"
+    },
+    {
+     "who": "finch",
+     "face": "neutral"
+    },
+    {
+     "who": "mom",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "teacher",
+    "angle": 10,
+    "dist": 15,
+    "height": 7,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "push_in",
+      "target": "teacher",
+      "angle": -15,
+      "dist": 7,
+      "height": 1
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.4
+    }
+   ],
+   "effects": [
+    "sunrays"
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "And I was the only kid who had to lie every day,",
+   "location": "street",
+   "note": "Junie stands on her sunny street with Otis beside her, smiling too hard, her shadow stretching out",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "arms_out",
+     "at": "SM_Set/street/Front"
+    },
+    {
+     "who": "otis",
+     "face": "worried",
+     "pose": "stand",
+     "at": "SM_Set/street/FrontRight"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      400,
+      -1.25,
+      0,
+      0
+     ],
+     "scale": 1.6
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 14,
+    "height": 4,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": -20,
+      "dist": 5,
+      "height": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "just to keep my little brother, Otis.",
+   "location": "street",
+   "note": "Tiny Otis alone, looking up, face clear",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "happy",
+     "pose": "wave"
+    },
+    {
+     "who": "narrator",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 0,
+    "dist": 6,
+    "height": 0.8
+   },
+   "sfx": [
+    {
+     "type": "chime_up",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Shadows never shrink.",
+   "location": "square",
+   "note": "A townswoman checks her own black shadow",
+   "cast": [
+    {
+     "who": "townswoman",
+     "face": "worried",
+     "pose": "stand",
+     "at": "SM_Set/square/Left"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      -5,
+      -1.2,
+      -2,
+      0
+     ],
+     "scale": 1.5
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "townswoman",
+    "angle": 0,
+    "dist": 10,
+    "height": 5,
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s05",
+   "line": "And there's a red line painted across the town square.",
+   "location": "square",
+   "note": "High view: the thick red line across the pale stones, people standing well back",
+   "cast": [
+    {
+     "who": "teacher",
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "finch",
+     "face": "neutral",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "from": [
+     3,
+     18,
+     -25
+    ],
+    "look": [
+     0,
+     0,
+     -4
+    ]
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "finch",
+      "angle": 15,
+      "dist": 9,
+      "height": -1,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "When my teacher's shadow touched that line,",
+   "location": "square",
+   "note": "The teacher's shadow creeps onto the red paint",
+   "cast": [
+    {
+     "who": "teacher",
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      0,
+      -1.4,
+      -4,
+      0
+     ],
+     "scale": {
+      "s": 2.2,
+      "during": [
+       0.1,
+       0.7
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "teacher",
+    "angle": 0,
+    "dist": 12,
+    "height": 6,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "alarm",
+     "at": 1.2,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "he was sent over the bridge for good.",
+   "location": "bridge",
+   "note": "The whole bridge and gate: Finch points and the teacher walks away across it",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "neutral",
+     "pose": "point",
+     "at": [
+      1197.8,
+      0,
+      -6,
+      180
+     ]
+    },
+    {
+     "who": "teacher",
+     "face": "sad",
+     "pose": "stand",
+     "at": [
+      1200.6,
+      0,
+      -5,
+      180
+     ],
+     "walk": {
+      "to": [
+       1200,
+       0,
+       10
+      ],
+      "during": [
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "teacher",
+    "angle": 0,
+    "dist": 8,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "static",
+      "target": "teacher",
+      "angle": 0,
+      "dist": 7,
+      "height": 0.5
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "line": "Over there are old cabins in the woods,",
+   "location": "bridge",
+   "note": "The teacher walks toward the old cabins under dark pines",
+   "cast": [
+    {
+     "who": "teacher",
+     "face": "sad",
+     "at": [
+      1200,
+      0,
+      38,
+      180
+     ],
+     "walk": {
+      "to": [
+       1200,
+       0,
+       46
+      ],
+      "during": [
+       0,
+       1
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "teacher",
+    "angle": 150,
+    "dist": 9,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "static",
+      "target": "teacher",
+      "angle": 180,
+      "dist": 8,
+      "height": 2,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "and a gate that only opens from our side.",
+   "location": "bridge",
+   "note": "Finch stands guard at the gate, the long bridge behind him",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "neutral",
+     "pose": "stand",
+     "at": [
+      1200,
+      0,
+      -5,
+      0
+     ]
+    },
+    {
+     "who": "teacher",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": 0,
+    "dist": 11,
+    "height": 0.5,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "finch",
+      "angle": 25,
+      "dist": 5,
+      "height": -0.3
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.3
+    },
+    {
+     "type": "click",
+     "at": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "line": "Mayor Pell painted that line.",
+   "location": "square",
+   "mood": "playful",
+   "note": "Mayor Pell alone on his platform in the shade, all in white, grinning",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "stand",
+     "at": "SM_Set/square/Platform"
+    },
+    {
+     "who": "townswoman",
+     "at": [
+      -17.5,
+      0,
+      -4,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 7,
+    "height": -0.6
+   },
+   "lighting": "day",
+   "effects": [
+    "warm",
+    "sunrays"
+   ]
+  },
+  {
+   "id": "s11",
+   "line": "He lied every day, right from his platform under the clock tower.",
+   "location": "square",
+   "note": "Wide: the mayor, arms wide, under the clock tower in its patch of shade, a listener in the sun",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "happy",
+     "pose": "arms_out"
+    }
+   ],
+   "camera": {
+    "move": "tilt_up",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 16,
+    "height": 2,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "orbit",
+      "target": "mayor",
+      "angle": 30,
+      "dist": 9,
+      "height": -1,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "bell",
+     "at": 1.7
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "He said the bakery was out of cake,",
+   "location": "square",
+   "note": "The mayor makes his announcement with a cake sitting right beside him",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "worried",
+     "pose": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": -20,
+    "dist": 6,
+    "height": 0.6
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "push_in",
+      "target": "mayor",
+      "angle": 10,
+      "dist": 8,
+      "height": 1.5,
+      "aim": "torso"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "line": "with cake on his tie.",
+   "location": "square",
+   "note": "Close on the smirking mayor and his tie",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "tilt_down",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 4.2,
+    "height": 0.2,
+    "amount": 0.2
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "line": "But his shadow always looked tiny, so people believed him.",
+   "location": "square",
+   "note": "The mayor head to toe in the shade with no long shadow, then the townswoman beaming up at him",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "townswoman",
+     "face": "happy",
+     "pose": "cheer"
+    }
+   ],
+   "camera": {
+    "move": "tilt_down",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 10,
+    "height": 3,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "push_in",
+      "target": "townswoman",
+      "angle": 0,
+      "dist": 5,
+      "height": 0.3
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "cheer",
+     "at": 1.7,
+     "volume": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "line": "Then one spring morning, at home,",
+   "location": "kitchen",
+   "mood": "sad",
+   "lighting": "dawn",
+   "note": "The whole room in morning light: Junie sits up, Otis asleep, the big bed empty",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "pose": "sit",
+     "at": "SM_Set/kitchen/JunieSeat"
+    },
+    {
+     "who": "otis",
+     "face": "neutral",
+     "pose": "lie",
+     "at": "SM_Set/kitchen/OtisBed"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 7,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "effects": [
+    "cold",
+    "soft"
+   ]
+  },
+  {
+   "id": "s16",
+   "line": "Mom's bed was empty.",
+   "location": "kitchen",
+   "note": "The larger bed, neat and empty",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "shocked"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 40,
+    "dist": 6,
+    "height": 1.2,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "chime_down",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "line": "Kids with no parent get split up.",
+   "location": "square",
+   "lighting": "day",
+   "note": "Junie and Otis stand side by side in the sun, frightened",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "pose": "stand",
+     "at": [
+      -0.9,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "stand",
+     "at": [
+      0.9,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "who": "townswoman",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 9,
+    "height": 3,
+    "aim": "torso"
+   },
+   "effects": [
+    "desaturate"
+   ]
+  },
+  {
+   "id": "s18",
+   "line": "The mayor would send Otis and me to different homes.",
+   "location": "square",
+   "note": "The mayor looks down from the platform, then Otis alone",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "point"
+    },
+    {
+     "who": "otis",
+     "face": "sad"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 10,
+    "dist": 6,
+    "height": -1.8
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "otis",
+      "angle": 10,
+      "dist": 4.5,
+      "height": 0.8
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "sad",
+     "at": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "line": "So I told our whole street Mom was home sick.",
+   "location": "street",
+   "note": "Junie blocks her own front door, facing a neighbour",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "arms_out",
+     "at": "SM_Set/street/Door"
+    },
+    {
+     "who": "townswoman",
+     "face": "worried",
+     "pose": "stand",
+     "at": "SM_Set/street/Neighbour"
+    },
+    {
+     "who": "otis",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 14,
+    "height": 2,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 15,
+      "dist": 4.8,
+      "height": 0.2
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "knock",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "line": "My shadow grew as long as a car.",
+   "location": "street",
+   "note": "High view: a black shadow slides out from Junie toward the road and the parked car",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "townswoman",
+     "hidden": true
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      400,
+      -1.9,
+      1,
+      0
+     ],
+     "scale": {
+      "s": 2.4,
+      "during": [
+       0.05,
+       0.7
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "rise",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 15,
+    "height": 8,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": -20,
+      "dist": 7,
+      "height": 3
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "line": "Then Finch, who guards the bridge,",
+   "location": "street",
+   "note": "Finch stands clear beside the door, face visible",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "neutral",
+     "pose": "stand",
+     "at": "SM_Set/street/DoorRight"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": 10,
+    "dist": 7,
+    "height": 0.2
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "line": "said he'd heard her coughing.",
+   "location": "street",
+   "note": "Close on Finch, telling the lie",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "worried"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": -15,
+    "dist": 4.5,
+    "height": 0.1
+   }
+  },
+  {
+   "id": "s23",
+   "line": "His shadow grew too.",
+   "location": "street",
+   "note": "A black shadow spreads out from Finch's boots",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "shocked"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      402.7,
+      -1.6,
+      1,
+      0
+     ],
+     "scale": {
+      "s": 2,
+      "during": [
+       0.05,
+       0.7
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "rise",
+    "target": "finch",
+    "angle": 0,
+    "dist": 13,
+    "height": 7,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "line": "He lied for me, and I didn't know why.",
+   "location": "street",
+   "note": "Junie stares at Finch; he won't look at her",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "shocked",
+     "turn": -35
+    },
+    {
+     "who": "finch",
+     "face": "sad",
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 15,
+    "dist": 4.5,
+    "height": 0.3
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "finch",
+      "angle": 20,
+      "dist": 6,
+      "height": -0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "s25",
+   "line": "Every night, Otis asked me,",
+   "location": "kitchen",
+   "lighting": "lamplit",
+   "note": "Otis and Junie sit together on his bed in lamplight",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "worried",
+     "pose": "sit",
+     "at": "SM_Set/kitchen/OtisSeat",
+     "turn": 20
+    },
+    {
+     "who": "narrator",
+     "face": "neutral",
+     "pose": "sit",
+     "at": "SM_Set/kitchen/BesideSeat",
+     "turn": 0
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 0,
+    "dist": 11,
+    "height": 2
+   },
+   "effects": [
+    "warm",
+    "soft"
+   ]
+  },
+  {
+   "id": "s26",
+   "line": "\"Did Mom leave us?\"",
+   "location": "kitchen",
+   "note": "Close on Otis's sad face",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "sad",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 10,
+    "dist": 4.2,
+    "height": 0.3
+   }
+  },
+  {
+   "id": "s27",
+   "line": "Every night, I told him no.",
+   "location": "kitchen",
+   "note": "Junie forces a gentle smile",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": -10,
+    "dist": 5.5,
+    "height": 0.3
+   }
+  },
+  {
+   "id": "s28",
+   "line": "I was sure I was lying, but my shadow never grew.",
+   "location": "kitchen",
+   "note": "Otis in bed behind; Junie stands over her own small shadow, which does not move",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "pose": "stand",
+     "at": "SM_Set/kitchen/Rug"
+    },
+    {
+     "who": "otis",
+     "face": "neutral",
+     "pose": "lie",
+     "at": "SM_Set/kitchen/OtisBed"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      800,
+      -0.75,
+      -6.2,
+      0
+     ],
+     "scale": 1
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 10,
+    "dist": 6,
+    "height": 0.6
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 0,
+      "dist": 10,
+      "height": 6,
+      "aim": "torso"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s29",
+   "line": "That was strange. A lie should make it grow.",
+   "location": "kitchen",
+   "note": "Junie, puzzled, over the still shadow",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "shocked",
+     "icon": {
+      "kind": "question",
+      "at": 0.2
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": -20,
+    "dist": 6.5,
+    "height": 0.4
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "tilt_down",
+      "target": "narrator",
+      "angle": 15,
+      "dist": 8,
+      "height": 4,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "tick",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s30",
+   "line": "My daytime lies still added up.",
+   "location": "square",
+   "mood": "playful",
+   "lighting": "day",
+   "note": "Junie at the bus stop, grinning nervously",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "wave",
+     "at": "SM_Set/square/BusStop"
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    },
+    {
+     "who": "mayor",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 7,
+    "height": 0.4
+   }
+  },
+  {
+   "id": "s31",
+   "line": "By summer, my shadow was as long as a bus.",
+   "location": "square",
+   "note": "High view: Junie's shadow runs beside the whole length of the parked bus",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      13,
+      -3.1,
+      10.2,
+      180
+     ],
+     "scale": {
+      "s": 3.9,
+      "during": [
+       0,
+       0.5
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "rise",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 16,
+    "height": 11,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "pull_out",
+      "target": "narrator",
+      "angle": -25,
+      "dist": 9,
+      "height": 4
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s32",
+   "line": "So in the square, I hid it behind a real bus.",
+   "location": "square",
+   "note": "Junie stands casually by the bus, no shadow in sight",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "smirk",
+     "pose": "stand",
+     "at": [
+      15,
+      0,
+      -4.5,
+      0
+     ]
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "pan_right",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 13,
+    "height": 2,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 15,
+      "dist": 5,
+      "height": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "s33",
+   "line": "Then the bus drove away.",
+   "location": "square",
+   "note": "No bus any more: Junie frozen in the open with her giant shadow bare behind her",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "shocked",
+     "pose": "scared",
+     "at": "SM_Set/square/Center"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      0,
+      -3.1,
+      10,
+      180
+     ],
+     "scale": 3.9
+    }
+   ],
+   "camera": {
+    "move": "pull_out",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 13,
+    "height": 8,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s34",
+   "line": "People started to turn around,",
+   "location": "square",
+   "note": "The townswoman turns, shocked",
+   "cast": [
+    {
+     "who": "townswoman",
+     "face": "shocked",
+     "pose": "point",
+     "at": [
+      7,
+      0,
+      -3,
+      180
+     ]
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "townswoman",
+    "angle": 15,
+    "dist": 5.5,
+    "height": 0.2
+   },
+   "sfx": [
+    {
+     "type": "gasp",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s35",
+   "line": "so I jumped into the shade under the clock tower.",
+   "location": "square",
+   "note": "Junie dashes from the sun into the dark shade",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "scared",
+     "pose": "stand",
+     "at": [
+      -4,
+      0,
+      0,
+      0
+     ],
+     "walk": {
+      "to": "SM_Set/square/Shade",
+      "during": [
+       0,
+       0.65
+      ],
+      "face": 0
+     }
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 10,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "SM_Set/square/Shade",
+      "angle": 0,
+      "dist": 14,
+      "height": 6
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.1
+    },
+    {
+     "type": "thud",
+     "at": 1.5
+    }
+   ]
+  },
+  {
+   "id": "s36",
+   "line": "And my shadow was gone.",
+   "location": "square",
+   "note": "Junie head to toe in the shade, no long shadow at all",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "shocked",
+     "pose": "arms_out",
+     "at": "SM_Set/square/Shade"
+    }
+   ],
+   "camera": {
+    "move": "tilt_down",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 8.5,
+    "height": 3.5,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s37",
+   "line": "In the shade, nobody can see it.",
+   "location": "square",
+   "note": "Close on Junie's relief",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": -15,
+    "dist": 4.8,
+    "height": 0.2
+   }
+  },
+  {
+   "id": "s38",
+   "line": "Then Mayor Pell spoke, right behind me.",
+   "location": "square",
+   "mood": "dread",
+   "note": "Junie's smile drops: the mayor in white stands right behind her on the platform",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "scared",
+     "at": [
+      -15.2,
+      0,
+      1.5,
+      0
+     ]
+    },
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "stand",
+     "at": "SM_Set/square/Platform"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 9,
+    "height": 0.5
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s39",
+   "line": "\"Tomorrow, no more hiding.",
+   "location": "square",
+   "note": "The mayor smirks down from the shade",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 4.6,
+    "height": -0.8
+   }
+  },
+  {
+   "id": "s40",
+   "line": "We measure every child's shadow.\"",
+   "location": "square",
+   "note": "Close on Junie, terrified for Otis",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "scared"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 10,
+    "dist": 4.4,
+    "height": 0.8
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s41",
+   "line": "That night, Otis stood by the lamp,",
+   "location": "kitchen",
+   "lighting": "lamplit",
+   "note": "Tiny Otis beside the bright lamp in the empty room",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "stand",
+     "at": "SM_Set/kitchen/LampSide"
+    },
+    {
+     "who": "townswoman",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 0,
+    "dist": 12,
+    "height": 1.5
+   },
+   "effects": [
+    "dim",
+    "contrast"
+   ]
+  },
+  {
+   "id": "s42",
+   "line": "and his shadow climbed the wall",
+   "location": "kitchen",
+   "note": "A giant black shadow rises up the wall behind him",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "shadow",
+     "pose": "stand",
+     "at": [
+      802.2,
+      0,
+      8.9,
+      180
+     ],
+     "scale": {
+      "s": 2.6,
+      "during": [
+       0.05,
+       0.8
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "tilt_up",
+    "from": [
+     801.5,
+     2.5,
+     -13
+    ],
+    "look": [
+     802,
+     6,
+     8
+    ]
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s43",
+   "line": "and crossed the ceiling.",
+   "location": "kitchen",
+   "note": "Looking up: the black shape lies across the ceiling",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "stand",
+     "at": "SM_Set/kitchen/LampSide"
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 0,
+    "dist": 7,
+    "height": 1.0,
+    "aim": "head"
+   }
+  },
+  {
+   "id": "s44",
+   "line": "Kids at school kept asking about Mom,",
+   "location": "kitchen",
+   "note": "Close on Otis looking guilty",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": -10,
+    "dist": 4.5,
+    "height": 0.6
+   }
+  },
+  {
+   "id": "s45",
+   "line": "so he'd been telling my lie too.",
+   "location": "kitchen",
+   "note": "Junie kneels beside Otis, a long shadow on the floorboards before them",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "sad",
+     "turn": 35
+    },
+    {
+     "who": "narrator",
+     "face": "sad",
+     "pose": "kneel",
+     "at": [
+      800,
+      0,
+      -0.6,
+      0
+     ],
+     "turn": -35
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      801.5,
+      -1.25,
+      -5,
+      0
+     ],
+     "scale": 1.6
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 20,
+    "dist": 9,
+    "height": 3.5
+   },
+   "sfx": [
+    {
+     "type": "sad",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s46",
+   "line": "Tomorrow, my brother would be sent over that bridge alone.",
+   "location": "bridge",
+   "lighting": "moonlight",
+   "note": "Imagined: tiny Otis at the start of the enormous moonlit bridge, dark pines at the far end",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "stand",
+     "at": [
+      1200,
+      0,
+      3,
+      180
+     ],
+     "turn": 0
+    },
+    {
+     "who": "finch",
+     "hidden": true
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "pull_out",
+    "target": "otis",
+    "angle": 180,
+    "dist": 14,
+    "height": 4,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "rise",
+      "target": "otis",
+      "angle": 180,
+      "dist": 7,
+      "height": 4
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.1
+    }
+   ],
+   "effects": [
+    "cold",
+    "mist"
+   ]
+  },
+  {
+   "id": "s47",
+   "line": "He was six.",
+   "location": "bridge",
+   "note": "Close on Otis, very small",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "sad"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 0,
+    "dist": 4.5,
+    "height": 1.2
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s48",
+   "line": "I lay awake, thinking about the mayor.",
+   "location": "kitchen",
+   "note": "Junie lies in bed in the dark, eyes open",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "pose": "lie",
+     "at": "SM_Set/kitchen/JunieBed",
+     "turn": 0
+    },
+    {
+     "who": "otis",
+     "face": "neutral",
+     "pose": "lie",
+     "at": "SM_Set/kitchen/OtisBed"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 7,
+    "height": 5
+   },
+   "lighting": "moonlight",
+   "effects": [
+    "cold",
+    "dim"
+   ]
+  },
+  {
+   "id": "s49",
+   "line": "I had never once seen him in the sun.",
+   "location": "kitchen",
+   "note": "Junie sits bolt upright as it hits her",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "shocked",
+     "pose": "sit",
+     "at": "SM_Set/kitchen/JunieSeat",
+     "icon": {
+      "kind": "idea",
+      "at": 0.1
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 8,
+    "height": 0.5
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 20,
+      "dist": 4.2,
+      "height": 0.1
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "ding",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s50",
+   "line": "By noon, the whole town was in the square,",
+   "location": "square",
+   "mood": "tense",
+   "lighting": "day",
+   "note": "High wide view of the square, townspeople and Finch facing the red line, then the mayor watching from the shade",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "stand",
+     "at": [
+      0,
+      0,
+      -3,
+      0
+     ]
+    },
+    {
+     "who": "finch",
+     "face": "sad",
+     "pose": "stand",
+     "at": [
+      4.4,
+      0,
+      -4.5,
+      0
+     ],
+     "turn": 0
+    },
+    {
+     "who": "townswoman",
+     "face": "worried",
+     "pose": "stand",
+     "at": [
+      -4,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "narrator",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "SM_Set/square/Center",
+    "angle": 0,
+    "dist": 16,
+    "height": 8
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "mayor",
+      "angle": -15,
+      "dist": 9,
+      "height": -1,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "bell",
+     "at": 0.1
+    }
+   ],
+   "effects": [
+    "contrast",
+    "sunrays"
+   ]
+  },
+  {
+   "id": "s51",
+   "line": "and Otis was first in line.",
+   "location": "square",
+   "note": "Tiny Otis alone facing the red line",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "scared",
+     "pose": "scared"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 0,
+    "dist": 6,
+    "height": 1.8
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s52",
+   "line": "So I walked out in front of him,",
+   "location": "square",
+   "note": "Junie walks past Otis into the open",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "angry",
+     "pose": "stand",
+     "at": [
+      2,
+      0,
+      4,
+      0
+     ],
+     "walk": {
+      "to": [
+       1.4,
+       0,
+       -5
+      ],
+      "during": [
+       0,
+       0.85
+      ],
+      "face": 0
+     }
+    },
+    {
+     "who": "otis",
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "target": "SM_Set/square/Center",
+    "angle": 0,
+    "dist": 15,
+    "height": 4
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "static",
+      "target": "narrator",
+      "angle": 0,
+      "dist": 7,
+      "height": 0.2
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s53",
+   "line": "and my shadow ran right over the red line.",
+   "location": "square",
+   "note": "Her black shadow unrolls across the stones and over the red paint",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "worried",
+     "at": [
+      1.4,
+      0,
+      -5,
+      0
+     ]
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      1.4,
+      -1.9,
+      -10.5,
+      0
+     ],
+     "scale": {
+      "s": 2.4,
+      "during": [
+       0.05,
+       0.6
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "rise",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 15,
+    "height": 9,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 165,
+      "dist": 10,
+      "height": 7,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s54",
+   "line": "\"My mom isn't home,\" I said. \"I lied.\"",
+   "location": "square",
+   "note": "Junie, chin up in full sun, tells the truth; her shadow stays still",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "townswoman",
+     "face": "shocked"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 4.5,
+    "height": 0.1
+   },
+   "cuts": [
+    {
+     "at": 0.65,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 25,
+      "dist": 7,
+      "height": 0.5
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "gasp",
+     "at": 1.8
+    }
+   ]
+  },
+  {
+   "id": "s55",
+   "line": "Finch, the bridge guard, had to take me away.",
+   "location": "square",
+   "note": "Finch, miserable, then Finch beside Junie",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "sad",
+     "pose": "stand",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": -10,
+    "dist": 6,
+    "height": 0.1
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 0,
+      "dist": 11,
+      "height": 1,
+      "aim": "torso"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s56",
+   "line": "But first I asked the mayor, \"Where is she?\"",
+   "location": "square",
+   "note": "Junie points toward the platform; the mayor looks back",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "angry",
+     "pose": "point",
+     "turn": 40
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 6.5,
+    "height": 0.2
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "move": "push_in",
+      "target": "mayor",
+      "angle": 15,
+      "dist": 10,
+      "height": -1.2,
+      "aim": "torso"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s57",
+   "line": "He smiled. \"She ran away and left you.\"",
+   "location": "square",
+   "note": "The mayor smirks from the shade",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 4.4,
+    "height": -0.4
+   },
+   "cuts": [
+    {
+     "at": 0.45,
+     "camera": {
+      "move": "push_in",
+      "target": "mayor",
+      "angle": -25,
+      "dist": 7,
+      "height": -1.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "s58",
+   "line": "I said, \"Then come and say it in the sun.\"",
+   "location": "square",
+   "note": "Low view of Junie, small and calm, in bright light",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "neutral",
+     "pose": "point",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 10,
+    "dist": 7.5,
+    "height": -1
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": -10,
+      "dist": 4.3,
+      "height": 0
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.5
+    }
+   ],
+   "lighting": "day",
+   "effects": [
+    "sunrays",
+    "contrast"
+   ]
+  },
+  {
+   "id": "s59",
+   "line": "He stopped smiling.",
+   "location": "square",
+   "note": "The mayor's smirk is gone",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "worried"
+    },
+    {
+     "who": "narrator",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 5,
+    "height": 0
+   }
+  },
+  {
+   "id": "s60",
+   "line": "The whole town turned to him and waited.",
+   "location": "square",
+   "note": "Faces turn to the platform",
+   "cast": [
+    {
+     "who": "townswoman",
+     "face": "angry",
+     "turn": 60
+    },
+    {
+     "who": "finch",
+     "face": "angry",
+     "turn": 60
+    },
+    {
+     "who": "otis",
+     "face": "neutral",
+     "turn": 60,
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "townswoman",
+    "angle": -15,
+    "dist": 5.5,
+    "height": 0.2
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "finch",
+      "angle": -10,
+      "dist": 6.5,
+      "height": -0.5
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s61",
+   "line": "If he stayed, they would all know why.",
+   "location": "square",
+   "note": "The mayor stands just inside the sharp edge of the shade",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "scared",
+     "pose": "stand",
+     "at": "SM_Set/square/ShadeEdge"
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 12,
+    "height": 4,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "mayor",
+      "angle": 15,
+      "dist": 4.8,
+      "height": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "id": "s62",
+   "line": "So he took one step out.",
+   "location": "square",
+   "note": "The mayor crosses the edge of the shade onto bright stone",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "worried",
+     "walk": {
+      "to": [
+       -14,
+       0,
+       -3.5
+      ],
+      "during": [
+       0.15,
+       0.85
+      ],
+      "face": 0
+     }
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 7,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0
+    }
+   ],
+   "lighting": "day",
+   "effects": [
+    "sunrays",
+    "glow",
+    "contrast"
+   ]
+  },
+  {
+   "id": "s63",
+   "line": "His shadow shot across the square,",
+   "location": "square",
+   "mood": "action",
+   "note": "High view: an enormous black shadow bursts from the mayor's shoes",
+   "flash": {
+    "at": 0.1,
+    "seconds": 0.3
+   },
+   "shake": {
+    "at": 0.1,
+    "seconds": 0.7,
+    "strength": 1.5
+   },
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "shocked",
+     "pose": "arms_out",
+     "at": [
+      -14,
+      0,
+      -3.5,
+      0
+     ]
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      -14,
+      -3.2,
+      -13.5,
+      0
+     ],
+     "scale": {
+      "s": 4,
+      "during": [
+       0.05,
+       0.5
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "rise",
+    "from": [
+     -7,
+     24,
+     9
+    ],
+    "look": [
+     -14,
+     0,
+     -13
+    ]
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0.2
+    }
+   ],
+   "lighting": "day",
+   "effects": [
+    "contrast",
+    "sunrays"
+   ]
+  },
+  {
+   "id": "s64",
+   "line": "past mine, past everyone's, and over the red line.",
+   "location": "square",
+   "note": "The townswoman recoils, then the huge shadow lies over the red paint seen from behind the mayor",
+   "cast": [
+    {
+     "who": "townswoman",
+     "face": "shocked",
+     "pose": "scared",
+     "turn": 0
+    },
+    {
+     "who": "narrator",
+     "face": "shocked"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "townswoman",
+    "angle": 0,
+    "dist": 6,
+    "height": 0.4
+   },
+   "cuts": [
+    {
+     "at": 0.45,
+     "camera": {
+      "move": "rise",
+      "target": "mayor",
+      "angle": 180,
+      "dist": 12,
+      "height": 8,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "gasp",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s65",
+   "line": "It kept going, up the school wall",
+   "location": "square",
+   "note": "The giant black shadow climbs the brick front of the school",
+   "cast": [
+    {
+     "who": "shadow",
+     "pose": "stand",
+     "at": [
+      -14,
+      0,
+      -35,
+      0
+     ],
+     "scale": {
+      "s": 3,
+      "during": [
+       0.05,
+       0.85
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "tilt_up",
+    "from": [
+     -12,
+     5,
+     -10
+    ],
+    "look": [
+     -14,
+     8,
+     -34
+    ]
+   },
+   "sfx": [
+    {
+     "type": "swell",
+     "at": 0.1
+    }
+   ],
+   "lighting": "eerie",
+   "effects": []
+  },
+  {
+   "id": "s66",
+   "line": "and over the roof.",
+   "location": "square",
+   "note": "The shadow folds flat across the school roof",
+   "cast": [
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      -14,
+      14.5,
+      -39,
+      0
+     ],
+     "scale": {
+      "s": 2,
+      "during": [
+       0,
+       0.5
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "rise",
+    "from": [
+     -13,
+     26,
+     -20
+    ],
+    "look": [
+     -14,
+     16,
+     -39
+    ]
+   }
+  },
+  {
+   "id": "s67",
+   "line": "It was every lie he'd ever told.",
+   "location": "square",
+   "note": "The mayor, tiny and white, at the end of a vast black shadow",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      -14,
+      -3.2,
+      -13.5,
+      0
+     ],
+     "scale": 4
+    }
+   ],
+   "camera": {
+    "move": "pull_out",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 10,
+    "height": 6
+   }
+  },
+  {
+   "id": "s68",
+   "line": "The mayor ran out of town.",
+   "location": "square",
+   "note": "Mayor Pell sprints out of the square",
+   "cast": [
+    {
+     "who": "mayor",
+     "face": "scared",
+     "pose": "stand",
+     "walk": {
+      "to": [
+       -42,
+       0,
+       -8
+      ],
+      "during": [
+       0,
+       1
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "target": "mayor",
+    "angle": 0,
+    "dist": 10,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0
+    },
+    {
+     "type": "whistle",
+     "at": 0.5
+    }
+   ],
+   "lighting": "eerie",
+   "effects": [
+    "mist"
+   ]
+  },
+  {
+   "id": "s69",
+   "line": "His shadow took a long time to follow.",
+   "location": "square",
+   "note": "The endless shadow still lies across the stones while Otis watches it go by",
+   "cast": [
+    {
+     "who": "mayor",
+     "hidden": true
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      -10,
+      -3.2,
+      -9,
+      90
+     ],
+     "scale": 4
+    },
+    {
+     "who": "otis",
+     "face": "laugh",
+     "pose": "stand",
+     "turn": 30
+    }
+   ],
+   "camera": {
+    "move": "pan_left",
+    "from": [
+     -6,
+     15,
+     -25
+    ],
+    "look": [
+     -9,
+     0,
+     -8
+    ]
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "move": "push_in",
+      "target": "otis",
+      "angle": 0,
+      "dist": 5,
+      "height": 0.6
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "cheer",
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "id": "s70",
+   "line": "Then Finch took off his cap.",
+   "location": "square",
+   "mood": "sad",
+   "note": "Finch stands humbly before the children",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "sad",
+     "pose": "stand",
+     "turn": 0
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    },
+    {
+     "who": "townswoman",
+     "hidden": true
+    },
+    {
+     "who": "narrator",
+     "face": "neutral",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": 0,
+    "dist": 8,
+    "height": 0
+   },
+   "lighting": "overcast",
+   "effects": [
+    "desaturate"
+   ]
+  },
+  {
+   "id": "s71",
+   "line": "\"Your mom saw his shadow once, in the moonlight.",
+   "location": "square",
+   "note": "Finch confesses; Junie listens, stunned",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "worried"
+    },
+    {
+     "who": "narrator",
+     "face": "shocked"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": -15,
+    "dist": 4.6,
+    "height": 0
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 0,
+      "dist": 6,
+      "height": 0.3
+     }
+    }
+   ],
+   "lighting": "moonlight",
+   "effects": [
+    "cold"
+   ]
+  },
+  {
+   "id": "s72",
+   "line": "So he sent her across.\"",
+   "location": "square",
+   "note": "Finch points away toward the bridge",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "sad",
+     "pose": "point"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": 25,
+    "dist": 7,
+    "height": 0.5,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "chime_down",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s73",
+   "line": "Finch had kept quiet because the mayor said Otis and I would be next.",
+   "location": "bridge",
+   "lighting": "moonlight",
+   "note": "That spring night: Mom on the bridge side of the gate, Finch and the mayor on the town side",
+   "cast": [
+    {
+     "who": "mom",
+     "face": "sad",
+     "pose": "stand",
+     "at": "SM_Set/bridge/BridgeStart"
+    },
+    {
+     "who": "finch",
+     "face": "sad",
+     "pose": "stand",
+     "at": "SM_Set/bridge/GateLeft",
+     "turn": 0
+    },
+    {
+     "who": "mayor",
+     "face": "smirk",
+     "pose": "point",
+     "at": "SM_Set/bridge/GateRight"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "SM_Set/bridge/GateTown",
+    "angle": 0,
+    "dist": 14,
+    "height": 4
+   },
+   "cuts": [
+    {
+     "at": 0.35,
+     "camera": {
+      "move": "push_in",
+      "target": "mom",
+      "angle": 0,
+      "dist": 6,
+      "height": 0.2
+     }
+    },
+    {
+     "at": 0.68,
+     "camera": {
+      "move": "push_in",
+      "target": "mayor",
+      "angle": 10,
+      "dist": 5,
+      "height": -0.5
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.2
+    },
+    {
+     "type": "click",
+     "at": 0.9
+    }
+   ],
+   "effects": [
+    "cold",
+    "mist"
+   ]
+  },
+  {
+   "id": "s74",
+   "line": "Mom never left us.",
+   "location": "kitchen",
+   "lighting": "lamplit",
+   "note": "Back to bedtime: Junie's face as she understands",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "stand",
+     "at": "SM_Set/kitchen/Rug",
+     "turn": 0
+    },
+    {
+     "who": "otis",
+     "face": "happy",
+     "pose": "sit",
+     "at": "SM_Set/kitchen/OtisSeat",
+     "turn": 0
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      800,
+      -0.75,
+      -6.2,
+      0
+     ],
+     "scale": 1
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 4.6,
+    "height": 0.2
+   },
+   "sfx": [
+    {
+     "type": "chime_up",
+     "at": 0.5
+    }
+   ],
+   "effects": [
+    "warm"
+   ]
+  },
+  {
+   "id": "s75",
+   "line": "So every night, I'd been telling Otis the truth.",
+   "location": "kitchen",
+   "note": "Otis safe on his bed, then Junie above her small, perfectly still shadow",
+   "cast": [
+    {
+     "who": "otis",
+     "face": "happy"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 20,
+    "dist": 5,
+    "height": 0.5
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "narrator",
+      "angle": 0,
+      "dist": 10,
+      "height": 6,
+      "aim": "torso"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s76",
+   "line": "Finch unlocked the gate,",
+   "location": "bridge",
+   "mood": "wonder",
+   "lighting": "golden",
+   "note": "Golden hour: Finch at the open gate, smiling, waving them through",
+   "cast": [
+    {
+     "who": "finch",
+     "face": "happy",
+     "pose": "wave",
+     "at": "SM_Set/bridge/GateLeft"
+    },
+    {
+     "who": "mayor",
+     "hidden": true
+    },
+    {
+     "who": "mom",
+     "hidden": true
+    },
+    {
+     "who": "shadow",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "finch",
+    "angle": 0,
+    "dist": 12,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.5
+    }
+   ],
+   "effects": [
+    "sunrays",
+    "glow",
+    "warm"
+   ]
+  },
+  {
+   "id": "s77",
+   "line": "and we ran across to find her.",
+   "location": "bridge",
+   "note": "Junie and Otis run side by side over the long bridge",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "stand",
+     "at": [
+      1199,
+      0,
+      4,
+      180
+     ],
+     "walk": {
+      "to": [
+       1199,
+       0,
+       28
+      ],
+      "during": [
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "who": "otis",
+     "face": "laugh",
+     "pose": "stand",
+     "at": [
+      1201,
+      0,
+      3.5,
+      180
+     ],
+     "walk": {
+      "to": [
+       1201,
+       0,
+       27.5
+      ],
+      "during": [
+       0,
+       1
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "move": "static",
+    "target": "narrator",
+    "angle": 0,
+    "dist": 10,
+    "height": 1.5,
+    "aim": "torso"
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s78",
+   "line": "At the first cabin, Mom was on the porch,",
+   "location": "bridge",
+   "note": "Mom on the porch of the nearest cabin, hands to her mouth",
+   "cast": [
+    {
+     "who": "mom",
+     "face": "happy",
+     "pose": "stand",
+     "at": "SM_Set/bridge/PorchRight"
+    },
+    {
+     "who": "narrator",
+     "hidden": true
+    },
+    {
+     "who": "otis",
+     "hidden": true
+    },
+    {
+     "who": "finch",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mom",
+    "angle": 0,
+    "dist": 14,
+    "height": 2,
+    "aim": "torso"
+   },
+   "cuts": [
+    {
+     "at": 0.5,
+     "camera": {
+      "move": "push_in",
+      "target": "mom",
+      "angle": 10,
+      "dist": 4.6,
+      "height": 0.2
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "swell",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s79",
+   "line": "beside three chairs.",
+   "location": "bridge",
+   "note": "Three chairs in a row on the porch, the middle one child-sized",
+   "cast": [
+    {
+     "who": "mom",
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "mom",
+    "angle": 30,
+    "dist": 9,
+    "height": 1.5,
+    "aim": "torso"
+   }
+  },
+  {
+   "id": "s80",
+   "line": "She'd put them out every night.",
+   "location": "bridge",
+   "mood": "none",
+   "hold": 0.8,
+   "note": "Junie, Otis and Mom sit together in the three chairs, their shadows lying as one across the porch",
+   "cast": [
+    {
+     "who": "narrator",
+     "face": "happy",
+     "pose": "sit",
+     "at": "SM_Set/bridge/JunieSeat"
+    },
+    {
+     "who": "otis",
+     "face": "happy",
+     "pose": "sit",
+     "at": "SM_Set/bridge/OtisSeat"
+    },
+    {
+     "who": "mom",
+     "face": "happy",
+     "pose": "sit",
+     "at": "SM_Set/bridge/MomSeat"
+    },
+    {
+     "who": "shadow",
+     "pose": "lie_front",
+     "at": [
+      1200,
+      -0.5,
+      50.8,
+      0
+     ],
+     "scale": 1.4
+    }
+   ],
+   "camera": {
+    "move": "push_in",
+    "target": "otis",
+    "angle": 25,
+    "dist": 15,
+    "height": 2,
+    "fov": 56,
+    "amount": 0.15
+   },
+   "lighting": "golden",
+   "effects": [
+    "warm",
+    "glow",
+    "sunrays",
+    "soft"
+   ]
+  }
+ ],
+ "place": "in-this-town-every-lie-makes-your-shadow.rbxl"
+}

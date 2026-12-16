@@ -56,6 +56,56 @@ SFX = {
                  "+gt(t,0.15)*sin(2*PI*3136*t))*exp(-5*t)", 0.9, "anull")],
     "sad": [("0.35*sin(2*PI*(440*t-70*t*t))*min(1,t/0.05)*exp(-1.8*t)", 1.2, "lowpass=f=2000")],
 }
+SFX.update({
+    "creak": [("0.5*sin(2*PI*(180+60*sin(2*PI*5*t)+40*t)*t)*(0.55+0.45*sin(2*PI*9*t))*sin(PI*t/0.9)", 0.9,
+               "highpass=f=120,lowpass=f=1800"),
+              ("0.5*sin(2*PI*(130+50*sin(2*PI*3.5*t))*t)*(0.5+0.5*sin(2*PI*13*t))*sin(PI*t/1.2)^0.7", 1.2,
+               "highpass=f=90,lowpass=f=1400")],
+    "wind": [("0.8*(random(0)*2-1)*sin(PI*t/1.8)^2", 1.8, "bandpass=f=500:width_type=h:w=400,lowpass=f=1200"),
+             ("0.8*(random(0)*2-1)*sin(PI*t/2.4)^1.5", 2.4, "bandpass=f=350:width_type=h:w=300,lowpass=f=900")],
+    "splash": [("0.9*(random(0)*2-1)*exp(-9*t)+0.5*sin(2*PI*(300*t-250*t*t))*exp(-10*t)", 0.7,
+                "bandpass=f=2200:width_type=h:w=3000"),
+               ("0.8*(random(0)*2-1)*exp(-6*t)*(1-exp(-60*t))", 0.9, "bandpass=f=1500:width_type=h:w=2400")],
+    "bubbles": [("0.5*sin(2*PI*(500+900*mod(t,0.11)/0.11)*t)*exp(-30*mod(t,0.11))*lt(t,0.6)", 0.7, "anull"),
+                ("0.5*sin(2*PI*(380+700*mod(t,0.15)/0.15)*t)*exp(-24*mod(t,0.15))*lt(t,0.75)", 0.8, "anull")],
+    "zap": [("0.6*sin(2*PI*(3000*t-9000*t*t))*exp(-9*t)+0.3*(random(0)*2-1)*exp(-30*t)", 0.35, "anull"),
+            ("0.6*sin(2*PI*(2200*t-5000*t*t))*exp(-7*t)*(1+0.5*sin(2*PI*60*t))", 0.45, "highpass=f=300")],
+    "heartbeat": [("0.9*sin(2*PI*55*t)*exp(-14*t)+0.7*gt(t,0.22)*sin(2*PI*50*(t-0.22))*exp(-14*(t-0.22))", 0.7,
+                   "lowpass=f=200")],
+    "bell": [("0.4*(sin(2*PI*880*t)*exp(-2.2*t)+0.5*sin(2*PI*2428.8*t)*exp(-3*t)+0.3*sin(2*PI*4752*t)*exp(-5*t))",
+              2.5, "anull"),
+             ("0.4*(sin(2*PI*660*t)*exp(-1.8*t)+0.5*sin(2*PI*1821.6*t)*exp(-2.6*t)+0.3*sin(2*PI*3564*t)*exp(-4*t))",
+              2.8, "anull")],
+    "chime_up": [("0.3*(sin(2*PI*523*t)*exp(-3*t)+gt(t,0.1)*sin(2*PI*659*(t-0.1))*exp(-3*(t-0.1))"
+                  "+gt(t,0.2)*sin(2*PI*784*(t-0.2))*exp(-2.6*(t-0.2)))", 1.3, "anull"),
+                 ("0.3*(sin(2*PI*392*t)*exp(-3*t)+gt(t,0.12)*sin(2*PI*494*(t-0.12))*exp(-3*(t-0.12))"
+                  "+gt(t,0.24)*sin(2*PI*659*(t-0.24))*exp(-2.6*(t-0.24)))", 1.4, "anull")],
+    "chime_down": [("0.3*(sin(2*PI*784*t)*exp(-3*t)+gt(t,0.12)*sin(2*PI*659*(t-0.12))*exp(-3*(t-0.12))"
+                    "+gt(t,0.24)*sin(2*PI*523*(t-0.24))*exp(-2.6*(t-0.24)))", 1.4, "anull")],
+    "drum": [("0.9*sin(2*PI*(110*t-60*t*t))*exp(-7*t)", 0.5, "lowpass=f=400"),
+             ("0.9*sin(2*PI*(90*t-40*t*t))*exp(-6*t)+0.2*(random(0)*2-1)*exp(-50*t)", 0.55, "lowpass=f=500")],
+    "swell": [("0.3*(sin(2*PI*196*t)+sin(2*PI*247*t)+sin(2*PI*294*t))*(t/1.6)^2", 1.6, "lowpass=f=1500"),
+              ("0.3*(sin(2*PI*147*t)+sin(2*PI*175*t)+sin(2*PI*220*t))*(t/2.0)^2", 2.0, "lowpass=f=1200")],
+    "click": [("0.6*sin(2*PI*1800*t)*exp(-250*t)", 0.05, "anull"),
+              ("0.5*sin(2*PI*1200*t)*exp(-300*t)+0.3*(random(0)*2-1)*exp(-500*t)", 0.05, "anull")],
+    "rumble": [("0.8*(random(0)*2-1)*sin(PI*t/2.5)", 2.5, "lowpass=f=120"),
+               ("0.8*(random(0)*2-1)*sin(PI*t/3.2)^2", 3.2, "lowpass=f=90")],
+    "crash": [("0.8*(random(0)*2-1)*exp(-5*t)", 1.2, "highpass=f=1500"),
+              ("0.8*(random(0)*2-1)*exp(-3.5*t)*(1-exp(-80*t))", 1.6, "highpass=f=900,lowpass=f=9000")],
+    "magic": [("0.25*sin(2*PI*(800*t+1800*t*t))*sin(PI*t/1.0)+0.12*sin(2*PI*(1600*t+3600*t*t))*sin(PI*t/1.0)", 1.0,
+               "anull"),
+              ("0.22*sin(2*PI*(1200*t+1400*t*t))*sin(PI*t/1.2)^0.8+0.1*sin(2*PI*(2400*t+2800*t*t))*sin(PI*t/1.2)", 1.2,
+               "anull")],
+    "fall": [("0.4*sin(2*PI*(1800*t-1000*t*t))*(1-t/0.9)", 0.9, "anull"),
+             ("0.4*sin(2*PI*(1400*t-700*t*t))*(1-t/1.0)^1.5", 1.0, "anull")],
+    "footsteps": [("0.8*sin(2*PI*85*t)*exp(-40*mod(t,0.28))*lt(t,0.84)", 0.9, "lowpass=f=300"),
+                  ("0.7*sin(2*PI*110*t)*exp(-45*mod(t,0.22))*lt(t,0.88)", 0.9, "lowpass=f=400")],
+    "alarm": [("0.4*sin(2*PI*(800+400*gt(sin(2*PI*4*t),0))*t)", 1.0, "anull")],
+    "whistle": [("0.4*sin(2*PI*(1500+400*sin(2*PI*6*t))*t)*sin(PI*t/0.8)", 0.8, "anull"),
+                ("0.4*sin(2*PI*(1100+600*t)*t)*sin(PI*t/0.6)", 0.6, "anull")],
+    "cheer": [("0.7*(random(0)*2-1)*(0.6+0.4*sin(2*PI*7*t))*sin(PI*t/1.5)", 1.5,
+               "bandpass=f=1800:width_type=h:w=1800")],
+})
 SFX_DIR = ROOT / "assets" / "sfx"
 SFX_EXT = (".wav", ".ogg", ".mp3", ".flac")
 SFX_PITCH, SFX_GAIN = (0.88, 1.12), (0.85, 1.05)     # per-hit jitter ranges
@@ -219,6 +269,56 @@ def _frame_height(frames_root: Path, tl: dict) -> int:
     return 0
 
 
+def _mix_audio(story: dict, tl: dict, work: Path, total: float) -> Path:
+    """Narration lines at their shot times + the score + place ambience + sfx, loudness-normalized -> mix.wav."""
+    inputs, filters, mix = [], [], []
+    for k, s in enumerate(tl["shots"]):
+        inputs += ["-i", s["audio"]]
+        ms = int((s["start"] + s["lead"]) * 1000)
+        filters.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
+        mix.append(f"[n{k}]")
+    events = _sfx_events(story, tl)
+    for j, ((kind, at, vol), (var, pitch, gain)) in enumerate(zip(events, _sfx_plan(story, events))):
+        ms = int(at * 1000)
+        shift = f"asetrate={44100 * pitch:.0f},aresample=44100"
+        if isinstance(var, Path):                      # recorded sound: its own input
+            inputs += ["-i", str(var)]
+            src = f"[{len(inputs) // 2 - 1}:a]aresample=44100,{shift}"
+        else:
+            expr, dur, post = var
+            src = f"aevalsrc='{expr}':d={dur}:s=44100,{post},{shift}"
+        filters.append(f"{src},aformat=channel_layouts=stereo,volume={0.7 * vol * gain:.3f},adelay={ms}|{ms}[x{j}]")
+        mix.append(f"[x{j}]")
+    from sm import music                              # procedural score + place ambience (sm/music.py)
+    music_wav, bed_wav = music.build(story, tl, work)
+    for j, wav in enumerate(w for w in (music_wav, bed_wav) if w):
+        inputs += ["-i", str(wav)]
+        filters.append(f"[{len(inputs) // 2 - 1}:a]aresample=44100,aformat=channel_layouts=stereo[s{j}]")
+        mix.append(f"[s{j}]")
+    for j, src in enumerate([] if music.enabled(story) else AMBIENT.get(story.get("ambient", "night"), [])):  # the old drone only without music
+        filters.append(src.format(T=f"{total:.2f}") + f",aformat=sample_rates=44100:channel_layouts=stereo[a{j}]")
+        mix.append(f"[a{j}]")
+    filters.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,"
+                   f"atrim=0:{total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[out]")
+    # the graph goes in a file: 70+ shots with sfx overflow Windows' 32k command-line limit (ffmpeg 7+: -/option file)
+    (work / "mix_filters.txt").write_text(";\n".join(filters), encoding="utf-8")
+    ff([*inputs, "-/filter_complex", "mix_filters.txt", "-map", "[out]", "-ar", "44100", "mix.wav"], cwd=work)
+    return work / "mix.wav"
+
+
+def assemble_audio(story_dir: Path) -> Path:
+    """Just the sound (no frames needed): output/<story>_audio.m4a, to judge music and sfx without rendering."""
+    story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
+    tl = json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))
+    work = story_dir / "build" / "assemble_audio"
+    work.mkdir(parents=True, exist_ok=True)
+    wav = _mix_audio(story, tl, work, tl["total"])
+    out = ROOT / "output" / f"{story_dir.name}_audio.m4a"
+    out.parent.mkdir(exist_ok=True)
+    ff(["-i", str(wav), "-c:a", "aac", "-b:a", "192k", str(out)])
+    return out
+
+
 def assemble(story_dir: Path, quality: str) -> Path:
     story = json.loads((story_dir / "story.json").read_text(encoding="utf-8"))
     tl = json.loads((story_dir / "build" / "timeline.json").read_text(encoding="utf-8"))
@@ -243,31 +343,7 @@ def assemble(story_dir: Path, quality: str) -> Path:
     (work / "concat.txt").write_text("\n".join(concat) + "\n", encoding="utf-8")
     ff(["-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "video.mp4"], cwd=work)
 
-    # 2) audio: narration lines at their shot times + ambient bed + sfx, then loudness-normalize
-    inputs, filters, mix = [], [], []
-    for k, s in enumerate(tl["shots"]):
-        inputs += ["-i", s["audio"]]
-        ms = int((s["start"] + s["lead"]) * 1000)
-        filters.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
-        mix.append(f"[n{k}]")
-    events = _sfx_events(story, tl)
-    for j, ((kind, at, vol), (var, pitch, gain)) in enumerate(zip(events, _sfx_plan(story, events))):
-        ms = int(at * 1000)
-        shift = f"asetrate={44100 * pitch:.0f},aresample=44100"
-        if isinstance(var, Path):                      # recorded sound: its own input
-            inputs += ["-i", str(var)]
-            src = f"[{len(inputs) // 2 - 1}:a]aresample=44100,{shift}"
-        else:
-            expr, dur, post = var
-            src = f"aevalsrc='{expr}':d={dur}:s=44100,{post},{shift}"
-        filters.append(f"{src},aformat=channel_layouts=stereo,volume={0.7 * vol * gain:.3f},adelay={ms}|{ms}[x{j}]")
-        mix.append(f"[x{j}]")
-    for j, src in enumerate(AMBIENT.get(story.get("ambient", "night"), [])):
-        filters.append(src.format(T=f"{total:.2f}") + f",aformat=sample_rates=44100:channel_layouts=stereo[a{j}]")
-        mix.append(f"[a{j}]")
-    filters.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,"
-                   f"atrim=0:{total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[out]")
-    ff([*inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "44100", "mix.wav"], cwd=work)
+    mix_wav = _mix_audio(story, tl, work, total)
 
     # 3) captions + final mux
     from sm import engines
@@ -282,7 +358,7 @@ def assemble(story_dir: Path, quality: str) -> Path:
     out_dir = ROOT / "output"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{story_dir.name}_{quality}.mp4"
-    ff(["-i", "video.mp4", "-i", "mix.wav", "-vf", "ass=captions.ass", "-c:v", "libx264", "-preset", "medium",
+    ff(["-i", "video.mp4", "-i", mix_wav.name, "-vf", "ass=captions.ass", "-c:v", "libx264", "-preset", "medium",
         "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
         str(out)], cwd=work)
     return out

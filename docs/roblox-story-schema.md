@@ -13,9 +13,10 @@ Narration, voice, captions, ambient and sfx work exactly as in the Blender forma
 | `engine` | `"roblox"` (required) |
 | `title`, `format`, `seed`, `voice`, `rate`, `ambient`, `idea` | as in README (`format`: `narrated_story` or `skit`) |
 | `tight` | `true` = each shot ends right after its last word (no pause). Use it for shorts. |
-| `lighting` | `day` (bright sunny, default look for upbeat stories), `golden` (late afternoon), `indoor` (soft room light), `night`. A shot can switch it with its own `lighting`; it carries over. |
-| `sets` | `{name: {"kit": kind}}`: the places, built automatically (kits below). One or two sets. A shot's `location` is a set name. |
-| `characters` | `{key: {"note": "...", "studio": "SM_Name", "avatar": {...}}}`: `note` = who they are and their look; `studio` = the Workspace model name, `SM_` + a capitalised name; `avatar` = how to build them (below). Keep the cast small (1-4). |
+| `lighting` | `day` (bright sunny, default look for upbeat stories), `golden` (late afternoon), `indoor` (soft room light), `moonlight` (blue night where faces still read: use it for any night, underwater or cave scene without lamps), `night` (nearly black away from lamps; only for places with lit lamps). A shot can switch it with its own `lighting`; it carries over. |
+| `music` | leave out (every story gets its own score; see README "Sound") or `"none"` |
+| `sets` | `{name: {"kit": kind}}`: the places, built automatically (kits below). A world story has 3-6. A shot's `location` is a set name. |
+| `characters` | `{key: {"note": "...", "studio": "SM_Name", "avatar": {...}}}`: `note` = who they are and their look; `studio` = the Workspace model name, `SM_` + a capitalised name; `avatar` = how to build them (below). Up to 8, counting unnamed townspeople. |
 | `scene` | (old, hand-built places) `{location: "description"}` for a set someone builds by hand in Studio. Use `sets` instead whenever a kit fits. |
 | `shots` | list, ids `s01`, `s02`, ... |
 
@@ -34,6 +35,68 @@ places to stand, sit or walk to, written `SM_Set/<set name>/<Spot>` (e.g. `SM_Se
 
 Spots ending in `Seat` are for the `sit` pose: the character's hips rest on the seat, back to the backrest, at any size. One character per seat (the park bench has two, Bench1SeatL and Bench1SeatR). Sets are 400 studs apart (first set at x = 0, second at x = 400).
 
+### Toolbox sets (preferred when you can search Studio)
+
+**Every new story needs its own cast and its own setting**: don't reuse an earlier story's avatars or set. Besides
+the kits, a set can be built from free Creator Store models:
+
+```json
+"beach": {"kit": "toolbox",
+  "ground": [{"size": [300, 1, 120], "at": [0, -0.5, 0], "color": [236, 210, 160], "material": "Sand"}],
+  "models": [{"id": 15252775706, "at": [8, 0, 10], "yaw": 180, "height": 9}],
+  "spots": {"Shore": [0, 0, 0, 0]}, "seats": {}}
+```
+
+`at` = the model's bottom centre (set coordinates), `height` scales it (a character is ~5 studs), `spots` are
+`[x, y, z, yaw]` (feet). Scripts in inserted models are always deleted. Find ids with the Studio asset search (free,
+Creator Store) and look at the models in Studio before using them. Avatars take any catalog asset id.
+**Never invent an id**: without Studio access, describe the model with `find` (below).
+
+#### Sets found by description
+
+A model may say what it is instead of which one: `run.py build` searches the Creator Store, takes the first free model
+that loads, and writes its id into story.json.
+
+```json
+"harbor": {"kit": "toolbox",
+  "ground": [{"size": [300, 1, 60], "at": [0, -0.5, 10], "color": [196, 188, 176], "material": "Cobblestone"},
+             {"size": [300, 1, 200], "at": [0, -1.5, -120], "color": [52, 130, 170], "material": "Glass"}],
+  "models": [{"find": "medieval house", "fit": [18, 20, 14], "at": [-14, 0, 22], "yaw": 0},
+             {"find": "medieval house", "fit": [18, 20, 14], "at": [14, 0, 22], "yaw": 0},
+             {"find": "wooden rowboat", "fit": [5, 3, 9], "at": [9, -1, -26], "yaw": 20}],
+  "spots": {"Square": [0, 0, 0, 0], "Left": [-5, 0, 2, 0], "Right": [5, 0, 2, 0], "Edge": [0, 0, -14, 180]}}
+```
+
+- Lighting and effects follow each place and beat. Presets (set `"lighting"`, applied when the story moves into the set,
+  or a shot's own): `day`, `golden`, `overcast` (flat grey: calm or sad), `dawn`, `dusk`, `eerie` (sick green: dread),
+  `indoor`, `lamplit` (warm cosy evening), `moonlight`, `night`. On top, `"effects": [...]` (per set or per shot; an
+  empty list clears them): `sunrays`, `mist`, `glow` (bloom: magic, hope, heat), `cold`, `warm`, `desaturate` (grief),
+  `vivid`, `contrast` (tension), `dim`, `bright`, `soft` (dreamy). Change at least the lighting or the effects whenever
+  the place or the feeling changes; a shot's own value stays until another shot or set changes it.
+- `find`: 2-3 plain words for ONE common object ("pine tree", "market stall", "stone tower", "bookshelf"). Not a scene, a
+  brand, a person or anything rare. The same words give the same model, so repeat them for a row of houses.
+- `fit`: `[width, height, depth]` in studs; the model is scaled to fit inside this box (a character is 5 tall, a door 7,
+  a house 18-24, a tree 12-18, a table 3). `at` = the middle of its base.
+- Towns are built from our own pieces at the right scale (store "houses" come as flat office blocks with tiny windows, so
+  don't search for them). Per set, optional:
+  - `buildings`: `[{"at": [x, z], "size": [width, 0, depth], "floors": 2, "yaw": 0, "wall": [r,g,b], "roof": [r,g,b],
+    "door": [r,g,b], "door_x": 0}]`. A house with a door (7.5 high), windows, awning, gabled roof and chimney; its front faces
+    -Z at yaw 0 (the camera side), `at` = the middle of its footprint. Give each house its own colours. Width 14-18,
+    depth 10-12, 1-3 floors; leave 6 studs between houses. A character stands at z = front - 4 to be "at the door".
+  - `roads`: `[{"at": [x, z], "len": 160, "width": 14, "dir": "x"}]`: asphalt, curbs, sidewalks, dashed line. A road runs
+    along x in front of the houses (z about -10) so cars sit on it; `dir: "z"` runs it towards the camera.
+  - `props`: `[{"kind": "tree" | "lamp" | "fence" | "hedge" | "bench", "at": [x, z], "yaw": 0, "len": 8, "s": 1}]`
+    (lamps glow when `lights` turns on, trees `s` scales).
+  Cars, buses and other vehicles stay `models` with `find`; fit a car to about [12, 5, 6], a bus [7, 8, 20].
+- Cameras look from -Z towards +Z (a character at yaw 0 faces -Z). So: buildings at z 15 to 30 as the backdrop, side
+  props at x beyond 7 on either side, characters around z = 0, and nothing but ground between z = -3 and -16.
+- Fill the backdrop edge to edge (x from -30 to 30): a gap shows empty sky. Two rows of trees or houses beat one.
+- Build big simple things from `ground` slabs, which can be any box: a back wall and side walls for a room
+  (a room's walls: 1 thick, 14 high, behind z = 8), steps, a pier, a tower block, water (material `Glass`, a little
+  lower than the land), a lake floor. Slabs must not share a surface at the same height where they overlap.
+- `material`: a Roblox material name: `Grass`, `Sand`, `Cobblestone`, `Brick`, `WoodPlanks`, `Wood`, `Slate`, `Concrete`,
+  `Snow`, `Ice`, `Glass`, `Fabric`, `Metal`, `Marble`, `SmoothPlastic`, `Neon` (glows).
+
 ### Avatars
 
 `"avatar": {"hair": ..., "shirt": ..., "pants": ..., "top": ..., "jacket": ..., "bottom": ..., "shoes": ..., "skin": ..., "scale": 1, "start": "SM_Set/yard/Porch"}`:
@@ -45,7 +108,8 @@ moved them yet. `scale` 0.75-0.85 makes a kid. Avatars are R15 and breathe (idle
   `man_bun`, `down_to_earth`, `bald`
 - shirt: `striped_sweater`, `plaid_blue`, `teal`, `pizza`, `denim_jacket`, `black_hoodie`, `motorcycle`, `pattern`
 - pants: `jeans`, `black_jeans`, `green_jeans`, `jean_shorts`, `black_jeans_white_shoes`
-- skin: `light`, `fair`, `tan`, `brown`, `dark` (family members share one)
+- skin: `light`, `fair`, `tan`, `brown`, `dark` (family members share one), or any `[r, g, b]` for a world where people
+  come in other colours (blue, stone grey, ember red)
 
 3D (layered) clothing wraps around the body like real clothes and looks far better than the flat classic shirt/pants:
 dress every character in at least a 3D `top` or `jacket`, and a 3D `bottom` where one fits (it goes over the classic
@@ -65,6 +129,8 @@ pants, so pick classic `pants` that match underneath).
 | `location` | a key of `sets` (or `scene`) |
 | `note` | what the viewer should see in this shot |
 | `lighting` | switch the lighting preset from this shot on |
+| `mood` | switch the music from this shot on: `wonder`, `warm`, `playful`, `mystery`, `tense`, `dread`, `sad`, `triumph`, `action`, `none` (silence). Carries over. |
+| `bed` | ambience under this shot (a set can carry a default `"bed"`): `wind`, `water`, `birds`, `room`, `night`, `underwater`, `crowd`, `fire`, `cave`, `rain` |
 | `cast` | `[{"who": key, "face": ..., "pose": ..., ...}]` for the characters that matter in the shot |
 | `camera` | how the camera moves (below) |
 | `cuts` | more framings of the same line: `[{"at": 0.5, "camera": {...}}]` switches camera 50% into the shot. Each framing runs its own move. Characters, faces and effects carry on. |
@@ -75,8 +141,8 @@ Cast fields (all optional except `who`; everything carries over to later shots u
 
 | key | meaning |
 |---|---|
-| `face` | `neutral`, `happy`, `laugh`, `worried`, `sad`, `scared`, `shocked`, or `default` (the avatar's own smile). Set it whenever the mood changes: faces are the main acting tool. |
-| `pose` | Roblox's own animations: `stand` (idle breathing), `sit` (on a Seat spot), `wave`, `point`, `cheer` (jumping, arms up), `laugh`, `dance`; posed: `arms_out`, `scared` (hands up to the face). Walking plays the walk animation by itself. |
+| `face` | `neutral`, `happy`, `laugh`, `worried`, `sad`, `scared`, `shocked`, `angry`, `smirk` (sly, for a villain), or `default` (the avatar's own smile). Set it whenever the mood changes: faces are the main acting tool. |
+| `pose` | Roblox's own animations: `stand` (idle breathing), `sit` (on a Seat spot), `wave`, `point`, `cheer` (jumping, arms up), `laugh`, `dance`; posed: `arms_out`, `scared` (hands up to the face), `lie` (on their back), `lie_front` (face down), `kneel`. With `float` a lying character drifts; `{"h": 0, "during": [0, 1]}` after a high `float` sinks them. Walking plays the walk animation by itself. |
 | `at` | put the character at a spot (`"SM_Set/park/Bench1SeatL"`) or `[x, y, z, yaw]` when the shot starts; they face the spot's way |
 | `walk` | walk during the shot: a spot / `[x, y, z]`, or `{"to": ..., "during": [0.1, 0.9], "face": deg}` (`during` = share of the shot; legs and arms swing; `face` = turn this way on arrival) |
 | `turn` | degrees from the way the character was built facing (positive = their left) |

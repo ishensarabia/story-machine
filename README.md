@@ -36,6 +36,20 @@ Story-level options: `title`, `format` (narrated_story / explainer / skit), `see
 `ambient` (`night`, `room`, `bright` = soft pad for explainers, `none`), `groups` (see below).
 More sfx: `pop` (label pops in), `tick`.
 
+## Sound: music, places, effects (sm/music.py; `python run.py audio <story>` renders just the sound)
+- **Music** is written for every story (nothing to download): its own key, tempo, theme and instruments, seeded by the
+  title + seed, ducking under the voice. Shot `"mood"` switches it from that shot on (it crossfades) and carries over:
+  `wonder` (bright, curious), `warm` (kind, safe), `playful` (bouncy), `mystery` (slow, unsure), `tense` (pulse, riser),
+  `dread` (low drone, sparse bells), `sad` (soft piano), `triumph` (big, major, drums), `action` (driving), `none`
+  (silence: use it for the last line). Change mood at the turning points (every 6-15 shots), not every shot. Story
+  `"music": "none"` turns it off (then `ambient` is the old drone).
+- **Place sound**: `"bed"` on a set (or a shot, or the story) lays a quiet ambience under it: `wind`, `water`, `birds`,
+  `room`, `night` (crickets), `underwater`, `crowd`, `fire`, `cave`, `rain`.
+- **More sfx**, choose them for what is seen: `creak`, `wind`, `splash`, `bubbles`, `zap`, `heartbeat`, `bell`,
+  `chime_up` (good news), `chime_down` (bad news), `drum`, `swell` (before a reveal), `click`, `rumble`, `crash`,
+  `magic`, `fall`, `footsteps`, `alarm`, `whistle`, `cheer`, besides `riser`, `boom`, `roar`, `gasp`, `sparkle`, `sad`.
+  Each type has several variants, so repeats don't sound the same. Don't reuse one favourite sound everywhere.
+
 ### Explainer kit ("how it works" format)
 Use `set: {"type": "void", "floor": "#86c06c", "sky": {"top": "#5aa7ff", "horizon": "#e8f5ff"}}` (add `"night": true`
 plus a dark sky for night). Explainer props take `pos` `[x, y]` or `[x, y, z]`; any prop can `appear` at N seconds

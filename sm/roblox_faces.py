@@ -28,7 +28,7 @@ WHITE = (250, 250, 248, 255)
 MOUTH_IN = (70, 18, 22, 255)
 TEAR = (120, 190, 255, 255)
 
-EXPRESSIONS = ("neutral", "worried", "sad", "scared", "shocked", "happy", "laugh")
+EXPRESSIONS = ("neutral", "worried", "sad", "scared", "shocked", "happy", "laugh", "angry", "smirk")
 
 
 # Expressions are designed on a 500 x 400 canvas (eyes at x 182 / 318, y 175), tuned on R6 heads with fringe hair;
@@ -173,8 +173,25 @@ def _laugh(p: Pen):
     p.oval(R + 44, 240, 56, 28, fill=BLUSH)
 
 
+def _angry(p: Pen):
+    p.pill(L, 184, 36, 46)
+    p.pill(R, 184, 36, 46)
+    p.pill(L + 4, 128, 82, 17, rot=22)           # inner brow ends pulled down
+    p.pill(R - 4, 128, 82, 17, rot=-22)
+    p.frown(250, 302, 92, 40, 13)
+
+
+def _smirk(p: Pen):
+    p.pill(L, 180, 36, 44)
+    p.pill(R, 180, 36, 44)
+    p.pill(L + 2, 132, 78, 15, rot=14)           # one brow low, one raised
+    p.pill(R, 106, 78, 15, rot=-14)
+    p.pill(246, 302, 70, 13, rot=-6)             # mouth pulled up on one side
+    p.pill(292, 288, 44, 13, rot=-38)
+
+
 DRAW = {"neutral": _neutral, "worried": _worried, "sad": _sad, "scared": _scared, "shocked": _shocked,
-        "happy": _happy, "laugh": _laugh}
+        "happy": _happy, "laugh": _laugh, "angry": _angry, "smirk": _smirk}
 
 
 def draw_all(out: Path = OUT) -> list[Path]:

@@ -16,13 +16,14 @@ user's own games) are never touched.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
 from sm import roblox_faces
-from sm.studio_mcp import Studio
+from sm.studio_mcp import Studio, StudioError
 
 ROOT = Path(__file__).resolve().parent.parent
 LUAU = Path(__file__).resolve().parent / "roblox_luau" / "build.luau"
@@ -150,6 +151,59 @@ def _open(s: Studio, place: Path, log) -> str:
     return c["id"]
 
 
+def _match(words: str, title: str, size: list[float], fit: list[float] | None) -> float:
+    """How well a store model answers "find" words: its shape against the fit box (a whole pirate ship doesn't fill an
+    anchor's box) and its name (the words asked for, few others: "Christmas Cottage" < "Cottage")."""
+    asked = set(re.findall(r"[a-z]+", words))
+    got = set(re.findall(r"[a-z]+", title.lower()))
+    named = len(asked & got) / max(1, len(asked)) - 0.06 * min(6, len(got - asked))
+    shape = 1.0
+    if fit:
+        k = min(f / max(0.5, v) for f, v in zip(fit, size))
+        shape = min(max(0.5, v) * k / f for f, v in zip(fit, size))      # the emptiest side of the box, 0..1
+    return 0.05 + max(0.0, named) + 0.9 * min(1.0, shape / 0.6)
+
+
+def resolve_models(s: Studio, sid: str, sets: dict, log=print) -> bool:
+    """Toolbox models given by words ("find": "medieval house") -> the best matching free Creator Store result
+    (_match) that loads, has parts, isn't a character and isn't huge. The id and name are written into the model (so a rebuild keeps the
+    same one; delete "id" to search again). Returns True when anything was filled in."""
+    found, changed = {}, False
+    for name, spec in sets.items():
+        for m in spec.get("models") or [] if spec.get("kit") == "toolbox" else []:
+            if m.get("id") or not m.get("find"):
+                continue
+            words = m["find"].strip().lower()
+            if words not in found:
+                found[words] = None
+                res = json.loads(s.call("search_asset", {"studio_id": sid, "query": words, "scope": "creator_store",
+                                                         "assetType": "Model", "priceFilter": "free",
+                                                         "maxResults": 10}))
+                best = 0.0
+                for r in res.get("results", []):
+                    if not r.get("isFree") or not str(r.get("assetId", "")).isdigit():
+                        continue
+                    try:
+                        why = _call(s, sid, f"Build.probe({r['assetId']})", 60)
+                    except StudioError as e:             # one bad store model must not stop the build
+                        why = str(e)
+                    ok = re.search(r"\bok \d+ (\d+)x(\d+)x(\d+)", why)
+                    if not ok:
+                        log(f"set {name}: skipped {r['name']} ({r['assetId']}): {why.strip()}")
+                        continue
+                    score = _match(words, r["name"], [float(v) for v in ok.groups()], m.get("fit"))
+                    if score > best:
+                        best, found[words] = score, r
+                if found[words]:
+                    log(f"set {name}: '{words}' -> {found[words]['name']} ({found[words]['assetId']}, {best:.2f})")
+            r = found[words]
+            if not r:
+                log(f"set {name}: nothing usable for '{words}': left out (change its 'find' words and build again)")
+                continue
+            m["id"], m["name"], changed = int(r["assetId"]), r["name"], True
+    return changed
+
+
 def build(story_dir: Path, log=print) -> str:
     story_path = story_dir / "story.json"
     story = json.loads(story_path.read_text(encoding="utf-8"))
@@ -165,9 +219,16 @@ def build(story_dir: Path, log=print) -> str:
         log(f"new place {place.name} from the template")
     with Studio(timeout=180) as s:
         sid = _open(s, place, log)
+        if resolve_models(s, sid, sets, log):
+            story_path.write_text(json.dumps(story, indent=1, ensure_ascii=False), encoding="utf-8")
         log(_call(s, sid, "Build.clear()"))
         for i, (name, spec) in enumerate(sets.items()):
-            spots = _call(s, sid, f"Build.kit({json.dumps(spec['kit'])}, {json.dumps(name)}, {i * SPACING}, 0)")
+            if spec["kit"] == "toolbox":   # Creator Store models placed by the story itself
+                spec = {**spec, "models": [m for m in spec.get("models") or [] if m.get("id")]}
+                expr = f"Build.toolbox(HS:JSONDecode({_long(json.dumps(spec))}), {json.dumps(name)}, {i * SPACING})"
+            else:
+                expr = f"Build.kit({json.dumps(spec['kit'])}, {json.dumps(name)}, {i * SPACING}, 0)"
+            spots = _call(s, sid, expr, 300)
             log(f"set {name} ({spec['kit']}): spots {spots}")
         for key, ch in (story.get("characters") or {}).items():
             av = ch.get("avatar")

@@ -547,6 +547,250 @@ function Build.kit(kind: string, name: string, x: number, z: number)
 	return table.concat(spots, ",")
 end
 
+-- Can this Creator Store model be used in a set? "ok <parts> <w>x<h>x<d>" or the reason it can't.
+function Build.probe(id: number): string
+	local ok, got = pcall(function()
+		return game:GetObjects("rbxassetid://" .. tostring(id))
+	end)
+	if not ok then
+		return "won't load: " .. string.sub(tostring(got), 1, 80)
+	end
+	local holder = Instance.new("Model")
+	for _, o in got do
+		o.Parent = holder
+	end
+	local parts = 0
+	for _, d in holder:GetDescendants() do
+		if d:IsA("BasePart") then
+			parts += 1
+		elseif d:IsA("Humanoid") then
+			holder:Destroy()
+			return "is a character"
+		end
+	end
+	local size = if parts > 0 then select(2, holder:GetBoundingBox()) else Vector3.zero
+	holder:Destroy()
+	if parts == 0 then
+		return "has no parts"
+	elseif parts > 2500 then
+		return "too heavy (" .. parts .. " parts)"
+	end
+	return string.format("ok %d %.0fx%.0fx%.0f", parts, size.X, size.Y, size.Z)
+end
+
+-- A set made from Creator Store (Toolbox) models. spec = {
+--   ground = {{size = {x,y,z}, at = {x,y,z}, color = {r,g,b}, material = "Sand", transparency = 0}},
+--   models = {{id = 123, at = {x,y,z}, yaw = 0, height = studs}},   at = bottom centre; height scales the model
+--   spots = {Name = {x, y, z, yaw}}, seats = {Name = {x, top, back, yaw}}}
+-- Every script in an inserted model is deleted (Toolbox models can carry malicious ones) and parts are anchored.
+-- Town pieces for toolbox sets, at a real scale (a 5-stud person: door 7.5, window 3 x 4, floor 9).
+-- building = {at = {x, z}, size = {w, h?, d}, floors = 2, yaw = 0 (front faces -Z at yaw 0), wall, roof, trim, door = {r,g,b},
+--   door_x = 0, windows = true, chimney = true, awning = true}; the footprint is centred on `at`
+local function col(t, default)
+	t = t or default
+	return Color3.fromRGB(t[1], t[2], t[3])
+end
+
+local function building(set, O, b)
+	local w, d = (b.size and b.size[1]) or 14, (b.size and b.size[3]) or 10
+	local floors, fh = b.floors or 2, 9
+	local H = floors * fh
+	local wall, roofc = col(b.wall, { 226, 214, 190 }), col(b.roof, { 150, 70, 60 })
+	local trim, doorc = col(b.trim, { 245, 242, 235 }), col(b.door, { 120, 70, 50 })
+	local dx = b.door_x or 0
+	local base = CFrame.new(O + Vector3.new(b.at[1], 0, b.at[2])) * CFrame.Angles(0, math.rad(b.yaw or 0), 0)
+	local function P(name, size, x, y, z, color, mat)
+		return part(set, name, size, base * CFrame.new(x, y, z), color, mat)
+	end
+	P("Base", Vector3.new(w + 0.8, 0.8, d + 0.8), 0, 0.4, 0, rgb(150, 148, 144), Enum.Material.Concrete)
+	P("Wall", Vector3.new(w, H, d), 0, H / 2 + 0.4, 0, wall, Enum.Material[b.material or "Plaster"])
+	for f = 1, floors - 1 do
+		P("Band", Vector3.new(w + 0.5, 0.45, d + 0.5), 0, f * fh + 0.4, 0, trim)
+	end
+	-- door
+	local fz = -d / 2
+	P("DoorFrame", Vector3.new(4.4, 8.2, 0.3), dx, 4.5, fz - 0.15, trim)
+	P("Door", Vector3.new(3.5, 7.5, 0.4), dx, 4.15 + 0.4, fz - 0.25, doorc, Enum.Material.WoodPlanks)
+	ball(part(set, "Knob", Vector3.new(0.4, 0.4, 0.4), base * CFrame.new(dx + 1.2, 4.4, fz - 0.6), rgb(220, 190, 90), Enum.Material.Metal))
+	P("Step", Vector3.new(6, 0.5, 2.2), dx, 0.65, fz - 1.1, rgb(176, 172, 166), Enum.Material.Concrete)
+	if b.awning ~= false then
+		P("Awning", Vector3.new(6, 0.4, 2.6), dx, 9.0, fz - 1.3, roofc)
+	end
+	-- windows: front (skipping the door), and one on each side wall per floor
+	if b.windows ~= false then
+		local n = math.max(2, math.floor(w / 5))
+		for f = 0, floors - 1 do
+			local y = f * fh + 5.6
+			for i = 0, n - 1 do
+				local x = -w / 2 + (i + 0.5) * w / n
+				if f > 0 or math.abs(x - dx) > 3.4 then
+					P("WinFrame", Vector3.new(3.8, 4.8, 0.3), x, y, fz - 0.15, trim)
+					P("Window", Vector3.new(3, 4, 0.4), x, y, fz - 0.25, rgb(168, 208, 232), Enum.Material.Glass)
+					P("Sill", Vector3.new(4.2, 0.35, 0.7), x, y - 2.5, fz - 0.4, trim)
+				end
+			end
+			for _, sx in { -1, 1 } do
+				P("WinFrame", Vector3.new(0.3, 4.8, 3.8), sx * (w / 2 + 0.15), y, 0, trim)
+				P("Window", Vector3.new(0.4, 4, 3), sx * (w / 2 + 0.25), y, 0, rgb(168, 208, 232), Enum.Material.Glass)
+			end
+		end
+	end
+	-- pitched roof, ridge along the width; stepped gable ends fill the sides
+	local rise, half = d * 0.34, d / 2 + 1.1
+	local len, ang = math.sqrt(half * half + rise * rise), math.atan2(rise, half)
+	local top = H + 0.4
+	for _, sz in { -1, 1 } do
+		part(set, "Roof", Vector3.new(w + 1.6, 0.6, len), base * CFrame.new(0, top + rise / 2 + 0.1, sz * half / 2)
+			* CFrame.Angles(sz * ang, 0, 0), roofc, Enum.Material.Slate)
+	end
+	for i = 1, 4 do
+		P("Gable", Vector3.new(w, rise / 4, d * (1 - (i - 0.5) / 4.4)), 0, top + (i - 0.5) * rise / 4, 0, wall,
+			Enum.Material[b.material or "Plaster"])
+	end
+	if b.chimney ~= false then
+		P("Chimney", Vector3.new(2, rise + 3.5, 2), w / 3, top + (rise + 3.5) / 2 - 0.5, d / 5, rgb(150, 84, 70), Enum.Material.Brick)
+		P("ChimneyCap", Vector3.new(2.6, 0.4, 2.6), w / 3, top + rise + 3.2, d / 5, rgb(110, 100, 96), Enum.Material.Concrete)
+	end
+end
+
+-- road = {at = {x, z}, len, width = 14, dir = "x" | "z", sidewalk = 4}: asphalt, curbs, sidewalks, dashed centre line
+local function road(set, O, r)
+	local len, wd, sw = r.len or 100, r.width or 14, r.sidewalk or 4
+	local base = CFrame.new(O + Vector3.new(r.at[1], 0, r.at[2])) * CFrame.Angles(0, if r.dir == "z" then math.pi / 2 else 0, 0)
+	local function P(name, size, x, y, z, color, mat)
+		return part(set, name, size, base * CFrame.new(x, y, z), color, mat)
+	end
+	P("Road", Vector3.new(len, 0.2, wd), 0, 0.1, 0, col(r.color, { 66, 68, 76 }), Enum.Material.Asphalt)
+	for _, sz in { -1, 1 } do
+		P("Curb", Vector3.new(len, 0.5, 0.7), 0, 0.25, sz * (wd / 2 + 0.35), rgb(190, 188, 182), Enum.Material.Concrete)
+		P("Sidewalk", Vector3.new(len, 0.4, sw), 0, 0.2, sz * (wd / 2 + 0.7 + sw / 2), rgb(208, 204, 196), Enum.Material.Concrete)
+	end
+	if r.line ~= false then
+		for x = -len / 2 + 4, len / 2 - 4, 8 do
+			P("Line", Vector3.new(4, 0.08, 0.4), x, 0.22, 0, rgb(238, 226, 120))
+		end
+	end
+end
+
+-- prop = {kind = "tree" | "lamp" | "fence" | "hedge" | "bench", at = {x, z}, yaw, len, s}
+local function prop(set, O, q)
+	local x, z = q.at[1], q.at[2]
+	local base = CFrame.new(O + Vector3.new(x, 0, z)) * CFrame.Angles(0, math.rad(q.yaw or 0), 0)
+	local function P(name, size, lx, ly, lz, color, mat)
+		return part(set, name, size, base * CFrame.new(lx, ly, lz), color, mat)
+	end
+	if q.kind == "tree" then
+		tree(set, O, x, z, q.s or 1)
+	elseif q.kind == "lamp" then
+		P("LampPole", Vector3.new(0.5, 12, 0.5), 0, 6, 0, rgb(46, 48, 54), Enum.Material.Metal)
+		P("LampArm", Vector3.new(0.4, 0.4, 2.4), 0, 12, -1.1, rgb(46, 48, 54), Enum.Material.Metal)
+		local g = P("LampHead", Vector3.new(1.4, 0.7, 1.8), 0, 11.8, -2.2, rgb(255, 238, 190), Enum.Material.Neon)
+		g.Name = "LampGlow"
+		g:SetAttribute("Glow", rgb(255, 214, 140))
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness = rgb(255, 214, 140), 30, 1.2
+		l.Parent = g
+	elseif q.kind == "fence" then
+		local n = q.len or 10
+		P("FenceRail", Vector3.new(n, 0.4, 0.3), 0, 2.2, 0, rgb(244, 240, 232), Enum.Material.Wood)
+		P("FenceRail", Vector3.new(n, 0.4, 0.3), 0, 1.0, 0, rgb(244, 240, 232), Enum.Material.Wood)
+		for i = 0, math.floor(n / 1.6) do
+			P("FencePost", Vector3.new(0.5, 3, 0.4), -n / 2 + i * 1.6, 1.5, 0, rgb(244, 240, 232), Enum.Material.Wood)
+		end
+	elseif q.kind == "hedge" then
+		P("Hedge", Vector3.new(q.len or 8, 3, 2), 0, 1.5, 0, rgb(70, 138, 64), Enum.Material.Grass)
+	elseif q.kind == "bench" then
+		P("BenchSeat", Vector3.new(5, 0.4, 1.6), 0, 1.7, 0, rgb(140, 96, 62), Enum.Material.WoodPlanks)
+		P("BenchBack", Vector3.new(5, 1.6, 0.3), 0, 2.8, 0.7, rgb(140, 96, 62), Enum.Material.WoodPlanks)
+		for _, sx in { -2.1, 2.1 } do
+			P("BenchLeg", Vector3.new(0.4, 1.6, 1.4), sx, 0.8, 0, rgb(52, 52, 58), Enum.Material.Metal)
+		end
+	else
+		error("unknown prop kind: " .. tostring(q.kind))
+	end
+end
+
+function Build.toolbox(spec, name: string, x: number)
+	local root = workspace:FindFirstChild("SM_Set")
+	if not root then
+		root = Instance.new("Folder")
+		root.Name = "SM_Set"
+		root.Parent = workspace
+	end
+	local old = root:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	local set = Instance.new("Model")
+	set.Name = name
+	local O = Vector3.new(x, 0, 0)
+	local function v(t)
+		return Vector3.new(t[1], t[2], t[3])
+	end
+	for _, g in spec.ground or {} do
+		local p = part(set, "Ground", v(g.size), CFrame.new(O + v(g.at)), rgb(g.color[1], g.color[2], g.color[3]),
+			Enum.Material[g.material or "SmoothPlastic"])
+		p.Transparency = g.transparency or 0
+	end
+	for _, r in spec.roads or {} do
+		road(set, O, r)
+	end
+	for _, b in spec.buildings or {} do
+		building(set, O, b)
+	end
+	for _, q in spec.props or {} do
+		prop(set, O, q)
+	end
+	for i, m in spec.models or {} do
+		local holder = Instance.new("Model")
+		holder.Name = "Asset" .. i .. "_" .. tostring(m.id)
+		for _, o in game:GetObjects("rbxassetid://" .. tostring(m.id)) do
+			o.Parent = holder
+		end
+		for _, d in holder:GetDescendants() do
+			if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Camera") then
+				d:Destroy()
+			elseif d:IsA("SpawnLocation") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.Anchored = true
+			end
+		end
+		assert(holder:FindFirstChildWhichIsA("BasePart", true), "toolbox model has no parts: " .. tostring(m.id))
+		if m.fit then -- scale to fit inside a width x height x depth box (world axes, after the yaw)
+			local cf, size = holder:GetBoundingBox()
+			local R = CFrame.Angles(0, math.rad(m.yaw or 0), 0) * cf.Rotation
+			local function span(axis: string): number
+				return math.abs(R.RightVector[axis]) * size.X + math.abs(R.UpVector[axis]) * size.Y
+					+ math.abs(R.LookVector[axis]) * size.Z
+			end
+			holder:ScaleTo(holder:GetScale() * math.min(m.fit[1] / span("X"), m.fit[2] / span("Y"), m.fit[3] / span("Z")))
+		elseif m.height then
+			local size = select(2, holder:GetBoundingBox())
+			holder:ScaleTo(m.height / size.Y)
+		end
+		holder:PivotTo(CFrame.Angles(0, math.rad(m.yaw or 0), 0) * holder:GetPivot().Rotation + holder:GetPivot().Position)
+		local cf = holder:GetBoundingBox()
+		local size = select(2, holder:GetBoundingBox())
+		local R = cf.Rotation
+		local tall = math.abs(R.RightVector.Y) * size.X + math.abs(R.UpVector.Y) * size.Y + math.abs(R.LookVector.Y) * size.Z
+		holder:PivotTo(holder:GetPivot() + (O + v(m.at) + Vector3.new(0, tall / 2, 0) - cf.Position))
+		holder.Parent = set
+	end
+	local spots = {}
+	for n, s in spec.spots or {} do
+		spot(set, O, n, s[1], s[2], s[3], s[4])
+		table.insert(spots, n)
+	end
+	for n, s in spec.seats or {} do
+		seat(set, O, n, s[1], s[2], s[3], s[4])
+		table.insert(spots, n)
+	end
+	set.Parent = root
+	table.sort(spots)
+	return table.concat(spots, ",")
+end
+
 local function findPath(path: string)
 	local node = workspace
 	for seg in string.gmatch(path, "[^/]+") do
@@ -555,7 +799,7 @@ local function findPath(path: string)
 	return node
 end
 
--- spec = {hair = "id", shirt = id, pants = id, skin = {r,g,b}, scale = 1, start = "SM_Set/x/Spot" or {x,y,z,yaw}}
+-- spec = {hair = "id", shirt = id, pants = id, skin = {r,g,b}, flat = {r,g,b} (solid figure), scale = 1, start = "SM_Set/x/Spot" or {x,y,z,yaw}}
 -- play the R15 sit clip in Edit (Animator stepped by hand) and measure the hips in the root's frame
 local function measureSit(m: Model): (number, number)
 	local hum = m:FindFirstChildOfClass("Humanoid")
@@ -666,6 +910,30 @@ function Build.avatar(name: string, spec)
 		for _, c in head:GetChildren() do
 			if c:IsA("Decal") then
 				c:Destroy()
+			end
+		end
+		-- hair/hats are fitted to the dynamic head, which is taller than the classic head welded over it: they floated
+		-- ~0.2 studs above the face. Lower the head's hat/hair attachments (scale 1 here; ScaleTo scales them).
+		for _, n in { "HairAttachment", "HatAttachment" } do
+			local at = head:FindFirstChild(n)
+			if at then
+				at.Position -= Vector3.new(0, 0.18, 0)
+			end
+		end
+	end
+	-- spec.flat = {r,g,b}: a solid single-colour figure (shadows): no clothes, no hair, no textures, all parts one colour
+	if spec.flat then
+		local col = Color3.fromRGB(spec.flat[1], spec.flat[2], spec.flat[3])
+		for _, c in m:GetChildren() do
+			if c:IsA("Accessory") or c:IsA("Shirt") or c:IsA("Pants") or c:IsA("ShirtGraphic") then
+				c:Destroy()
+			end
+		end
+		for _, p in m:GetDescendants() do
+			if p:IsA("SurfaceAppearance") or p:IsA("Decal") and p.Name ~= "face" then
+				p:Destroy()
+			elseif p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+				p.Color, p.Material = col, Enum.Material.SmoothPlastic
 			end
 		end
 	end

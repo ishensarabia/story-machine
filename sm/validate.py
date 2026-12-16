@@ -5,6 +5,8 @@ Per engine (sm/engines.py): blender = everything below by default; roblox = `_ch
 (docs/roblox-story-schema.md); drama = `_check_drama_story` + `_check_drama_shot` (docs/drama-story-schema.md)."""
 from __future__ import annotations
 
+import re
+
 # Keep in sync with sm/blender/kit.py (it can't be imported outside Blender) and sm/assemble.py.
 SETS = {"street", "room", "void"}
 PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
@@ -13,9 +15,10 @@ PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
 PROP_REQUIRED = {"river": ["points"], "pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
 POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
 FACES = {"neutral", "smile", "sad", "scared", "angry"}
-ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "happy", "laugh", "default"}  # roblox_faces (+ own)
-ROBLOX_POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance"}  # shot.luau R15_POSES
-ROBLOX_LIGHTING = {"day", "golden", "indoor", "night"}                           # shot.luau LOOKS
+ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "happy", "laugh", "angry", "smirk", "default"}  # roblox_faces (+ own)
+ROBLOX_POSES = {"stand", "sit", "point", "arms_out", "scared", "cheer", "wave", "laugh", "dance", "lie", "lie_front", "kneel"}  # shot.luau R15_POSES
+ROBLOX_LIGHTING = {"day", "golden", "indoor", "night", "moonlight", "overcast", "dawn", "dusk", "eerie", "lamplit"}
+ROBLOX_EFFECTS = {"sunrays", "mist", "glow", "cold", "warm", "desaturate", "vivid", "contrast", "dim", "bright", "soft"}                           # shot.luau LOOKS
 ROBLOX_FX = {"sparkle", "poof"}
 ROBLOX_ICONS = {"exclaim", "question", "heart", "broken_heart", "anger", "sweat", "idea", "sleep"}  # shot.luau ICONS
 # shot effects: key -> {field: (lowest, highest)}
@@ -94,6 +97,10 @@ def _check_overlays(s: dict, where: str, ids: set, errors: list, warnings: list)
 def estimate_seconds(story: dict) -> float:
     from sm import languages
     wps = languages.LANGUAGES.get(story.get("language", "en"), {}).get("words_per_sec", WORDS_PER_SEC)
+    if story.get("engine") == "roblox" and story.get("tight"):   # measured: 2.9 words/s at +14%, pauses included
+        rate = re.match(r"[+-]\d+", str(story.get("rate", "")))
+        return sum(len(s.get("line", "").split()) for s in story.get("shots", [])) / (
+            2.55 * (1 + int(rate.group() if rate else 0) / 100))
     return sum(len(s.get("line", "").split()) / wps + SHOT_PAD for s in story.get("shots", []))
 
 
@@ -146,6 +153,26 @@ def _check_roblox_cuts(s: dict, where: str, chars: dict, things: dict, errors: l
             errors.append(f"{where}: a cut's camera needs a target, or from and look")
 
 
+def _check_toolbox(name: str, v: dict, errors: list) -> None:
+    """A toolbox set's models (by store id or by "find" words), ground and spots."""
+    def nums(x, n):
+        return isinstance(x, list) and len(x) in n and all(isinstance(i, (int, float)) for i in x)
+    for i, m in enumerate(v.get("models") or []):
+        w = f"set '{name}' model {i + 1}"
+        if not m.get("id") and not str(m.get("find", "")).strip():
+            errors.append(f"{w}: needs 'find' (search words) or a store 'id'")
+        if not nums(m.get("at"), (3,)):
+            errors.append(f"{w}: 'at' must be [x, y, z]")
+        if not m.get("id") and not nums(m.get("fit"), (3,)):
+            errors.append(f"{w}: a 'find' model needs 'fit' [width, height, depth] in studs")
+    for i, g in enumerate(v.get("ground") or []):
+        if not (nums(g.get("size"), (3,)) and nums(g.get("at"), (3,)) and nums(g.get("color"), (3,))):
+            errors.append(f"set '{name}' ground {i + 1}: needs size, at and color, each a list of 3 numbers")
+    for k, s in (v.get("spots") or {}).items():
+        if not nums(s, (3, 4)):
+            errors.append(f"set '{name}' spot '{k}': must be [x, y, z] or [x, y, z, yaw]")
+
+
 def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings: list) -> None:
     """Roblox shots (docs/roblox-story-schema.md): sets are built in Studio, so no kit sets/props here; shot
     "props" only shows/hides the story's own asset-forge props."""
@@ -165,6 +192,9 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
     places = {**scene, **(story.get("sets") or {})}
     if places and s.get("location") not in places:
         errors.append(f"{where}: location '{s.get('location')}' not in scene/sets (have {sorted(places)})")
+    for e in s.get("effects") or []:
+        if e not in ROBLOX_EFFECTS:
+            errors.append(f"{where}: effect '{e}' unknown (have {sorted(ROBLOX_EFFECTS)})")
     if s.get("lighting") and s["lighting"] not in ROBLOX_LIGHTING:
         errors.append(f"{where}: lighting '{s['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
     for c in s.get("cast", []):
@@ -318,13 +348,30 @@ def check(story: dict) -> tuple[list[str], list[str]]:
     if rbx:
         if not story.get("scene") and not story.get("sets"):
             warnings.append("roblox story has no 'sets' or 'scene': nothing says where it happens")
+        chars = story.get("characters") or {}
+        if len(chars) > 5:
+            warnings.append(f"{len(chars)} characters: viewers lose track past 4-5 (make the rest unnamed roles)")
+        if len(story.get("sets") or {}) > 5:
+            warnings.append(f"{len(story['sets'])} sets: viewers lose track past 5 places")
+        shots_ = story.get("shots") or []
+        hand = sum(1 for x in shots_ if "from" in (x.get("camera") or {}))
+        if len(shots_) >= 20 and hand > 0.35 * len(shots_):
+            warnings.append(f"{hand} of {len(shots_)} shots use a hand-placed camera (from/look); aim at characters "
+                            "(target) so the picture can't drift off the action")
         from sm.roblox_build import KITS
         for k, v in (story.get("sets") or {}).items():
             if (v or {}).get("kit") == "toolbox":
                 if not (v.get("models") or v.get("ground")) or not (v.get("spots") or v.get("seats")):
                     errors.append(f"set '{k}': a toolbox set needs 'models'/'ground' and 'spots'/'seats'")
+                _check_toolbox(k, v, errors)
             elif (v or {}).get("kit") not in KITS:
                 errors.append(f"set '{k}': kit must be 'toolbox' or one of {sorted(KITS)}")
+        for k, v in (story.get("sets") or {}).items():
+            if (v or {}).get("lighting") and v["lighting"] not in ROBLOX_LIGHTING:
+                errors.append(f"set '{k}': lighting '{v['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
+            for e in (v or {}).get("effects") or []:
+                if e not in ROBLOX_EFFECTS:
+                    errors.append(f"set '{k}': effect '{e}' unknown (have {sorted(ROBLOX_EFFECTS)})")
         if story.get("lighting") and story["lighting"] not in ROBLOX_LIGHTING:
             errors.append(f"lighting '{story['lighting']}' unknown (have {sorted(ROBLOX_LIGHTING)})")
         if story.get("models"):
@@ -382,6 +429,18 @@ def check(story: dict) -> tuple[list[str], list[str]]:
                 rbx and str(look["model"]).startswith("asset-forge:")):
             errors.append(f"character '{who}': model '{look['model']}' not in the model library")
     groups = story.get("groups", {})
+    from sm import music
+    mu = story.get("music")
+    if mu not in (None, "none", False) and not (isinstance(mu, dict) and set(mu) <= {"style", "volume", "bpm"}):
+        errors.append('music must be "none" or {"style": "auto", "volume": 1.0, "bpm": 84}')
+    sounds = [("story", story.get("bed"))] + [(f"set '{k}'", (v or {}).get("bed")) for k, v in (story.get("sets") or {}).items()]
+    sounds += [(f"shot {s.get('id')}", s.get("bed")) for s in story.get("shots") or []]
+    for where, v in sounds:
+        if v not in (None, "none") and v not in music.BEDS:
+            errors.append(f"{where}: bed '{v}' unknown (have {music.BEDS})")
+    for s in story.get("shots") or []:
+        if s.get("mood") is not None and s["mood"] not in music.ALL_MOODS:
+            errors.append(f"shot {s.get('id')}: mood '{s['mood']}' unknown (have {music.ALL_MOODS})")
     if story.get("ambient", "night") not in AMBIENT:
         errors.append(f"ambient '{story.get('ambient')}' unknown (have {sorted(AMBIENT)})")
     seen = set()
@@ -477,6 +536,6 @@ def check(story: dict) -> tuple[list[str], list[str]]:
     if len(shots[0].get("line", "").split()) > 16:
         warnings.append("hook (first line) is over 16 words; the first 2 seconds should land the hook")
     secs = estimate_seconds(story)
-    if secs > 75:
+    if secs > (150 if rbx else 75):
         warnings.append(f"estimated {secs:.0f}s: long for a short; make sure every shot earns its place")
     return errors, warnings

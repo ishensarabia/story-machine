@@ -403,7 +403,7 @@ if pick == "__new__":
                           help="Blender: built automatically. Roblox: real avatars; the set is built in Studio first. "
                                "Drama: photoreal AI pictures (ComfyUI must be running). See docs/engines.md.")
     fmt = c1.selectbox("Format", writer.formats_for(engine), format_func=lambda f: f.replace("_", " "))
-    secs = c2.selectbox("Length", [None, 20, 30, 45, 60, 90],
+    secs = c2.selectbox("Length", [None, 20, 30, 45, 60, 90, 120],
                         format_func=lambda v: "Auto (fits the script)" if v is None else f"about {v}s",
                         help="Auto: the writer uses as many shots as the idea needs, with no padding.")
     style = "real"
@@ -415,7 +415,7 @@ if pick == "__new__":
     else:
         st.caption(writer.FORMATS[fmt] + (f" · {writer.ENGINES[engine]}" if engine != "blender" else ""))
     if st.button("✍️ Write script", type="primary", disabled=not idea.strip()):
-        with st.status("Writing script (usually 1-3 minutes)...", expanded=True) as box:
+        with st.status("Writing script (usually 1-3 minutes; Roblox stories take three passes, so longer)...", expanded=True) as box:
             try:
                 d, story, warns = writer.write_story(idea.strip(), fmt, secs, log=box.write, engine=engine,
                                                    language=lang, style=style)

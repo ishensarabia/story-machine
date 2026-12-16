@@ -470,3 +470,31 @@ beige), toon water, cartoon clouds.
   icon tile (trend arrow or bars glyph), small grey sentence-case label, big rounded number, percentages as a slim
   progress row with "82 %"; font Arial Rounded MT Bold, widths measured with PIL from C:/Windows/Fonts/ARLRDBD.TTF.
   The reference's captions sit near the TOP (phrases, blue key word); ours are still one word, low, yellow.
+
+## Roblox world stories (2026-12-15)
+User's reference (youtube aMpqmfrHDVs, 146 s, 33M views) beat ours on STORY, not looks: ~650 words at 4.4 words/s, ~9 places, a rule
+that runs a whole society, a fact planted early and answered by the last line. Craft guide: `docs/roblox-story-craft.md`
+(structure only; its "Off limits" bans that video's plot). Supersedes "BRIGHT, not horror" and 3-9 word lines for
+narrated_story (the old prompt is still used for roblox skits).
+- `writer.write_story(engine="roblox", fmt="narrated_story")` = 3 Claude passes: `write_script` (story, then a hard edit) ->
+  `build_prompt_roblox_board` (shots; words locked, checked by `script_kept`). The script is saved as `script.md`.
+  Narration "+34%" (~3.4 words/s), auto length 330-430 words; the validator warns above 150 s for roblox.
+- Toolbox models by words: `{"find": "oak tree", "fit": [w, h, d], "at", "yaw"}`; `roblox_build.resolve_models` searches the
+  Creator Store, scores by shape + name (`_match`) and writes `id`/`name` into story.json (delete `id` to search again).
+- New: poses lie / lie_front / kneel (R15; kneel not seen in a still yet), faces angry / smirk, skin as any [r, g, b], lighting
+  `moonlight` (`night` is near black without lamps). First story: `stories/in-this-world-you-get-lighter-until-you`.
+
+## Sound + followability (2026-12-15)
+- `sm/music.py` (numpy only, ~9 s for 100 s): every story gets its own procedural score (key/bpm/theme/instruments seeded by
+  title+seed), moods per shot (`"mood"`, carries over, crossfades), ducked under the voice via a cumulative-sum speech mask
+  (np.convolve with a 15k kernel took 10+ min: never use it on whole-video arrays). Place ambience is `"bed"` on a set/shot/story
+  (NOT `sound`: drama shots already use `sound` as free Veo text). `"music": "none"` restores the old `AMBIENT` drone.
+  `assemble._mix_audio` builds mix.wav (graph via `-/filter_complex mix_filters.txt`); `run.py audio <story>` writes just
+  `output/<story>_audio.m4a` with no frames. SFX dict now has 34 types (all checked audible through ffmpeg). I can't hear
+  audio: levels/spectrogram only, the user judges by ear.
+- Writer (roblox narrated_story): craft guide has "Keep it followable / gripping"; pass 3 = cold read by a fresh `claude -p`
+  (clarity/grip/lost/bored/swipe_at JSON, up to 2 rewrite rounds) before the storyboard; board prompt wants establishing shots,
+  target cameras and per-story mood/bed/sfx variety; validator warns on >5 characters/sets and >35% hand-placed cameras.
+- A minimized Studio window records BLACK frames (roblox_render restores the story's own window); the user's other Studio
+  windows must stay untouched. `stories/shrink-unnoticed` and `stories/drama-test/story.json` show as deleted in git: restore with
+  `git checkout -- <path>` (drama writer's example needs drama-test).

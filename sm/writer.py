@@ -29,7 +29,9 @@ SYSTEM = ("You write story.json files for an automated short-video pipeline. Rep
 ENGINES = {k: e.label for k, e in engines.ENGINES.items()}
 ROBLOX_FORMATS = engines.ENGINES["roblox"].formats
 ROBLOX_SCHEMA = ROOT / "docs" / "roblox-story-schema.md"
+ROBLOX_CRAFT = ROOT / "docs" / "roblox-story-craft.md"
 ROBLOX_EXAMPLE = ROOT / "stories" / "float-happy" / "story.json"
+ROBLOX_WPS = 3.4          # narration speed at the rate world stories use (+34%)
 DRAMA_SCHEMA = ROOT / "docs" / "drama-story-schema.md"
 DRAMA_EXAMPLE = ROOT / "stories" / "drama-test" / "story.json"
 # Blender explainers default to the realistic mid-poly look (docs/real-look.md); style "blocky" = the old kit prompt.
@@ -119,6 +121,272 @@ def _roblox_models() -> str:
             for n, m in sorted(have.items()) if not m["rigged"] or m["clips"]]
     return ("- Optional creatures and props, only when the idea calls for one (most stories need none):\n"
             + "\n".join(rows))
+
+
+SCRIPT_SYSTEM = ("You write and edit short narrated fiction for vertical video. Reply with the JSON object only: "
+                 "no prose, no markdown fences.")
+SCRIPT_SHAPE = """{"title": "In This Town, ... / In This World, ...",
+ "rule": "the rule in one sentence", "price": "its limit or cost",
+ "planted": "the early fact that looks like background", "payoff": "how the last lines answer it",
+ "cast": [{"key": "lower_case", "name": "...", "look": "age, hair, skin (any colour), clothes, what marks their kind"}],
+ "places": [{"key": "lower_case", "what": "what is there, in things that can be built: ground, buildings, props, light",
+             "bed": "wind|water|birds|room|night|underwater|crowd|fire|cave|rain"}],
+ "lines": [{"who": "narrator", "text": "one sentence or two very short ones", "place": "places key",
+            "see": "the picture: who is where, doing what",
+            "mood": "only where the music turns: wonder|warm|playful|mystery|tense|dread|sad|triumph|action|none"}]}"""
+
+
+def _script_words(seconds: int | None) -> str:
+    if seconds:
+        n = int(seconds * ROBLOX_WPS)
+        return f"about {n} words ({seconds} seconds)"
+    return "330-430 words (about 100-125 seconds); shorter only if the story is truly finished sooner"
+
+
+def build_script_prompt(idea: str, seconds: int | None = None, language: str = "en") -> str:
+    """Pass 1 of a roblox narrated story: the story itself, before anyone thinks about shots."""
+    return f"""Write the script of an original narrated short set in a blocky Roblox-style world.
+
+IDEA FROM THE USER (keep its heart; build the world around it): {idea}
+
+First, silently: invent five different worlds that could grow from this idea. Drop any that resemble something you know,
+and any whose ending you could guess from the first line. For the best one, decide the LAST line first, then the
+planted fact it answers, then the villain, then the beginning. Write only that one.
+
+LENGTH: {_script_words(seconds)}.
+
+WHAT CAN BE FILMED: blocky avatars (any skin colour, hair, clothes; they walk, sit, point, cheer, lie, kneel, float, rise,
+sink, grow, shrink, glow a colour, vanish in smoke), faces (neutral, happy, laugh, worried, sad, scared, shocked,
+angry, smirk), 4-8 people, 3-6 places built from simple ground and ready-made models (buildings, trees, boats,
+furniture), day, golden hour, indoor or moonlight. People can't hold things, touch each other closely, transform in detail
+or fight hand to hand. Crowds are 3-5 people. Make the rule something this list can SHOW.
+
+{ROBLOX_CRAFT.read_text(encoding="utf-8")}
+{languages.writer_rule(language)}
+Plain words a text-to-speech voice reads well; no symbols, no emoji, numbers as words.
+
+Reply with this JSON object only:
+{SCRIPT_SHAPE}"""
+
+
+def build_edit_prompt(script: dict, seconds: int | None = None, language: str = "en") -> str:
+    """Pass 2: a hard edit. Same JSON out, rewritten."""
+    return f"""You are the toughest editor in short-form fiction. This script will be judged in its first three seconds
+and again in its last line. Find what is weak, then return a rewritten script.
+
+Check, in this order, and fix what fails:
+1. Line 1 states the rule plainly in under 16 words. Line 2 makes the narrator the exception and it hurts.
+2. Could a stranger explain the world after 20 seconds: the kinds of people, the price, who is on top?
+3. Is the planted fact in the first third, in one sentence, unremarked? If a viewer would guess the ending from it,
+   hide it better. If the ending doesn't NEED it, the ending is wrong: change the ending.
+4. Does the narrator choose, act and win by the rule's own logic, with nothing new explained at the climax? Walk through
+   the rule step by step; every event must obey it. Fix any contradiction.
+5. Is the last line under 8 words, concrete, and does it change what the story was about? Write five, keep the best.
+6. Cut every sentence that names a feeling, repeats, explains a picture, or could appear in any other story. Replace it
+   with a detail only this world has.
+7. Read it aloud: vary sentence length, join beats with "so" and "but", no strings of fragments.
+8. Anything that resembles an existing story, or the one the guide was drawn from: replace it.
+9. Length stays {_script_words(seconds)}.
+
+THE GUIDE IT MUST MEET:
+{ROBLOX_CRAFT.read_text(encoding="utf-8")}
+{languages.writer_rule(language)}
+SCRIPT:
+{json.dumps(script, ensure_ascii=False, indent=1)}
+
+Reply with the rewritten script as the same JSON object only:
+{SCRIPT_SHAPE}"""
+
+
+def build_coldread_prompt(script: dict) -> str:
+    """A fresh reader who knows nothing else: where do they get lost or bored?"""
+    text = "\n".join(f"{i}. " + ("" if x.get("who", "narrator") == "narrator" else f"[{x['who']}] ") + x["text"]
+                     for i, x in enumerate(script["lines"], 1))
+    return ("You are a smart 12-year-old watching a vertical video on your phone. You hear each line once, fast, with "
+            "one-word captions. You cannot rewind, and you swipe away the moment you are confused or bored. Below is the "
+            "narration, line by line; you know nothing else about it. Read once, in order, and report honestly. Be "
+            "harsh: a story that is fine is rare.\n\nNARRATION:\n" + text + """
+
+Reply with this JSON object only:
+{"summary": "what happened, in three plain sentences, as you understood it",
+ "want": "what the narrator wants", "stakes": "what happens if they fail",
+ "lost": [{"line": 12, "why": "what you could not follow: a rule, a person, a place, a jump in time, a word"}],
+ "bored": [{"line": 30, "why": "where nothing turned or got worse for too long"}],
+ "mixed_up": ["people or places you confused or forgot"],
+ "swipe_at": 0, "clarity": 1, "grip": 1, "best_line": 0}
+(swipe_at = the line where you would have left, 0 if you stayed; clarity and grip are 1-10)""")
+
+
+def coldread_ok(report: dict) -> bool:
+    return (report.get("clarity", 0) >= 8 and report.get("grip", 0) >= 8 and not report.get("swipe_at")
+            and len(report.get("lost") or []) <= 1 and not report.get("mixed_up"))
+
+
+def build_fix_prompt(script: dict, report: dict) -> str:
+    return f"""A first-time viewer read this script once and reported where it failed. Rewrite the script so none of it
+happens. Keep what they praised (best_line {report.get('best_line')}) and the ending's idea.
+
+THEIR REPORT:
+{json.dumps(report, ensure_ascii=False, indent=1)}
+
+How to fix:
+- Lost on a rule or mechanic: SIMPLIFY it (fewer moving parts, plain physical facts, shown before it is used) instead
+  of explaining more. Cut any mechanic the ending can do without.
+- Mixed up people or places: fewer of them, merged, or each introduced in its own sentence with who they are to the
+  narrator and one unmistakable mark.
+- Bored: cut the stretch, or put a reveal, a reversal, a danger or a spoken line in it. Never pad.
+- Unclear want or stakes: state them in one flat sentence early.
+- Keep the rule's first line, the planted fact and the last line unless they are the problem.
+- Length stays about the same. The result must still meet the guide: at most 4 named people besides the narrator and
+  at most 5 places (merge or drop people rather than adding any).
+
+THE GUIDE:
+{ROBLOX_CRAFT.read_text(encoding="utf-8")}
+SCRIPT:
+{json.dumps(script, ensure_ascii=False, indent=1)}
+
+Reply with the full rewritten script as the same JSON object only:
+{SCRIPT_SHAPE}"""
+
+
+def _plain(text: str) -> list[str]:
+    return re.findall(r"\w+", text.lower().replace("'", "").replace("\u2019", ""))
+
+
+def script_problems(script: dict) -> list[str]:
+    """What must be right before a script is worth turning into shots."""
+    lines = script.get("lines") or []
+    if not lines or not all(isinstance(x, dict) and str(x.get("text", "")).strip() for x in lines):
+        return ["'lines' must be a list of {who, text, place, see} with text in every line"]
+    out, cast = [], {c.get("key") for c in script.get("cast") or []}
+    cast -= {"narrator", "i", "me"}                          # the narrator is not counted
+    if len(cast) > 4:
+        out.append(f"the cast has {len(cast)} named people: at most 4 besides the narrator (everyone else is a role)")
+    if len(script.get("places") or []) > 5:
+        out.append(f"{len(script['places'])} places: at most 5")
+    places = {p.get("key") for p in script.get("places") or []}
+    if len(_plain(lines[0]["text"])) > 18:
+        out.append("the first line must state the rule in under 16 words")
+    if len(_plain(lines[-1]["text"])) > 12:
+        out.append("the last line must be one sentence of under 8 words")
+    for i, x in enumerate(lines, 1):
+        if x.get("who", "narrator") not in cast | {"narrator"}:
+            out.append(f"line {i}: who '{x.get('who')}' is not in cast")
+        if x.get("place") not in places:
+            out.append(f"line {i}: place '{x.get('place')}' is not in places")
+    return out
+
+
+def script_kept(script: dict, story: dict) -> bool:
+    """Did the storyboard keep the script's words? (Splitting lines over shots is fine, rewriting them is not.)"""
+    from difflib import SequenceMatcher
+    a = _plain(" ".join(x["text"] for x in script["lines"]))
+    b = _plain(" ".join(s.get("line", "") for s in story.get("shots", [])))
+    return SequenceMatcher(None, a, b, autojunk=False).ratio() > 0.97
+
+
+def write_script(idea: str, seconds: int | None = None, language: str = "en", log=print, save_to: Path | None = None) -> dict:
+    log("writing the story (pass 1)...")
+    script = _extract_json(_claude(build_script_prompt(idea, seconds, language), 900, SCRIPT_SYSTEM))
+    log("editing it hard (pass 2)...")
+    script = _extract_json(_claude(build_edit_prompt(script, seconds, language), 900, SCRIPT_SYSTEM))
+    def keep(x: dict) -> dict:                               # a draft on disk survives a failed check
+        if save_to:
+            save_to.write_text(json.dumps(x, ensure_ascii=False, indent=1), encoding="utf-8")
+        return x
+    keep(script)
+    for rnd in (1, 2, 3):                                    # a cold reader finds what the author can't see (3rd = verdict only)
+        log(f"a first-time viewer reads it (pass 3, round {rnd})...")
+        try:
+            report = _extract_json(_claude(build_coldread_prompt(script), 600, SCRIPT_SYSTEM))
+        except (ValueError, RuntimeError) as e:
+            log(f"  cold read failed ({e}); skipping")
+            break
+        log(f"  clarity {report.get('clarity')}, grip {report.get('grip')}, lost {len(report.get('lost') or [])}, "
+            f"bored {len(report.get('bored') or [])}, left at {report.get('swipe_at') or 'never'}")
+        if coldread_ok(report) or rnd == 3:
+            break
+        log("  rewriting what failed...")
+        script = keep(_extract_json(_claude(build_fix_prompt(script, report), 900, SCRIPT_SYSTEM)))
+    bad = script_problems(script)
+    if bad:
+        log(f"script needs {len(bad)} fixes...")
+        script = _extract_json(_claude("Fix only these problems in the script:\n- " + "\n- ".join(bad) + "\n\nSCRIPT:\n" +
+                                       json.dumps(script, ensure_ascii=False) +
+                                       f"\n\nReply with the full corrected JSON object only:\n{SCRIPT_SHAPE}",
+                                       900, SCRIPT_SYSTEM))
+        bad = script_problems(script)
+        if bad:
+            raise ValueError("the script still has problems:\n" + "\n".join(bad))
+    return script
+
+
+def script_markdown(script: dict) -> str:
+    """The script as a page to read (stories/<name>/script.md)."""
+    names = {c.get("key"): c.get("name") for c in script.get("cast") or []}
+    body = "\n\n".join(x["text"] if x.get("who", "narrator") == "narrator"
+                       else f"**{names.get(x['who'], x['who'])}:** {x['text']}" for x in script["lines"])
+    return (f"# {script.get('title', '')}\n\n{body}\n\n---\n\n- Rule: {script.get('rule', '')}\n"
+            f"- Price: {script.get('price', '')}\n- Planted: {script.get('planted', '')}\n"
+            f"- Payoff: {script.get('payoff', '')}\n")
+
+
+def build_prompt_roblox_board(script: dict, idea: str) -> str:
+    """Pass 3: the finished script -> story.json. The words are locked; this pass only directs."""
+    return f"""Turn this finished script into a story.json for the ROBLOX engine. You are the director: the words are final.
+
+SCRIPT:
+{json.dumps(script, ensure_ascii=False, indent=1)}
+
+Rules:
+- Use every word of every line, in order, unchanged. Split a line over several shots at a comma or full stop; never
+  rewrite, drop or add words. A line by a cast member keeps them as the shot's "speaker".
+- A new picture about every 1.5-2 seconds: 4-9 words per shot, and any shot over 7 words gets a second framing with
+  "cuts". Never two pictures in a row with the same subject, size and angle. Change place as often as the script does.
+- Each shot SHOWS its words: the thing named is on screen as it is named. When the narrator describes kinds of people,
+  show one of each kind in their own place, with the mark that makes them that kind.
+- "sets": one per place in the script, each its own "toolbox" set built as the schema says ("Sets found by description"):
+  "ground" slabs first (land, water, floor, walls of a room), then 3-7 "models" by "find" words, then 4-7 spots. Keep
+  every spot and the camera in front of it clear of every model's "fit" box. Use a ready kit only where it truly fits.
+- Characters: everyone in the script's cast, plus 2-3 unnamed townspeople when a shot needs a crowd (8 at most). Each has
+  "note", "studio" and "avatar"; skin may be any [r, g, b], which is how to mark a kind of person. Distinct colours and
+  hair. Someone whose look changes for good is two characters (before and after), the first one "hidden" from then on.
+- Only who is in the shot may be near the camera's line: everyone else is at another spot, in another set, or "hidden".
+- Be easy to follow. The first shot in every place is an ESTABLISHING shot (the whole place with the people in it,
+  dist 12-16, a slow push or pan); then go closer. Never open a place or a line on a body part or an object detail
+  (boots, feet, a chimney): always a face or a whole figure. The first time a person is named, that shot shows them
+  clearly, alone, face visible (dist 6-8). Aim cameras at a character or a set part ("target") in at least 80% of the
+  shots; "from"/"look" points only for an establishing shot or a reveal.
+- Frame for a vertical phone screen: the subject fills most of the height (dist 4-7). Shot 1 shows the rule happening.
+  A close-up (dist 4-5) for every emotional beat, low angles for power, high angles for being small. Over a lying
+  character use a higher camera ("height" 3-5).
+- Sound design (see "Sound" in the schema). Each place gets a "bed" from the script's places. Put a "mood" on shot 1
+  and wherever the story turns (the script marks some; add the rest): 6-10 mood changes in the whole story, never two
+  in a row the same, "none" (silence) on the last line's shot. Effects: at least 14 different types across the story,
+  none on more than 4 shots, each matched to what is visible (footsteps when walking, splash at water, creak at a door,
+  chime_up for good news, chime_down for bad, swell or riser before a reveal, heartbeat in danger, cheer for a crowd).
+  Not every shot needs one: leave quiet shots quiet.
+- Set a face whenever a mood changes; a villain smirks, not shouts. Move people with "walk" and "float".
+- Use "flash" and "shake" only for the one or two biggest moments. Before the last line, go quiet: no sfx, a slow
+  push, mood "none", "hold": 0.8 on the last shot.
+- Lighting and effects follow each place and beat (see "Lighting and effects" in the schema): give every set its own
+  "lighting" and "effects", and change them on the shots where the feeling turns (dread: eerie or overcast + desaturate;
+  danger or the big moment: contrast, sunrays, glow; night: moonlight + cold; the happy ending: golden + warm + glow).
+  For towns use the "buildings", "roads" and "props" pieces, never store houses.
+{_roblox_models()}
+- Include "engine": "roblox", "title" (the script's), "format": "narrated_story", "seed", "voice" (a calm young
+  narrator that fits who tells it, such as "en-US-AndrewNeural" or "en-US-BrianNeural"), "rate": "+34%",
+  "tight": true, "ambient", "lighting", "idea": {json.dumps(idea, ensure_ascii=False)}, "sets", "characters" (speakers also with
+  "voice" and "rate" "+15%"), and "shots" with ids s01, s02, ... (each with "location", "note", "cast", "camera").
+- Use only the faces, poses, effects, camera moves, camera keys and sfx in the schema below.
+
+SCHEMA:
+{_schema("roblox")}
+
+EXAMPLE roblox story.json (JSON structure only; its short lines, small story and single kit are NOT the goal):
+{ROBLOX_EXAMPLE.read_text(encoding="utf-8")}
+
+Reply with the new story.json object only."""
 
 
 def build_prompt_roblox(idea: str, fmt: str, seconds: int | None = None) -> str:
@@ -332,7 +600,8 @@ Reply with the new story.json object only."""
 
 
 def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, log=print,
-                engine: str = "blender", language: str = "en", style: str = "real") -> tuple[Path, dict, list[str]]:
+                engine: str = "blender", language: str = "en", style: str = "real",
+                script: dict | None = None) -> tuple[Path, dict, list[str]]:
     """Returns (story_dir, story, warnings). Raises on failure. Never overwrites an existing story.
     seconds=None lets the script decide its own length. engine = a key of sm/engines.ENGINES,
     language = a key of sm/languages.LANGUAGES, style = a key of STYLES (Blender explainers only)."""
@@ -350,17 +619,32 @@ def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, l
             s["style"] = "real"
         return s
 
-    log("asking Claude for a script...")
-    story = stamp(_extract_json(_claude(build_prompt(idea, fmt, seconds, engine, language, style))))
-    errors, warnings = validate.check(story)
+    if engine == "roblox" and fmt == "narrated_story":      # story first, then a hard edit, then the shots
+        script = script or write_script(idea, seconds, language, log)
+        log("turning it into shots (final pass)...")
+        prompt = build_prompt_roblox_board(script, idea)
+    else:
+        script = None
+        log("asking Claude for a script...")
+        prompt = build_prompt(idea, fmt, seconds, engine, language, style)
+
+    def check(s: dict) -> tuple[list[str], list[str]]:
+        errs, warns = validate.check(s)
+        if script and not script_kept(script, s):
+            errs.append("the shots' lines don't match the script word for word. The lines, in order, must be: " +
+                        " ".join(x["text"] for x in script["lines"]))
+        return errs, warns
+
+    story = stamp(_extract_json(_claude(prompt, 1800 if script else 600)))
+    errors, warnings = check(story)
     if errors:
         log(f"{len(errors)} schema problems, asking Claude to fix them...")
         fix = ("This story.json has problems:\n- " + "\n- ".join(errors) +
                "\n\nFix them using only what the schema allows and reply with the full corrected JSON only.\n\n"
                f"SCHEMA{' (README)' if engine == 'blender' and not real else ''}:\n{_schema(engine, real)}\n"
                f"{languages.writer_rule(language)}\nJSON:\n{json.dumps(story, ensure_ascii=False)}")
-        story = stamp(_extract_json(_claude(fix)))
-        errors, warnings = validate.check(story)
+        story = stamp(_extract_json(_claude(fix, 1800 if script else 600)))
+        errors, warnings = check(story)
         if errors:
             raise ValueError("Claude's script still has problems:\n" + "\n".join(errors))
     story.setdefault("idea", idea)
@@ -370,5 +654,7 @@ def write_story(idea: str, fmt: str = "explainer", seconds: int | None = None, l
         d, n = ROOT / "stories" / f"{base}-{n}", n + 1
     d.mkdir(parents=True)
     (d / "story.json").write_text(json.dumps(story, indent=1, ensure_ascii=False), encoding="utf-8")
+    if script:
+        (d / "script.md").write_text(script_markdown(script), encoding="utf-8")
     log(f"saved {d / 'story.json'}")
     return d, story, warnings

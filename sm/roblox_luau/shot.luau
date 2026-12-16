@@ -48,6 +48,11 @@ local R15_POSES = {
 		RightElbow = { 20, 0 }, LeftElbow = { 20, 0 } } },
 	scared = { anim = "idle", joints = { RightShoulder = { 115, 30 }, LeftShoulder = { 115, -30 },
 		RightElbow = { 85, 0 }, LeftElbow = { 85, 0 }, Waist = { -8, 0 }, RightKnee = { -12, 0 }, LeftKnee = { -12, 0 } } },
+	-- pitch = the whole body tips over (90 = on their back, -90 = face down; feet towards where they were facing);
+	-- low = root height above the ground in studs at scale 1 (instead of standing height)
+	lie = { anim = "idle", pitch = 90, low = 0.55, joints = { RightShoulder = { 0, 28 }, LeftShoulder = { 0, -28 } } },
+	lie_front = { anim = "idle", pitch = -90, low = 0.55, joints = { RightShoulder = { 0, 35 }, LeftShoulder = { 0, -35 } } },
+	kneel = { anim = "idle", drop = 0.3, joints = { RightKnee = { -88, 0 }, LeftKnee = { -88, 0 }, Waist = { -6, 0 } } },
 }
 local R15_JOINTS = { "RightShoulder", "LeftShoulder", "RightElbow", "LeftElbow", "RightHip", "LeftHip", "RightKnee",
 	"LeftKnee", "Waist" }
@@ -65,6 +70,7 @@ local R6_POSES = {
 	laugh = { ["Right Shoulder"] = 30, ["Left Shoulder"] = -30 },
 	dance = { ["Right Shoulder"] = 150, ["Left Shoulder"] = -40 },
 	wave = { ["Right Shoulder"] = 160 },
+	lie = {}, lie_front = {}, kneel = {}, -- R15 only
 }
 local R6_JOINTS = { "Right Shoulder", "Left Shoulder", "Right Hip", "Left Hip" }
 Shot.POSES = R15_POSES
@@ -83,13 +89,82 @@ local LOOKS = {
 		OutdoorAmbient = Color3.fromRGB(150, 150, 160), ExposureCompensation = 0.15,
 		atmo = { 0.1, Color3.fromRGB(220, 225, 235), Color3.fromRGB(120, 120, 130), 0 },
 		cc = { 0.04, 0.18, Color3.fromRGB(255, 248, 238) }, bloom = { 0.3, 1.6 } },
+	moonlight = { ClockTime = 0.5, Brightness = 2.6, Ambient = Color3.fromRGB(88, 102, 158), -- night you can see in
+		OutdoorAmbient = Color3.fromRGB(96, 112, 172), ExposureCompensation = 0.55,
+		atmo = { 0.28, Color3.fromRGB(70, 96, 170), Color3.fromRGB(40, 54, 110), 0.6 },
+		cc = { 0.12, 0.1, Color3.fromRGB(214, 226, 255) }, bloom = { 0.5, 1.5 } },
+	overcast = { ClockTime = 13, Brightness = 1.7, Ambient = Color3.fromRGB(122, 126, 136), -- flat grey daylight, calm or sad
+		OutdoorAmbient = Color3.fromRGB(140, 146, 160), ExposureCompensation = 0.5,
+		atmo = { 0.34, Color3.fromRGB(190, 198, 212), Color3.fromRGB(120, 126, 140), 0.9 },
+		cc = { 0.06, -0.3, Color3.fromRGB(236, 240, 248) }, bloom = { 0.25, 1.7 } },
+	dawn = { ClockTime = 6.1, GeographicLatitude = 20, Brightness = 2.2, Ambient = Color3.fromRGB(120, 108, 126),
+		OutdoorAmbient = Color3.fromRGB(150, 128, 140), ExposureCompensation = 0.3,
+		atmo = { 0.36, Color3.fromRGB(255, 196, 176), Color3.fromRGB(170, 120, 130), 1.1 },
+		cc = { 0.1, 0.1, Color3.fromRGB(255, 226, 214) }, bloom = { 0.55, 1.3 } },
+	dusk = { ClockTime = 18.3, GeographicLatitude = 20, Brightness = 1.6, Ambient = Color3.fromRGB(96, 84, 116),
+		OutdoorAmbient = Color3.fromRGB(120, 96, 128), ExposureCompensation = 0.3,
+		atmo = { 0.34, Color3.fromRGB(236, 150, 150), Color3.fromRGB(120, 80, 110), 1 },
+		cc = { 0.14, 0.15, Color3.fromRGB(255, 218, 226) }, bloom = { 0.6, 1.3 } },
+	eerie = { ClockTime = 15.5, Brightness = 1.3, Ambient = Color3.fromRGB(84, 104, 98), -- sick green-grey day for dread
+		OutdoorAmbient = Color3.fromRGB(96, 116, 110), ExposureCompensation = 0.2,
+		atmo = { 0.42, Color3.fromRGB(150, 176, 166), Color3.fromRGB(70, 90, 84), 1.4 },
+		cc = { 0.2, -0.35, Color3.fromRGB(214, 238, 226) }, bloom = { 0.3, 1.6 } },
+	lamplit = { ClockTime = 20, Brightness = 1.2, Ambient = Color3.fromRGB(150, 112, 84), -- warm cosy evening room or street
+		OutdoorAmbient = Color3.fromRGB(110, 90, 100), ExposureCompensation = 0.45,
+		atmo = { 0.2, Color3.fromRGB(255, 190, 130), Color3.fromRGB(120, 80, 60), 0.4 },
+		cc = { 0.08, 0.15, Color3.fromRGB(255, 226, 196) }, bloom = { 0.8, 1.2 } },
 	night = { ClockTime = 0.5, Brightness = 0.8, Ambient = Color3.fromRGB(34, 38, 54),
 		OutdoorAmbient = Color3.fromRGB(40, 46, 70), ExposureCompensation = 0,
 		atmo = { 0.38, Color3.fromRGB(40, 46, 66), Color3.fromRGB(20, 22, 34), 1.2 },
 		cc = { 0, 0, Color3.new(1, 1, 1) }, bloom = { 1, 2 } },
 }
 
-local function setLook(name: string)
+-- effects: extra touches over the preset, per shot or set (list of names)
+local function applyEffects(list)
+	local cc = Lighting:FindFirstChild("SM_Grade")
+	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	local rays = Lighting:FindFirstChild("SM_Rays") or Instance.new("SunRaysEffect")
+	rays.Name, rays.Intensity, rays.Spread, rays.Enabled = "SM_Rays", 0, 0.6, false
+	rays.Parent = Lighting
+	local blur = Lighting:FindFirstChild("SM_Soft") or Instance.new("BlurEffect")
+	blur.Name, blur.Size, blur.Enabled = "SM_Soft", 0, false
+	blur.Parent = Lighting
+	for _, e in list or {} do
+		if e == "sunrays" then
+			rays.Intensity, rays.Spread, rays.Enabled = 0.32, 0.95, true
+		elseif e == "mist" then
+			atmo.Density, atmo.Haze = math.min(atmo.Density + 0.22, 0.6), atmo.Haze + 1.6
+			atmo.Color = atmo.Color:Lerp(Color3.fromRGB(220, 226, 236), 0.5)
+		elseif e == "glow" then
+			bloom.Intensity, bloom.Threshold = bloom.Intensity * 1.8 + 0.2, 0.9
+		elseif e == "cold" then
+			cc.TintColor, cc.Saturation = cc.TintColor:Lerp(Color3.fromRGB(190, 215, 255), 0.6), cc.Saturation - 0.1
+		elseif e == "warm" then
+			cc.TintColor, cc.Saturation = cc.TintColor:Lerp(Color3.fromRGB(255, 222, 180), 0.6), cc.Saturation + 0.08
+		elseif e == "desaturate" then
+			cc.Saturation -= 0.45
+		elseif e == "vivid" then
+			cc.Saturation, cc.Contrast = cc.Saturation + 0.3, cc.Contrast + 0.1
+		elseif e == "contrast" then
+			cc.Contrast += 0.25
+		elseif e == "dim" then
+			Lighting.ExposureCompensation -= 0.5
+			Lighting.Brightness *= 0.7
+		elseif e == "bright" then
+			Lighting.ExposureCompensation += 0.4
+		elseif e == "soft" then
+			blur.Size, blur.Enabled = 3, true
+			bloom.Intensity = bloom.Intensity * 1.5 + 0.2
+		else
+			error("unknown effect " .. tostring(e))
+		end
+	end
+end
+
+local curLook = "day"
+local function setLook(name: string, effects)
+	curLook = name
 	local L = LOOKS[name]
 	assert(L, "unknown lighting " .. name)
 	for _, k in { "ClockTime", "Brightness", "Ambient", "OutdoorAmbient", "ExposureCompensation" } do
@@ -118,6 +193,7 @@ local function setLook(name: string)
 	depth.Name, depth.NearIntensity, depth.FarIntensity = "SM_Depth", 0, 0.3
 	depth.Enabled = true
 	depth.Parent = Lighting
+	applyEffects(effects)
 end
 
 local function focus(dist: number)
@@ -261,7 +337,7 @@ end
 local function applyJoints(model: Model, s)
 	local spec = R15_POSES[s.pose] or R15_POSES.stand
 	local pj = spec.joints or {}
-	local legK = if s.pose == "sit" then 0 else s.legK
+	local legK = if s.pose == "sit" or spec.pitch or spec.drop then 0 else s.legK
 	for _, name in R15_JOINTS do
 		local a = pj[name] or { 0, 0 }
 		local f = FLOAT_LEGS[name] or { 0, 0 }
@@ -390,7 +466,16 @@ local function placeRoot(model: Model, s, bob: number)
 		at = seatRoot(s)
 		s.feet = at - Vector3.new(0, s.rootH * s.scale, 0)
 	end
+	local spec = if s.r15 and not s.walking then R15_POSES[s.pose] else nil
+	local tip = 0
+	if spec and spec.pitch then
+		tip = spec.pitch
+		at = s.feet + Vector3.new(0, spec.low * s.scale, 0)
+	elseif spec and spec.drop then
+		at -= Vector3.new(0, spec.drop * s.rootH * s.scale, 0)
+	end
 	local want = CFrame.new(at + Vector3.new(0, s.lift + bob, 0)) * CFrame.Angles(0, math.rad(s.yaw), 0)
+		* CFrame.Angles(math.rad(tip), 0, 0)
 	model:PivotTo(want * root.CFrame:Inverse() * model:GetPivot())
 end
 
@@ -733,8 +818,8 @@ function Shot.apply(plan)
 		c:Disconnect()
 	end
 	table.clear(animators)
-	if plan.lighting then
-		setLook(plan.lighting)
+	if plan.lighting or plan.effects then
+		setLook(plan.lighting or curLook, plan.effects)
 	end
 	for name, expr in plan.faces or {} do
 		Faces.apply(workspace:WaitForChild(name) :: Model, expr)
@@ -776,6 +861,9 @@ local function aimOf(target: string, aim: string?): (Vector3, Vector3)
 			+ Vector3.new(0, (inst:GetAttribute("SM_Height") or 0) * inst:GetScale() / 2, 0)
 		local at = if aim == "torso" and torso then torso.Position elseif head then head.Position else middle
 		local look = (if root then root.CFrame else inst:GetPivot()).LookVector
+		if math.abs(look.Y) > 0.9 and states[inst] then -- lying down: "in front" is still the way they were facing
+			look = forwardOf(states[inst].yaw)
+		end
 		return at, look
 	end
 	local p = inst :: BasePart

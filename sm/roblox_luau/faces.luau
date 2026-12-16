@@ -8,7 +8,7 @@
 
 local Faces = {}
 
-Faces.EXPRESSIONS = { "neutral", "worried", "sad", "scared", "shocked", "happy", "laugh" }
+Faces.EXPRESSIONS = { "neutral", "worried", "sad", "scared", "shocked", "happy", "laugh", "angry", "smirk" }
 local KNOWN: { [string]: boolean } = {}
 for _, e in Faces.EXPRESSIONS do
 	KNOWN[e] = true
