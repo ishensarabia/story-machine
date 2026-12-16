@@ -501,7 +501,9 @@ narrated_story (the old prompt is still used for roblox skits).
 
 ## Open: in-this-town-every-lie-makes-your-shadow (2026-12-15, user wants this story fixed)
 - 2026-12-15 session: s19, s18, s24 reframed (camera angle/dist changed; s19 now stands at the street `Front` spot: at `Door` the
-  camera saw the house sill beside her head). Stills verified. Still to check: s03, s58, s26+, the dark shadow-figure shots.
+  camera saw the house sill beside her head). Stills verified.
+  Shadow shots done: `run.py build` makes the shadow solid black (older places had a clothed one); s43 shadow on the wall, s69 at y -0.8 scale 3.
+  Street: 7 more houses (far side yaw 180), trees, 2nd car; lamps moved to the far kerb (lamps at z=-2.2 blocked s20). Still to check: s03, s58, s26+, the dark shadow-figure shots.
 - Framing: some shots have another character's shoulder/arm/hat in front of the face (camera behind or beside a second
   character: s19/s58 white arm across Junie's face in `arms_out`/`point`; check `angle`, hide non-subjects, or raise `height`).
   Weak/dark shots left: s43, s63-s66, s69 (black shadow figures), kitchen is orange-heavy. Review the full stills sheet.
