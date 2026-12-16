@@ -1,0 +1,2215 @@
+{
+ "title": "Why Climate Action Is Urgent: What Studies Say",
+ "format": "explainer",
+ "style": "toon",
+ "seed": 41,
+ "models": {
+  "car": {
+   "lib": "car"
+  },
+  "plane": {
+   "lib": "plane"
+  },
+  "solar_panel": {
+   "lib": "solar_panel"
+  },
+  "suitcase": {
+   "lib": "suitcase"
+  },
+  "satellite": {
+   "lib": "satellite"
+  },
+  "p0": {
+   "lib": "person",
+   "variant": 0
+  },
+  "p1": {
+   "lib": "person",
+   "variant": 1
+  },
+  "p2": {
+   "lib": "person",
+   "variant": 2
+  },
+  "p3": {
+   "lib": "person",
+   "variant": 3
+  },
+  "p4": {
+   "lib": "person",
+   "variant": 4
+  },
+  "p5": {
+   "lib": "person",
+   "variant": 5
+  },
+  "h0": {
+   "lib": "house",
+   "variant": 0
+  },
+  "h1": {
+   "lib": "house",
+   "variant": 1
+  },
+  "h2": {
+   "lib": "house",
+   "variant": 2
+  },
+  "h3": {
+   "lib": "house",
+   "variant": 3
+  },
+  "office": {
+   "lib": "office"
+  },
+  "factory": {
+   "lib": "factory"
+  },
+  "thermo": {
+   "lib": "thermometer"
+  },
+  "domino": {
+   "lib": "domino"
+  },
+  "b0": {
+   "lib": "book",
+   "variant": 0
+  },
+  "b1": {
+   "lib": "book",
+   "variant": 1
+  },
+  "b2": {
+   "lib": "book",
+   "variant": 2
+  },
+  "ice": {
+   "lib": "ice"
+  }
+ },
+ "voice": "en-US-AndrewNeural",
+ "rate": "+10%",
+ "tight": true,
+ "ambient": "tension",
+ "characters": {},
+ "idea": "How we can help climate change and why acting now matters, backed by studies. Sources: Paris Agreement (hold warming well below 2C, pursue 1.5C); Copernicus C3S Global Climate Highlights 2024 (2024 = 1.60C above 1850-1900, first calendar year above 1.5C); IPCC AR6 Synthesis Report 2023 / WGIII (GHG -43% by 2030 vs 2019 for 1.5C pathways); Armstrong McKay et al. 2022, Science (five tipping points at risk at current warming, four more likely at 1.5C); Bressler 2021, Nature Communications (about 4,434 t CO2 -> one excess death by 2100); Wynes & Nicholas 2017, Environmental Research Letters (car-free 2.4 t, transatlantic round trip 1.6 t, plant-based diet 0.8 t CO2e per year; recycling ~4x and light bulbs ~8x less effective than diet).",
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Twenty twenty-four crossed the line scientists warned about.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      0,
+      0
+     ],
+     "height": 5,
+     "seed": 2,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.05,
+       "dur": 0.9
+      }
+     ],
+     "id": "t"
+    },
+    {
+     "type": "gas",
+     "pos": [
+      3,
+      2,
+      0.3
+     ],
+     "dir": [
+      -0.1,
+      0,
+      0.5
+     ],
+     "bursts": [
+      0.2,
+      0.7
+     ],
+     "per": 4,
+     "size": 1.4,
+     "life": 3,
+     "density": 14,
+     "color": "#555555"
+    }
+   ],
+   "camera": {
+    "target": "t",
+    "distance": 8,
+    "angle": -12,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.6,
+    "look_up": 1.5
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0.2
+    },
+    {
+     "type": "boom",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "crossed",
+    "warned"
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "What line? The Paris Agreement, a 2015 deal signed by nearly every country.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": false,
+    "ground": "asphalt"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "p0",
+     "pos": [
+      -1.7,
+      0.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": 12,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.9,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p1",
+     "pos": [
+      -0.85,
+      0.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": 6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.04,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p2",
+     "pos": [
+      0.0,
+      0.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.1800000000000002,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p3",
+     "pos": [
+      0.85,
+      0.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": -6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.32,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p4",
+     "pos": [
+      1.7,
+      0.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": -12,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.46,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p3",
+     "pos": [
+      -1.7,
+      1.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": 12,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.6,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p4",
+     "pos": [
+      -0.85,
+      1.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": 6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.7400000000000002,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p5",
+     "pos": [
+      0.0,
+      1.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.8800000000000001,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p0",
+     "pos": [
+      0.85,
+      1.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": -6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.02,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "p1",
+     "pos": [
+      1.7,
+      1.0,
+      0
+     ],
+     "height": 1.7,
+     "turn": -12,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.16,
+       "dur": 0.3
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.5,
+     0.9
+    ],
+    "distance": 7.5,
+    "angle": -6,
+    "move": "rise",
+    "amount": 0.5,
+    "lens": 32,
+    "height": 2.4
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 1.4
+    },
+    {
+     "type": "pop",
+     "at": 2.2
+    },
+    {
+     "type": "sparkle",
+     "at": 3.6
+    }
+   ],
+   "keywords": [
+    "Paris",
+    "2015"
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "Its promise: stay well under two degrees, aim for one point five.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": false,
+    "ground": "asphalt"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "thermo",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 3.4,
+     "id": "tube"
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      0.9,
+      0.06,
+      0.06
+     ],
+     "color": "#8a929b",
+     "pos": [
+      0,
+      -0.07,
+      2.995
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.3
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "id": "mark",
+     "size": [
+      1.0,
+      0.07,
+      0.07
+     ],
+     "color": "#d62828",
+     "pos": [
+      0,
+      -0.07,
+      2.245
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.8
+      },
+      {
+       "do": "glow",
+       "at": 3.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.7
+    ],
+    "distance": 7.6,
+    "angle": -10,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32,
+    "height": 1.8
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 1.3
+    },
+    {
+     "type": "ding",
+     "at": 2.9
+    }
+   ],
+   "keywords": [
+    "two",
+    "one"
+   ],
+   "stats": [
+    {
+     "value": 1.5,
+     "unit": "°C",
+     "label": "Paris warming goal",
+     "at": "mark",
+     "on": "one",
+     "highlight": true
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "Copernicus is Europe's Earth-monitoring programme: satellites, sensors and weather data.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": false,
+    "ground": "gravel"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "satellite",
+     "id": "sat",
+     "pos": [
+      0,
+      6,
+      4.0
+     ],
+     "height": 1.2,
+     "turn": 10,
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.2,
+       "dur": 1.6,
+       "from": [
+        -9,
+        0,
+        1
+       ]
+      },
+      {
+       "do": "bob",
+       "at": 1.8
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "sat",
+    "distance": 12.5,
+    "angle": -10,
+    "move": "orbit",
+    "amount": 18,
+    "lens": 32,
+    "height": 2.2,
+    "look_up": 0.6
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    },
+    {
+     "type": "sparkle",
+     "at": 1.9
+    }
+   ],
+   "keywords": [
+    "Copernicus",
+    "satellites"
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "In 2024 it measured one point six degrees, the first full year over the line.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": false,
+    "ground": "asphalt"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "thermo",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 3.4,
+     "id": "tube"
+    },
+    {
+     "type": "shape",
+     "kind": "box",
+     "size": [
+      1.0,
+      0.07,
+      0.07
+     ],
+     "color": "#d62828",
+     "pos": [
+      0,
+      -0.07,
+      2.245
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "cyl",
+     "radius": 0.075,
+     "height": 2.1,
+     "color": "#d62828",
+     "pos": [
+      0,
+      -0.012,
+      0.3
+     ],
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.3,
+       "dur": 1.8
+      },
+      {
+       "do": "glow",
+       "at": 2.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.7
+    ],
+    "distance": 7.6,
+    "angle": -10,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32,
+    "height": 1.8
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0.3
+    },
+    {
+     "type": "ding",
+     "at": 2.1
+    }
+   ],
+   "keywords": [
+    "2024",
+    "over"
+   ],
+   "stats": [
+    {
+     "value": 1.6,
+     "unit": "°C",
+     "label": "above pre-industrial",
+     "at": "tube",
+     "on": "one",
+     "tone": "bad",
+     "trend": "up"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "line": "The UN science panel, the IPCC, says emissions must fall forty-three percent by twenty thirty.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": false,
+    "ground": "gravel"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "factory",
+     "pos": [
+      -1.9,
+      0,
+      0
+     ],
+     "height": 3.3,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "factory",
+     "pos": [
+      1.9,
+      0,
+      0
+     ],
+     "height": 3.3,
+     "id": "goal",
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "type": "gas",
+     "pos": [
+      -1.9,
+      0.25,
+      3.35
+     ],
+     "dir": [
+      0,
+      0,
+      0.8
+     ],
+     "at": 0.4,
+     "rate": 3.5,
+     "size": 1.7,
+     "life": 3.2,
+     "density": 18,
+     "color": "#2e2e2e"
+    },
+    {
+     "type": "gas",
+     "pos": [
+      1.9,
+      0.25,
+      3.35
+     ],
+     "dir": [
+      0,
+      0,
+      0.8
+     ],
+     "at": 0.4,
+     "rate": 1.4,
+     "size": 1.0,
+     "life": 3.0,
+     "density": 6,
+     "color": "#a9a9a9"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     2.0
+    ],
+    "distance": 13,
+    "angle": -8,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32,
+    "height": 2.2
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1
+    },
+    {
+     "type": "whoosh",
+     "at": 1.4
+    },
+    {
+     "type": "ding",
+     "at": 2.5
+    }
+   ],
+   "keywords": [
+    "IPCC",
+    "forty-three"
+   ],
+   "stats": [
+    {
+     "prefix": "−",
+     "value": 43,
+     "unit": "%",
+     "label": "emissions by 2030",
+     "at": "goal",
+     "on": "forty-three",
+     "tone": "good",
+     "trend": "down",
+     "means": "compared with 2019"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "line": "Why the rush? Tipping points.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": false,
+    "ground": "soil"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "domino",
+     "pos": [
+      -1.8,
+      0,
+      0
+     ],
+     "height": 1.6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      },
+      {
+       "do": "fall",
+       "at": 1.3,
+       "dir": 90
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "domino",
+     "pos": [
+      -0.6,
+      0,
+      0
+     ],
+     "height": 1.6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.2
+      },
+      {
+       "do": "fall",
+       "at": 1.6,
+       "dir": 90
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "domino",
+     "pos": [
+      0.6,
+      0,
+      0
+     ],
+     "height": 1.6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.30000000000000004
+      },
+      {
+       "do": "fall",
+       "at": 1.9,
+       "dir": 90
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "domino",
+     "pos": [
+      1.8,
+      0,
+      0
+     ],
+     "height": 1.6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.4
+      },
+      {
+       "do": "fall",
+       "at": 2.2,
+       "dir": 90
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.8
+    ],
+    "distance": 7,
+    "angle": -35,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.6
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1
+    },
+    {
+     "type": "thud",
+     "at": 1.5
+    },
+    {
+     "type": "thud",
+     "at": 1.9
+    },
+    {
+     "type": "boom",
+     "at": 2.3
+    }
+   ],
+   "keywords": [
+    "rush",
+    "Tipping"
+   ]
+  },
+  {
+   "id": "s08",
+   "line": "A tipping point is a threshold. Cross it, and ice sheets or forests keep changing on their own.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": false,
+    "ground": "gravel"
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "pos": [
+      0,
+      0,
+      0.02
+     ],
+     "size": [
+      9,
+      6
+     ],
+     "color": "#2a7f9e",
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.2,
+       "dur": 1.2
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "ice",
+     "id": "ice",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 2.3,
+     "turn": -15,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      },
+      {
+       "do": "sink",
+       "at": 2.0,
+       "dur": 2.4
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "ice",
+    "distance": 7,
+    "angle": -20,
+    "move": "orbit",
+    "amount": 14,
+    "lens": 32,
+    "height": 1.6,
+    "look_up": 0.2
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1
+    },
+    {
+     "type": "crash",
+     "at": 2.0
+    },
+    {
+     "type": "splash",
+     "at": 2.6
+    }
+   ],
+   "keywords": [
+    "threshold",
+    "own"
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "Journals like Science and Nature Communications publish studies only after other scientists check them.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "b0",
+     "id": "stack",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "height": 0.05,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.3,
+       "height": 0.5,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "b1",
+     "pos": [
+      0.005,
+      0,
+      0.836
+     ],
+     "height": 0.05,
+     "turn": 18,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.2,
+       "height": 0.5,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "b2",
+     "pos": [
+      -0.005,
+      0,
+      0.892
+     ],
+     "height": 0.05,
+     "turn": -14,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 2.1,
+       "height": 0.5,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.86
+    ],
+    "distance": 0.55,
+    "angle": -22,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 1.0
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.6
+    },
+    {
+     "type": "thud",
+     "at": 1.5
+    },
+    {
+     "type": "thud",
+     "at": 2.4
+    },
+    {
+     "type": "ding",
+     "at": 3.6
+    }
+   ],
+   "keywords": [
+    "Science",
+    "Nature",
+    "check"
+   ]
+  },
+  {
+   "id": "s10",
+   "line": "A Science review found five already at risk today.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": false,
+    "ground": "soil"
+   },
+   "props": [
+    {
+     "type": "balance",
+     "id": "bal",
+     "pos": [
+      0,
+      0
+     ],
+     "tilt": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "type": "pointer",
+     "pos": [
+      0,
+      0,
+      1.9
+     ],
+     "scale": 1.4,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "bal",
+    "distance": 6,
+    "angle": -12,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.8,
+    "look_up": 0.2
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.1
+    },
+    {
+     "type": "sting",
+     "at": 1.1
+    }
+   ],
+   "keywords": [
+    "five",
+    "risk"
+   ],
+   "stats": [
+    {
+     "value": 5,
+     "label": "tipping points at risk",
+     "at": "bal",
+     "on": "five",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "line": "At one point five, four more become likely.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": false,
+    "ground": "soil"
+   },
+   "props": [
+    {
+     "type": "balance",
+     "id": "bal",
+     "pos": [
+      0,
+      0
+     ],
+     "tilt": 0,
+     "load": {
+      "side": 1,
+      "radius": 0.32,
+      "color": "#d62828",
+      "at": 0.9,
+      "height": 3.0,
+      "tilt": 12,
+      "dur": 0.5
+     }
+    }
+   ],
+   "camera": {
+    "target": "bal",
+    "distance": 6,
+    "angle": 0,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.8,
+    "look_up": 0.2
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.8
+    },
+    {
+     "type": "thud",
+     "at": 1.4
+    },
+    {
+     "type": "riser",
+     "at": 1.5
+    }
+   ],
+   "keywords": [
+    "four",
+    "likely"
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "A Nature Communications study: forty-four hundred tons of CO2 means one extra death.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": [
+     0,
+     3,
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "h0",
+     "pos": [
+      -3.2,
+      3,
+      0
+     ],
+     "height": 2.5,
+     "turn": -12,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "h1",
+     "pos": [
+      0.2,
+      3.8,
+      0
+     ],
+     "height": 2.5,
+     "turn": 8,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "h2",
+     "pos": [
+      3.4,
+      3,
+      0
+     ],
+     "height": 2.5,
+     "turn": 15,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "type": "cloud",
+     "id": "cloud",
+     "pos": [
+      0,
+      3.4,
+      4.6
+     ],
+     "size": 5.0,
+     "color": "#2c2c2c",
+     "alpha": 0.93,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.6,
+       "dur": 1.0
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     3.4,
+     2.2
+    ],
+    "distance": 12.5,
+    "angle": -8,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32,
+    "height": 1.8
+   },
+   "sfx": [
+    {
+     "type": "riser",
+     "at": 0.6
+    },
+    {
+     "type": "boom",
+     "at": 2.8
+    }
+   ],
+   "keywords": [
+    "tons",
+    "death"
+   ],
+   "stats": [
+    {
+     "prefix": "~",
+     "value": 4400,
+     "unit": "tons CO2",
+     "label": "per extra death by 2100",
+     "at": "cloud",
+     "on": "forty-four",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "line": "So what actually helps? Start with everyday choices.",
+   "set": {
+    "type": "land",
+    "sky": "golden",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -3,
+      4
+     ],
+     "height": 6,
+     "seed": 4,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.2,
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      3.4,
+      5
+     ],
+     "height": 6.6,
+     "seed": 5,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.5,
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      0,
+      2.5
+     ],
+     "height": 5,
+     "seed": 6,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.8,
+       "dur": 0.9
+      }
+     ],
+     "id": "tree"
+    }
+   ],
+   "camera": {
+    "target": "tree",
+    "distance": 9,
+    "angle": -12,
+    "move": "rise",
+    "amount": 1.2,
+    "lens": 32,
+    "height": 1.5,
+    "look_up": 2.2
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    },
+    {
+     "type": "sparkle",
+     "at": 1.2
+    }
+   ],
+   "keywords": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "s14",
+   "line": "Daily commute? Living car-free saves two point four tons a year.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": false,
+    "ground": "asphalt"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "h3",
+     "pos": [
+      -4.0,
+      3.6,
+      0
+     ],
+     "height": 2.5,
+     "turn": 15,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "office",
+     "pos": [
+      4.0,
+      3.8,
+      0
+     ],
+     "height": 3.4,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "car",
+     "id": "car",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 1.45,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.2,
+       "dur": 1.4,
+       "from": [
+        -6,
+        0,
+        0
+       ]
+      },
+      {
+       "do": "out",
+       "at": 2.3,
+       "dur": 0.7
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "car",
+    "distance": 13,
+    "angle": -25,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32,
+    "height": 1.7,
+    "look_up": 0.5
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    },
+    {
+     "type": "whoosh",
+     "at": 2.3
+    },
+    {
+     "type": "sparkle",
+     "at": 2.9
+    }
+   ],
+   "keywords": [
+    "commute",
+    "car-free"
+   ],
+   "stats": [
+    {
+     "value": 2.4,
+     "unit": "t CO2/yr",
+     "label": "saved living car-free",
+     "at": "car",
+     "on": "two",
+     "tone": "good",
+     "trend": "down"
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "line": "Dreaming of a beach holiday?",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": false,
+    "ground": "sand",
+    "treeline": false
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "id": "sea",
+     "pos": [
+      0,
+      22,
+      0.05
+     ],
+     "size": [
+      200,
+      40
+     ],
+     "color": "#1f9ac0"
+    },
+    {
+     "type": "model",
+     "model": "suitcase",
+     "id": "case",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 0.75,
+     "turn": -25,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.3,
+       "height": 1.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "case",
+    "distance": 2.3,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 0.55,
+    "look_up": 0.1
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.8
+    },
+    {
+     "type": "sparkle",
+     "at": 1.3
+    }
+   ],
+   "keywords": [
+    "beach",
+    "holiday"
+   ]
+  },
+  {
+   "id": "s16",
+   "line": "Skip one transatlantic holiday flight and save one point six tons.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": false,
+    "ground": "sand",
+    "treeline": false
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "pos": [
+      0,
+      40,
+      0.05
+     ],
+     "size": [
+      300,
+      60
+     ],
+     "color": "#1f9ac0"
+    },
+    {
+     "type": "model",
+     "model": "plane",
+     "id": "plane",
+     "pos": [
+      0,
+      6,
+      1.5
+     ],
+     "height": 3.6,
+     "turn": 20,
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.1,
+       "dur": 1.2,
+       "from": [
+        -14,
+        0,
+        2
+       ]
+      },
+      {
+       "do": "out",
+       "at": 2.6,
+       "dur": 0.6
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "plane",
+    "distance": 19,
+    "angle": -20,
+    "move": "pan_right",
+    "amount": 3,
+    "lens": 32,
+    "height": 3.2
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.1
+    },
+    {
+     "type": "whoosh",
+     "at": 2.6
+    }
+   ],
+   "keywords": [
+    "holiday",
+    "one"
+   ],
+   "stats": [
+    {
+     "value": 1.6,
+     "unit": "t CO2",
+     "label": "per skipped round trip",
+     "at": "plane",
+     "on": "one",
+     "tone": "good",
+     "trend": "down"
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "line": "Dinner? Eating plant-based saves zero point eight tons a year.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "id": "meal",
+     "pos": [
+      0,
+      0,
+      0.78
+     ]
+    },
+    {
+     "type": "steak",
+     "pos": [
+      0,
+      0,
+      0.795
+     ],
+     "scale": 0.85,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.0,
+       "dur": 0.4
+      }
+     ]
+    },
+    {
+     "type": "greens",
+     "kind": "broccoli",
+     "pos": [
+      0,
+      0,
+      0.792
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.5,
+       "height": 0.4,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "meal",
+    "distance": 0.6,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 32,
+    "height": 0.95
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 1.0
+    },
+    {
+     "type": "pop",
+     "at": 1.8
+    }
+   ],
+   "keywords": [
+    "plant-based",
+    "zero"
+   ],
+   "stats": [
+    {
+     "value": 0.8,
+     "unit": "t CO2/yr",
+     "label": "saved by plant diet",
+     "at": "meal",
+     "on": "zero",
+     "tone": "good",
+     "trend": "down"
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "line": "Recycling and light bulbs? Far smaller.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "balance",
+     "id": "bal",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "scale": 0.25,
+     "tilt": 6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "bal",
+    "distance": 1.8,
+    "angle": -10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.3,
+    "look_up": 0.05
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1
+    },
+    {
+     "type": "tick",
+     "at": 1.5
+    }
+   ],
+   "keywords": [
+    "smaller"
+   ],
+   "chart": {
+    "title": "Tons of CO2 saved per year",
+    "on": "Recycling",
+    "tone": "good",
+    "place": "top",
+    "items": [
+     {
+      "label": "Light bulbs",
+      "value": 0.1,
+      "unit": "t"
+     },
+     {
+      "label": "Recycling",
+      "value": 0.2,
+      "unit": "t"
+     },
+     {
+      "label": "Plant diet",
+      "value": 0.8,
+      "unit": "t",
+      "highlight": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "s19",
+   "line": "The IPCC says the tools to cut emissions already exist.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "solar_panel",
+     "id": "pole",
+     "pos": [
+      -1.2,
+      3,
+      0
+     ],
+     "height": 2.4,
+     "turn": 15,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.2,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      2.5,
+      5
+     ],
+     "height": 6,
+     "seed": 7,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.6,
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "pole",
+    "distance": 6,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.4,
+    "look_up": 1.0
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    },
+    {
+     "type": "sparkle",
+     "at": 1.1
+    }
+   ],
+   "keywords": [
+    "tools",
+    "exist"
+   ]
+  },
+  {
+   "id": "s20",
+   "line": "Every tenth of a degree avoided lowers the risk.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "balance",
+     "id": "bal",
+     "pos": [
+      0,
+      0
+     ],
+     "tilt": 12,
+     "moves": [
+      {
+       "do": "glow",
+       "at": 1.6
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      0,
+      6
+     ],
+     "height": 6,
+     "seed": 8,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.4,
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "bal",
+    "distance": 6,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.6,
+    "look_up": 0.4
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.2
+    },
+    {
+     "type": "ding",
+     "at": 1.6
+    }
+   ],
+   "keywords": [
+    "tenth",
+    "lowers"
+   ]
+  },
+  {
+   "id": "s21",
+   "line": "Pick one habit this week. Then tell a friend.",
+   "set": {
+    "type": "land",
+    "sky": "golden",
+    "tufts": [
+     0,
+     0,
+     12
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -3.5,
+      4
+     ],
+     "height": 5,
+     "seed": 12,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.3,
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      0,
+      3
+     ],
+     "height": 5.5,
+     "seed": 13,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.8,
+       "dur": 0.9
+      }
+     ],
+     "id": "hero"
+    },
+    {
+     "type": "tree",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "height": 5.2,
+     "seed": 14,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 1.3,
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "hero",
+    "distance": 9,
+    "angle": 0,
+    "move": "rise",
+    "amount": 1.0,
+    "lens": 32,
+    "height": 1.4,
+    "look_up": 2.2
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.3
+    },
+    {
+     "type": "pop",
+     "at": 0.8
+    },
+    {
+     "type": "pop",
+     "at": 1.3
+    }
+   ],
+   "keywords": [
+    "habit",
+    "friend"
+   ]
+  },
+  {
+   "id": "s22",
+   "line": "The choices of this decade echo for thousands of years.",
+   "set": {
+    "type": "land",
+    "sky": "golden",
+    "tufts": [
+     0,
+     0,
+     12
+    ]
+   },
+   "props": [
+    {
+     "type": "tree",
+     "pos": [
+      -4,
+      5
+     ],
+     "height": 6.5,
+     "seed": 9,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.2,
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      4,
+      6
+     ],
+     "height": 7,
+     "seed": 10,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.5,
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      0,
+      3
+     ],
+     "height": 5.5,
+     "seed": 11,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.8,
+       "dur": 0.9
+      }
+     ],
+     "id": "hero"
+    }
+   ],
+   "camera": {
+    "target": "hero",
+    "distance": 10,
+    "angle": 0,
+    "move": "rise",
+    "amount": 1.5,
+    "lens": 32,
+    "height": 1.4,
+    "look_up": 2.4
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 1.0
+    },
+    {
+     "type": "sting",
+     "at": 2.4
+    }
+   ],
+   "keywords": [
+    "decade",
+    "thousands"
+   ]
+  }
+ ],
+ "sfx_kit": "glass"
+}

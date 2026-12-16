@@ -1,0 +1,360 @@
+{
+ "title": "Toon look test",
+ "format": "explainer",
+ "style": "toon",
+ "seed": 41,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+10%",
+ "tight": true,
+ "ambient": "bright",
+ "characters": {},
+ "shots": [
+  {
+   "id": "s01",
+   "line": "Do you actually need meat to be healthy?",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": []
+    },
+    {
+     "type": "steak",
+     "id": "steak",
+     "pos": [
+      0,
+      0,
+      0.795
+     ],
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.2,
+       "height": 0.35,
+       "dust": false
+      }
+     ],
+     "scale": 0.85
+    }
+   ],
+   "camera": {
+    "target": "steak",
+    "distance": 0.5,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 0.95
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.5
+    }
+   ],
+   "keywords": [
+    "meat"
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "This cow grew to about 700 kilos eating plants.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "cow",
+     "id": "cow",
+     "pos": [
+      0,
+      0
+     ],
+     "turn": -25,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.1,
+       "height": 4
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "cow",
+    "distance": 4.2,
+    "angle": 10,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 1.0
+   },
+   "stats": [
+    {
+     "prefix": "~",
+     "value": 700,
+     "unit": "kg",
+     "label": "adult dairy cow",
+     "at": "cow",
+     "on": "700"
+    }
+   ],
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.5
+    }
+   ],
+   "keywords": [
+    "plants"
+   ]
+  },
+  {
+   "id": "s05",
+   "line": "One cup of lentils gives you 18.",
+   "set": {
+    "type": "room"
+   },
+   "props": [
+    {
+     "type": "lentils",
+     "id": "lentils",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.3
+      },
+      {
+       "do": "glow",
+       "at": 1.2
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "lentils",
+    "distance": 0.45,
+    "angle": 20,
+    "move": "push_in",
+    "amount": 0.12,
+    "lens": 35,
+    "height": 0.98
+   },
+   "stats": [
+    {
+     "value": 18,
+     "unit": "g",
+     "label": "protein, 1 cup",
+     "at": "lentils",
+     "on": "18",
+     "tone": "good",
+     "means": "about a third of a day"
+    }
+   ],
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.3
+    }
+   ],
+   "keywords": [
+    "lentils"
+   ]
+  },
+  {
+   "id": "s12",
+   "line": "That's where fish get theirs anyway.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": false,
+    "treeline": true
+   },
+   "props": [
+    {
+     "type": "water_surface",
+     "pos": [
+      0,
+      1.2,
+      0.02
+     ],
+     "size": [
+      40,
+      40
+     ]
+    },
+    {
+     "type": "model",
+     "model": "fish",
+     "id": "fish",
+     "pos": [
+      0,
+      1.2,
+      0.2
+     ],
+     "height": 0.3,
+     "rot": [
+      0,
+      28,
+      0
+     ],
+     "moves": [
+      {
+       "do": "slide",
+       "at": 0.1,
+       "dur": 0.7,
+       "from": [
+        0.45,
+        0,
+        -0.55
+       ]
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": "fish",
+    "distance": 1.5,
+    "angle": -15,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32,
+    "height": 0.45
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.15
+    }
+   ],
+   "keywords": [
+    "fish"
+   ]
+  },
+  {
+   "id": "s17",
+   "line": "planned well, it's healthy at every age.",
+   "set": {
+    "type": "room"
+   },
+   "hold": 1.0,
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      -0.02,
+      0.78
+     ]
+    },
+    {
+     "type": "burger",
+     "id": "burger",
+     "patty": "bean",
+     "pos": [
+      0,
+      -0.02,
+      0.795
+     ],
+     "moves": [
+      {
+       "do": "glow",
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "type": "lentils",
+     "pos": [
+      -0.2,
+      0.1,
+      0.78
+     ]
+    },
+    {
+     "type": "greens",
+     "kind": "broccoli",
+     "pos": [
+      0.2,
+      0.1,
+      0.78
+     ]
+    },
+    {
+     "type": "glass",
+     "pos": [
+      -0.2,
+      -0.12,
+      0.78
+     ]
+    },
+    {
+     "type": "orange",
+     "pos": [
+      0.17,
+      -0.12,
+      0.78
+     ]
+    },
+    {
+     "type": "tofu",
+     "pos": [
+      -0.06,
+      0.24,
+      0.78
+     ]
+    },
+    {
+     "type": "nuts",
+     "pos": [
+      0.1,
+      0.25,
+      0.78
+     ]
+    }
+   ],
+   "camera": {
+    "target": "burger",
+    "distance": 1.0,
+    "angle": 25,
+    "move": "orbit",
+    "amount": 0.2,
+    "lens": 35,
+    "height": 1.4
+   },
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 0.4
+    }
+   ],
+   "keywords": [
+    "healthy",
+    "every"
+   ]
+  }
+ ],
+ "models": {
+  "fish": {
+   "lib": "fish"
+  }
+ }
+}
