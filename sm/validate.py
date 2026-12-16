@@ -535,7 +535,5 @@ def check(story: dict) -> tuple[list[str], list[str]]:
             warnings.append(f"{where}: {words} words is long for one still shot; consider splitting")
     if len(shots[0].get("line", "").split()) > 16:
         warnings.append("hook (first line) is over 16 words; the first 2 seconds should land the hook")
-    secs = estimate_seconds(story)
-    if secs > (150 if rbx else 75):
-        warnings.append(f"estimated {secs:.0f}s: long for a short; make sure every shot earns its place")
+    # No length warning (user 2026-12-16: each video needs the length its story needs).
     return errors, warnings

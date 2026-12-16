@@ -80,7 +80,7 @@ def build_model(story_dir: Path, local: str, spec: dict, log=print) -> str:
     cmd = [_blender_exe(), "-b", "--factory-startup", "-P", str(ROOT / "sm" / "blender" / "build_glb.py"), "--",
            "--script", str(script), "--out", str(glb)]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       env={**os.environ, "AF_KIT": str(kit),
+                       env={**os.environ, "AF_KIT": str(kit), "AF_VARIANT": str(spec.get("variant", 0)),
                             "AF_HIFI": "1" if spec.get("hifi", bool(spec.get("lib"))) else "0"})
     out = p.stdout + p.stderr
     if "Traceback" in out or "FAILED" in out or not glb.exists():

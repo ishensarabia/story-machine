@@ -627,6 +627,32 @@ def balance(spec, parent=None):
     for sx in (-1, 1):
         tube(0.015, 0.015, 1.0, (sx * 1.5, 0, -1.0), metal, beam, segs=8, name="chain")
         tube(0.55, 0.6, 0.06, (sx * 1.5, 0, -1.05), metal, beam, segs=32, name="pan")
+    load = spec.get("load")
+    if load:
+        # a ball that drops INTO one pan, then the beam tips toward it: "side" +1 = right pan, -1 = left,
+        # "radius", "color", "at" (s), "height" (drop m), "tilt" (deg the beam ends up tipped), "dur" (s)
+        import real
+        side, r = load.get("side", 1), load.get("radius", 0.3)
+        ball = blob((r, r, r), (side * 1.5, 0, -1.05 + 0.03 + r),
+                    paint(load.get("color", "#d62828"), 0.4, vary=0.02, bump=0.0), beam, name="load")
+        rest = ball.location.z
+        end = math.radians(side * load.get("tilt", 14))      # rotation_euler.y > 0 sinks the right pan
+        if kit.STILL:
+            beam.rotation_euler.y = end
+        else:
+            F = kit.FPS
+            f0, fd = max(2, int(load.get("at", 0.8) * F) + 1), max(2, int(load.get("dur", 0.45) * F))
+            lvl = beam.rotation_euler.y
+            real._key(ball, "scale", 1, (1e-3,) * 3)
+            real._key(ball, "scale", f0 - 1, (1e-3,) * 3)
+            real._key(ball, "scale", f0, (1, 1, 1))
+            real._key(ball, "location", f0, rest + load.get("height", 2.5), index=2)
+            real._key(ball, "location", f0 + fd, rest, index=2)
+            real._interp(ball, "location", "QUAD", "EASE_IN")
+            real._key(beam, "rotation_euler", 1, lvl, index=1)
+            real._key(beam, "rotation_euler", f0 + fd, lvl, index=1)
+            real._key(beam, "rotation_euler", f0 + fd + int(0.7 * F), end, index=1)
+            real._interp(beam, "rotation_euler", "BACK", "EASE_OUT")
     return g, p + Vector((0, 0, 1.6 * s))
 
 

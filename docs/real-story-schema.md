@@ -102,10 +102,17 @@ Something should enter or change in EVERY shot, timed to the word that names it 
 
 ## Library props (detailed models, kept between stories)
 Better-looking models built with asset-forge's build kit live in `assets/explainer_props/<name>/build.py`
-(current: fish). Declare them once per story and place them with the "model" prop:
+(current: fish, cow, car, plane, solar_panel, suitcase, satellite, person, house, office, factory, thermometer,
+domino, book). Declare them once per story and place them with the "model" prop:
 "models": {"fish": {"lib": "fish"}} and {"type": "model", "model": "fish", "pos": [x, y, z], "height": m,
 "rot": [x, y, z] deg, "turn": deg, "moves": [...]}. They build in ~10 s at the first stills run. Prefer a library
 prop over the simple built-in prop of the same thing (fish).
+ALWAYS use a detailed model for anything the viewer looks at (people, houses, vehicles, instruments, objects); the
+"shape" prop is only for abstract bits (a marker bar, a slab). If the library lacks it, build it in
+assets/explainer_props/<name>/build.py (windows with frames, doors, eyes and hair, tick marks...) and check it from two
+angles first. Colour variants: story model {"lib": "person", "variant": 3} (person 0-5, house 0-3, book 0-3); declare one
+model per variant you place. Notes: house ~2.5 m, person 1.75 m, factory chimney top = z 3.3 at y +0.25 (put smoke
+there), thermometer 1 deg C = 1.5 m with a groove for a red shape cylinder r 0.08 at z 0.3 (the mercury).
 
 ## Toon look ("style": "toon")
 Same schema as "real"; the scene is re-shaded as a cel-shaded cartoon (flat light bands, blue-violet shadows,
