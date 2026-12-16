@@ -602,6 +602,44 @@ local function building(set, O, b)
 	local function P(name, size, x, y, z, color, mat)
 		return part(set, name, size, base * CFrame.new(x, y, z), color, mat)
 	end
+	if b.shop then
+		-- shop front: flat roof with a cornice, big display window beside the door, striped awning, plain sign board, upper windows
+		local H2 = floors * 8
+		local sign = col(b.sign, { 60, 70, 90 })
+		local stripe = col(b.awning_color, { 200, 60, 60 })
+		P("Base", Vector3.new(w + 0.8, 0.8, d + 0.8), 0, 0.4, 0, rgb(150, 148, 144), Enum.Material.Concrete)
+		P("Wall", Vector3.new(w, H2, d), 0, H2 / 2 + 0.4, 0, wall, Enum.Material[b.material or "Brick"])
+		P("Cornice", Vector3.new(w + 1.0, 0.9, d + 1.0), 0, H2 + 0.85, 0, trim, Enum.Material.Concrete)
+		P("Parapet", Vector3.new(w + 0.4, 1.4, d + 0.4), 0, H2 + 1.9, 0, wall, Enum.Material[b.material or "Brick"])
+		P("Band", Vector3.new(w + 0.4, 0.4, d + 0.4), 0, 7.4, 0, trim)
+		local fz2 = -d / 2
+		local wx = if dx > 0 then -w / 4 else w / 4
+		P("DoorFrame", Vector3.new(4.4, 7.2, 0.3), dx, 4.0, fz2 - 0.15, trim)
+		P("Door", Vector3.new(3.5, 6.6, 0.4), dx, 3.7, fz2 - 0.25, doorc, Enum.Material.WoodPlanks)
+		ball(part(set, "Knob", Vector3.new(0.4, 0.4, 0.4), base * CFrame.new(dx + 1.2, 3.8, fz2 - 0.6), rgb(220, 190, 90), Enum.Material.Metal))
+		P("ShopFrame", Vector3.new(w * 0.42 + 0.6, 4.6, 0.3), wx, 3.5, fz2 - 0.15, trim)
+		P("ShopWindow", Vector3.new(w * 0.42, 4, 0.4), wx, 3.5, fz2 - 0.25, rgb(168, 208, 232), Enum.Material.Glass)
+		P("ShopSill", Vector3.new(w * 0.42 + 1, 0.5, 0.8), wx, 1.1, fz2 - 0.5, trim)
+		local n = math.max(4, math.floor(w / 2))
+		for i = 0, n - 1 do
+			local x = -w / 2 + (i + 0.5) * w / n
+			local c = if i % 2 == 0 then stripe else rgb(246, 242, 232)
+			P("Awning", Vector3.new(w / n, 0.3, 3.6), x, 7.1, fz2 - 1.7, c, Enum.Material.Fabric).CFrame =
+				base * CFrame.new(x, 7.1, fz2 - 1.7) * CFrame.Angles(math.rad(-14), 0, 0)
+		end
+		P("SignBoard", Vector3.new(w * 0.55, 1.6, 0.4), 0, 8.5, fz2 - 0.25, sign, Enum.Material.WoodPlanks)
+		for f = 1, floors - 1 do
+			local y = f * 8 + 4.8
+			local m = math.max(2, math.floor(w / 5))
+			for i = 0, m - 1 do
+				local x = -w / 2 + (i + 0.5) * w / m
+				P("WinFrame", Vector3.new(3.4, 4.2, 0.3), x, y, fz2 - 0.15, trim)
+				P("Window", Vector3.new(2.8, 3.6, 0.4), x, y, fz2 - 0.25, rgb(168, 208, 232), Enum.Material.Glass)
+				P("Sill", Vector3.new(3.8, 0.35, 0.7), x, y - 2.3, fz2 - 0.4, trim)
+			end
+		end
+		return
+	end
 	P("Base", Vector3.new(w + 0.8, 0.8, d + 0.8), 0, 0.4, 0, rgb(150, 148, 144), Enum.Material.Concrete)
 	P("Wall", Vector3.new(w, H, d), 0, H / 2 + 0.4, 0, wall, Enum.Material[b.material or "Plaster"])
 	for f = 1, floors - 1 do
@@ -699,6 +737,26 @@ local function prop(set, O, q)
 		end
 	elseif q.kind == "hedge" then
 		P("Hedge", Vector3.new(q.len or 8, 3, 2), 0, 1.5, 0, rgb(70, 138, 64), Enum.Material.Grass)
+	elseif q.kind == "car" then
+		local c = col(q.color, { 180, 50, 50 })
+		P("CarBody", Vector3.new(11, 1.8, 4.8), 0, 1.9, 0, c, Enum.Material.SmoothPlastic)
+		P("CarCabin", Vector3.new(5.6, 1.7, 4.3), -0.4, 3.6, 0, c, Enum.Material.SmoothPlastic)
+		P("CarGlass", Vector3.new(5.8, 1.2, 4.4), -0.4, 3.65, 0, rgb(70, 90, 110), Enum.Material.Glass)
+		P("CarBumper", Vector3.new(11.4, 0.5, 5), 0, 1.2, 0, rgb(60, 60, 66), Enum.Material.Metal)
+		for _, sx in { -3.5, 3.5 } do
+			for _, sz in { -2.4, 2.4 } do
+				local w = P("CarWheel", Vector3.new(0.9, 2.2, 2.2), sx, 1.1, sz, rgb(28, 28, 32), Enum.Material.SmoothPlastic)
+				w.Shape = Enum.PartType.Cylinder
+				w.CFrame = base * CFrame.new(sx, 1.1, sz) * CFrame.Angles(0, math.pi / 2, 0)
+			end
+		end
+	elseif q.kind == "planter" then
+		P("PlanterBox", Vector3.new(3.4, 1.4, 3.4), 0, 0.7, 0, rgb(150, 144, 136), Enum.Material.Concrete)
+		ball(P("PlanterBush", Vector3.new(3, 2.6, 3), 0, 2.3, 0, rgb(64, 130, 62), Enum.Material.Grass))
+	elseif q.kind == "crosswalk" then
+		for i = -4, 4 do
+			P("Crosswalk", Vector3.new(0.9, 0.08, q.len or 7), i * 1.8, 0.24, 0, rgb(244, 242, 236), Enum.Material.SmoothPlastic)
+		end
 	elseif q.kind == "bench" then
 		P("BenchSeat", Vector3.new(5, 0.4, 1.6), 0, 1.7, 0, rgb(140, 96, 62), Enum.Material.WoodPlanks)
 		P("BenchBack", Vector3.new(5, 1.6, 0.3), 0, 2.8, 0.7, rgb(140, 96, 62), Enum.Material.WoodPlanks)
