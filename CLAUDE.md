@@ -498,3 +498,13 @@ narrated_story (the old prompt is still used for roblox skits).
 - A minimized Studio window records BLACK frames (roblox_render restores the story's own window); the user's other Studio
   windows must stay untouched. `stories/shrink-unnoticed` and `stories/drama-test/story.json` show as deleted in git: restore with
   `git checkout -- <path>` (drama writer's example needs drama-test).
+
+## Open: in-this-town-every-lie-makes-your-shadow (2026-12-15, user wants this story fixed)
+- Framing: some shots have another character's shoulder/arm/hat in front of the face (camera behind or beside a second
+  character: s19/s58 white arm across Junie's face in `arms_out`/`point`; check `angle`, hide non-subjects, or raise `height`).
+  Weak/dark shots left: s43, s63-s66, s69 (black shadow figures), kitchen is orange-heavy. Review the full stills sheet.
+- Street/town still lacking: needs more depth and variety (more houses/shop fronts down the road, cross street, cars,
+  hedges/fences, signage-free storefronts, distant skyline, sky), the square needs the town hall/bakery to read. Pieces are in
+  `build.luau` (`building`, `road`, `prop`); add kinds there (porch, shop, garage door, mailbox, crosswalk) rather than store models.
+- Studio `execute_luau` sometimes fails with "Target is not reachable" (retry works); close extra Studio windows first.
+- Render: `run.py stills <story> --shots a,b` after `run.py build`, then `run.py make`. Not committed since 8801408: nothing pending.
