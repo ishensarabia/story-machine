@@ -5,7 +5,9 @@ it. The score follows the story's mood: a shot's `"mood"` switches the music fro
 can open in wonder, turn to dread, and end in triumph or silence. The same theme returns in every mood, in that mood's
 voice, so the music feels like one piece. The music ducks under the narration.
 
-Story:  "music": "none" | {"style": "auto", "volume": 1.0, "bpm": 84}   (default: auto)
+Story:  "music": "none" | {"style": "auto", "volume": 1.0, "bpm": 84, "recorded": true}   (default: auto)
+Recorded: tracks in assets/music/<mood>/ (own, CC0 or licensed) replace the synthesized score for that mood; moods
+          without files stay synthesized. One is picked per mood change (seeded, no repeats), looped if short.
 Shot:   "mood": one of MOODS, or "none" (silence) -- carries over to later shots
 Places: sets[...]["bed"] / shot "bed" / story "bed": one of BEDS -- a quiet ambience under the place
 
@@ -18,6 +20,7 @@ import hashlib
 import json
 import math
 import random
+import subprocess
 import wave
 from pathlib import Path
 
@@ -53,6 +56,8 @@ MOODS = {
     "action": dict(mode="minor", per=1, level=1.1, layers=("ostinato_bass", "kick", "hat", "stab", "arp"),
                    progs=[[0, 5, 3, 4], [0, 0, 6, 4], [0, 3, 4, 4]]),
 }
+LIB = Path(__file__).resolve().parent.parent / "assets" / "music"      # recorded tracks: assets/music/<mood>/*.mp3|wav|ogg|flac
+EXTS = {".wav", ".mp3", ".ogg", ".flac", ".m4a"}
 SILENT = {"none", "silence", "off"}
 ALL_MOODS = sorted(MOODS) + sorted(SILENT)
 AUTO_MOOD = {"bright": "wonder", "night": "mystery", "tension": "tense", "room": "warm"}
@@ -174,6 +179,7 @@ class Ctx:
         self.arp_voice = r.choice(PALETTES)
         self.lead_voice = r.choice([v for v in ("bell", "pluck", "piano") if v != self.arp_voice] or ["bell"])
         self.volume = float(cfg.get("volume", 1.0))
+        self.recorded = cfg.get("recorded", True) is not False       # music {"recorded": false} = synthesized only
         self.motif = self._motif()
 
     def _motif(self) -> list[tuple[float, int, float]]:
@@ -344,6 +350,49 @@ def _rms_db(x: np.ndarray, active: np.ndarray | None = None) -> float:
     return 20 * math.log10(float(np.sqrt(np.mean(v ** 2))) + 1e-9)
 
 
+# ------------------------------------------------------------------------------------------ recorded tracks
+def tracks(mood: str) -> list[Path]:
+    """Recorded (own / CC0 / licensed) tracks the user dropped into assets/music/<mood>/."""
+    d = LIB / mood
+    return sorted(p for p in d.iterdir() if p.suffix.lower() in EXTS) if d.is_dir() else []
+
+
+@functools.lru_cache(maxsize=16)
+def _load(path: str, mtime: float) -> np.ndarray:
+    """Decode a track to stereo float at SR (ffmpeg)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "2",
+                        "-ar", str(SR), "-"], capture_output=True)
+    if r.returncode or not r.stdout:
+        raise SystemExit(f"ffmpeg could not read music track {path}: {r.stderr.decode(errors='replace')[-500:]}")
+    return np.frombuffer(r.stdout, dtype="<f4").reshape(-1, 2).astype(np.float64)
+
+
+def _recorded(path: Path, length: float, xfade: float = 3.0) -> np.ndarray:
+    """The track trimmed to `length` seconds, looped with a crossfade when it is shorter, level-matched to the
+    procedural score's loudness so moods switch without a jump."""
+    x = _load(str(path), path.stat().st_mtime)
+    n = int(length * SR)
+    k = min(int(xfade * SR), len(x) // 3)
+    out = x
+    while len(out) < n and k > 0:                                  # loop: fade the end into the start
+        head = out[-k:] * np.linspace(1, 0, k)[:, None] + x[:k] * np.linspace(0, 1, k)[:, None]
+        out = np.concatenate([out[:-k], head, x[k:]])
+    out = out[:n]
+    if len(out) < n:
+        out = np.pad(out, ((0, n - len(out)), (0, 0)))
+    live = np.abs(out).max(axis=1) > 1e-4
+    out = out * 10 ** ((MUSIC_DB - _rms_db(out, live)) / 20)
+    fi = min(int(0.4 * SR), len(out))
+    out[:fi] *= np.linspace(0, 1, fi)[:, None]
+    return out
+
+
+def credits(story: dict) -> list[str]:
+    """Names of recorded tracks a story picked (assets/music/CREDITS.md has the license / attribution for each)."""
+    f = LIB / ".picked" / f"{story.get('title', '')}.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+
+
 def moods_by_shot(story: dict) -> list[tuple[str, str]]:
     """[(shot id, mood)] with moods carried over; the first shot defaults from the story's ambient."""
     cur = "none" if story.get("ambient") == "none" else AUTO_MOOD.get(story.get("ambient", "bright"), "wonder")
@@ -369,14 +418,26 @@ def build_score(story: dict, tl: dict, path: Path) -> Path | None:
         if not cues or cues[-1][1] != mood:
             cues.append([start[sid], mood])
     n = int((total + 2.5) * SR)
-    master = np.zeros((n, 2))
+    master = np.zeros((n, 2))                                # synthesized parts (get the reverb)
+    rec = np.zeros((n, 2))                                   # recorded tracks (already have their own space)
+    pick = random.Random(f"{story.get('title', '')}|{story.get('seed', 0)}|tracks")
+    used: list[str] = []
     for i, (t0, mood) in enumerate(cues):
         t1 = cues[i + 1][0] if i + 1 < len(cues) else total
         if mood in SILENT:
             continue
         if mood not in MOODS:
             raise ValueError(f"unknown mood '{mood}' (have {ALL_MOODS})")
-        seg = _segment(ctx, mood, t1 - t0) * MOODS[mood]["level"]
+        files = tracks(mood)
+        if files and ctx.recorded:
+            fresh = [f for f in files if f.name not in used] or files    # never the same track twice while others remain
+            f = pick.choice(fresh)
+            used.append(f.name)
+            seg = _recorded(f, t1 - t0 + 2.5)
+            target = rec
+        else:
+            seg = _segment(ctx, mood, t1 - t0) * MOODS[mood]["level"]
+            target = master
         env = np.ones(len(seg))
         if i:                                                # crossfade in (the first mood starts at once)
             fin = int(1.0 * SR)
@@ -388,10 +449,14 @@ def build_score(story: dict, tl: dict, path: Path) -> Path | None:
         env[s0 + fout:] = 0
         a0 = int(t0 * SR)
         m = min(len(seg), n - a0)
-        master[a0:a0 + m] += (seg * env[:, None])[:m]
-    if not np.any(master):
+        target[a0:a0 + m] += (seg * env[:, None])[:m]
+    if used:
+        (LIB / ".picked").mkdir(exist_ok=True)
+        (LIB / ".picked" / f"{story.get('title', '')}.json").write_text(json.dumps(used), encoding="utf-8")
+        print(f"[sm] music: recorded tracks {used}")
+    if not np.any(master) and not np.any(rec):
         return None
-    master = _reverb(master)
+    master = (_reverb(master) if np.any(master) else master) + rec
     cut = int(total * SR)
     master = master[:cut]
     fade = min(int(2.0 * SR), cut)
@@ -538,7 +603,8 @@ def build(story: dict, tl: dict, work: Path) -> tuple[Path | None, Path | None]:
     """(music.wav, bed.wav) for this story's timeline; cached while nothing that shapes them has changed."""
     key = hashlib.sha1(json.dumps({
         "v": VERSION, "music": story.get("music"), "title": story.get("title"), "seed": story.get("seed"),
-        "moods": moods_by_shot(story), "sounds": sounds_by_shot(story),
+        "moods": moods_by_shot(story), "tracks": [(m, f.name, int(f.stat().st_mtime)) for m in sorted(MOODS) for f in tracks(m)],
+        "sounds": sounds_by_shot(story),
         "tl": [(s["id"], round(s["start"], 2), round(s["dur"], 2), round(s.get("audio_dur", 0), 2),
                 round(s.get("lead", 0), 2)) for s in tl["shots"]], "total": tl["total"]},
         sort_keys=True).encode()).hexdigest()

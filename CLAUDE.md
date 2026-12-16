@@ -516,3 +516,23 @@ narrated_story (the old prompt is still used for roblox skits).
   `build.luau` (`building`, `road`, `prop`); add kinds there (porch, shop, garage door, mailbox, crosswalk) rather than store models.
 - Studio `execute_luau` sometimes fails with "Target is not reachable" (retry works); close extra Studio windows first.
 - Render: `run.py stills <story> --shots a,b` after `run.py build`, then `run.py make`. Not committed since 8801408: nothing pending.
+
+## Sound upgrades (2026-12-16)
+- `sm/sfx_synth.py` (numpy only): 25 SFX types rebuilt from layers (click + pitched/inharmonic body + noise tail) and every
+  type gets a generated stereo room; rendered to `build/sfx_cache/v<VERSION>/<type>_<i>.wav` and fed to `assemble._sfx_variants`
+  as Paths (same path as recorded files, so kits/pitch/jitter still apply). Types without a recipe keep their ffmpeg sound + room.
+  Bump `VERSION` after changing a recipe. `python -m sm.sfx_synth audition` -> output/sfx_audition.wav + order list for the user
+  to judge by ear (I can't hear; only levels/centroid are checked). `SM_SFX=legacy` = old ffmpeg sounds.
+- Recorded music: `assets/music/<mood>/*.mp3|wav|ogg|flac` replaces the synth score for that mood (`music.tracks`,
+  `music._recorded`: loop+crossfade, level-matched; moods with no files stay synthesized; story `music.recorded: false` = synth only).
+  Credits go in `assets/music/CREDITS.md`. Recorded SFX still go in `assets/sfx/<type>/`.
+
+## Detailed models always (2026-12-16, user: "make sure we ALWAYS make models that look good for every explainer")
+- Never put plain `shape` boxes/cones/cylinders on screen as the subject (people, houses, vehicles, instruments): use or build a
+  detailed library prop (`assets/explainer_props`, asset-forge build_kit, see docs/real-story-schema.md "Library props").
+  Story model `"variant": n` -> env AF_VARIANT in the build script (person 0-5, house 0-3, book 0-3).
+- New props: lofts + k.eye + framed windows/doors/tick marks; check 2+ angles in a throwaway story, then discard it.
+- Sound kits (sm/assemble.py KITS, story `"sfx_kit"`): each video gets its own pitch/tone/stand-in sfx, picked from title+seed.
+- Balance prop has `"load"` {side, radius, color, at, height, tilt}: a ball drops into a pan and the beam tips.
+- Explain every named source in the narration the first time it appears (Paris Agreement, Copernicus, IPCC, journals):
+  one short shot each, with a picture. First story: `stories/climate-why-now`.

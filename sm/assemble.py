@@ -115,20 +115,59 @@ def _sfx_variants(kind: str) -> list:
     """Synth variants (tuples) + recorded files (Paths) for one sfx type."""
     folder = SFX_DIR / kind
     files = sorted(f for f in folder.iterdir() if f.suffix.lower() in SFX_EXT) if folder.is_dir() else []
-    return list(SFX[kind]) + files
+    from sm import sfx_synth                          # layered numpy versions (cached wavs); SM_SFX=legacy = old ffmpeg ones
+    return (sfx_synth.variants(kind, SFX[kind]) if sfx_synth.enabled() else list(SFX[kind])) + files
+
+
+# Sound kits: each video gets its own "character" so the same pop / whoosh / thud doesn't sound alike in every video.
+# A kit = a pitch scale, an ffmpeg tone/room filter applied to every hit, and a swap table: the sfx type a shot asks
+# for is replaced by one of the alternatives (picked once per story, so a video stays consistent with itself).
+# Story "sfx_kit": <name> forces one; otherwise it is picked from the title + seed. "classic" = the original sound.
+KITS = {
+    "classic": {"pitch": 1.0, "fx": "anull", "swap": {}},
+    "soft": {"pitch": 0.85, "fx": "lowpass=f=2600,aecho=0.7:0.5:60:0.25",
+             "swap": {"pop": ["bubbles", "click"], "whoosh": ["wind", "fall"], "thud": ["knock", "drum"],
+                      "ding": ["chime_up"]}},
+    "glass": {"pitch": 1.25, "fx": "highpass=f=200,aecho=0.8:0.6:120:0.3",
+              "swap": {"ding": ["bell", "chime_up"], "sparkle": ["magic", "chime_up"], "pop": ["tick", "click"],
+                       "whoosh": ["whistle", "fall"]}},
+    "deep": {"pitch": 0.72, "fx": "lowpass=f=1800,aecho=0.8:0.7:200:0.3",
+             "swap": {"whoosh": ["wind"], "pop": ["drum", "knock"], "thud": ["drum", "boom"], "sparkle": ["bell"],
+                      "ding": ["bell"]}},
+    "retro": {"pitch": 1.1, "fx": "acrusher=bits=8:mix=0.6:mode=lin",
+              "swap": {"whoosh": ["zap", "whistle"], "pop": ["zap", "click"], "ding": ["chime_up"],
+                       "thud": ["drum"], "sparkle": ["magic"]}},
+    "wood": {"pitch": 1.0, "fx": "bandpass=f=1400:width_type=h:w=2400,aecho=0.6:0.4:35:0.2",
+             "swap": {"pop": ["knock", "click"], "ding": ["bell"], "thud": ["knock"], "whoosh": ["wind", "fall"],
+                      "sparkle": ["chime_up"]}},
+}
+
+
+def _sfx_kit(story: dict) -> tuple[str, dict]:
+    import random
+    name = story.get("sfx_kit")
+    if name not in KITS:
+        name = random.Random(f"kit|{story.get('title', '')}|{story.get('seed', 0)}").choice(
+            [k for k in sorted(KITS) if k != "classic"])
+    return name, KITS[name]
 
 
 def _sfx_plan(story: dict, events: list) -> list:
-    """One (variant, pitch, gain) per event: seeded by the story, no type repeats its previous variant."""
+    """One (variant, pitch, gain, fx) per event: seeded by the story, no type repeats its previous variant."""
     import random
-    rng = random.Random(f"{story.get('title', '')}|{story.get('seed', 0)}")
+    seed = f"{story.get('title', '')}|{story.get('seed', 0)}"
+    rng = random.Random(seed)
+    _, kit = _sfx_kit(story)
     last, out = {}, []
     for kind, _at, _vol in events:
+        alts = [a for a in kit["swap"].get(kind, []) if a in SFX]
+        if alts:                                           # one stand-in per type for the whole video
+            kind = random.Random(f"{seed}|{kind}").choice(alts)
         vs = _sfx_variants(kind)
         idx = [i for i in range(len(vs)) if i != last.get(kind)] or [0]
         i = rng.choice(idx)
         last[kind] = i
-        out.append((vs[i], rng.uniform(*SFX_PITCH), rng.uniform(*SFX_GAIN)))
+        out.append((vs[i], rng.uniform(*SFX_PITCH) * kit["pitch"], rng.uniform(*SFX_GAIN), kit["fx"]))
     return out
 
 
@@ -278,7 +317,7 @@ def _mix_audio(story: dict, tl: dict, work: Path, total: float) -> Path:
         filters.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
         mix.append(f"[n{k}]")
     events = _sfx_events(story, tl)
-    for j, ((kind, at, vol), (var, pitch, gain)) in enumerate(zip(events, _sfx_plan(story, events))):
+    for j, ((kind, at, vol), (var, pitch, gain, fx)) in enumerate(zip(events, _sfx_plan(story, events))):
         ms = int(at * 1000)
         shift = f"asetrate={44100 * pitch:.0f},aresample=44100"
         if isinstance(var, Path):                      # recorded sound: its own input
@@ -287,7 +326,8 @@ def _mix_audio(story: dict, tl: dict, work: Path, total: float) -> Path:
         else:
             expr, dur, post = var
             src = f"aevalsrc='{expr}':d={dur}:s=44100,{post},{shift}"
-        filters.append(f"{src},aformat=channel_layouts=stereo,volume={0.7 * vol * gain:.3f},adelay={ms}|{ms}[x{j}]")
+        filters.append(f"{src},{fx},aformat=channel_layouts=stereo,volume={0.7 * vol * gain:.3f},"
+                       f"adelay={ms}|{ms}[x{j}]")
         mix.append(f"[x{j}]")
     from sm import music                              # procedural score + place ambience (sm/music.py)
     music_wav, bed_wav = music.build(story, tl, work)
