@@ -831,8 +831,7 @@ if is_drama:
                                        "panel can stay empty.")
         st.progress(done_n / len(needed) if needed else 1.0,
                     text=f"{done_n} of {len(needed)} needed Flow clips imported")
-        order = sorted(story.get("shots", []),
-                       key=lambda x: (x["id"] not in needed, bool(have.get(x["id"]))))   # still-needed first
+        order = list(story.get("shots", []))   # always story order: the list must not reshuffle when a clip is imported
         first_todo = next((s["id"] for s in order if s["id"] in needed and not have.get(s["id"])), None)
         for s in order:
             sid = s["id"]

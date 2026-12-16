@@ -85,11 +85,16 @@ def veo_prompt(story: dict, shot: dict) -> str:
         # next shot), says unusual names wrong ("Siobhan" came out like "Simon") and lets props drift once the line
         # is over (glasses duplicated). Pin all three down, and keep the after-line part short and silent so the
         # clip can be cut right after the line (import_clip trims what is left).
-        if spk in [c.get("who") for c in shot.get("cast") or []] or not shot.get("cast") and not shot.get("image"):
+        if shot.get("voiceover") and spk in [c.get("who") for c in shot.get("cast") or []]:
+            # inner voice over the speaker's own face: her lips stay closed (a narrated close-up, not a spoken line)
+            parts.append(f"{who} stays silent with {_poss(ch)} lips closed and never speaks aloud; only {_poss(ch)} "
+                         f"quiet inner voice is heard{lang} over the picture, saying exactly this one line and "
+                         f"nothing else: {_spoken(shot['line'], chars)}")
+        elif spk in [c.get("who") for c in shot.get("cast") or []] or not shot.get("cast") and not shot.get("image"):
             parts.append(f"{who} talks{lang} in a plain, natural conversational speaking voice and says exactly "
                          f"this one line and nothing else: {_spoken(shot['line'], chars)}")
         else:                                  # off-screen voice: don't let Veo add the speaker to the picture
-            parts.append(f"{who} is off screen and never appears; only their plain talking voice is heard{lang}, "
+            parts.append(f"{who} is off screen and never appears; only {_poss(ch)} plain talking voice is heard{lang}, "
                          f"saying exactly this one line and nothing else: {_spoken(shot['line'], chars)}")
         if others:
             s = "s" if len(others) == 1 else ""
@@ -102,7 +107,9 @@ def veo_prompt(story: dict, shot: dict) -> str:
                  "disappears or duplicates")
     if shot.get("motion"):                     # all-video episodes: what moves in this clip
         parts.append(_clean(shot["motion"]))
-    parts.append("Subtle natural camera movement, believable acting, accurate lip sync. "
+    sync = "" if (shot.get("voiceover") or not (shot.get("speaker") in [c.get("who") for c in cast])) \
+        else ", accurate lip sync"             # inner-voice / off-screen shots have no moving lips to sync
+    parts.append(f"Subtle natural camera movement, believable acting{sync}. "
                  "No subtitles, no captions, no text on screen")
     # el-sepulturero-ep1 s03/s04: Veo added a film score and the line came out SUNG, even with "no music" at the end,
     # and a longer ban ("no song, no singing, ...") didn't help s03: naming music seems to invite it, and "short
@@ -114,6 +121,17 @@ def veo_prompt(story: dict, shot: dict) -> str:
     # ep1 s05: the quoted line came back as burned-in gibberish subtitles ("no subtitles" was ignored); Veo is known to
     # caption quoted dialogue, so the line follows a colon without quotes (and no stray "." after its own ? or !).
     return re.sub(r"([?!.])\. ", r"\1 ", ". ".join(p for p in parts if p) + ".")
+
+
+def _poss(ch: dict) -> str:
+    """her / his / their for a character: optional `gender` ("f"/"m"), else guessed from the `look` text."""
+    g = (ch.get("gender") or "").lower()[:1]
+    look = (ch.get("look") or "").lower()
+    if g == "f" or (not g and re.search(r"\b(woman|girl|lady)\b", look)):
+        return "her"
+    if g == "m" or (not g and re.search(r"\b(man|boy|guy)\b", look)):
+        return "his"
+    return "their"
 
 
 def _spoken(line: str, chars: dict) -> str:
