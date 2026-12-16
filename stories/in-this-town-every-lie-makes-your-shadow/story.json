@@ -2655,7 +2655,7 @@
    "camera": {
     "move": "push_in",
     "target": "mayor",
-    "angle": 10,
+    "angle": -12,
     "dist": 6,
     "height": -1.8
    },
@@ -2665,9 +2665,9 @@
      "camera": {
       "move": "push_in",
       "target": "otis",
-      "angle": 10,
-      "dist": 4.5,
-      "height": 0.8
+      "angle": -25,
+      "dist": 5,
+      "height": 1.0
      }
     }
    ],
@@ -2687,8 +2687,8 @@
     {
      "who": "narrator",
      "face": "happy",
-     "pose": "arms_out",
-     "at": "SM_Set/street/Door"
+     "pose": "stand",
+     "at": "SM_Set/street/Front"
     },
     {
      "who": "townswoman",
@@ -2705,8 +2705,8 @@
     "move": "push_in",
     "target": "narrator",
     "angle": 0,
-    "dist": 14,
-    "height": 2,
+    "dist": 11,
+    "height": 1.5,
     "aim": "torso"
    },
    "cuts": [
@@ -2715,9 +2715,9 @@
      "camera": {
       "move": "push_in",
       "target": "narrator",
-      "angle": 15,
+      "angle": -25,
       "dist": 4.8,
-      "height": 0.2
+      "height": 0.3
      }
     }
    ],
@@ -2897,9 +2897,9 @@
    "camera": {
     "move": "push_in",
     "target": "narrator",
-    "angle": 15,
-    "dist": 4.5,
-    "height": 0.3
+    "angle": -28,
+    "dist": 5.2,
+    "height": 0.6
    },
    "cuts": [
     {
