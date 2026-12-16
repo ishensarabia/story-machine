@@ -15,6 +15,36 @@
   "src_turn_fix": 0.0,
   "turn_fix": 0.0
  },
+ "do_you_actually_need_mea_cow": {
+  "added": "2026-12-14 14:39",
+  "anims": [],
+  "description": "cartoon Holstein dairy cow, head toward -Y",
+  "file": "do_you_actually_need_mea_cow/do-you-actually-need-meat_cow_build.glb",
+  "height": 1.7,
+  "kind": "prop",
+  "license": "own (Claude-built)",
+  "local": "cow",
+  "prompt": "cartoon Holstein dairy cow, head toward -Y",
+  "source": "claude-build",
+  "story": "do-you-actually-need-meat",
+  "temp": true,
+  "turn_fix": 0.0
+ },
+ "do_you_actually_need_mea_fish": {
+  "added": "2026-12-14 14:40",
+  "anims": [],
+  "description": "cartoon fish, side-on along X, head at -X",
+  "file": "do_you_actually_need_mea_fish/do-you-actually-need-meat_fish_build.glb",
+  "height": 0.2,
+  "kind": "prop",
+  "license": "own (Claude-built)",
+  "local": "fish",
+  "prompt": "cartoon fish, side-on along X, head at -X",
+  "source": "claude-build",
+  "story": "do-you-actually-need-meat",
+  "temp": true,
+  "turn_fix": 0.0
+ },
  "gardener": {
   "added": "2026-11-21 21:30",
   "anims": [],
@@ -109,6 +139,21 @@
   "source": "comfyui",
   "source_file": "scipunk/1795464100_pixal3d_00012_.glb",
   "src_turn_fix": 0.0,
+  "turn_fix": 0.0
+ },
+ "toon_test_fish": {
+  "added": "2026-12-14 14:01",
+  "anims": [],
+  "description": "cartoon fish, side-on along X, head at -X",
+  "file": "toon_test_fish/toon-test_fish_build.glb",
+  "height": 0.2,
+  "kind": "prop",
+  "license": "own (Claude-built)",
+  "local": "fish",
+  "prompt": "cartoon fish, side-on along X, head at -X",
+  "source": "claude-build",
+  "story": "toon-test",
+  "temp": true,
   "turn_fix": 0.0
  }
 }

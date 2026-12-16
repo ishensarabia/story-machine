@@ -3565,21 +3565,38 @@
     {
      "who": "otis",
      "face": "scared",
-     "pose": "stand",
-     "at": "SM_Set/kitchen/LampSide"
+     "pose": "scared"
     },
     {
      "who": "shadow",
-     "hidden": true
+     "pose": "stand",
+     "at": [
+      802.2,
+      3,
+      8.9,
+      180
+     ],
+     "scale": {
+      "s": 3.4,
+      "during": [
+       0.05,
+       0.8
+      ]
+     }
     }
    ],
    "camera": {
-    "move": "push_in",
-    "target": "otis",
-    "angle": 0,
-    "dist": 7,
-    "height": 1.0,
-    "aim": "head"
+    "move": "tilt_up",
+    "from": [
+     801.5,
+     1.8,
+     -10
+    ],
+    "look": [
+     802,
+     5,
+     8
+    ]
    }
   },
   {
@@ -4677,30 +4694,34 @@
      "pose": "lie_front",
      "at": [
       -10,
-      -3.2,
-      -9,
+      -0.8,
+      -12,
       90
      ],
-     "scale": 4
+     "scale": 3
     },
     {
      "who": "otis",
      "face": "laugh",
      "pose": "stand",
      "turn": 30
+    },
+    {
+     "who": "narrator",
+     "hidden": true
     }
    ],
    "camera": {
     "move": "pan_left",
     "from": [
-     -6,
-     15,
-     -25
+     -4,
+     22,
+     -26
     ],
     "look": [
      -9,
      0,
-     -8
+     -10
     ]
    },
    "cuts": [
