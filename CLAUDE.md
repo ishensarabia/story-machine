@@ -503,6 +503,7 @@ narrated_story (the old prompt is still used for roblox skits).
 - 2026-12-15 session: s19, s18, s24 reframed (camera angle/dist changed; s19 now stands at the street `Front` spot: at `Door` the
   camera saw the house sill beside her head). Stills verified.
   Shadow shots done: `run.py build` makes the shadow solid black (older places had a clothed one); s43 shadow on the wall, s69 at y -0.8 scale 3.
+  Full 80-shot stills review done; kitchen switched from `lamplit` (orange faces) to `indoor`. Next: final render (`run.py make`).
   Street: 7 more houses (far side yaw 180), trees, 2nd car; lamps moved to the far kerb (lamps at z=-2.2 blocked s20). Still to check: s03, s58, s26+, the dark shadow-figure shots.
 - Framing: some shots have another character's shoulder/arm/hat in front of the face (camera behind or beside a second
   character: s19/s58 white arm across Junie's face in `arms_out`/`point`; check `angle`, hide non-subjects, or raise `height`).

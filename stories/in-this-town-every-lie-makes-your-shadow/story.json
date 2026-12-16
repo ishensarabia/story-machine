@@ -1472,7 +1472,7 @@
      0
     ]
    },
-   "lighting": "lamplit",
+   "lighting": "indoor",
    "effects": [
     "warm",
     "soft"
@@ -3223,7 +3223,7 @@
    "id": "s25",
    "line": "Every night, Otis asked me,",
    "location": "kitchen",
-   "lighting": "lamplit",
+   "lighting": "indoor",
    "note": "Otis and Junie sit together on his bed in lamplight",
    "cast": [
     {
@@ -3786,7 +3786,7 @@
    "id": "s41",
    "line": "That night, Otis stood by the lamp,",
    "location": "kitchen",
-   "lighting": "lamplit",
+   "lighting": "indoor",
    "note": "Tiny Otis beside the bright lamp in the empty room",
    "cast": [
     {
@@ -5228,7 +5228,7 @@
    "id": "s74",
    "line": "Mom never left us.",
    "location": "kitchen",
-   "lighting": "lamplit",
+   "lighting": "indoor",
    "note": "Back to bedtime: Junie's face as she understands",
    "cast": [
     {
