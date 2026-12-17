@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 44100
-VERSION = 1                                      # bump to re-render the cache
+VERSION = 2                                      # bump to re-render the cache
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "build" / "sfx_cache"
 
@@ -249,6 +249,18 @@ def _whoosh(f0, f1, d, width=0.9, peak=0.5, air=0.18):
     return make
 
 
+def _spray(puffs):
+    """Trigger bottle: a short mist hiss per squeeze."""
+    def make(rng):
+        out = np.zeros(int((0.3 + 0.28 * puffs) * SR))
+        for k in range(puffs):
+            t = _t(0.28)
+            hiss = _filt(_noise(len(t), rng), lo=1800, hi=7500) * np.clip(t / 0.015, 0, 1) * np.exp(-11 * t)
+            _add(out, hiss * rng.uniform(0.85, 1), k * 0.28)
+        return out, 0.2, 0.2, 0.6
+    return make
+
+
 def _boom(f0, f1, decay, d=1.6, crack=0.5):
     def make(rng):
         t = _t(d)
@@ -442,7 +454,9 @@ RECIPES: dict[str, tuple[list, float]] = {
              _pop(700, 1100, 80, 38, 0.05)], 0.75),
     "tick": ([_tick(2400, 110), _tick(1900, 130, noise=0.35)], 0.7),
     "click": ([_tick(1700, 220, 0.08, 0.3), _tick(1200, 260, 0.08, 0.4)], 0.7),
-    "whoosh": ([_whoosh(300, 3500, 0.8), _whoosh(2800, 380, 0.7, peak=0.4), _whoosh(500, 1900, 1.0, 1.1, 0.55)], 0.7),
+    "whoosh": ([_whoosh(260, 1300, 0.5, 1.3, 0.45, 0.06), _whoosh(1200, 300, 0.45, 1.3, 0.35, 0.06),
+                _whoosh(350, 900, 0.6, 1.4, 0.5, 0.05)], 0.6),
+    "spray": ([_spray(1), _spray(2)], 0.4),
     "boom": ([_boom(80, 30, 2.6), _boom(65, 26, 2.2, 1.8, 0.7)], 0.95),
     "riser": ([_riser(250, 7000, 1.2, 110, 440), _riser(180, 6000, 1.4, 82, 330)], 0.6),
     "gasp": ([_gasp()], 0.75),

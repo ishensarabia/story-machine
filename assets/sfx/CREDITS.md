@@ -1,0 +1,8 @@
+# Recorded sound effects (all CC0 / public domain: no credit required, listed for the record)
+- pop (plop_*), paper, dishes, thud/wooden_01: "100 CC0 SFX" by rubberduck, https://opengameart.org/content/100-cc0-sfx (CC0)
+- book: "80 CC0 RPG SFX" by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx (CC0)
+- thud, knock (wood_*): "100 CC0 metal and wood SFX" by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx (CC0)
+- splash, bubbles, pop/bubble_02: "40 CC0 water / splash / slime SFX" by rubberduck, https://opengameart.org/content/40-cc0-water-splash-slime-sfx (CC0)
+- pop (drop_*), ding (glass_*): "Interface Sounds" by Kenney, https://opengameart.org/content/interface-sounds (CC0)
+- buzz: "Bombus buzz", https://commons.wikimedia.org/wiki/File:Bombus_buzz.ogg (public domain)
+- birds: "Birds chirping in a garden", https://commons.wikimedia.org/wiki/File:Birds_chirping_in_a_garden.ogg (CC0)

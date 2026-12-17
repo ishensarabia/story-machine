@@ -29,7 +29,7 @@ REAL_SETS = {"land", "room"}
 REAL_PROPS = {"cow", "deer", "chicken", "plate", "burger", "beans", "peas", "steak", "lentils", "tofu", "nuts",
               "greens", "orange", "glass", "pills", "fish", "cloud", "gas", "co2", "pointer", "car", "plane", "ship",
               "balance", "plots", "water_surface"}
-PROP_MOVES = {"drop", "pop", "slide", "grow", "fall", "sink", "out", "bob", "spin", "glow", "puff"}   # real.animate
+PROP_MOVES = {"drop", "pop", "slide", "grow", "fall", "sink", "out", "bob", "flap", "fly", "spin", "glow", "puff"}   # real.animate
 REAL_SKIES = {"day", "clear", "golden", "overcast"}                                           # sm/textures.SKIES
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
 WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
@@ -44,6 +44,9 @@ def _number_ok(v) -> bool:
 
 def _check_overlays(s: dict, where: str, ids: set, errors: list, warnings: list) -> None:
     """Shot "stats" (number cards pinned to props) and "chart" (bar-chart card), drawn by sm/overlays.py."""
+    src = s.get("source")
+    if src is not None and not (isinstance(src, dict) and all(src.get(k) for k in ("journal", "year", "title"))):
+        errors.append(f"{where}: source needs journal, year and title (page = picture of the real first page, optional)")
     stats = s.get("stats", [])
     if not isinstance(stats, list):
         errors.append(f"{where}: stats must be a list")

@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 44100
-VERSION = 3                      # bump to invalidate cached scores
+VERSION = 4                      # bump to invalidate cached scores
 MUSIC_DB = -27.0                 # bed loudness (rms, dBFS) before ducking
 BED_DB = -37.0
 DUCK = 0.42                      # music gain while someone speaks
@@ -158,9 +158,8 @@ def _hat(dur: float = 0.09, seed: int = 1) -> np.ndarray:
 def _riser(dur: float, seed: int = 2) -> np.ndarray:
     n = int(dur * SR)
     t = _t(n)
-    sweep = _band(n, 600, 9000, seed) * (t / dur) ** 2.2
-    tone = np.sin(2 * np.pi * (200 * t + 420 * t * t / dur)) * (t / dur) ** 1.5 * 0.4
-    return (sweep * 0.5 + tone) * _fade(n, 0, 0.04)
+    sweep = _band(n, 600, 9000, seed) * (t / dur) ** 2.2      # air only: a gliding tone here sounded like a whistle
+    return sweep * 0.5 * _fade(n, 0, 0.04)
 
 
 # ------------------------------------------------------------------------------------------ the score

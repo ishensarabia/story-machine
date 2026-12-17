@@ -106,17 +106,28 @@ SFX.update({
     "cheer": [("0.7*(random(0)*2-1)*(0.6+0.4*sin(2*PI*7*t))*sin(PI*t/1.5)", 1.5,
                "bandpass=f=1800:width_type=h:w=1800")],
 })
+# nature / paper / kitchen sounds: the recordings in assets/sfx/<type>/ are used; these are only the fallback
+SFX.update({
+    "buzz": [("0.3*(mod(t*205,1)-0.5)*(0.7+0.3*sin(2*PI*9*t))", 1.5, "lowpass=f=1400,highpass=f=120")],
+    "birds": [("0*t", 1.0, "anull")],
+    "book": [("0.8*sin(2*PI*90*t)*exp(-22*t)+0.4*(random(0)*2-1)*exp(-40*t)", 0.4, "lowpass=f=1500")],
+    "paper": [("0.3*(random(0)*2-1)*sin(PI*t/0.3)", 0.3, "highpass=f=1500")],
+    "dishes": [("0.3*(random(0)*2-1)*exp(-60*t)", 0.2, "highpass=f=1500")],
+    "spray": [("0.4*(random(0)*2-1)*min(1,t/0.02)*exp(-5*t)", 0.5, "highpass=f=2500")],
+})
 SFX_DIR = ROOT / "assets" / "sfx"
 SFX_EXT = (".wav", ".ogg", ".mp3", ".flac")
 SFX_PITCH, SFX_GAIN = (0.88, 1.12), (0.85, 1.05)     # per-hit jitter ranges
 
 
 def _sfx_variants(kind: str) -> list:
-    """Synth variants (tuples) + recorded files (Paths) for one sfx type."""
+    """Recorded files (Paths) when the type has any, else the synth variants."""
     folder = SFX_DIR / kind
     files = sorted(f for f in folder.iterdir() if f.suffix.lower() in SFX_EXT) if folder.is_dir() else []
+    if files:
+        return files
     from sm import sfx_synth                          # layered numpy versions (cached wavs); SM_SFX=legacy = old ffmpeg ones
-    return (sfx_synth.variants(kind, SFX[kind]) if sfx_synth.enabled() else list(SFX[kind])) + files
+    return (sfx_synth.variants(kind, SFX[kind]) if sfx_synth.enabled() else list(SFX[kind]))
 
 
 # Sound kits: each video gets its own "character" so the same pop / whoosh / thud doesn't sound alike in every video.
@@ -125,12 +136,12 @@ def _sfx_variants(kind: str) -> list:
 # Story "sfx_kit": <name> forces one; otherwise it is picked from the title + seed. "classic" = the original sound.
 KITS = {
     "classic": {"pitch": 1.0, "fx": "anull", "swap": {}},
+    "natural": {"pitch": 1.0, "fx": "anull", "swap": {}, "jitter": (0.95, 1.05)},    # default for real / toon explainers
     "soft": {"pitch": 0.85, "fx": "lowpass=f=2600,aecho=0.7:0.5:60:0.25",
-             "swap": {"pop": ["bubbles", "click"], "whoosh": ["wind", "fall"], "thud": ["knock", "drum"],
+             "swap": {"pop": ["bubbles", "click"], "whoosh": ["wind"], "thud": ["knock", "drum"],
                       "ding": ["chime_up"]}},
     "glass": {"pitch": 1.25, "fx": "highpass=f=200,aecho=0.8:0.6:120:0.3",
-              "swap": {"ding": ["bell", "chime_up"], "sparkle": ["magic", "chime_up"], "pop": ["tick", "click"],
-                       "whoosh": ["whistle", "fall"]}},
+              "swap": {"ding": ["bell", "chime_up"], "sparkle": ["magic", "chime_up"], "pop": ["tick", "click"]}},
     "deep": {"pitch": 0.72, "fx": "lowpass=f=1800,aecho=0.8:0.7:200:0.3",
              "swap": {"whoosh": ["wind"], "pop": ["drum", "knock"], "thud": ["drum", "boom"], "sparkle": ["bell"],
                       "ding": ["bell"]}},
@@ -138,17 +149,22 @@ KITS = {
               "swap": {"whoosh": ["zap", "whistle"], "pop": ["zap", "click"], "ding": ["chime_up"],
                        "thud": ["drum"], "sparkle": ["magic"]}},
     "wood": {"pitch": 1.0, "fx": "bandpass=f=1400:width_type=h:w=2400,aecho=0.6:0.4:35:0.2",
-             "swap": {"pop": ["knock", "click"], "ding": ["bell"], "thud": ["knock"], "whoosh": ["wind", "fall"],
+             "swap": {"pop": ["knock", "click"], "ding": ["bell"], "thud": ["knock"], "whoosh": ["wind"],
                       "sparkle": ["chime_up"]}},
 }
+
+
+KIT_POOL = ["deep", "glass", "soft", "wood"]       # picked at random; "retro" (8-bit, whistles) only when asked for
 
 
 def _sfx_kit(story: dict) -> tuple[str, dict]:
     import random
     name = story.get("sfx_kit")
     if name not in KITS:
-        name = random.Random(f"kit|{story.get('title', '')}|{story.get('seed', 0)}").choice(
-            [k for k in sorted(KITS) if k != "classic"])
+        if story.get("style") in ("real", "toon"):
+            name = "natural"
+        else:
+            name = random.Random(f"kit|{story.get('title', '')}|{story.get('seed', 0)}").choice(KIT_POOL)
     return name, KITS[name]
 
 
@@ -159,7 +175,7 @@ def _sfx_plan(story: dict, events: list) -> list:
     rng = random.Random(seed)
     _, kit = _sfx_kit(story)
     last, out = {}, []
-    for kind, _at, _vol in events:
+    for kind, *_ in events:
         alts = [a for a in kit["swap"].get(kind, []) if a in SFX]
         if alts:                                           # one stand-in per type for the whole video
             kind = random.Random(f"{seed}|{kind}").choice(alts)
@@ -167,7 +183,7 @@ def _sfx_plan(story: dict, events: list) -> list:
         idx = [i for i in range(len(vs)) if i != last.get(kind)] or [0]
         i = rng.choice(idx)
         last[kind] = i
-        out.append((vs[i], rng.uniform(*SFX_PITCH) * kit["pitch"], rng.uniform(*SFX_GAIN), kit["fx"]))
+        out.append((vs[i], rng.uniform(*kit.get("jitter", SFX_PITCH)) * kit["pitch"], rng.uniform(*SFX_GAIN), kit["fx"]))
     return out
 
 
@@ -195,7 +211,8 @@ def ff(args: list, cwd: Path | None = None) -> None:
         raise SystemExit(f"ffmpeg failed: {r.stderr[-1500:]}")
 
 
-def _sfx_events(story: dict, tl: dict) -> list[tuple[str, float, float]]:
+def _sfx_events(story: dict, tl: dict) -> list[tuple[str, float, float, float | None]]:
+    """(type, time, volume, length) per hit; "dur" cuts a long sound (a buzz that stops when the bee vanishes)."""
     shots = {s["id"]: s for s in tl["shots"]}
     events = []
     for s in story["shots"]:
@@ -205,7 +222,8 @@ def _sfx_events(story: dict, tl: dict) -> list[tuple[str, float, float]]:
             if isinstance(at, str) and at.startswith("end"):
                 at = t["dur"] + float(at[3:] or 0)
             for k in range(e.get("count", 1)):
-                events.append((e["type"], t["start"] + float(at) + k * e.get("gap", 0.3), e.get("volume", 1.0)))
+                events.append((e["type"], t["start"] + float(at) + k * e.get("gap", 0.3), e.get("volume", 1.0),
+                               e.get("dur")))
     return events
 
 
@@ -317,7 +335,7 @@ def _mix_audio(story: dict, tl: dict, work: Path, total: float) -> Path:
         filters.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{k}]")
         mix.append(f"[n{k}]")
     events = _sfx_events(story, tl)
-    for j, ((kind, at, vol), (var, pitch, gain, fx)) in enumerate(zip(events, _sfx_plan(story, events))):
+    for j, ((kind, at, vol, cut), (var, pitch, gain, fx)) in enumerate(zip(events, _sfx_plan(story, events))):
         ms = int(at * 1000)
         shift = f"asetrate={44100 * pitch:.0f},aresample=44100"
         if isinstance(var, Path):                      # recorded sound: its own input
@@ -326,6 +344,8 @@ def _mix_audio(story: dict, tl: dict, work: Path, total: float) -> Path:
         else:
             expr, dur, post = var
             src = f"aevalsrc='{expr}':d={dur}:s=44100,{post},{shift}"
+        if cut:
+            fx += f",atrim=0:{cut:.3f},afade=t=out:st={max(0, cut - 0.06):.3f}:d=0.06"
         filters.append(f"{src},{fx},aformat=channel_layouts=stereo,volume={0.7 * vol * gain:.3f},"
                        f"adelay={ms}|{ms}[x{j}]")
         mix.append(f"[x{j}]")
@@ -398,7 +418,11 @@ def assemble(story_dir: Path, quality: str) -> Path:
     out_dir = ROOT / "output"
     out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{story_dir.name}_{quality}.mp4"
-    ff(["-i", "video.mp4", "-i", mix_wav.name, "-vf", "ass=captions.ass", "-c:v", "libx264", "-preset", "medium",
+    from sm import sources                      # study reference badges (shot "source")
+    badges, steps = sources.ffmpeg_layers(story, tl, story_dir, work, 2)
+    graph = ";".join(["[0:v]ass=captions.ass[v0]", *steps])
+    ff(["-i", "video.mp4", "-i", mix_wav.name, *badges, "-filter_complex", graph, "-map", f"[v{len(steps) // 2}]",
+        "-map", "1:a", "-c:v", "libx264", "-preset", "medium",
         "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
         str(out)], cwd=work)
     return out

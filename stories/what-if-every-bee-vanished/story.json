@@ -1,0 +1,4215 @@
+{
+ "title": "What If Every Bee Vanished Tomorrow?",
+ "format": "explainer",
+ "style": "toon",
+ "seed": 57,
+ "voice": "en-US-AndrewNeural",
+ "rate": "+10%",
+ "tight": true,
+ "ambient": "bright",
+ "characters": {},
+ "models": {
+  "bee": {
+   "lib": "bee"
+  },
+  "flowerpot": {
+   "lib": "flowerpot"
+  },
+  "apple": {
+   "lib": "apple"
+  },
+  "cherries": {
+   "lib": "cherries"
+  },
+  "melon": {
+   "lib": "melon"
+  },
+  "pumpkin": {
+   "lib": "pumpkin"
+  },
+  "almonds": {
+   "lib": "almonds"
+  },
+  "coffee": {
+   "lib": "coffee"
+  },
+  "chocolate": {
+   "lib": "chocolate"
+  },
+  "corn": {
+   "lib": "corn"
+  },
+  "wheat": {
+   "lib": "wheat"
+  },
+  "stall": {
+   "lib": "stall"
+  },
+  "bird": {
+   "lib": "bird"
+  },
+  "spray": {
+   "lib": "spray"
+  },
+  "nest": {
+   "lib": "nest"
+  },
+  "daisy": {
+   "lib": "flower",
+   "variant": 0
+  },
+  "poppy": {
+   "lib": "flower",
+   "variant": 1
+  },
+  "sun": {
+   "lib": "flower",
+   "variant": 2
+  },
+  "cosmos": {
+   "lib": "flower",
+   "variant": 3
+  },
+  "blue": {
+   "lib": "flower",
+   "variant": 4
+  },
+  "wilt": {
+   "lib": "flower",
+   "variant": 5
+  },
+  "crate0": {
+   "lib": "crate",
+   "variant": 0
+  },
+  "crate1": {
+   "lib": "crate",
+   "variant": 1
+  },
+  "crate2": {
+   "lib": "crate",
+   "variant": 2
+  },
+  "crate3": {
+   "lib": "crate",
+   "variant": 3
+  },
+  "crate4": {
+   "lib": "crate",
+   "variant": 4
+  },
+  "p0": {
+   "lib": "person",
+   "variant": 0
+  },
+  "p1": {
+   "lib": "person",
+   "variant": 1
+  },
+  "p2": {
+   "lib": "person",
+   "variant": 2
+  },
+  "p3": {
+   "lib": "person",
+   "variant": 3
+  },
+  "p4": {
+   "lib": "person",
+   "variant": 4
+  },
+  "p5": {
+   "lib": "person",
+   "variant": 5
+  },
+  "b0": {
+   "lib": "book",
+   "variant": 0
+  },
+  "b1": {
+   "lib": "book",
+   "variant": 1
+  },
+  "b2": {
+   "lib": "book",
+   "variant": 2
+  },
+  "thermo": {
+   "lib": "thermometer"
+  },
+  "house": {
+   "lib": "house",
+   "variant": 1
+  }
+ },
+ "idea": "What would really happen if bees disappeared, and what one person can do. Sources: Ollerton et al. 2011, Oikos (87.5% of flowering plants are animal-pollinated); Klein et al. 2007, Proc. R. Soc. B (crop dependence classes: watermelon, pumpkin = essential, >=90% loss; wheat, maize, rice = none); Obregon et al. 2026, Nature, CC BY (893 studies: without pollinators crop yield falls 55% on average; backs the apple / cherry / almond line in general terms); cocoa: mainly midges (NPS, NHM); Smith et al. 2015, The Lancet (all pollinators lost: fruit -22.9%, nuts and seeds -22.1%, vegetables -16.3%, +1.42 M deaths/yr); Zattara & Aizen 2021, One Earth (~25% fewer bee species in GBIF records 2006-2015 than before 1990; a recording gap, not proven extinctions). Left out on purpose: the fake Einstein 'four years' quote.",
+ "shots": [
+  {
+   "id": "s01",
+   "line": "What if every bee vanished tomorrow?",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      0.18,
+      0.12,
+      0
+     ],
+     "height": 0.85,
+     "turn": -8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.0,
+      2.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.9,
+      3.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      1.1,
+      3.3,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      -0.13,
+      -0.05,
+      0.62
+     ],
+     "height": 0.36,
+     "turn": 38,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         -0.03,
+         0,
+         0.14
+        ],
+        [
+         0.5,
+         0,
+         0,
+         0
+        ]
+       ]
+      },
+      {
+       "do": "out",
+       "at": 0.78,
+       "dur": 0.12
+      }
+     ],
+     "id": "bee"
+    },
+    {
+     "type": "gas",
+     "pos": [
+      -0.16,
+      -0.12,
+      0.74
+     ],
+     "dir": [
+      0,
+      0,
+      0.08
+     ],
+     "bursts": [
+      0.76
+     ],
+     "per": 5,
+     "size": 0.16,
+     "life": 0.45,
+     "density": 30,
+     "color": "#ffffff"
+    }
+   ],
+   "camera": {
+    "target": [
+     0.02,
+     0,
+     0.6
+    ],
+    "distance": 1.7,
+    "angle": -6,
+    "height": 0.72,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 0,
+     "volume": 1.0,
+     "dur": 0.78
+    },
+    {
+     "type": "pop",
+     "at": 0.78,
+     "volume": 0.8
+    }
+   ],
+   "keywords": [
+    "bee",
+    "vanished"
+   ],
+   "mood": "wonder",
+   "hold": 0.9
+  },
+  {
+   "id": "s02",
+   "line": "Nearly nine in ten flowering plants need animals to carry their pollen.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.75,
+      0,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.0,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      -0.25,
+      0.25,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.12,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      0.28,
+      0.0,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.24,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.78,
+      0.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.36,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      0.02,
+      -0.35,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.48,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.0,
+      2.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.9,
+      3.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      1.1,
+      3.3,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      0.35,
+      -0.2,
+      0.95
+     ],
+     "height": 0.28,
+     "turn": 150,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         -1.6,
+         0.4,
+         0.35
+        ],
+        [
+         2.2,
+         0,
+         0,
+         0
+        ],
+        [
+         3.4,
+         0.35,
+         0,
+         0.15
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.004,
+     "color": "#f6b81f",
+     "pos": [
+      0,
+      0,
+      0.98
+     ],
+     "id": "mid"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.6
+    ],
+    "distance": 2.7,
+    "angle": -10,
+    "height": 1.15,
+    "move": "orbit",
+    "amount": 12,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 0.9,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "nine",
+    "pollen"
+   ],
+   "stats": [
+    {
+     "prefix": "~",
+     "value": 9,
+     "unit": "in 10",
+     "label": "flowering plants",
+     "at": "mid",
+     "on": "nine",
+     "highlight": true,
+     "means": "rely on animal pollinators"
+    }
+   ],
+   "source": {
+    "journal": "Oikos",
+    "year": 2011,
+    "title": "How many flowering plants are pollinated by animals?",
+    "page": "sources/ollerton.jpg"
+   }
+  },
+  {
+   "id": "s03",
+   "line": "A bee gets dusted with pollen here, and drops some off there.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.36,
+      0.05,
+      0
+     ],
+     "height": 0.72,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      0.32,
+      0.05,
+      0
+     ],
+     "height": 0.78,
+     "turn": -8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.0,
+      2.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.9,
+      3.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      1.1,
+      3.3,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      -0.34,
+      -0.1,
+      0.66
+     ],
+     "height": 0.3,
+     "turn": 155,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         1.4,
+         0,
+         0,
+         0
+        ],
+        [
+         2.3,
+         0.58,
+         0,
+         0.07
+        ]
+       ]
+      }
+     ],
+     "id": "bee"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.55
+    ],
+    "distance": 2.1,
+    "angle": 4,
+    "height": 0.95,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 0,
+     "volume": 0.6
+    },
+    {
+     "type": "buzz",
+     "at": 1.5,
+     "volume": 0.6,
+     "dur": 0.9
+    },
+    {
+     "type": "pop",
+     "at": 2.35,
+     "volume": 0.4
+    }
+   ],
+   "keywords": [
+    "pollen"
+   ]
+  },
+  {
+   "id": "s04",
+   "line": "No visit? Often, no fruit.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 0.8,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.1,
+       "dur": 0.2
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 0.66,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.25,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.6,
+     "turn": 0,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.6,
+     "turn": 60,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.6,
+     "turn": 120,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6,
+     "turn": 180,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.6,
+     "turn": 240,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wilt",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.6,
+     "turn": 300,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.5
+    ],
+    "distance": 1.6,
+    "angle": -8,
+    "height": 0.7,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "paper",
+     "at": 1.1,
+     "volume": 0.8
+    }
+   ],
+   "keywords": [
+    "fruit"
+   ],
+   "mood": "tense"
+  },
+  {
+   "id": "s05",
+   "line": "So market shelves start to empty.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "stall",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 2.27,
+     "turn": 0,
+     "moves": [],
+     "id": "stall"
+    },
+    {
+     "type": "model",
+     "model": "crate1",
+     "pos": [
+      -0.62,
+      0.28,
+      1.05
+     ],
+     "height": 0.275,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.35,
+       "dur": 0.16
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate0",
+     "pos": [
+      -0.62,
+      0.28,
+      1.05
+     ],
+     "height": 0.187,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.44999999999999996,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate2",
+     "pos": [
+      0.0,
+      0.28,
+      1.05
+     ],
+     "height": 0.244,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.25,
+       "dur": 0.16
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate0",
+     "pos": [
+      0.0,
+      0.28,
+      1.05
+     ],
+     "height": 0.187,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.35,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate4",
+     "pos": [
+      0.62,
+      0.28,
+      1.05
+     ],
+     "height": 0.223,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.0699999999999998,
+       "dur": 0.16
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate0",
+     "pos": [
+      0.62,
+      0.28,
+      1.05
+     ],
+     "height": 0.187,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.17,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate3",
+     "pos": [
+      -0.62,
+      -0.15,
+      0.75
+     ],
+     "height": 0.3,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.89,
+       "dur": 0.16
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate0",
+     "pos": [
+      -0.62,
+      -0.15,
+      0.75
+     ],
+     "height": 0.187,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.99,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate1",
+     "pos": [
+      0.0,
+      -0.15,
+      0.75
+     ],
+     "height": 0.275,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.71,
+       "dur": 0.16
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate0",
+     "pos": [
+      0.0,
+      -0.15,
+      0.75
+     ],
+     "height": 0.187,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.8099999999999999,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate2",
+     "pos": [
+      0.62,
+      -0.15,
+      0.75
+     ],
+     "height": 0.244,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.53,
+       "dur": 0.16
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "crate0",
+     "pos": [
+      0.62,
+      -0.15,
+      0.75
+     ],
+     "height": 0.187,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.63,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "house",
+     "pos": [
+      3.4,
+      9,
+      0
+     ],
+     "height": 3.4,
+     "turn": -12,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "house",
+     "pos": [
+      -3.6,
+      10,
+      0
+     ],
+     "height": 3.4,
+     "turn": 12,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.12
+    ],
+    "distance": 4.3,
+    "angle": -8,
+    "height": 1.75,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.35,
+     "volume": 0.5
+    },
+    {
+     "type": "thud",
+     "at": 0.71,
+     "volume": 0.5
+    },
+    {
+     "type": "thud",
+     "at": 1.07,
+     "volume": 0.6
+    }
+   ],
+   "keywords": [
+    "empty"
+   ],
+   "hold": 0.6
+  },
+  {
+   "id": "s06",
+   "line": "Watermelons and pumpkins? Down ninety percent or more.",
+   "set": {
+    "type": "room",
+    "wall": "#8fd0c8"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "melon",
+     "pos": [
+      -0.19,
+      0.02,
+      0.78
+     ],
+     "height": 0.26,
+     "turn": -8,
+     "moves": [
+      {
+       "do": "out",
+       "at": 2.2,
+       "dur": 0.3
+      }
+     ],
+     "id": "melon"
+    },
+    {
+     "type": "model",
+     "model": "pumpkin",
+     "pos": [
+      0.235,
+      0.1,
+      0.78
+     ],
+     "height": 0.28,
+     "turn": 10,
+     "moves": [
+      {
+       "do": "out",
+       "at": 2.45,
+       "dur": 0.3
+      }
+     ],
+     "id": "pk"
+    }
+   ],
+   "camera": {
+    "target": [
+     0.0,
+     0,
+     0.91
+    ],
+    "distance": 1.36,
+    "angle": -6,
+    "height": 1.06,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.05,
+     "volume": 0.5
+    },
+    {
+     "type": "whoosh",
+     "at": 2.2,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "Watermelons",
+    "pumpkins"
+   ],
+   "stats": [
+    {
+     "prefix": "−",
+     "value": 90,
+     "unit": "%+",
+     "label": "without pollinators",
+     "at": [
+      0.02,
+      0.05,
+      1.1
+     ],
+     "on": "ninety",
+     "tone": "bad",
+     "trend": "down"
+    }
+   ],
+   "source": {
+    "journal": "Proc. Royal Society B",
+    "year": 2007,
+    "title": "Importance of pollinators in changing landscapes for world crops",
+    "page": "sources/klein.jpg"
+   }
+  },
+  {
+   "id": "s07",
+   "line": "Apples, cherries, almonds? Much smaller harvests.",
+   "set": {
+    "type": "room",
+    "wall": "#f4b6a6"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "apple",
+     "pos": [
+      -0.15,
+      0.06,
+      0.78
+     ],
+     "height": 0.13,
+     "turn": -10,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.05,
+       "dur": 0.25
+      },
+      {
+       "do": "out",
+       "at": 2.95,
+       "dur": 0.25
+      }
+     ],
+     "id": "apple"
+    },
+    {
+     "type": "model",
+     "model": "cherries",
+     "pos": [
+      0.0,
+      -0.09,
+      0.78
+     ],
+     "height": 0.12,
+     "turn": 8,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.12,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "almonds",
+     "pos": [
+      0.18,
+      0.06,
+      0.78
+     ],
+     "height": 0.06,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 1.85,
+       "dur": 0.25
+      },
+      {
+       "do": "out",
+       "at": 3.2,
+       "dur": 0.25
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "apple",
+     "pos": [
+      -0.27,
+      0.2,
+      0.78
+     ],
+     "height": 0.11,
+     "turn": 60,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0.0,
+     0,
+     0.84
+    ],
+    "distance": 0.95,
+    "angle": 5,
+    "height": 1.02,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.05,
+     "volume": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 1.12,
+     "volume": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 1.85,
+     "volume": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 2.95,
+     "volume": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 3.2,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "Apples",
+    "cherries",
+    "almonds",
+    "smaller"
+   ],
+   "source": {
+    "journal": "Nature",
+    "year": 2026,
+    "title": "The contribution of animal pollinators to world crops",
+    "page": "sources/nature.jpg"
+   }
+  },
+  {
+   "id": "s08",
+   "line": "Even your coffee gets scarcer.",
+   "set": {
+    "type": "room",
+    "wall": "#f3d27a",
+    "top": "#b9774a"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "coffee",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "height": 0.115,
+     "turn": 0,
+     "moves": [],
+     "id": "cup"
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0,
+      0,
+      0.88
+     ],
+     "dir": [
+      0.0,
+      0,
+      0.07
+     ],
+     "rate": 4,
+     "size": 0.05,
+     "life": 0.9,
+     "density": 10,
+     "color": "#ffffff"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.83
+    ],
+    "distance": 0.72,
+    "angle": -18,
+    "height": 1.02,
+    "move": "orbit",
+    "amount": 14,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "dishes",
+     "at": 0.1,
+     "volume": 0.8
+    }
+   ],
+   "keywords": [
+    "coffee"
+   ]
+  },
+  {
+   "id": "s09",
+   "line": "Chocolate? Mostly safe. Tiny flies handle that one.",
+   "set": {
+    "type": "room",
+    "wall": "#b9a3e3"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "chocolate",
+     "pos": [
+      0,
+      0.02,
+      0.78
+     ],
+     "height": 0.24,
+     "turn": -10,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.05,
+       "height": 0.4,
+       "dust": false
+      }
+     ],
+     "id": "choc"
+    },
+    {
+     "type": "model",
+     "model": "chocolate",
+     "pos": [
+      0.23,
+      0.16,
+      0.78
+     ],
+     "height": 0.2,
+     "turn": 16,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.3,
+       "height": 0.4,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0.07,
+     0,
+     0.89
+    ],
+    "distance": 0.85,
+    "angle": 6,
+    "height": 1.0,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.4,
+     "volume": 0.6
+    },
+    {
+     "type": "thud",
+     "at": 0.65,
+     "volume": 0.4
+    }
+   ],
+   "keywords": [
+    "Chocolate",
+    "safe"
+   ],
+   "mood": "playful"
+  },
+  {
+   "id": "s10",
+   "line": "And you wouldn't starve. Wheat, corn and rice don't need bees.",
+   "set": {
+    "type": "land",
+    "sky": "golden",
+    "tufts": [
+     0,
+     1,
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "wheat",
+     "pos": [
+      -0.36,
+      0,
+      0
+     ],
+     "height": 0.95,
+     "turn": 0,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "corn",
+     "pos": [
+      0.36,
+      0,
+      0
+     ],
+     "height": 0.85,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 2.0,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "wheat",
+     "pos": [
+      -1.1,
+      1.3,
+      0
+     ],
+     "height": 0.9,
+     "turn": 0,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wheat",
+     "pos": [
+      1.1,
+      1.4,
+      0
+     ],
+     "height": 0.9,
+     "turn": 50,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wheat",
+     "pos": [
+      0.1,
+      1.7,
+      0
+     ],
+     "height": 0.9,
+     "turn": 100,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wheat",
+     "pos": [
+      -0.6,
+      2.4,
+      0
+     ],
+     "height": 0.9,
+     "turn": 150,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "wheat",
+     "pos": [
+      1.6,
+      2.6,
+      0
+     ],
+     "height": 0.9,
+     "turn": 200,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.62
+    ],
+    "distance": 2.5,
+    "angle": -8,
+    "height": 0.95,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 2.0,
+     "volume": 0.6
+    }
+   ],
+   "keywords": [
+    "Wheat",
+    "corn"
+   ],
+   "source": {
+    "journal": "Proc. Royal Society B",
+    "year": 2007,
+    "title": "Importance of pollinators in changing landscapes for world crops",
+    "page": "sources/klein.jpg"
+   }
+  },
+  {
+   "id": "s11",
+   "line": "But your plate gets a lot poorer.",
+   "set": {
+    "type": "room",
+    "wall": "#9cc7ee"
+   },
+   "props": [
+    {
+     "type": "plate",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "scale": 1.25,
+     "id": "plate"
+    },
+    {
+     "type": "model",
+     "model": "corn",
+     "pos": [
+      -0.085,
+      0.045,
+      0.795
+     ],
+     "height": 0.12,
+     "turn": 0,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "apple",
+     "pos": [
+      0.03,
+      0.065,
+      0.795
+     ],
+     "height": 0.085,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.5,
+       "dur": 0.2
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "cherries",
+     "pos": [
+      0.085,
+      -0.03,
+      0.795
+     ],
+     "height": 0.08,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.75,
+       "dur": 0.2
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "almonds",
+     "pos": [
+      -0.02,
+      -0.07,
+      0.795
+     ],
+     "height": 0.03,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.0,
+       "dur": 0.2
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.82
+    ],
+    "distance": 0.62,
+    "angle": 8,
+    "height": 1.06,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "dishes",
+     "at": 0.1,
+     "volume": 0.6
+    },
+    {
+     "type": "pop",
+     "at": 0.5,
+     "volume": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 0.75,
+     "volume": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 1.0,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "poorer"
+   ],
+   "mood": "tense",
+   "hold": 0.3
+  },
+  {
+   "id": "s12",
+   "line": "A Harvard-led team tested this in The Lancet, a medical journal.",
+   "set": {
+    "type": "room",
+    "wall": "#f0dcc0"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "b0",
+     "pos": [
+      0,
+      0,
+      0.78
+     ],
+     "height": 0.05,
+     "turn": 4,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.05,
+       "height": 0.4,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "b1",
+     "pos": [
+      0.006,
+      0,
+      0.8370000000000001
+     ],
+     "height": 0.05,
+     "turn": 18,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.7,
+       "height": 0.4,
+       "dust": false
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "b2",
+     "pos": [
+      -0.006,
+      0,
+      0.894
+     ],
+     "height": 0.05,
+     "turn": -12,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 1.5,
+       "height": 0.4,
+       "dust": false
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.84
+    ],
+    "distance": 0.66,
+    "angle": -20,
+    "height": 1.02,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "book",
+     "at": 0.0,
+     "volume": 0.8
+    },
+    {
+     "type": "book",
+     "at": 0.65,
+     "volume": 0.8
+    },
+    {
+     "type": "book",
+     "at": 1.45,
+     "volume": 0.8
+    }
+   ],
+   "keywords": [
+    "Harvard-led",
+    "Lancet"
+   ],
+   "source": {
+    "journal": "The Lancet",
+    "year": 2015,
+    "title": "Effects of decreases of animal pollinators on human nutrition and global health"
+   }
+  },
+  {
+   "id": "s13",
+   "line": "No pollinators: fruit falls twenty-three percent, nuts twenty-two, vegetables sixteen.",
+   "set": {
+    "type": "room",
+    "wall": "#8fd0c8"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "crate1",
+     "pos": [
+      -0.02,
+      0.02,
+      0.78
+     ],
+     "height": 0.24,
+     "turn": -12,
+     "moves": [],
+     "id": "cr"
+    },
+    {
+     "type": "model",
+     "model": "melon",
+     "pos": [
+      -0.34,
+      0.2,
+      0.78
+     ],
+     "height": 0.2,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "pumpkin",
+     "pos": [
+      0.36,
+      0.2,
+      0.78
+     ],
+     "height": 0.22,
+     "turn": 0,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0.0,
+     0,
+     0.97
+    ],
+    "distance": 1.36,
+    "angle": 8,
+    "height": 1.1,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.6,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "fruit",
+    "nuts",
+    "vegetables"
+   ],
+   "chart": {
+    "title": "Drop in global supply",
+    "on": "fruit",
+    "tone": "bad",
+    "place": "top",
+    "items": [
+     {
+      "label": "Fruit",
+      "value": 23,
+      "unit": "%",
+      "highlight": true
+     },
+     {
+      "label": "Nuts",
+      "value": 22,
+      "unit": "%"
+     },
+     {
+      "label": "Vegetables",
+      "value": 16,
+      "unit": "%"
+     }
+    ]
+   },
+   "source": {
+    "journal": "The Lancet",
+    "year": 2015,
+    "title": "Effects of decreases of animal pollinators on human nutrition and global health"
+   }
+  },
+  {
+   "id": "s14",
+   "line": "That could mean one point four million extra deaths a year.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": [
+     0,
+     1,
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "p0",
+     "pos": [
+      -0.72,
+      0.1,
+      0
+     ],
+     "height": 1.7,
+     "turn": 10,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "p1",
+     "pos": [
+      0.0,
+      -0.1,
+      0
+     ],
+     "height": 1.7,
+     "turn": 0,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "p3",
+     "pos": [
+      0.72,
+      0.1,
+      0
+     ],
+     "height": 1.7,
+     "turn": -10,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "p4",
+     "pos": [
+      -0.38,
+      0.85,
+      0
+     ],
+     "height": 1.7,
+     "turn": 6,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "p5",
+     "pos": [
+      0.4,
+      0.85,
+      0
+     ],
+     "height": 1.7,
+     "turn": -6,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "p2",
+     "pos": [
+      1.12,
+      0.95,
+      0
+     ],
+     "height": 1.7,
+     "turn": -12,
+     "moves": []
+    },
+    {
+     "type": "shape",
+     "kind": "sphere",
+     "radius": 0.004,
+     "color": "#444444",
+     "pos": [
+      0,
+      0,
+      1.72
+     ],
+     "id": "top"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0.2,
+     1.12
+    ],
+    "distance": 4.0,
+    "angle": -6,
+    "height": 1.5,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 1.2,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "million",
+    "deaths"
+   ],
+   "mood": "sad",
+   "stats": [
+    {
+     "value": 1.4,
+     "unit": "million",
+     "label": "extra deaths per year",
+     "at": "top",
+     "on": "one",
+     "tone": "bad",
+     "trend": "up",
+     "means": "from less healthy diets"
+    }
+   ],
+   "source": {
+    "journal": "The Lancet",
+    "year": 2015,
+    "title": "Effects of decreases of animal pollinators on human nutrition and global health"
+   }
+  },
+  {
+   "id": "s15",
+   "line": "Birds lose their berries and seeds, too.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": [
+     0,
+     2,
+     6
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "bird",
+     "pos": [
+      0,
+      0,
+      0.75
+     ],
+     "height": 0.62,
+     "turn": 14,
+     "moves": [],
+     "id": "bird"
+    },
+    {
+     "type": "model",
+     "model": "cherries",
+     "pos": [
+      0.32,
+      -0.02,
+      0.7
+     ],
+     "height": 0.2,
+     "turn": 10,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.95,
+       "dur": 0.2
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "cherries",
+     "pos": [
+      -0.3,
+      -0.02,
+      0.69
+     ],
+     "height": 0.2,
+     "turn": -20,
+     "moves": [
+      {
+       "do": "out",
+       "at": 1.3,
+       "dur": 0.2
+      }
+     ]
+    },
+    {
+     "type": "tree",
+     "pos": [
+      2.0,
+      8
+     ],
+     "height": 5,
+     "seed": 3
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.0
+    ],
+    "distance": 1.85,
+    "angle": -12,
+    "height": 1.1,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "birds",
+     "at": 0,
+     "volume": 0.9
+    },
+    {
+     "type": "pop",
+     "at": 0.95,
+     "volume": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 1.3,
+     "volume": 0.4
+    }
+   ],
+   "keywords": [
+    "Birds"
+   ]
+  },
+  {
+   "id": "s16",
+   "line": "It won't happen overnight. But it may have started.",
+   "set": {
+    "type": "land",
+    "sky": "golden",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      0.3,
+      0.15,
+      0
+     ],
+     "height": 0.7,
+     "turn": 0,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      0.06,
+      -0.05,
+      0.66
+     ],
+     "height": 0.44,
+     "turn": 48,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         3.5,
+         -0.1,
+         0,
+         0.05
+        ]
+       ]
+      }
+     ],
+     "id": "bee"
+    }
+   ],
+   "camera": {
+    "target": [
+     0.02,
+     0,
+     0.74
+    ],
+    "distance": 1.7,
+    "angle": -4,
+    "height": 0.85,
+    "move": "push_in",
+    "amount": 0.14,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 0,
+     "volume": 0.6
+    }
+   ],
+   "keywords": [
+    "started"
+   ],
+   "mood": "mystery"
+  },
+  {
+   "id": "s17",
+   "line": "One global study: a quarter of bee species haven't been recorded since the nineties.",
+   "set": {
+    "type": "land",
+    "sky": "clear",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      -0.3,
+      0,
+      0.86
+     ],
+     "height": 0.36,
+     "turn": 42,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     "id": "bee0"
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      0.36,
+      0,
+      0.92
+     ],
+     "height": 0.36,
+     "turn": 42,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     "id": "bee1"
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      -0.34,
+      0,
+      0.36
+     ],
+     "height": 0.36,
+     "turn": 42,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     "id": "bee2"
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      0.34,
+      0,
+      0.42
+     ],
+     "height": 0.36,
+     "turn": 42,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0,
+         0,
+         0
+        ]
+       ]
+      },
+      {
+       "do": "out",
+       "at": 1.25,
+       "dur": 0.25
+      }
+     ],
+     "id": "bee3"
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.0,
+      2.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.9,
+      3.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      1.1,
+      3.3,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.82
+    ],
+    "distance": 2.4,
+    "angle": 0,
+    "height": 0.95,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 0.1,
+     "volume": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 1.25,
+     "volume": 0.6
+    }
+   ],
+   "keywords": [
+    "quarter"
+   ],
+   "stats": [
+    {
+     "value": 25,
+     "unit": "%",
+     "prefix": "~",
+     "label": "of species unrecorded",
+     "at": [
+      0,
+      0,
+      1.38
+     ],
+     "on": "quarter",
+     "tone": "bad"
+    }
+   ],
+   "source": {
+    "journal": "One Earth",
+    "year": 2021,
+    "title": "Worldwide occurrence records suggest a global decline in bee species richness"
+   }
+  },
+  {
+   "id": "s18",
+   "line": "Why? Fewer wildflowers.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.55,
+      0,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 0.85,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      -0.02,
+      0.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      0.5,
+      0.02,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 0.99,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.2,
+      -0.3,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.06,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      -0.3,
+      -0.35,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.13,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.2,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.27,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.34,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.4100000000000001,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": -7,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.48,
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.7704,
+     "turn": -10,
+     "moves": [
+      {
+       "do": "sink",
+       "at": 1.55,
+       "dur": 0.3
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.5
+    ],
+    "distance": 2.3,
+    "angle": -6,
+    "height": 1.0,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.85,
+     "volume": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 1.1,
+     "volume": 0.4
+    },
+    {
+     "type": "pop",
+     "at": 1.4,
+     "volume": 0.4
+    }
+   ],
+   "keywords": [
+    "wildflowers"
+   ],
+   "mood": "tense",
+   "hold": 0.3
+  },
+  {
+   "id": "s19",
+   "line": "More pesticides.",
+   "set": {
+    "type": "land",
+    "sky": "overcast",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "spray",
+     "pos": [
+      0.32,
+      0,
+      0
+     ],
+     "height": 0.85,
+     "turn": 6,
+     "moves": [
+      {
+       "do": "pop",
+       "at": 0.02,
+       "dur": 0.25
+      }
+     ],
+     "id": "spray"
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.42,
+      0.05,
+      0
+     ],
+     "height": 0.72,
+     "turn": 10,
+     "moves": []
+    },
+    {
+     "type": "gas",
+     "pos": [
+      0.04,
+      -0.02,
+      0.8
+     ],
+     "dir": [
+      -0.65,
+      0,
+      -0.1
+     ],
+     "bursts": [
+      0.1,
+      0.3,
+      0.5,
+      0.75
+     ],
+     "per": 5,
+     "size": 0.4,
+     "life": 1.8,
+     "density": 16,
+     "color": "#d8f28a"
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.55
+    ],
+    "distance": 1.9,
+    "angle": -6,
+    "height": 0.75,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "spray",
+     "at": 0.1,
+     "volume": 0.9
+    }
+   ],
+   "keywords": [
+    "pesticides"
+   ],
+   "hold": 0.4
+  },
+  {
+   "id": "s20",
+   "line": "And a hotter planet.",
+   "set": {
+    "type": "land",
+    "sky": "golden",
+    "tufts": [
+     0,
+     0,
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "thermo",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 3.4,
+     "turn": 0,
+     "moves": [],
+     "id": "t"
+    },
+    {
+     "type": "shape",
+     "kind": "cyl",
+     "radius": 0.075,
+     "height": 2.5,
+     "color": "#d62828",
+     "pos": [
+      0,
+      -0.012,
+      0.3
+     ],
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.05,
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.9,
+      0.2,
+      0
+     ],
+     "height": 0.595,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      0.1,
+      0
+     ],
+     "height": 0.826,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.6,
+      -0.5,
+      0
+     ],
+     "height": 0.749,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.65,
+      -0.4,
+      0
+     ],
+     "height": 0.6719999999999999,
+     "turn": 11,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     1.35
+    ],
+    "distance": 5.2,
+    "angle": -10,
+    "height": 1.3,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [],
+   "keywords": [
+    "hotter"
+   ],
+   "hold": 0.3
+  },
+  {
+   "id": "s21",
+   "line": "The good news? You can help from a windowsill.",
+   "set": {
+    "type": "room",
+    "wall": "#ffe3b0",
+    "top": "#c98a52"
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "flowerpot",
+     "pos": [
+      0,
+      0.05,
+      0.78
+     ],
+     "height": 0.62,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "drop",
+       "at": 0.35,
+       "height": 0.5,
+       "dust": false
+      }
+     ],
+     "id": "pot"
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      -0.27,
+      -0.08,
+      1.1400000000000001
+     ],
+     "height": 0.17,
+     "turn": 165,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         -1.2,
+         0,
+         0.3
+        ],
+        [
+         0.9,
+         -1.2,
+         0,
+         0.3
+        ],
+        [
+         2.2,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     -0.03,
+     0,
+     1.04
+    ],
+    "distance": 1.25,
+    "angle": -8,
+    "height": 1.1,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.55,
+     "volume": 0.5
+    },
+    {
+     "type": "buzz",
+     "at": 1.5,
+     "volume": 0.4
+    }
+   ],
+   "keywords": [
+    "good",
+    "windowsill"
+   ],
+   "mood": "warm"
+  },
+  {
+   "id": "s22",
+   "line": "Plant native flowers that bloom from spring to fall.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.62,
+      0.0,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.0,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      -0.2,
+      0.15,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.13,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      0.22,
+      0.0,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.26,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.62,
+      0.15,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.39,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      0.0,
+      -0.32,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": [
+      {
+       "do": "grow",
+       "at": 0.52,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.0,
+      2.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.9,
+      3.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      1.1,
+      3.3,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      0.1,
+      -0.15,
+      0.92
+     ],
+     "height": 0.28,
+     "turn": 30,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         1.3,
+         0.3,
+         0.3
+        ],
+        [
+         1.9,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "model",
+     "model": "house",
+     "pos": [
+      2.2,
+      9,
+      0
+     ],
+     "height": 3.4,
+     "turn": -10,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.6
+    ],
+    "distance": 2.4,
+    "angle": 8,
+    "height": 1.05,
+    "move": "rise",
+    "amount": 0.25,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.05,
+     "volume": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 0.35,
+     "volume": 0.5
+    },
+    {
+     "type": "pop",
+     "at": 0.65,
+     "volume": 0.5
+    },
+    {
+     "type": "birds",
+     "at": 0.9,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "native",
+    "flowers"
+   ]
+  },
+  {
+   "id": "s23",
+   "line": "Skip the bug spray.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "spray",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "height": 0.9,
+     "turn": 0,
+     "moves": [
+      {
+       "do": "out",
+       "at": 0.6,
+       "dur": 0.2
+      }
+     ],
+     "id": "spray"
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    }
+   ],
+   "camera": {
+    "target": [
+     0.05,
+     0,
+     0.45
+    ],
+    "distance": 1.9,
+    "angle": 0,
+    "height": 0.75,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.62,
+     "volume": 0.7
+    }
+   ],
+   "keywords": [
+    "Skip"
+   ],
+   "hold": 0.4
+  },
+  {
+   "id": "s24",
+   "line": "And leave a wild corner. Most bees nest in the ground.",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     1.6,
+     6
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "nest",
+     "pos": [
+      0,
+      0,
+      -0.03
+     ],
+     "height": 0.32,
+     "turn": 0,
+     "moves": [],
+     "id": "nest"
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.8,
+      0.7,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.75,
+      0.75,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      0.1,
+      1.2,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      -0.4,
+      1.6,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.2,
+      1.6,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.4,
+      1.5,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      0.02,
+      -0.15,
+      0.24
+     ],
+     "height": 0.24,
+     "turn": 45,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         0.9,
+         0.2,
+         0.7
+        ],
+        [
+         1.5,
+         0.15,
+         0,
+         0.3
+        ],
+        [
+         2.6,
+         0,
+         0,
+         0
+        ]
+       ],
+       "still": 1.5
+      }
+     ]
+    }
+   ],
+   "camera": {
+    "target": [
+     0,
+     0,
+     0.42
+    ],
+    "distance": 1.95,
+    "angle": -8,
+    "height": 0.85,
+    "move": "push_in",
+    "amount": 0.08,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 1.0,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "wild",
+    "ground"
+   ]
+  },
+  {
+   "id": "s25",
+   "line": "They've fed us all along. What will you plant for them?",
+   "set": {
+    "type": "land",
+    "sky": "day",
+    "tufts": [
+     0,
+     0,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      0.18,
+      0.12,
+      0
+     ],
+     "height": 0.85,
+     "turn": -8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -0.95,
+      1.2,
+      0
+     ],
+     "height": 0.612,
+     "turn": -20,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.9,
+      1.0,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 17,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.45,
+      1.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 14,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      0.5,
+      2.1,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": 11,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "sun",
+     "pos": [
+      1.5,
+      1.9,
+      0
+     ],
+     "height": 0.612,
+     "turn": 8,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "daisy",
+     "pos": [
+      -1.5,
+      2.2,
+      0
+     ],
+     "height": 0.8495999999999999,
+     "turn": 5,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "poppy",
+     "pos": [
+      0.0,
+      2.9,
+      0
+     ],
+     "height": 0.7704,
+     "turn": 2,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "cosmos",
+     "pos": [
+      -0.9,
+      3.2,
+      0
+     ],
+     "height": 0.6911999999999999,
+     "turn": -1,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "blue",
+     "pos": [
+      1.1,
+      3.3,
+      0
+     ],
+     "height": 0.612,
+     "turn": -4,
+     "moves": []
+    },
+    {
+     "type": "model",
+     "model": "bee",
+     "pos": [
+      -0.13,
+      -0.05,
+      0.62
+     ],
+     "height": 0.36,
+     "turn": 38,
+     "moves": [
+      {
+       "do": "flap"
+      },
+      {
+       "do": "fly",
+       "path": [
+        [
+         0,
+         -0.7,
+         0,
+         0.3
+        ],
+        [
+         0.7,
+         0,
+         0,
+         0
+        ],
+        [
+         3.2,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     "id": "bee"
+    }
+   ],
+   "camera": {
+    "target": [
+     0.02,
+     0,
+     0.6
+    ],
+    "distance": 1.7,
+    "angle": -6,
+    "height": 0.72,
+    "move": "push_in",
+    "amount": 0.1,
+    "lens": 32
+   },
+   "sfx": [
+    {
+     "type": "buzz",
+     "at": 0.2,
+     "volume": 0.6
+    },
+    {
+     "type": "birds",
+     "at": 1.3,
+     "volume": 0.5
+    }
+   ],
+   "keywords": [
+    "fed",
+    "plant"
+   ],
+   "mood": "triumph",
+   "hold": 0.8
+  }
+ ]
+}

@@ -109,7 +109,7 @@ def _band(N, L, shader_out, stops):
     return ramp.outputs["Color"]
 
 
-def _toon_material(m, cfg):
+def _toon_material(m, cfg, matte=False):
     nt = m.node_tree
     N, L = nt.nodes, nt.links
     out = _out(m)
@@ -134,7 +134,7 @@ def _toon_material(m, cfg):
     shade = _mixrgb(N, L, _mixrgb(N, L, base, tuple(cfg["shadow"]), "MULTIPLY"), tuple(cfg["shadow_floor"]), "ADD")
     col = _mixrgb(N, L, shade, base, "MIX", fac)
 
-    hl = cfg["highlight"] * max(0.0, 1.0 - rough / 0.6)
+    hl = 0.0 if matte else cfg["highlight"] * max(0.0, 1.0 - rough / 0.6)
     if hl > 0.02:                                        # glossy band: a crisp spot on shiny things
         gl = N.new("ShaderNodeBsdfGlossy")
         gl.inputs["Roughness"].default_value = max(0.15, rough * 0.6)
@@ -255,11 +255,13 @@ def _sky(cfg):
 def apply():
     cfg = _cfg()
     _water(cfg)
+    ground = {s.material for ob in bpy.context.scene.objects if ob.name.startswith(("ground", "hill"))
+              for s in ob.material_slots}                # no glossy band on the land: it drew a pale wedge up front
     for m in list(bpy.data.materials):
         if m.name.startswith("toon_outline") or _is_special(m):
             continue
         try:
-            _toon_material(m, cfg)
+            _toon_material(m, cfg, m in ground)
         except Exception as e:                           # a material we can't read stays as it is
             print(f"[sm] toon: skipped material {m.name}: {e}", flush=True)
     _outlines(cfg)
@@ -319,12 +321,13 @@ def painted_wood(color, grain="#000000", scale=9.0, along="X", lines=0.0, name="
     return m
 
 
-def room(w, d, th):
+def room(w, d, th, wall_color=None, top=None):
     """Toon table-top room: plank table (warm painted wood, small gaps between planks), flat painted walls with a
-    skirting board, plank floor. Same footprint and table height as real.room."""
+    skirting board, plank floor. Same footprint and table height as real.room.
+    wall_color / top: hex colours of the walls / table top."""
     from real import paint, rbox
     kit.box((12, 12, 0.2), (0, 0, -0.1), painted_wood("#c99a6c", lines=0.28, scale=5.0), name="floor")
-    wall = paint("#f0dcc0", 0.8, vary=0.04, bump=0.0)
+    wall = paint(wall_color or "#f0dcc0", 0.8, vary=0.04, bump=0.0)
     kit.box((12, 0.2, 4.5), (0, 3.5, 2.25), wall, name="wall_back")
     kit.box((0.2, 12, 4.5), (-4.0, 0, 2.25), wall, name="wall_left")
     trim = paint("#fbf4e8", 0.6, vary=0.0, bump=0.0)
@@ -333,6 +336,9 @@ def room(w, d, th):
     n = max(3, round(d / 0.2))                                       # planks along X, gaps of 8 mm
     pw = d / n
     tones = ["#e7a96a", "#dfa062", "#ebb277"]
+    if top:
+        rgb = [int(top.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+        tones = ["#" + "".join(f"{min(255, round(c * f)):02x}" for c in rgb) for f in (1.0, 0.95, 1.04)]
     for i in range(n):
         y = -d / 2 + pw * (i + 0.5)
         rbox((w, pw - 0.004, 0.055), (0, y, th - 0.055), painted_wood(tones[i % 3], scale=8.0 + i),

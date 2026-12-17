@@ -1,4 +1,5 @@
 """Launch headless Blender to render a story's shots (frames or one still per shot)."""
+import json
 import os
 import shutil
 import subprocess
@@ -55,3 +56,6 @@ def run_blender(story_dir: Path, out_dir: Path, quality: str, still: bool, shots
     if still:                                # number cards / charts drawn onto the stills for the check
         from sm import overlays
         overlays.burn_stills(story_dir, out_dir, set(shots.split(",")) if shots else None)
+        from sm import sources
+        sources.burn_stills(json.loads((story_dir / "story.json").read_text(encoding="utf-8")), story_dir, out_dir,
+                            set(shots.split(",")) if shots else None)

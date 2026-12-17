@@ -19,7 +19,7 @@ for the bottom of the prop (e.g. on a table top). `turn` rotates around Z in deg
     "forest_floor", "mud", "sand", "soil", "gravel", "asphalt"), "tufts": [x, y, radius] of real grass around the
     subject (default [0, 0, 10]; false for top-down views or non-grass ground), "treeline": true|false,
     "hills": true|false, "trees": [[x, y, height], ...]}. Outdoor ground at z = 0.
-  - {"type": "room"}: a wooden table in a bright room. TABLE TOP IS AT z = 0.78; the table is 2.4 m (x) by
+  - {"type": "room", "wall": hex, "top": hex (toon only, optional: a different colour per food shot)}: a wooden table in a bright room. TABLE TOP IS AT z = 0.78; the table is 2.4 m (x) by
     1.4 m (y), centred on the origin; camera target "table" = its middle. Small things (food, plates) go here.
 - "props": list (below). Give an "id" to anything the camera aims at.
 - "camera": {"target": prop id or [x, y, z], "distance", "angle" (deg around the target, 0 = in front at -Y,
@@ -31,6 +31,12 @@ for the bottom of the prop (e.g. on a table top). `turn` rotates around Z in deg
   it fills the frame: a cow (2.3 m long) at distance 3-5, a burger on a table at 0.5-0.6, a table spread at 1.4-2.
   Use low angles (camera height below the subject's top) for heroes, high angles for overviews. Keep the subject in
   the upper two thirds: captions sit at ~70% of the frame height.
+- "source": {"journal", "year", "title", "page"}: the study behind this shot's claim, shown as a small card under the
+  captions. "page" (optional) = picture of the paper's REAL first page in the story folder; leave it out if you don't have
+  it. Give every shot with a study figure its source, and only cite a paper you have read the claim in.
+- Sounds: recorded nature/room sounds are available (buzz, birds, book, paper, dishes, spray, pop, thud, ding, splash).
+  Match what is seen, at most 1-3 per shot with "volume" 0.4-0.8, many shots with none; "dur": s cuts a long one short.
+  Never whistle / fall / sad / magic / riser in an explainer (gliding tones; the user dislikes them).
 - "sfx": [{"type", "at": seconds or "end-1.0"}] from the shared list (README), plus "burp". Put a pop / thud /
   whoosh on every entrance.
 - "keywords": words of the line drawn yellow in the captions (numbers are always yellow). 1-2 per shot.
@@ -72,7 +78,8 @@ Sizes are at scale 1.
 drop (falls from "height" m above, squashes and puffs dust on landing; "dust": false for food), pop (scales in
 with overshoot), slide (in from "from": [dx, dy, dz]), grow (rises out of the ground), fall (tips over toward
 "dir" deg: 90 = away from a camera in front), sink (into the ground), out (shrinks away), bob, spin ("speed"),
-glow (orange highlight from "at"), puff (dust at its base). Entrances keep the prop hidden until "at".
+flap (beats the wings of the "bee" model), fly ("path": [[s, dx, dy, dz], ...] offsets from pos, with a hover;
+"still": s picks the moment stills show), glow (orange highlight from "at"), puff (dust at its base). Entrances keep the prop hidden until "at".
 Something should enter or change in EVERY shot, timed to the word that names it (~2.6 words per second).
 
 ## Numbers on screen (overlays drawn over the video, not in the scene)
@@ -103,7 +110,9 @@ Something should enter or change in EVERY shot, timed to the word that names it 
 ## Library props (detailed models, kept between stories)
 Better-looking models built with asset-forge's build kit live in `assets/explainer_props/<name>/build.py`
 (current: fish, cow, car, plane, solar_panel, suitcase, satellite, person, house, office, factory, thermometer,
-domino, book). Declare them once per story and place them with the "model" prop:
+domino, book, ice, bee, flower (variant 0-5: daisy, poppy, sunflower, cosmos, cornflower, wilted), flowerpot, apple, cherries, melon,
+pumpkin, almonds, coffee, chocolate, corn, wheat, crate (variant 0-4: empty, apples, blueberries, cherries, cucumbers), stall, bird,
+spray, nest; sizes and facing in each meta.json). Declare them once per story and place them with the "model" prop:
 "models": {"fish": {"lib": "fish"}} and {"type": "model", "model": "fish", "pos": [x, y, z], "height": m,
 "rot": [x, y, z] deg, "turn": deg, "moves": [...]}. They build in ~10 s at the first stills run. Prefer a library
 prop over the simple built-in prop of the same thing (fish).

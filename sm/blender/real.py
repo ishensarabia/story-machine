@@ -489,7 +489,7 @@ def room(spec, story, targets):
     th = spec.get("height", 0.78)
     if kit.LOOK.get("toon_room"):                    # story "style": "toon": painted plank table + flat walls
         import toon
-        toon.room(w, d, th)
+        toon.room(w, d, th, spec.get("wall"), spec.get("top"))
     else:
         kit.box((12, 12, 0.2), (0, 0, -0.1), pbr("floor_wood"), name="floor")
         wall = pbr("plaster", spec.get("wall", "#e9dfcf"), vary=0.08)
@@ -589,11 +589,24 @@ def glow(root, at_frame, dur_frames, color="#ff8a1f", strength=1.2):
 DEFAULT_DUR = {"drop": 0.45, "pop": 0.35, "slide": 0.5, "grow": 0.8, "fall": 0.9, "sink": 1.0, "out": 0.3}
 
 
+def _path_at(path, t):
+    """Offset at time t along [[t, dx, dy, dz], ...], easing in and out between the points."""
+    if t <= path[0][0]:
+        return Vector(path[0][1:])
+    for a, b in zip(path, path[1:]):
+        if t < b[0]:
+            u = (t - a[0]) / max(1e-6, b[0] - a[0])
+            return Vector(a[1:]).lerp(Vector(b[1:]), u * u * (3 - 2 * u))
+    return Vector(path[-1][1:])
+
+
 def animate(root, spec):
     """Run a prop's "moves": [{"do": verb, "at": s, "dur": s, ...}] (a bare verb string works too). Verbs:
     drop (falls from `height` m above, squash on landing + dust), pop (scales in with overshoot), slide (in from
     `from` [dx, dy, dz] m), grow (rises out of the ground, scale z), fall (tips over toward `dir` deg; 90 = +Y,
     away from a camera in front), sink (into the ground), out (shrinks away), bob (up/down loop: amount, period),
+    flap (beats the model's separate "wings" object, e.g. the bee's: rate beats/s), fly (a flight path: path
+    [[t, dx, dy, dz], ...] offsets from pos over time, smoothed, plus a small hover; replaces slide/bob),
     spin (turns/s around Z: speed), glow (orange highlight: color, strength, dur), puff (dust at its base).
     Stills show the end state of entrances and skip motion, but glow shows."""
     moves = spec.get("moves") or []
@@ -609,6 +622,8 @@ def animate(root, spec):
         do = mv["do"]
         f0 = max(1, int(mv.get("at", 0) * F) + 1)
         dur = max(2, int(mv.get("dur", DEFAULT_DUR.get(do, 0.5)) * F))
+        if kit.STILL and do == "fly":                       # stills: where the flight is at "still" s (default: its end)
+            piv.location = base + _path_at(mv["path"], mv.get("still", 1e9))
         if kit.STILL and do != "glow":
             continue
         hidden_before = f0 > 1 and do in ("drop", "slide")
@@ -657,6 +672,22 @@ def animate(root, spec):
             for f, z in ((1, 0), (per // 2 + 1, amp), (per + 1, 0)):
                 _key(piv, "location", f, base.z + z, index=2)
             kit._loop(piv, "location")
+        elif do == "flap":
+            wings = [o for o in root.children_recursive if o.name.lower().startswith("wings")]
+            if not wings:
+                raise ValueError("flap: this model has no separate 'wings' object")
+            per = max(3, round(F / mv.get("rate", 7.5)))
+            for w in wings:
+                z0 = w.scale.z
+                for f in range(1, kit.FRAMES + 2):          # V-shaped wings squashed in z read as a beat
+                    _key(w, "scale", f, z0 * (0.56 + 0.44 * math.cos(math.tau * (f - 1) / per)), index=2)
+        elif do == "fly":
+            amp = mv.get("hover", 0.02)
+            for f in range(1, kit.FRAMES + 2):
+                t = (f - 1) / F
+                hov = Vector((0.6 * math.sin(t * 4.1), 0.4 * math.sin(t * 5.3 + 1), math.sin(t * 7.0))) * amp
+                _key(piv, "location", f, base + _path_at(mv["path"], t) + hov)
+            _interp(piv, "location", "LINEAR")
         elif do == "spin":
             _key(piv, "rotation_euler", 1, 0.0, index=2)
             _key(piv, "rotation_euler", kit.FRAMES + 1, math.tau * mv.get("speed", 0.25) * kit.FRAMES / F, index=2)
@@ -666,7 +697,7 @@ def animate(root, spec):
         elif do == "puff":
             puff(base, f0, size=mv.get("size", 0.3))
         else:
-            raise ValueError(f"unknown move '{do}' (drop pop slide grow fall sink out bob spin glow puff)")
+            raise ValueError(f"unknown move '{do}' (drop pop slide grow fall sink out bob flap fly spin glow puff)")
 
 
 SETS = {"land": land, "room": room}
