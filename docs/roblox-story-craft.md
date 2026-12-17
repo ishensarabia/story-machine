@@ -40,7 +40,7 @@ This is about how such a story is BUILT. Never reuse its content, or any other c
 - Things you can film, not feelings: "nobody saved me a chair", not "I felt lonely". Every sentence must be a picture.
 - Mix lengths: a 20-word sentence that moves, then a 3-word one that lands. Never a run of same-size fragments.
 - Details only someone who lives there would know (there is cake; the water follows like a dog). One per scene.
-- Names are short and few: at most three named people. Everybody else is "old", "the baker", "Dad".
+- Names are short and few. Everybody else is "old", "the baker", "Dad".
 - Cause and effect: consecutive beats join with "so" or "but", never "and then".
 - No moral, no "I learned that", no "little did I know", no question to the viewer, no "part 2".
 - At most 4 spoken lines by others, each under 10 words, each one a hit.
@@ -55,10 +55,10 @@ its rule is a few plain physical facts and every scene causes the next. Complexi
 - The rule has at most TWO consequences, both shown on screen before the climax needs them. No rules about rules: nothing
   that is traded, transferred, borrowed, reversed or loopholed. If the ending turns the rule around, plant "it also works
   the other way" early, as one shown fact.
-- Named cast: at most 4 besides the narrator. Everyone else is a role (the baker, the guards), shown, never named.
+- Length, cast and places have no fixed cap (user, 2026-12-16): use what the story needs, and no more. Named cast: few, usually 3-5. Everyone else is a role (the baker, the guards), shown, never named.
   Introduce each named person the moment they first appear, in the same line, with who they are to the narrator
   ("My brother Kai"). Two people never look alike or share a role.
-- Places: at most 5. Say where we are in the line (or the line before) every time the place changes ("At the pier,").
+- Places: usually 4-8. Say where we are in the line (or the line before) every time the place changes ("At the pier,").
 - Nothing matters before it is introduced: an object or person gets its own sentence the first time, not a mention
   inside the sentence that uses it.
 - Plain words a ten-year-old uses. No figures of speech ("worth a hundred of them"), no numbers unless they matter.

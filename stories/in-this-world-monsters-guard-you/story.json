@@ -1,0 +1,12796 @@
+{
+ "title": "In This World, Monsters Guard You, But They Eat Memories",
+ "format": "narrated_story",
+ "engine": "roblox",
+ "idea": "Monsters guard people but only eat memories, and they guard whoever is in the memory. The one kid no monster will go near finds out what has been guarding her all along.",
+ "seed": 7316,
+ "voice": "en-US-AvaNeural",
+ "rate": "+53%",
+ "tight": true,
+ "tail": 0.07,
+ "ambient": "bright",
+ "place": "in-this-world-monsters-guard-you.rbxl",
+ "sets": {
+  "square": {
+   "kit": "toolbox",
+   "lighting": "day",
+   "bed": "crowd",
+   "ground": [
+    {
+     "size": [
+      390,
+      1,
+      380
+     ],
+     "at": [
+      0,
+      -0.62,
+      0
+     ],
+     "color": [
+      110,
+      172,
+      82
+     ],
+     "material": "Grass"
+    },
+    {
+     "size": [
+      116,
+      1,
+      136
+     ],
+     "at": [
+      0,
+      -0.5,
+      -6
+     ],
+     "color": [
+      214,
+      200,
+      174
+     ],
+     "material": "Cobblestone"
+    },
+    {
+     "size": [
+      18,
+      1,
+      90
+     ],
+     "at": [
+      0,
+      -0.47,
+      100
+     ],
+     "color": [
+      186,
+      160,
+      122
+     ],
+     "material": "Ground"
+    },
+    {
+     "size": [
+      10,
+      1.4,
+      8
+     ],
+     "at": [
+      -20,
+      0.7,
+      24
+     ],
+     "color": [
+      140,
+      100,
+      68
+     ],
+     "material": "WoodPlanks"
+    }
+   ],
+   "buildings": [
+    {
+     "timber": true,
+     "at": [
+      -42,
+      47
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 0,
+     "wall": [
+      242,
+      228,
+      196
+     ],
+     "roof": [
+      172,
+      74,
+      52
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      -24,
+      47
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 0,
+     "wall": [
+      228,
+      206,
+      170
+     ],
+     "roof": [
+      92,
+      106,
+      140
+     ],
+     "door": [
+      52,
+      92,
+      112
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      24,
+      47
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 0,
+     "wall": [
+      236,
+      214,
+      206
+     ],
+     "roof": [
+      150,
+      92,
+      60
+     ],
+     "door": [
+      94,
+      110,
+      56
+     ],
+     "shutter": [
+      64,
+      88,
+      136
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      42,
+      47
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 0,
+     "wall": [
+      214,
+      222,
+      206
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      176,
+      130,
+      54
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      -52,
+      28
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": -90,
+     "wall": [
+      246,
+      234,
+      210
+     ],
+     "roof": [
+      186,
+      96,
+      58
+     ],
+     "door": [
+      104,
+      52,
+      84
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -52,
+      8
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": -90,
+     "wall": [
+      222,
+      208,
+      190
+     ],
+     "roof": [
+      120,
+      70,
+      84
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -52,
+      -12
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": -90,
+     "wall": [
+      228,
+      206,
+      170
+     ],
+     "roof": [
+      92,
+      106,
+      140
+     ],
+     "door": [
+      52,
+      92,
+      112
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -52,
+      -32
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": -90,
+     "wall": [
+      236,
+      214,
+      206
+     ],
+     "roof": [
+      150,
+      92,
+      60
+     ],
+     "door": [
+      94,
+      110,
+      56
+     ],
+     "shutter": [
+      64,
+      88,
+      136
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -52,
+      -52
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": -90,
+     "wall": [
+      214,
+      222,
+      206
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      176,
+      130,
+      54
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      52,
+      28
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 90,
+     "wall": [
+      236,
+      214,
+      206
+     ],
+     "roof": [
+      150,
+      92,
+      60
+     ],
+     "door": [
+      94,
+      110,
+      56
+     ],
+     "shutter": [
+      64,
+      88,
+      136
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      52,
+      8
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 90,
+     "wall": [
+      242,
+      228,
+      196
+     ],
+     "roof": [
+      172,
+      74,
+      52
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      52,
+      -12
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 90,
+     "wall": [
+      214,
+      222,
+      206
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      176,
+      130,
+      54
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      52,
+      -32
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 90,
+     "wall": [
+      246,
+      234,
+      210
+     ],
+     "roof": [
+      186,
+      96,
+      58
+     ],
+     "door": [
+      104,
+      52,
+      84
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      52,
+      -52
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 90,
+     "wall": [
+      228,
+      206,
+      170
+     ],
+     "roof": [
+      92,
+      106,
+      140
+     ],
+     "door": [
+      52,
+      92,
+      112
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -40,
+      -74
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 180,
+     "wall": [
+      222,
+      208,
+      190
+     ],
+     "roof": [
+      120,
+      70,
+      84
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -22,
+      -74
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 180,
+     "wall": [
+      242,
+      228,
+      196
+     ],
+     "roof": [
+      172,
+      74,
+      52
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      -4,
+      -74
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 180,
+     "wall": [
+      214,
+      222,
+      206
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      176,
+      130,
+      54
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      14,
+      -74
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 180,
+     "wall": [
+      246,
+      234,
+      210
+     ],
+     "roof": [
+      186,
+      96,
+      58
+     ],
+     "door": [
+      104,
+      52,
+      84
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      32,
+      -74
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 180,
+     "wall": [
+      236,
+      214,
+      206
+     ],
+     "roof": [
+      150,
+      92,
+      60
+     ],
+     "door": [
+      94,
+      110,
+      56
+     ],
+     "shutter": [
+      64,
+      88,
+      136
+     ],
+     "door_x": 2.6
+    }
+   ],
+   "props": [
+    {
+     "kind": "wall",
+     "at": [
+      0,
+      68
+     ],
+     "name": "GateWall",
+     "len": 140,
+     "h": 24,
+     "gate": 20
+    },
+    {
+     "kind": "tower",
+     "at": [
+      -17,
+      69
+     ],
+     "h": 38,
+     "w": 11
+    },
+    {
+     "kind": "tower",
+     "at": [
+      17,
+      69
+     ],
+     "h": 38,
+     "w": 11
+    },
+    {
+     "kind": "wall",
+     "at": [
+      0,
+      -94
+     ],
+     "len": 140,
+     "h": 22,
+     "yaw": 180
+    },
+    {
+     "kind": "wall",
+     "at": [
+      -70,
+      -12
+     ],
+     "len": 165,
+     "h": 22,
+     "yaw": 90
+    },
+    {
+     "kind": "wall",
+     "at": [
+      70,
+      -12
+     ],
+     "len": 165,
+     "h": 22,
+     "yaw": 90
+    },
+    {
+     "kind": "fountain",
+     "at": [
+      -30,
+      4
+     ]
+    },
+    {
+     "kind": "stall",
+     "at": [
+      34,
+      14
+     ],
+     "yaw": 70,
+     "color": [
+      206,
+      70,
+      60
+     ]
+    },
+    {
+     "kind": "stall",
+     "at": [
+      36,
+      -6
+     ],
+     "yaw": 90,
+     "color": [
+      60,
+      120,
+      170
+     ],
+     "seed": 5
+    },
+    {
+     "kind": "stall",
+     "at": [
+      -36,
+      -26
+     ],
+     "yaw": -90,
+     "color": [
+      222,
+      160,
+      50
+     ],
+     "seed": 8
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      28,
+      22
+     ]
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      31,
+      24
+     ]
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      -40,
+      -14
+     ]
+    },
+    {
+     "kind": "tree",
+     "at": [
+      -34,
+      34
+     ],
+     "s": 1.1
+    },
+    {
+     "kind": "tree",
+     "at": [
+      34,
+      34
+     ],
+     "s": 1.2
+    },
+    {
+     "kind": "tree",
+     "at": [
+      -40,
+      -60
+     ]
+    },
+    {
+     "kind": "tree",
+     "at": [
+      42,
+      -62
+     ],
+     "s": 1.1
+    },
+    {
+     "kind": "fence",
+     "at": [
+      5.5,
+      -21
+     ],
+     "name": "FootFence",
+     "yaw": 24,
+     "len": 7
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      0,
+      165
+     ],
+     "yaw": 0,
+     "w": 110,
+     "h": 70
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      -95,
+      148.5
+     ],
+     "yaw": 20,
+     "w": 110,
+     "h": 56.0
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      100,
+      151.8
+     ],
+     "yaw": -20,
+     "w": 110,
+     "h": 63.0
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      0,
+      -165
+     ],
+     "yaw": 180,
+     "w": 110,
+     "h": 63.0
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      -95,
+      -148.5
+     ],
+     "yaw": 200,
+     "w": 110,
+     "h": 70
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      100,
+      -148.5
+     ],
+     "yaw": 160,
+     "w": 110,
+     "h": 52.5
+    }
+   ],
+   "spots": {
+    "Center": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Gate": [
+     0,
+     0,
+     60,
+     0
+    ]
+   }
+  },
+  "lane": {
+   "kit": "toolbox",
+   "lighting": "day",
+   "bed": "birds",
+   "ground": [
+    {
+     "size": [
+      390,
+      1,
+      380
+     ],
+     "at": [
+      0,
+      -0.62,
+      0
+     ],
+     "color": [
+      112,
+      174,
+      84
+     ],
+     "material": "Grass"
+    },
+    {
+     "size": [
+      200,
+      1,
+      22
+     ],
+     "at": [
+      0,
+      -0.5,
+      -6
+     ],
+     "color": [
+      206,
+      190,
+      164
+     ],
+     "material": "Cobblestone"
+    }
+   ],
+   "buildings": [
+    {
+     "timber": true,
+     "at": [
+      0,
+      17
+     ],
+     "size": [
+      15,
+      0,
+      11
+     ],
+     "floors": 1,
+     "yaw": 0,
+     "wall": [
+      246,
+      234,
+      210
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      52,
+      92,
+      112
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      -24,
+      17
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 0,
+     "wall": [
+      228,
+      206,
+      170
+     ],
+     "roof": [
+      92,
+      106,
+      140
+     ],
+     "door": [
+      52,
+      92,
+      112
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": -2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      24,
+      17
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 0,
+     "wall": [
+      236,
+      214,
+      206
+     ],
+     "roof": [
+      150,
+      92,
+      60
+     ],
+     "door": [
+      94,
+      110,
+      56
+     ],
+     "shutter": [
+      64,
+      88,
+      136
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      -46,
+      17
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 0,
+     "wall": [
+      214,
+      222,
+      206
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      176,
+      130,
+      54
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      46,
+      17
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 0,
+     "wall": [
+      242,
+      228,
+      196
+     ],
+     "roof": [
+      172,
+      74,
+      52
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      0,
+      -30
+     ],
+     "size": [
+      16,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 180,
+     "wall": [
+      250,
+      232,
+      200
+     ],
+     "roof": [
+      186,
+      96,
+      58
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": -3,
+     "sign_color": [
+      222,
+      160,
+      80
+     ]
+    },
+    {
+     "timber": true,
+     "at": [
+      -24,
+      -30
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 180,
+     "wall": [
+      222,
+      208,
+      190
+     ],
+     "roof": [
+      120,
+      70,
+      84
+     ],
+     "door": [
+      124,
+      58,
+      44
+     ],
+     "shutter": [
+      150,
+      62,
+      54
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      24,
+      -30
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 180,
+     "wall": [
+      214,
+      222,
+      206
+     ],
+     "roof": [
+      84,
+      122,
+      104
+     ],
+     "door": [
+      150,
+      96,
+      40
+     ],
+     "shutter": [
+      176,
+      130,
+      54
+     ],
+     "door_x": 0
+    },
+    {
+     "timber": true,
+     "at": [
+      -46,
+      -30
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 2,
+     "yaw": 180,
+     "wall": [
+      236,
+      214,
+      206
+     ],
+     "roof": [
+      150,
+      92,
+      60
+     ],
+     "door": [
+      94,
+      110,
+      56
+     ],
+     "shutter": [
+      64,
+      88,
+      136
+     ],
+     "door_x": 2.6
+    },
+    {
+     "timber": true,
+     "at": [
+      46,
+      -30
+     ],
+     "size": [
+      14,
+      0,
+      11
+     ],
+     "floors": 3,
+     "yaw": 180,
+     "wall": [
+      246,
+      234,
+      210
+     ],
+     "roof": [
+      186,
+      96,
+      58
+     ],
+     "door": [
+      104,
+      52,
+      84
+     ],
+     "shutter": [
+      62,
+      110,
+      96
+     ],
+     "door_x": -2.6
+    }
+   ],
+   "props": [
+    {
+     "kind": "wall",
+     "at": [
+      0,
+      40
+     ],
+     "len": 220,
+     "h": 17
+    },
+    {
+     "kind": "tower",
+     "at": [
+      -62,
+      40
+     ],
+     "h": 30,
+     "w": 11
+    },
+    {
+     "kind": "tower",
+     "at": [
+      62,
+      40
+     ],
+     "h": 30,
+     "w": 11
+    },
+    {
+     "kind": "hill",
+     "at": [
+      0,
+      90
+     ],
+     "name": "Hill",
+     "w": 96,
+     "h": 50
+    },
+    {
+     "kind": "fence",
+     "at": [
+      -12.5,
+      8
+     ],
+     "len": 8
+    },
+    {
+     "kind": "fence",
+     "at": [
+      12.5,
+      8
+     ],
+     "len": 8
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      9.5,
+      9.5
+     ]
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      -9,
+      -22.5
+     ]
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      -6.2,
+      -21.6
+     ]
+    },
+    {
+     "kind": "tree",
+     "at": [
+      -35,
+      12
+     ]
+    },
+    {
+     "kind": "tree",
+     "at": [
+      35,
+      12
+     ],
+     "s": 1.1
+    },
+    {
+     "kind": "tree",
+     "at": [
+      -13,
+      -27
+     ],
+     "s": 0.9
+    },
+    {
+     "kind": "tree",
+     "at": [
+      36,
+      -27
+     ]
+    },
+    {
+     "kind": "bundle",
+     "at": [
+      0,
+      -4.35
+     ],
+     "name": "BabyArms",
+     "y": 3.0
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      0,
+      172
+     ],
+     "yaw": 0,
+     "w": 110,
+     "h": 84
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      -95,
+      154.8
+     ],
+     "yaw": 20,
+     "w": 110,
+     "h": 67.2
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      100,
+      158.24
+     ],
+     "yaw": -20,
+     "w": 110,
+     "h": 75.60000000000001
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      0,
+      -172
+     ],
+     "yaw": 180,
+     "w": 110,
+     "h": 75.60000000000001
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      -95,
+      -154.8
+     ],
+     "yaw": 200,
+     "w": 110,
+     "h": 84
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      100,
+      -154.8
+     ],
+     "yaw": 160,
+     "w": 110,
+     "h": 63.0
+    }
+   ],
+   "spots": {
+    "Door": [
+     0,
+     0,
+     7.5,
+     0
+    ],
+    "Road": [
+     0,
+     0,
+     -4,
+     0
+    ],
+    "BakeryDoor": [
+     3,
+     0,
+     -21,
+     180
+    ]
+   }
+  },
+  "wilds": {
+   "kit": "toolbox",
+   "lighting": "moonlight",
+   "bed": "wind",
+   "ground": [
+    {
+     "size": [
+      390,
+      1,
+      390
+     ],
+     "at": [
+      0,
+      -0.5,
+      0
+     ],
+     "color": [
+      124,
+      116,
+      118
+     ],
+     "material": "Sand"
+    }
+   ],
+   "props": [
+    {
+     "kind": "wall",
+     "at": [
+      0,
+      -120
+     ],
+     "len": 220,
+     "h": 24,
+     "gate": 18,
+     "yaw": 180
+    },
+    {
+     "kind": "tower",
+     "at": [
+      -18,
+      -121
+     ],
+     "h": 40,
+     "yaw": 180
+    },
+    {
+     "kind": "tower",
+     "at": [
+      18,
+      -121
+     ],
+     "h": 40,
+     "yaw": 180
+    },
+    {
+     "kind": "hill",
+     "at": [
+      0,
+      62
+     ],
+     "name": "Hill",
+     "w": 84,
+     "h": 50
+    },
+    {
+     "kind": "deadtree",
+     "at": [
+      -16,
+      8
+     ],
+     "s": 1.5
+    },
+    {
+     "kind": "deadtree",
+     "at": [
+      19,
+      16
+     ],
+     "s": 1.8,
+     "yaw": 2
+    },
+    {
+     "kind": "deadtree",
+     "at": [
+      -34,
+      -24
+     ],
+     "s": 1.6,
+     "yaw": 1
+    },
+    {
+     "kind": "deadtree",
+     "at": [
+      30,
+      -30
+     ],
+     "s": 1.4,
+     "yaw": 3
+    },
+    {
+     "kind": "deadtree",
+     "at": [
+      48,
+      30
+     ],
+     "s": 2,
+     "yaw": 4
+    },
+    {
+     "kind": "deadtree",
+     "at": [
+      -50,
+      34
+     ],
+     "s": 2,
+     "yaw": 5
+    },
+    {
+     "kind": "rocks",
+     "at": [
+      12,
+      -6
+     ],
+     "seed": 2
+    },
+    {
+     "kind": "rocks",
+     "at": [
+      -24,
+      24
+     ],
+     "s": 2,
+     "seed": 3
+    },
+    {
+     "kind": "rocks",
+     "at": [
+      34,
+      4
+     ],
+     "s": 2,
+     "seed": 4
+    },
+    {
+     "kind": "rocks",
+     "at": [
+      -12,
+      -34
+     ],
+     "s": 1.6,
+     "seed": 5
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      0,
+      175
+     ],
+     "yaw": 0,
+     "w": 110,
+     "h": 80,
+     "color": [
+      96,
+      92,
+      112
+     ],
+     "snow": false
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      -95,
+      157.5
+     ],
+     "yaw": 20,
+     "w": 110,
+     "h": 64.0,
+     "color": [
+      96,
+      92,
+      112
+     ],
+     "snow": false
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      100,
+      161.0
+     ],
+     "yaw": -20,
+     "w": 110,
+     "h": 72.0,
+     "color": [
+      96,
+      92,
+      112
+     ],
+     "snow": false
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      0,
+      -175
+     ],
+     "yaw": 180,
+     "w": 110,
+     "h": 72.0,
+     "color": [
+      96,
+      92,
+      112
+     ],
+     "snow": false
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      -95,
+      -157.5
+     ],
+     "yaw": 200,
+     "w": 110,
+     "h": 80,
+     "color": [
+      96,
+      92,
+      112
+     ],
+     "snow": false
+    },
+    {
+     "kind": "mountain",
+     "at": [
+      100,
+      -157.5
+     ],
+     "yaw": 160,
+     "w": 110,
+     "h": 60.0,
+     "color": [
+      96,
+      92,
+      112
+     ],
+     "snow": false
+    }
+   ],
+   "spots": {
+    "Center": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "bakery": {
+   "kit": "toolbox",
+   "lighting": "indoor",
+   "effects": [
+    "warm"
+   ],
+   "bed": "fire",
+   "ground": [
+    {
+     "size": [
+      26,
+      1,
+      28
+     ],
+     "at": [
+      0,
+      -0.5,
+      -2
+     ],
+     "color": [
+      156,
+      108,
+      72
+     ],
+     "material": "WoodPlanks"
+    },
+    {
+     "size": [
+      28,
+      15,
+      1
+     ],
+     "at": [
+      0,
+      7.5,
+      11
+     ],
+     "color": [
+      240,
+      222,
+      190
+     ],
+     "material": "Plaster"
+    },
+    {
+     "size": [
+      1,
+      15,
+      28
+     ],
+     "at": [
+      -13,
+      7.5,
+      -2
+     ],
+     "color": [
+      234,
+      214,
+      182
+     ],
+     "material": "Plaster"
+    },
+    {
+     "size": [
+      1,
+      15,
+      28
+     ],
+     "at": [
+      13,
+      7.5,
+      -2
+     ],
+     "color": [
+      234,
+      214,
+      182
+     ],
+     "material": "Plaster"
+    },
+    {
+     "size": [
+      10,
+      15,
+      1
+     ],
+     "at": [
+      -8.5,
+      7.5,
+      -16
+     ],
+     "color": [
+      234,
+      214,
+      182
+     ],
+     "material": "Plaster"
+    },
+    {
+     "size": [
+      10,
+      15,
+      1
+     ],
+     "at": [
+      8.5,
+      7.5,
+      -16
+     ],
+     "color": [
+      234,
+      214,
+      182
+     ],
+     "material": "Plaster"
+    },
+    {
+     "size": [
+      7,
+      6,
+      1
+     ],
+     "at": [
+      0,
+      12,
+      -16
+     ],
+     "color": [
+      234,
+      214,
+      182
+     ],
+     "material": "Plaster"
+    },
+    {
+     "size": [
+      26,
+      1,
+      1.2
+     ],
+     "at": [
+      0,
+      14.4,
+      4
+     ],
+     "color": [
+      92,
+      60,
+      42
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      26,
+      1,
+      1.2
+     ],
+     "at": [
+      0,
+      14.4,
+      -3
+     ],
+     "color": [
+      92,
+      60,
+      42
+     ],
+     "material": "Wood"
+    },
+    {
+     "size": [
+      13,
+      3.3,
+      2.6
+     ],
+     "at": [
+      1,
+      1.65,
+      0
+     ],
+     "color": [
+      146,
+      98,
+      62
+     ],
+     "material": "WoodPlanks"
+    },
+    {
+     "size": [
+      13.8,
+      0.4,
+      3.2
+     ],
+     "at": [
+      1,
+      3.5,
+      0
+     ],
+     "color": [
+      196,
+      148,
+      98
+     ],
+     "material": "Wood"
+    }
+   ],
+   "props": [
+    {
+     "kind": "oven",
+     "at": [
+      -7,
+      8
+     ]
+    },
+    {
+     "kind": "breadshelf",
+     "at": [
+      5.6,
+      9.6
+     ],
+     "w": 12
+    },
+    {
+     "kind": "roll",
+     "at": [
+      0,
+      -0.7
+     ],
+     "name": "Roll",
+     "y": 3.7
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      -10.5,
+      -3
+     ]
+    },
+    {
+     "kind": "barrel",
+     "at": [
+      10.8,
+      -5
+     ]
+    }
+   ],
+   "spots": {
+    "Counter": [
+     0,
+     0,
+     3.4,
+     0
+    ],
+    "Front": [
+     0,
+     0,
+     -4.4,
+     180
+    ]
+   }
+  }
+ },
+ "characters": {
+  "mika": {
+   "note": "the narrator, girl, 12",
+   "studio": "SM_Mika",
+   "avatar": {
+    "hair": "long_headband",
+    "shirt": "teal",
+    "pants": "jeans",
+    "top": "tshirt_striped_white",
+    "jacket": "leather_brown",
+    "bottom": "cargo_brown",
+    "shoes": "high_tops_black",
+    "skin": "brown",
+    "scale": 0.84,
+    "start": [
+     -20,
+     0,
+     -130,
+     0
+    ]
+   },
+   "voice": "en-US-AvaNeural",
+   "rate": "+25%"
+  },
+  "baker": {
+   "note": "the baker, about 40, kind, forgets everything",
+   "studio": "SM_Baker",
+   "avatar": {
+    "hair": "cool_guy",
+    "shirt": "pattern",
+    "pants": "black_jeans",
+    "top": "tie_top_white",
+    "shoes": "canvas_gray",
+    "skin": "brown",
+    "scale": 1.05,
+    "start": [
+     -16,
+     0,
+     -130,
+     0
+    ]
+   },
+   "voice": "en-US-AndrewNeural",
+   "rate": "+4%"
+  },
+  "cray": {
+   "note": "Warden Cray, calm villain, all black with white hair",
+   "studio": "SM_Cray",
+   "avatar": {
+    "hair": "7062104408",
+    "shirt": "black_hoodie",
+    "pants": "black_jeans",
+    "top": "tie_top_white",
+    "jacket": "leather_black",
+    "bottom": "leather_pants_white",
+    "shoes": "high_tops_black",
+    "skin": [
+     238,
+     230,
+     236
+    ],
+    "scale": 1.12,
+    "start": [
+     -12,
+     0,
+     -130,
+     0
+    ]
+   },
+   "voice": "en-GB-RyanNeural",
+   "rate": "+6%"
+  },
+  "tobi": {
+   "note": "Tobi, Mika's friend, 12",
+   "studio": "SM_Tobi",
+   "avatar": {
+    "hair": "orange_messy",
+    "shirt": "striped_sweater",
+    "pants": "green_jeans",
+    "top": "sweater_beige",
+    "bottom": "moto_pants_brown",
+    "shoes": "canvas_white",
+    "skin": "fair",
+    "scale": 0.86,
+    "start": [
+     -8,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "wren": {
+   "note": "Wren, Tobi's sister, 6, very small",
+   "studio": "SM_Wren",
+   "avatar": {
+    "hair": "12819292",
+    "shirt": "teal",
+    "pants": "jeans",
+    "top": "sweater_pink",
+    "bottom": "skirt_ruffle_white",
+    "shoes": "canvas_white",
+    "skin": "fair",
+    "scale": 0.6,
+    "start": [
+     -4,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "mother": {
+   "note": "Wren and Tobi's mother",
+   "studio": "SM_Mother",
+   "avatar": {
+    "hair": "long_brown",
+    "shirt": "teal",
+    "pants": "green_jeans",
+    "top": "sweater_gray",
+    "bottom": "skirt_chiffon_black",
+    "shoes": "canvas_gray",
+    "skin": "fair",
+    "scale": 0.99,
+    "start": [
+     0,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "bell": {
+   "note": "Mr. Bell, the neighbour with the yeti",
+   "studio": "SM_Bell",
+   "avatar": {
+    "hair": "short_brown",
+    "shirt": "plaid_blue",
+    "pants": "jeans",
+    "top": "sweater_gray",
+    "jacket": "denim_light",
+    "bottom": "cargo_brown",
+    "shoes": "high_tops_white",
+    "skin": "tan",
+    "scale": 1.08,
+    "start": [
+     4,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "wife": {
+   "note": "Mr. Bell's wife, the strange woman in his house",
+   "studio": "SM_Wife",
+   "avatar": {
+    "hair": "17548892969",
+    "shirt": "teal",
+    "pants": "jeans",
+    "top": "tie_top_blue",
+    "bottom": "skirt_ruffle_red",
+    "shoes": "canvas_white",
+    "skin": "light",
+    "scale": 1.0,
+    "start": [
+     8,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "gran": {
+   "note": "Gran, who took Mika in",
+   "studio": "SM_Gran",
+   "avatar": {
+    "hair": "134988931540034",
+    "shirt": "pattern",
+    "pants": "green_jeans",
+    "top": "sweater_black",
+    "bottom": "skirt_chiffon_pink",
+    "shoes": "canvas_gray",
+    "skin": "light",
+    "scale": 0.93,
+    "start": [
+     12,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "man": {
+   "note": "a townsman",
+   "studio": "SM_Man",
+   "avatar": {
+    "hair": "bald",
+    "shirt": "plaid_blue",
+    "pants": "jeans",
+    "jacket": "hooded_gray",
+    "bottom": "moto_pants_brown",
+    "shoes": "canvas_gray",
+    "skin": "dark",
+    "scale": 1.06,
+    "start": [
+     16,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "kid": {
+   "note": "a kid with a birthday-cake frog",
+   "studio": "SM_Kid",
+   "avatar": {
+    "hair": "black_brooding",
+    "shirt": "pizza",
+    "pants": "jean_shorts",
+    "top": "tshirt_gray",
+    "bottom": "bermuda_light_blue",
+    "shoes": "canvas_white",
+    "skin": "tan",
+    "scale": 0.72,
+    "start": [
+     20,
+     0,
+     -130,
+     0
+    ]
+   }
+  },
+  "frog": {
+   "note": "a small green frog monster",
+   "studio": "SM_Frog",
+   "model": "asset-forge:toxic_frog",
+   "scale": 0.4,
+   "start": [
+    -240,
+    0,
+    -230,
+    0
+   ]
+  },
+  "scorpion": {
+   "note": "a scorpion the size of a cart",
+   "studio": "SM_Scorpion",
+   "model": "asset-forge:dune_reaper",
+   "scale": 0.6,
+   "start": [
+    -180,
+    0,
+    -230,
+    0
+   ]
+  },
+  "yeti": {
+   "note": "Mr. Bell's yeti",
+   "studio": "SM_Yeti",
+   "model": "asset-forge:frostmaw",
+   "scale": 0.75,
+   "start": [
+    -120,
+    0,
+    -230,
+    0
+   ]
+  },
+  "golem": {
+   "note": "the pumpkin giant",
+   "studio": "SM_Golem",
+   "model": "asset-forge:hollowbark_golem",
+   "scale": 1.0,
+   "start": [
+    -60,
+    0,
+    -230,
+    0
+   ]
+  },
+  "hound": {
+   "note": "a wild burning hound",
+   "studio": "SM_Hound",
+   "model": "asset-forge:hellhound",
+   "scale": 0.95,
+   "start": [
+    0,
+    0,
+    -230,
+    0
+   ]
+  },
+  "hound2": {
+   "note": "a second hound",
+   "studio": "SM_Hound2",
+   "model": "asset-forge:hellhound",
+   "scale": 0.85,
+   "start": [
+    60,
+    0,
+    -230,
+    0
+   ]
+  },
+  "hound3": {
+   "note": "a third hound",
+   "studio": "SM_Hound3",
+   "model": "asset-forge:hellhound",
+   "scale": 0.8,
+   "start": [
+    120,
+    0,
+    -230,
+    0
+   ]
+  },
+  "beast": {
+   "note": "Cray's basilisk",
+   "studio": "SM_Beast",
+   "model": "asset-forge:amethyst_basilisk",
+   "scale": 0.75,
+   "start": [
+    180,
+    0,
+    -230,
+    0
+   ]
+  },
+  "giant": {
+   "note": "the hill behind Mika's house: the stone giant",
+   "studio": "SM_Giant",
+   "model": "asset-forge:stone_colossus",
+   "scale": 1.5,
+   "start": [
+    240,
+    0,
+    -230,
+    0
+   ]
+  }
+ },
+ "shots": [
+  {
+   "id": "s001",
+   "line": "In this world, monsters keep you safe,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "golem",
+     "at": [
+      0,
+      0,
+      14,
+      0
+     ],
+     "pose": "roar"
+    },
+    {
+     "who": "kid",
+     "at": [
+      2.5,
+      0,
+      -8,
+      0
+     ],
+     "face": "laugh",
+     "pose": "cheer"
+    },
+    {
+     "who": "tobi",
+     "at": [
+      -2.8,
+      0,
+      -7,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "baker",
+     "hidden": true
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    },
+    {
+     "who": "frog",
+     "hidden": true
+    },
+    {
+     "who": "giant",
+     "hidden": true
+    },
+    {
+     "who": "gran",
+     "hidden": true
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    },
+    {
+     "who": "hound3",
+     "hidden": true
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "scorpion",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    },
+    {
+     "who": "yeti",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     1,
+     2.2,
+     -27
+    ],
+    "look": [
+     0,
+     9.5,
+     8
+    ],
+    "move": "push_in",
+    "amount": 0.25
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "golem",
+      "dist": 17,
+      "angle": 18,
+      "height": -4,
+      "move": "static"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "roar",
+     "at": 0.15
+    },
+    {
+     "type": "boom",
+     "at": 0.1
+    }
+   ],
+   "scenery": {
+    "SM_Set/square/FootFence": {
+     "hidden": true
+    },
+    "SM_Set/lane/BabyArms": {
+     "hidden": true
+    },
+    "SM_Set/lane/Hill": {
+     "hidden": false
+    },
+    "SM_Set/wilds/Hill": {
+     "hidden": true
+    },
+    "SM_Set/bakery/Roll": {
+     "hidden": true
+    }
+   },
+   "shake": {
+    "at": 0.05,
+    "seconds": 0.8,
+    "strength": 0.7
+   },
+   "mood": "wonder",
+   "bed": "crowd"
+  },
+  {
+   "id": "s002",
+   "line": "but they only eat memories.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "golem",
+     "at": [
+      0,
+      0,
+      14,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "tobi",
+     "at": [
+      0,
+      0,
+      -7,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "kid",
+     "at": [
+      7,
+      0,
+      2,
+      120
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     2.5,
+     5.5,
+     -21
+    ],
+    "look": [
+     0,
+     9,
+     4
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "golem",
+      "dist": 17,
+      "angle": 14,
+      "height": -2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.1
+    },
+    {
+     "type": "swell",
+     "at": 0.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "tobi",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0.4
+      ]
+     },
+     "to": {
+      "who": "golem",
+      "part": "Head",
+      "offset": [
+       0,
+       -1,
+       4
+      ]
+     },
+     "count": 5,
+     "size": 1.1,
+     "arc": 4
+    }
+   ]
+  },
+  {
+   "id": "s003",
+   "line": "Feed one a memory, and it guards you for life.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "golem",
+     "at": [
+      1,
+      0,
+      12,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "kid",
+     "at": [
+      0,
+      0,
+      -5,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "tobi",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "kid",
+    "dist": 12,
+    "angle": 8,
+    "height": -1.2,
+    "move": "pull_out",
+    "aim_up": 4.5,
+    "amount": 0.3
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "target": "kid",
+      "dist": 5.5,
+      "angle": -20,
+      "height": 0,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "chime_up",
+     "at": 0.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "aura",
+     "at": {
+      "who": "kid",
+      "part": "HumanoidRootPart"
+     },
+     "size": 2.6,
+     "color": [
+      255,
+      200,
+      84
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s004",
+   "line": "But you never get that memory back.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "tobi",
+     "at": [
+      0,
+      0,
+      -6,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand",
+     "icon": {
+      "kind": "question",
+      "at": 0.45
+     }
+    },
+    {
+     "who": "golem",
+     "hidden": true
+    },
+    {
+     "who": "kid",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "tobi",
+    "dist": 6,
+    "angle": 14,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "chime_down",
+     "at": 0.3
+    }
+   ],
+   "effects": [
+    "desaturate"
+   ]
+  },
+  {
+   "id": "s005",
+   "line": "And I'm the only kid in town",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -6,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "tobi",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 4.6,
+    "angle": 12,
+    "height": 0.1,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.1
+    }
+   ],
+   "effects": []
+  },
+  {
+   "id": "s006",
+   "line": "that no monster will go near.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -9,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "frog",
+     "at": [
+      -6,
+      0,
+      12,
+      0
+     ],
+     "pose": "idle",
+     "walk": [
+      -12,
+      0,
+      30
+     ]
+    },
+    {
+     "who": "scorpion",
+     "at": [
+      10,
+      0,
+      14,
+      0
+     ],
+     "pose": "idle",
+     "walk": [
+      20,
+      0,
+      34
+     ]
+    },
+    {
+     "who": "kid",
+     "at": [
+      -4,
+      0,
+      8,
+      0
+     ],
+     "face": "scared",
+     "pose": "scared"
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     7.5,
+     -19
+    ],
+    "look": [
+     0,
+     2.4,
+     2
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "target": "mika",
+      "dist": 5,
+      "angle": 25,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    },
+    {
+     "type": "sad",
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "id": "s007",
+   "line": "A birthday cake gets you a frog.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "kid",
+     "at": [
+      -3,
+      0,
+      -5,
+      0
+     ],
+     "face": "laugh",
+     "pose": "cheer"
+    },
+    {
+     "who": "frog",
+     "at": [
+      2.8,
+      0,
+      -2,
+      0
+     ],
+     "pose": "hop"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    },
+    {
+     "who": "scorpion",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     3.4,
+     -24
+    ],
+    "look": [
+     0,
+     2.8,
+     -4
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "frog",
+      "dist": 11,
+      "angle": 24,
+      "height": 0.5,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.9
+    },
+    {
+     "type": "burp",
+     "at": 1.7
+    }
+   ],
+   "mood": "playful"
+  },
+  {
+   "id": "s008",
+   "line": "A whole summer gets you a scorpion the size of a cart.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "man",
+     "at": [
+      -5,
+      0,
+      -8,
+      -20
+     ],
+     "face": "laugh",
+     "pose": "point"
+    },
+    {
+     "who": "scorpion",
+     "at": [
+      2,
+      0,
+      15,
+      8
+     ],
+     "pose": "pinch"
+    },
+    {
+     "who": "frog",
+     "hidden": true
+    },
+    {
+     "who": "kid",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     -3,
+     3.4,
+     -24
+    ],
+    "look": [
+     0,
+     6.5,
+     4
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "scorpion",
+      "dist": 17,
+      "angle": -20,
+      "height": -2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "sparkle",
+     "at": 0.4
+    },
+    {
+     "type": "thud",
+     "at": 1.8
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "debris",
+     "at": {
+      "who": "scorpion",
+      "part": "feet"
+     },
+     "during": [
+      0.45,
+      0.95
+     ],
+     "radius": 8,
+     "height": 4,
+     "color": [
+      196,
+      176,
+      140
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s009",
+   "line": "Mr. Bell next door gave up his wedding, and got a yeti.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      379,
+      0,
+      -5,
+      0
+     ],
+     "face": "laugh",
+     "pose": "cheer"
+    },
+    {
+     "who": "yeti",
+     "at": [
+      373,
+      0,
+      3,
+      -6
+     ],
+     "pose": "roar"
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "scorpion",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     380,
+     2.4,
+     -24
+    ],
+    "look": [
+     376,
+     8.4,
+     0
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "yeti",
+      "dist": 15,
+      "angle": 12,
+      "height": -2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.3
+    },
+    {
+     "type": "roar",
+     "at": 1.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "motes",
+     "at": [
+      376,
+      0,
+      -2
+     ],
+     "color": [
+      235,
+      246,
+      255
+     ],
+     "radius": 14,
+     "height": 18,
+     "count": 70,
+     "size": 0.3,
+     "shape": "flake",
+     "fall": true,
+     "speed": 2
+    }
+   ],
+   "shake": {
+    "at": 0.6,
+    "seconds": 0.6,
+    "strength": 0.6
+   }
+  },
+  {
+   "id": "s010",
+   "line": "He sleeps on the porch now,",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      377.5,
+      0,
+      6.5,
+      90
+     ],
+     "face": "neutral",
+     "pose": "lie"
+    },
+    {
+     "who": "yeti",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     382,
+     5.5,
+     -7
+    ],
+    "look": [
+     377,
+     1.6,
+     6.5
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.2
+    }
+   ],
+   "lighting": "golden",
+   "bed": "night"
+  },
+  {
+   "id": "s011",
+   "line": "because there's a strange woman living in his house.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      379.5,
+      0,
+      0,
+      150
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "wife",
+     "at": [
+      373.4,
+      0.6,
+      9.2,
+      -30
+     ],
+     "face": "sad",
+     "pose": "wave"
+    }
+   ],
+   "camera": {
+    "from": [
+     377.5,
+     5,
+     -11
+    ],
+    "look": [
+     376,
+     3.8,
+     6
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "wife",
+      "dist": 5.5,
+      "angle": 8,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "gasp",
+     "at": 0.3
+    },
+    {
+     "type": "sad",
+     "at": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s012",
+   "line": "You need a monster, because of the hounds.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "hound",
+     "at": [
+      800,
+      0,
+      6,
+      0
+     ],
+     "pose": "roar"
+    },
+    {
+     "who": "hound2",
+     "at": [
+      788,
+      0,
+      16,
+      -14
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "hound3",
+     "at": [
+      813,
+      0,
+      18,
+      16
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     802,
+     2,
+     -19
+    ],
+    "look": [
+     800,
+     6.6,
+     4
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "hound",
+      "dist": 15,
+      "angle": 20,
+      "height": -1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.1
+    },
+    {
+     "type": "roar",
+     "at": 0.9
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      801,
+      2,
+      -6
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "mood": "dread",
+   "shake": {
+    "at": 0.5,
+    "seconds": 0.7,
+    "strength": 0.6
+   },
+   "effects": [
+    "glow"
+   ],
+   "lighting": "moonlight"
+  },
+  {
+   "id": "s013",
+   "line": "Every night they come up out of the ash, burning,",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "hound",
+     "at": [
+      797,
+      0,
+      46,
+      0
+     ],
+     "pose": "run",
+     "walk": [
+      797,
+      0,
+      0
+     ]
+    },
+    {
+     "who": "hound2",
+     "at": [
+      786,
+      0,
+      56,
+      0
+     ],
+     "pose": "run",
+     "walk": [
+      789,
+      0,
+      12
+     ]
+    },
+    {
+     "who": "hound3",
+     "at": [
+      811,
+      0,
+      52,
+      0
+     ],
+     "pose": "run",
+     "walk": [
+      809,
+      0,
+      8
+     ]
+    }
+   ],
+   "camera": {
+    "from": [
+     802,
+     2.2,
+     -16
+    ],
+    "look": [
+     799,
+     5,
+     12
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "from": [
+       788,
+       1.8,
+       -8
+      ],
+      "look": [
+       798,
+       5,
+       8
+      ],
+      "move": "static"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    },
+    {
+     "type": "whoosh",
+     "at": 0.8
+    },
+    {
+     "type": "rumble",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      798,
+      2,
+      -6
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    },
+    {
+     "kind": "debris",
+     "at": [
+      797,
+      0,
+      40
+     ],
+     "during": [
+      0,
+      0.5
+     ],
+     "radius": 10,
+     "height": 9,
+     "color": [
+      124,
+      116,
+      118
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s014",
+   "line": "and they take anyone who isn't guarded.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "man",
+     "at": [
+      0,
+      0,
+      -14,
+      180
+     ],
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "hound",
+     "at": [
+      2,
+      0,
+      8,
+      0
+     ],
+     "pose": "attack"
+    },
+    {
+     "who": "hound2",
+     "at": [
+      -13,
+      0,
+      6,
+      -24
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "hound3",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     3,
+     5,
+     -24
+    ],
+    "look": [
+     0,
+     5,
+     2
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "man",
+      "dist": 5.5,
+      "angle": 16,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.1
+    },
+    {
+     "type": "roar",
+     "at": 0.7
+    },
+    {
+     "type": "boom",
+     "at": 1.7
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "light",
+     "at": [
+      1,
+      2,
+      -16
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "lighting": "moonlight",
+   "flash": {
+    "at": 0.93,
+    "seconds": 0.3,
+    "color": [
+     255,
+     150,
+     60
+    ]
+   },
+   "bed": "night"
+  },
+  {
+   "id": "s015",
+   "line": "But they've never once come down my street,",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      1,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    },
+    {
+     "who": "man",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     400,
+     5,
+     -20
+    ],
+    "look": [
+     400,
+     13,
+     12
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "mika",
+      "dist": 6,
+      "angle": 18,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "swell",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      401,
+      4.5,
+      -6
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      226,
+      130
+     ],
+     "radius": 20,
+     "height": 10,
+     "count": 40,
+     "size": 0.16
+    }
+   ],
+   "lighting": "moonlight",
+   "effects": [
+    "bright"
+   ],
+   "mood": "mystery",
+   "bed": "night"
+  },
+  {
+   "id": "s016",
+   "line": "and nobody knows why.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      3,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     395,
+     3,
+     -20
+    ],
+    "look": [
+     400,
+     17,
+     60
+    ],
+    "move": "push_in",
+    "amount": 0.06
+   },
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.1
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      398,
+      4.5,
+      -5
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      226,
+      130
+     ],
+     "radius": 20,
+     "height": 10,
+     "count": 40,
+     "size": 0.16
+    }
+   ]
+  },
+  {
+   "id": "s017",
+   "line": "My friend Tobi fed the frog his sister's first word.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "tobi",
+     "at": [
+      -3,
+      0,
+      -6,
+      -60
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "frog",
+     "at": [
+      4.4,
+      0,
+      -3,
+      60
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "wren",
+     "at": [
+      1,
+      0,
+      -10,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     -1,
+     3.6,
+     -22
+    ],
+    "look": [
+     0.4,
+     2.6,
+     -5
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "tobi",
+      "dist": 5.5,
+      "angle": 30,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.4
+    },
+    {
+     "type": "burp",
+     "at": 1.9
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "tobi",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0.2
+      ]
+     },
+     "to": {
+      "who": "frog",
+      "part": "Head",
+      "offset": [
+       0,
+       0,
+       2
+      ]
+     },
+     "size": 0.8,
+     "arc": 3,
+     "during": [
+      0,
+      0.9
+     ]
+    }
+   ],
+   "lighting": "day",
+   "bed": "crowd",
+   "effects": []
+  },
+  {
+   "id": "s018",
+   "line": "But now it guards Wren,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -8,
+      0
+     ],
+     "face": "laugh",
+     "pose": "wave"
+    },
+    {
+     "who": "frog",
+     "at": [
+      1.5,
+      0,
+      -1.5,
+      0
+     ],
+     "pose": "croak"
+    },
+    {
+     "who": "tobi",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "wren",
+    "dist": 8,
+    "angle": 10,
+    "height": 0.3,
+    "move": "push_in",
+    "aim_up": 0.5
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "aura",
+     "at": {
+      "who": "wren",
+      "part": "HumanoidRootPart"
+     },
+     "size": 1.8,
+     "color": [
+      255,
+      200,
+      84
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s019",
+   "line": "because a monster guards whoever is in the memory.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -18,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand",
+     "walk": [
+      0,
+      0,
+      -8
+     ]
+    },
+    {
+     "who": "frog",
+     "at": [
+      1,
+      0,
+      -27,
+      180
+     ],
+     "pose": "walk",
+     "walk": [
+      1,
+      0,
+      -16
+     ]
+    },
+    {
+     "who": "tobi",
+     "at": [
+      -6,
+      0,
+      2,
+      -40
+     ],
+     "face": "sad",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     4,
+     4,
+     6
+    ],
+    "look": [
+     0,
+     2.6,
+     -10
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "frog",
+      "dist": 13,
+      "angle": 18,
+      "height": 0,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.2
+    },
+    {
+     "type": "ding",
+     "at": 1.8
+    }
+   ]
+  },
+  {
+   "id": "s020",
+   "line": "I tried for two years.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -12,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand",
+     "walk": [
+      0,
+      0,
+      -3
+     ]
+    },
+    {
+     "who": "golem",
+     "at": [
+      0,
+      0,
+      22,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "scorpion",
+     "at": [
+      -17,
+      0,
+      20,
+      -16
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "frog",
+     "at": [
+      13,
+      0,
+      12,
+      20
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "tobi",
+     "hidden": true
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     5.5,
+     -27
+    ],
+    "look": [
+     0,
+     8,
+     8
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "mika",
+      "dist": 5,
+      "angle": 10,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.3
+    },
+    {
+     "type": "swell",
+     "at": 1.2
+    }
+   ],
+   "mood": "playful"
+  },
+  {
+   "id": "s021",
+   "line": "The frog spat mine out.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      -3.2,
+      0,
+      -5,
+      -50
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "frog",
+     "at": [
+      3,
+      0,
+      -2,
+      50
+     ],
+     "pose": "croak"
+    },
+    {
+     "who": "golem",
+     "hidden": true
+    },
+    {
+     "who": "scorpion",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     3.4,
+     -24
+    ],
+    "look": [
+     0,
+     2.8,
+     -4
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.1
+    },
+    {
+     "type": "burp",
+     "at": 0.8
+    },
+    {
+     "type": "splash",
+     "at": 1.0
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "mika",
+      "part": "Head",
+      "offset": [
+       0,
+       0.4,
+       0.4
+      ]
+     },
+     "to": {
+      "who": "frog",
+      "part": "Head",
+      "offset": [
+       0,
+       0,
+       1.6
+      ]
+     },
+     "size": 0.8,
+     "arc": 2,
+     "during": [
+      0,
+      0.48
+     ]
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "frog",
+      "part": "Head",
+      "offset": [
+       0,
+       0,
+       2
+      ]
+     },
+     "to": [
+      -4,
+      0.6,
+      -10
+     ],
+     "size": 0.8,
+     "arc": 4,
+     "during": [
+      0.5,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s022",
+   "line": "And the pumpkin giant stared at something over my shoulder,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -14,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "golem",
+     "at": [
+      0,
+      0,
+      8,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "frog",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     3,
+     4.4,
+     -24
+    ],
+    "look": [
+     0,
+     12,
+     6
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "golem",
+      "dist": 16,
+      "angle": 6,
+      "height": 0.6,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.4
+    },
+    {
+     "type": "heartbeat",
+     "at": 1.3
+    }
+   ],
+   "mood": "mystery"
+  },
+  {
+   "id": "s023",
+   "line": "and backed away.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -14,
+      0
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "golem",
+     "at": [
+      0,
+      0,
+      8,
+      0
+     ],
+     "pose": "hit"
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 7,
+    "angle": 8,
+    "height": 0.6,
+    "move": "push_in",
+    "aim_up": 1.4
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.2
+    },
+    {
+     "type": "thud",
+     "at": 0.7
+    }
+   ],
+   "shake": {
+    "at": 0.15,
+    "seconds": 0.6,
+    "strength": 0.5
+   }
+  },
+  {
+   "id": "s024",
+   "line": "So I live in the last house by the wall, with Gran,",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      397.6,
+      0,
+      2,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "gran",
+     "at": [
+      402.2,
+      0,
+      2.6,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "golem",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     400,
+     4,
+     -20
+    ],
+    "look": [
+     400,
+     8,
+     10
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "mika",
+      "dist": 7.5,
+      "angle": 0,
+      "height": 0.3,
+      "move": "push_in",
+      "aim_up": -0.2,
+      "amount": 0.15
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.3
+    }
+   ],
+   "mood": "warm",
+   "lighting": "golden",
+   "bed": "birds"
+  },
+  {
+   "id": "s025",
+   "line": "and nothing to guard us but a hill.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -2,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "gran",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     398,
+     2.6,
+     -20
+    ],
+    "look": [
+     400,
+     18,
+     40
+    ],
+    "move": "tilt_up",
+    "amount": 0.2
+   },
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s026",
+   "line": "People say my dad took one look at me and left.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "man",
+     "at": [
+      -6,
+      0,
+      4,
+      -20
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "at": [
+      -1.6,
+      0,
+      5,
+      14
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "at": [
+      2.2,
+      0,
+      -8,
+      0
+     ],
+     "face": "sad",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     3.4,
+     4.2,
+     -17
+    ],
+    "look": [
+     0,
+     3.4,
+     0
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "mika",
+      "dist": 4.4,
+      "angle": 14,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "sad",
+     "at": 0.6
+    }
+   ],
+   "mood": "sad",
+   "lighting": "overcast",
+   "bed": "crowd"
+  },
+  {
+   "id": "s027",
+   "line": "The only person worse off than me is the baker across the street.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      403,
+      0,
+      -19.4,
+      180
+     ],
+     "face": "happy",
+     "pose": "wave"
+    },
+    {
+     "who": "mika",
+     "at": [
+      396,
+      0,
+      -8,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     395,
+     4.4,
+     2
+    ],
+    "look": [
+     401,
+     6,
+     -22
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "baker",
+      "dist": 6,
+      "angle": 12,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "bell",
+     "at": 0.3
+    }
+   ],
+   "mood": "warm",
+   "lighting": "day",
+   "bed": "birds"
+  },
+  {
+   "id": "s028",
+   "line": "Years ago, he fed something every memory he had, in one night.",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      1199,
+      0,
+      4,
+      0
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "baker",
+    "dist": 8.5,
+    "angle": 10,
+    "height": 0.6,
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "baker",
+      "dist": 4.6,
+      "angle": -18,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.4
+    },
+    {
+     "type": "swell",
+     "at": 1.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "baker",
+      "part": "Head",
+      "offset": [
+       0,
+       0.8,
+       0
+      ]
+     },
+     "to": [
+      1209,
+      12,
+      -8
+     ],
+     "count": 9,
+     "size": 0.6,
+     "arc": 3
+    }
+   ],
+   "mood": "mystery",
+   "lighting": "indoor",
+   "bed": "fire"
+  },
+  {
+   "id": "s029",
+   "line": "And nobody has ever seen what he got for it.",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      1203,
+      0,
+      4.4,
+      150
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     1194,
+     7,
+     -9
+    ],
+    "look": [
+     1201,
+     4.4,
+     4
+    ],
+    "move": "pull_out"
+   },
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    }
+   ]
+  },
+  {
+   "id": "s030",
+   "line": "But every morning, he gives me a warm roll, and asks me the same thing.",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      1200,
+      0,
+      4,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "at": [
+      1200,
+      0,
+      -4.4,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     1206.5,
+     6,
+     -10
+    ],
+    "look": [
+     1200,
+     3.8,
+     1
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "from": [
+       1202.4,
+       5.4,
+       -4.2
+      ],
+      "look": [
+       1200,
+       3.9,
+       -0.7
+      ],
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "bell",
+     "at": 0.2
+    },
+    {
+     "type": "pop",
+     "at": 1.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    }
+   ],
+   "scenery": {
+    "SM_Set/bakery/Roll": {
+     "hidden": false
+    }
+   },
+   "mood": "warm",
+   "lighting": "indoor",
+   "effects": [
+    "warm"
+   ]
+  },
+  {
+   "id": "s031",
+   "line": "What's your name, kid?",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      1200,
+      0,
+      4,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "baker",
+    "dist": 4.8,
+    "angle": 6,
+    "height": 0.1,
+    "move": "push_in"
+   },
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    }
+   ],
+   "speaker": "baker"
+  },
+  {
+   "id": "s032",
+   "line": "Then one spring, Warden Cray came through the gate.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      0,
+      0,
+      50,
+      0
+     ],
+     "face": "smirk",
+     "pose": "stand",
+     "walk": [
+      0,
+      0,
+      22
+     ]
+    },
+    {
+     "who": "baker",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     2,
+     3,
+     4
+    ],
+    "look": [
+     0,
+     8,
+     48
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "cray",
+      "dist": 6,
+      "angle": 6,
+      "height": -0.5,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.2
+    },
+    {
+     "type": "footsteps",
+     "at": 0.6
+    },
+    {
+     "type": "sting",
+     "at": 1.6
+    }
+   ],
+   "scenery": {
+    "SM_Set/bakery/Roll": {
+     "hidden": true
+    }
+   },
+   "mood": "dread",
+   "lighting": "overcast",
+   "bed": "wind"
+  },
+  {
+   "id": "s033",
+   "line": "And his monster kept coming through the gate for a whole minute.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      -5,
+      0,
+      -6,
+      0
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      64,
+      0
+     ],
+     "pose": "walk",
+     "walk": [
+      0,
+      0,
+      22
+     ]
+    }
+   ],
+   "camera": {
+    "from": [
+     3,
+     2.4,
+     -22
+    ],
+    "look": [
+     0,
+     13,
+     18
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.62,
+     "camera": {
+      "target": "beast",
+      "dist": 17,
+      "angle": 14,
+      "height": -2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.1
+    },
+    {
+     "type": "thud",
+     "at": 0.9
+    },
+    {
+     "type": "roar",
+     "at": 2.0
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "range": 50,
+     "brightness": 5
+    }
+   ],
+   "shake": {
+    "at": 0.6,
+    "seconds": 1.0,
+    "strength": 0.7
+   }
+  },
+  {
+   "id": "s034",
+   "line": "One monster for the whole town. Just one memory each.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      0,
+      0,
+      -8,
+      0
+     ],
+     "face": "smirk",
+     "pose": "arms_out"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      22,
+      0
+     ],
+     "pose": "idle"
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     2.2,
+     -20
+    ],
+    "look": [
+     0,
+     8.5,
+     0
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "cray",
+      "dist": 4.8,
+      "angle": -10,
+      "height": -0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.1
+    }
+   ],
+   "speaker": "cray"
+  },
+  {
+   "id": "s035",
+   "line": "So everybody lined up.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      -7,
+      0,
+      -12,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "at": [
+      -3.5,
+      0,
+      -14,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "man",
+     "at": [
+      0,
+      0,
+      -12.5,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "wife",
+     "at": [
+      3.6,
+      0,
+      -14,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "kid",
+     "at": [
+      7,
+      0,
+      -12,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      24,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "cray",
+     "at": [
+      12,
+      0,
+      -4,
+      60
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     1,
+     8,
+     -32
+    ],
+    "look": [
+     0,
+     9,
+     4
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.2
+    },
+    {
+     "type": "swell",
+     "at": 0.7
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "bell",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 2,
+     "size": 1,
+     "arc": 5,
+     "seed": 0
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "mother",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 2,
+     "size": 1,
+     "arc": 5,
+     "seed": 1
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "man",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 2,
+     "size": 1,
+     "arc": 5,
+     "seed": 2
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "wife",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 2,
+     "size": 1,
+     "arc": 5,
+     "seed": 3
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "kid",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 2,
+     "size": 1,
+     "arc": 5,
+     "seed": 4
+    }
+   ],
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "id": "s036",
+   "line": "And that night, it breathed on the hounds,",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "beast",
+     "at": [
+      800,
+      0,
+      -44,
+      180
+     ],
+     "pose": "gaze"
+    },
+    {
+     "who": "hound",
+     "at": [
+      793,
+      0,
+      14,
+      10
+     ],
+     "pose": "hit"
+    },
+    {
+     "who": "hound2",
+     "at": [
+      806,
+      0,
+      20,
+      -10
+     ],
+     "pose": "hit"
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    },
+    {
+     "who": "kid",
+     "hidden": true
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     820,
+     6,
+     26
+    ],
+    "look": [
+     797,
+     11,
+     -18
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "from": [
+       780,
+       8,
+       -8
+      ],
+      "look": [
+       799,
+       7,
+       12
+      ],
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "roar",
+     "at": 0.1
+    },
+    {
+     "type": "zap",
+     "at": 0.6
+    },
+    {
+     "type": "whoosh",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      806,
+      8,
+      -6
+     ],
+     "color": [
+      196,
+      110,
+      255
+     ],
+     "range": 55,
+     "brightness": 14,
+     "size": 0.05
+    },
+    {
+     "kind": "breath",
+     "from": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1.5,
+       3
+      ]
+     },
+     "to": [
+      799,
+      4,
+      14
+     ],
+     "during": [
+      0.12,
+      1.15
+     ],
+     "width": 12,
+     "count": 110,
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "color2": [
+      196,
+      110,
+      255
+     ],
+     "color3": [
+      244,
+      220,
+      255
+     ]
+    }
+   ],
+   "mood": "action",
+   "lighting": "moonlight",
+   "bed": "night",
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "id": "s037",
+   "line": "and they turned to glass.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "hound",
+     "at": [
+      795,
+      0,
+      14,
+      10
+     ],
+     "pose": "roar",
+     "tint": {
+      "color": [
+       196,
+       110,
+       255
+      ],
+      "amount": 0.6,
+      "during": [
+       0,
+       0.35
+      ]
+     }
+    },
+    {
+     "who": "hound2",
+     "at": [
+      806,
+      0,
+      20,
+      -10
+     ],
+     "pose": "attack",
+     "tint": {
+      "color": [
+       150,
+       60,
+       255
+      ],
+      "amount": 0.6,
+      "during": [
+       0.1,
+       0.45
+      ]
+     }
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     802,
+     4,
+     -20
+    ],
+    "look": [
+     800,
+     6.4,
+     14
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "crash",
+     "at": 0.2
+    },
+    {
+     "type": "sparkle",
+     "at": 0.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "crystals",
+     "at": [
+      795,
+      0,
+      11
+     ],
+     "count": 20,
+     "radius": 7,
+     "height": 6,
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "during": [
+      0,
+      0.7
+     ]
+    },
+    {
+     "kind": "crystals",
+     "at": [
+      807,
+      0,
+      17
+     ],
+     "count": 18,
+     "radius": 6,
+     "height": 6,
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "during": [
+      0.1,
+      0.8
+     ]
+    },
+    {
+     "kind": "shockwave",
+     "at": [
+      800,
+      0,
+      12
+     ],
+     "radius": 20,
+     "color": [
+      196,
+      110,
+      255
+     ],
+     "during": [
+      0,
+      0.7
+     ]
+    },
+    {
+     "kind": "light",
+     "at": [
+      800,
+      6,
+      2
+     ],
+     "color": [
+      196,
+      110,
+      255
+     ],
+     "range": 45,
+     "brightness": 5,
+     "size": 0.05
+    }
+   ],
+   "flash": {
+    "at": 0.02,
+    "seconds": 0.4,
+    "color": [
+     226,
+     200,
+     255
+    ]
+   }
+  },
+  {
+   "id": "s038",
+   "line": "And it obeyed Cray, because Cray brought the food.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      -3,
+      0,
+      -9,
+      0
+     ],
+     "face": "smirk",
+     "pose": "point"
+    },
+    {
+     "who": "beast",
+     "at": [
+      3,
+      0,
+      18,
+      8
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "man",
+     "at": [
+      -9,
+      0,
+      -3,
+      -90
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     -7,
+     4.2,
+     -20
+    ],
+    "look": [
+     1.5,
+     11,
+     4
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "cray",
+      "dist": 4.8,
+      "angle": 16,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.4
+    },
+    {
+     "type": "zap",
+     "at": 1.6
+    }
+   ],
+   "mood": "tense",
+   "lighting": "overcast",
+   "bed": "wind"
+  },
+  {
+   "id": "s039",
+   "line": "But every week, he wanted another memory,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      -7,
+      0,
+      -12,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "at": [
+      -3.5,
+      0,
+      -14,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "man",
+     "at": [
+      0,
+      0,
+      -12.5,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "wife",
+     "at": [
+      3.6,
+      0,
+      -14,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "kid",
+     "at": [
+      7,
+      0,
+      -12,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      26,
+      0
+     ],
+     "pose": "idle",
+     "scale": {
+      "s": 1.0,
+      "during": [
+       0.25,
+       0.85
+      ]
+     }
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     -3,
+     4,
+     -28
+    ],
+    "look": [
+     0,
+     10,
+     4
+    ],
+    "move": "pull_out"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "beast",
+      "dist": 24,
+      "angle": -16,
+      "height": -3,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.2
+    },
+    {
+     "type": "rumble",
+     "at": 1.3
+    },
+    {
+     "type": "boom",
+     "at": 2.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "bell",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 3,
+     "size": 1,
+     "arc": 5,
+     "seed": 0
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "mother",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 3,
+     "size": 1,
+     "arc": 5,
+     "seed": 1
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "man",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 3,
+     "size": 1,
+     "arc": 5,
+     "seed": 2
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "wife",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 3,
+     "size": 1,
+     "arc": 5,
+     "seed": 3
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "kid",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     "to": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       1
+      ]
+     },
+     "count": 3,
+     "size": 1,
+     "arc": 5,
+     "seed": 4
+    }
+   ]
+  },
+  {
+   "id": "s040",
+   "line": "and every week, it grew.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      26,
+      0
+     ],
+     "pose": "roar",
+     "scale": {
+      "s": 1.2,
+      "during": [
+       0,
+       0.6
+      ]
+     }
+    },
+    {
+     "who": "cray",
+     "at": [
+      0,
+      0,
+      -12,
+      0
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "kid",
+     "hidden": true
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     1,
+     1.8,
+     -24
+    ],
+    "look": [
+     0,
+     17,
+     2
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "roar",
+     "at": 0.1
+    },
+    {
+     "type": "boom",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "shockwave",
+     "at": [
+      0,
+      0,
+      4
+     ],
+     "radius": 30,
+     "color": [
+      196,
+      110,
+      255
+     ],
+     "during": [
+      0.1,
+      0.9
+     ]
+    }
+   ],
+   "shake": {
+    "at": 0.15,
+    "seconds": 1,
+    "strength": 1
+   }
+  },
+  {
+   "id": "s041",
+   "line": "Then it chased off every other monster.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "yeti",
+     "at": [
+      394,
+      0,
+      -2,
+      -90
+     ],
+     "pose": "run",
+     "walk": [
+      416,
+      0,
+      0
+     ]
+    },
+    {
+     "who": "golem",
+     "at": [
+      366,
+      0,
+      -4,
+      -90
+     ],
+     "pose": "run",
+     "walk": [
+      390,
+      0,
+      -4
+     ]
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     438,
+     5,
+     -12
+    ],
+    "look": [
+     400,
+     9,
+     -2
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    },
+    {
+     "type": "roar",
+     "at": 0.4
+    },
+    {
+     "type": "rumble",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "debris",
+     "at": {
+      "who": "golem",
+      "part": "feet"
+     },
+     "radius": 8,
+     "height": 5,
+     "color": [
+      190,
+      176,
+      150
+     ]
+    }
+   ],
+   "mood": "action",
+   "shake": {
+    "at": 0.1,
+    "seconds": 1.2,
+    "strength": 0.5
+   },
+   "effects": []
+  },
+  {
+   "id": "s042",
+   "line": "By autumn, nobody in the square knew each other.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "man",
+     "at": [
+      -7,
+      0,
+      -4,
+      60
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "at": [
+      -2,
+      0,
+      3,
+      -100
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "wife",
+     "at": [
+      3.5,
+      0,
+      -5,
+      120
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "bell",
+     "at": [
+      8,
+      0,
+      4,
+      -40
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "tobi",
+     "at": [
+      0.5,
+      0,
+      -11,
+      20
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "golem",
+     "hidden": true
+    },
+    {
+     "who": "yeti",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     7,
+     -27
+    ],
+    "look": [
+     0,
+     3.6,
+     0
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "motes",
+     "at": [
+      0,
+      0,
+      -4
+     ],
+     "color": [
+      206,
+      116,
+      48
+     ],
+     "radius": 20,
+     "height": 14,
+     "count": 60,
+     "size": 0.4,
+     "shape": "flake",
+     "dull": true,
+     "fall": true,
+     "speed": 2
+    }
+   ],
+   "lighting": "golden",
+   "effects": [
+    "desaturate"
+   ],
+   "mood": "sad",
+   "bed": "wind"
+  },
+  {
+   "id": "s043",
+   "line": "Then Cray ran out of grown-ups.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      -20,
+      1.4,
+      22,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      6,
+      0,
+      42,
+      16
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "tobi",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "cray",
+    "dist": 11,
+    "angle": 14,
+    "height": -1.4,
+    "move": "push_in",
+    "aim_up": 0.8
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.2
+    },
+    {
+     "type": "sting",
+     "at": 0.9
+    }
+   ],
+   "mood": "dread",
+   "lighting": "overcast",
+   "effects": []
+  },
+  {
+   "id": "s044",
+   "line": "Tomorrow, the children.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      -20,
+      1.4,
+      22,
+      0
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "cray",
+    "dist": 4.4,
+    "angle": 6,
+    "height": -0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "gasp",
+     "at": 1.1
+    }
+   ],
+   "speaker": "cray"
+  },
+  {
+   "id": "s045",
+   "line": "And the best memory a child has is their mother.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mother",
+     "at": [
+      -1.7,
+      0,
+      -8,
+      -14
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "wren",
+     "at": [
+      1.4,
+      0,
+      -9,
+      10
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     4,
+     -18.5
+    ],
+    "look": [
+     0,
+     3.2,
+     -8
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "sad",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "aura",
+     "at": {
+      "who": "wren",
+      "part": "HumanoidRootPart"
+     },
+     "size": 1.7,
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "count": 18
+    }
+   ],
+   "mood": "sad",
+   "lighting": "golden"
+  },
+  {
+   "id": "s046",
+   "line": "Wren was first in line.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -8,
+      0
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "wren",
+    "dist": 4.2,
+    "angle": 10,
+    "height": 0.5,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.2
+    },
+    {
+     "type": "drum",
+     "at": 1.1
+    }
+   ],
+   "lighting": "golden"
+  },
+  {
+   "id": "s047",
+   "line": "So that night, I climbed the wall, and walked out into the ash,",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -70,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand",
+     "walk": [
+      800,
+      0,
+      -48
+     ]
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     793,
+     3.6,
+     -36
+    ],
+    "look": [
+     800,
+     6,
+     -78
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "mika",
+      "dist": 7,
+      "angle": 20,
+      "height": 0.4,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.2
+    },
+    {
+     "type": "wind",
+     "at": 0.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      799,
+      4.5,
+      -42
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      -50
+     ],
+     "color": [
+      190,
+      180,
+      180
+     ],
+     "radius": 26,
+     "height": 16,
+     "count": 90,
+     "size": 0.2,
+     "shape": "flake",
+     "dull": true,
+     "fall": true
+    }
+   ],
+   "mood": "tense",
+   "lighting": "moonlight",
+   "effects": [
+    "cold",
+    "bright"
+   ],
+   "bed": "wind"
+  },
+  {
+   "id": "s048",
+   "line": "to find any monster that would take mine.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -14,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand",
+     "walk": [
+      800,
+      0,
+      -4
+     ]
+    }
+   ],
+   "camera": {
+    "from": [
+     801,
+     7,
+     -24
+    ],
+    "look": [
+     800,
+     4,
+     8
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      802,
+      4.5,
+      -16
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      190,
+      180,
+      180
+     ],
+     "radius": 26,
+     "height": 16,
+     "count": 90,
+     "size": 0.2,
+     "shape": "flake",
+     "dull": true,
+     "fall": true
+    }
+   ]
+  },
+  {
+   "id": "s049",
+   "line": "The hounds found me first.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -2,
+      180
+     ],
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "hound",
+     "at": [
+      800,
+      0,
+      18,
+      0
+     ],
+     "pose": "idle",
+     "tint": {
+      "amount": 0,
+      "during": [
+       0,
+       0.01
+      ]
+     }
+    },
+    {
+     "who": "hound2",
+     "at": [
+      787,
+      0,
+      14,
+      -36
+     ],
+     "pose": "idle",
+     "tint": {
+      "amount": 0,
+      "during": [
+       0,
+       0.01
+      ]
+     }
+    },
+    {
+     "who": "hound3",
+     "at": [
+      813,
+      0,
+      13,
+      38
+     ],
+     "pose": "idle"
+    }
+   ],
+   "camera": {
+    "from": [
+     801.5,
+     6,
+     -14
+    ],
+    "look": [
+     800,
+     5,
+     10
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "mika",
+      "dist": 4.6,
+      "angle": 10,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.1
+    },
+    {
+     "type": "roar",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      800,
+      2,
+      8
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "mood": "dread",
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "id": "s050",
+   "line": "I held out the best thing I had.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -2,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "at": [
+      801,
+      0,
+      16,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    },
+    {
+     "who": "hound3",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 6.4,
+    "angle": 24,
+    "height": 0.3,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.3
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "mika",
+      "part": "Head",
+      "offset": [
+       0.8,
+       -1.5,
+       2.4
+      ]
+     },
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "size": 0.55,
+     "range": 22,
+     "brightness": 4
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    }
+   ],
+   "mood": "sad"
+  },
+  {
+   "id": "s051",
+   "line": "A warm roll, every morning, from a man who never remembers me.",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      1200,
+      0,
+      4,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "at": [
+      1200,
+      0,
+      -4.4,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     1196.4,
+     5.2,
+     -9.5
+    ],
+    "look": [
+     1200.4,
+     4.4,
+     3
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "mika",
+      "dist": 4.6,
+      "angle": 12,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "bell",
+     "at": 0.3
+    },
+    {
+     "type": "heartbeat",
+     "at": 1.8
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    }
+   ],
+   "scenery": {
+    "SM_Set/bakery/Roll": {
+     "hidden": false
+    }
+   },
+   "lighting": "indoor",
+   "effects": [
+    "warm",
+    "soft"
+   ],
+   "bed": "fire"
+  },
+  {
+   "id": "s052",
+   "line": "But they stopped, and looked up over my head.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -2,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "at": [
+      800,
+      0,
+      12,
+      0
+     ],
+     "pose": "hit"
+    },
+    {
+     "who": "hound2",
+     "at": [
+      789,
+      0,
+      13,
+      -30
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "hound3",
+     "at": [
+      811,
+      0,
+      13,
+      32
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "baker",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 5,
+    "angle": 12,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "from": [
+       803,
+       17,
+       -20
+      ],
+      "look": [
+       800,
+       3,
+       8
+      ],
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.6
+    },
+    {
+     "type": "swell",
+     "at": 1.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      800,
+      2,
+      8
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "scenery": {
+    "SM_Set/bakery/Roll": {
+     "hidden": true
+    }
+   },
+   "mood": "mystery",
+   "lighting": "moonlight",
+   "effects": [
+    "glow"
+   ],
+   "bed": "wind"
+  },
+  {
+   "id": "s053",
+   "line": "And then they ran.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -2,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "at": [
+      800,
+      0,
+      12,
+      180
+     ],
+     "pose": "run",
+     "walk": [
+      804,
+      0,
+      60
+     ]
+    },
+    {
+     "who": "hound2",
+     "at": [
+      789,
+      0,
+      13,
+      180
+     ],
+     "pose": "run",
+     "walk": [
+      776,
+      0,
+      60
+     ]
+    },
+    {
+     "who": "hound3",
+     "at": [
+      811,
+      0,
+      13,
+      180
+     ],
+     "pose": "run",
+     "walk": [
+      826,
+      0,
+      60
+     ]
+    }
+   ],
+   "camera": {
+    "from": [
+     801,
+     5,
+     -13
+    ],
+    "look": [
+     800,
+     4,
+     14
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    },
+    {
+     "type": "whoosh",
+     "at": 0.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "light",
+     "at": [
+      800,
+      2,
+      4
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    },
+    {
+     "kind": "debris",
+     "at": [
+      800,
+      0,
+      14
+     ],
+     "radius": 10,
+     "height": 5,
+     "color": [
+      124,
+      116,
+      118
+     ],
+     "during": [
+      0,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s054",
+   "line": "I turned around. Nothing there.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -6,
+      0
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    },
+    {
+     "who": "hound3",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 5,
+    "angle": 10,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      801,
+      4.5,
+      -12
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      190,
+      180,
+      180
+     ],
+     "radius": 26,
+     "height": 16,
+     "count": 90,
+     "size": 0.2,
+     "shape": "flake",
+     "dull": true,
+     "fall": true
+    }
+   ],
+   "effects": [
+    "cold"
+   ]
+  },
+  {
+   "id": "s055",
+   "line": "Just our hill.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -6,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     800,
+     3.4,
+     -24
+    ],
+    "look": [
+     800,
+     17,
+     30
+    ],
+    "move": "pull_out",
+    "amount": 0.3
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      800,
+      4.5,
+      -14
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      190,
+      180,
+      180
+     ],
+     "radius": 26,
+     "height": 16,
+     "count": 90,
+     "size": 0.2,
+     "shape": "flake",
+     "dull": true,
+     "fall": true
+    }
+   ],
+   "scenery": {
+    "SM_Set/wilds/Hill": {
+     "hidden": false
+    }
+   }
+  },
+  {
+   "id": "s056",
+   "line": "I was halfway home before it hit me.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      800,
+      0,
+      -52,
+      0
+     ],
+     "face": "shocked",
+     "pose": "stand",
+     "icon": {
+      "kind": "exclaim",
+      "at": 0.55
+     }
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 6,
+    "angle": 10,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.2
+    },
+    {
+     "type": "sting",
+     "at": 1.1
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      801,
+      4.5,
+      -58
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      -52
+     ],
+     "color": [
+      190,
+      180,
+      180
+     ],
+     "radius": 26,
+     "height": 16,
+     "count": 90,
+     "size": 0.2,
+     "shape": "flake",
+     "dull": true,
+     "fall": true
+    }
+   ],
+   "mood": "dread"
+  },
+  {
+   "id": "s057",
+   "line": "Our hill is supposed to be behind our house.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -6,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     398,
+     3,
+     -20
+    ],
+    "look": [
+     400,
+     16,
+     40
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "target": "mika",
+      "dist": 4.6,
+      "angle": 10,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0.5
+    },
+    {
+     "type": "wind",
+     "at": 0.1
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      400,
+      4.5,
+      -12
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/Hill": {
+     "hidden": true
+    },
+    "SM_Set/wilds/Hill": {
+     "hidden": true
+    }
+   },
+   "lighting": "moonlight",
+   "effects": [
+    "cold",
+    "bright"
+   ]
+  },
+  {
+   "id": "s058",
+   "line": "By morning it was back, with ash all over the grass.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -4,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     402,
+     3,
+     -20
+    ],
+    "look": [
+     400,
+     17,
+     40
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "swell",
+     "at": 0.4
+    },
+    {
+     "type": "rumble",
+     "at": 0.9
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      400,
+      4.5,
+      -12
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/Hill": {
+     "hidden": false
+    }
+   },
+   "mood": "mystery",
+   "lighting": "day",
+   "effects": [
+    "bright"
+   ],
+   "bed": "birds"
+  },
+  {
+   "id": "s059",
+   "line": "At noon, everyone came.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "idle",
+     "scale": 1.2
+    },
+    {
+     "who": "cray",
+     "at": [
+      7,
+      0,
+      -14,
+      30
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -18,
+      180
+     ],
+     "face": "scared",
+     "pose": "stand"
+    },
+    {
+     "who": "man",
+     "at": [
+      -9,
+      0,
+      -32,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "at": [
+      -4,
+      0,
+      -33,
+      180
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "bell",
+     "at": [
+      4.5,
+      0,
+      -32,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "wife",
+     "at": [
+      9,
+      0,
+      -33,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     13,
+     -52
+    ],
+    "look": [
+     0,
+     11,
+     0
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.2
+    },
+    {
+     "type": "drum",
+     "at": 1.0
+    }
+   ],
+   "mood": "tense",
+   "lighting": "day",
+   "effects": [
+    "contrast"
+   ],
+   "bed": "crowd"
+  },
+  {
+   "id": "s060",
+   "line": "Think about your mother.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      3,
+      0,
+      -14,
+      40
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "wren",
+     "at": [
+      -1,
+      0,
+      -18,
+      180
+     ],
+     "face": "scared",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "man",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "cray",
+    "dist": 6,
+    "angle": 12,
+    "height": -0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.2
+    }
+   ],
+   "speaker": "cray"
+  },
+  {
+   "id": "s061",
+   "line": "Wren's memory came out gold, and shaking.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -18,
+      0
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "wren",
+    "dist": 6,
+    "angle": 14,
+    "height": 0,
+    "move": "push_in",
+    "aim_up": 0.8
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.2
+    },
+    {
+     "type": "sad",
+     "at": 0.8
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "wren",
+      "part": "Head",
+      "offset": [
+       0,
+       0.3,
+       0.2
+      ]
+     },
+     "to": {
+      "who": "wren",
+      "part": "Head",
+      "offset": [
+       0.4,
+       4.4,
+       0
+      ]
+     },
+     "size": 0.9,
+     "arc": 0.4,
+     "during": [
+      0,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s062",
+   "line": "So I stepped in front of her.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      -9,
+      0,
+      -14,
+      -90
+     ],
+     "face": "angry",
+     "pose": "stand",
+     "walk": {
+      "to": [
+       0,
+       0,
+       -14
+      ],
+      "during": [
+       0,
+       0.7
+      ],
+      "face": 180
+     }
+    },
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -18,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "idle"
+    }
+   ],
+   "camera": {
+    "from": [
+     1,
+     4.6,
+     -30
+    ],
+    "look": [
+     0,
+     7,
+     -4
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    },
+    {
+     "type": "drum",
+     "at": 1.1
+    }
+   ],
+   "mood": "action"
+  },
+  {
+   "id": "s063",
+   "line": "No.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -14,
+      180
+     ],
+     "face": "angry",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 4.2,
+    "angle": 6,
+    "height": 0,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0.1
+    }
+   ],
+   "speaker": "mika",
+   "hold": 0.15
+  },
+  {
+   "id": "s064",
+   "line": "And who's guarding you?",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      4,
+      0,
+      -8,
+      0
+     ],
+     "face": "laugh",
+     "pose": "laugh"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "cray",
+    "dist": 5,
+    "angle": 8,
+    "height": -0.3,
+    "move": "push_in"
+   },
+   "speaker": "cray"
+  },
+  {
+   "id": "s065",
+   "line": "The basilisk opened its mouth.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -150,
+      180
+     ],
+     "pose": "idle",
+     "float": {
+      "h": 40,
+      "during": [
+       0,
+       0.5
+      ]
+     }
+    },
+    {
+     "who": "cray",
+     "at": [
+      8,
+      0,
+      -10,
+      20
+     ],
+     "face": "angry",
+     "pose": "point"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "roar"
+    },
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -18,
+      180
+     ],
+     "face": "scared",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     2.4,
+     2.6,
+     -27
+    ],
+    "look": [
+     0,
+     16,
+     6
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "beast",
+      "dist": 34,
+      "angle": 10,
+      "height": -6,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "zap",
+     "at": 0.4
+    },
+    {
+     "type": "roar",
+     "at": 1.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       3
+      ]
+     },
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "range": 60,
+     "brightness": 8,
+     "size": 2.6
+    },
+    {
+     "kind": "aura",
+     "at": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1,
+       4
+      ]
+     },
+     "size": 5,
+     "color": [
+      196,
+      110,
+      255
+     ]
+    }
+   ],
+   "shake": {
+    "at": 0.5,
+    "seconds": 0.9,
+    "strength": 0.9
+   }
+  },
+  {
+   "id": "s066",
+   "line": "And a foot the size of a house came down in front of me.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -30,
+      180
+     ],
+     "face": "shocked",
+     "pose": "scared"
+    },
+    {
+     "who": "giant",
+     "at": [
+      2,
+      0,
+      -12,
+      180
+     ],
+     "pose": "idle",
+     "float": {
+      "h": 0,
+      "during": [
+       0,
+       0.34
+      ]
+     }
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "attack"
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     -3,
+     2.6,
+     -41
+    ],
+    "look": [
+     1,
+     7,
+     -14
+    ],
+    "move": "static"
+   },
+   "cuts": [
+    {
+     "at": 0.6,
+     "camera": {
+      "target": "mika",
+      "dist": 5,
+      "angle": 8,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.1
+    },
+    {
+     "type": "boom",
+     "at": 0.9
+    },
+    {
+     "type": "crash",
+     "at": 1.0
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "shockwave",
+     "at": [
+      1,
+      0,
+      -13
+     ],
+     "radius": 30,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.33,
+      0.95
+     ]
+    },
+    {
+     "kind": "debris",
+     "at": [
+      1,
+      0,
+      -14
+     ],
+     "radius": 13,
+     "height": 12,
+     "count": 40,
+     "size": 2.2,
+     "during": [
+      0.33,
+      1.1
+     ]
+    },
+    {
+     "kind": "cracks",
+     "at": [
+      1,
+      0,
+      -14
+     ],
+     "radius": 18,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.33,
+      1
+     ]
+    }
+   ],
+   "mood": "triumph",
+   "lighting": "day",
+   "effects": [
+    "contrast"
+   ],
+   "flash": {
+    "at": 0.33,
+    "seconds": 0.35,
+    "color": [
+     226,
+     240,
+     255
+    ]
+   },
+   "shake": {
+    "at": 0.33,
+    "seconds": 1.4,
+    "strength": 1.8
+   }
+  },
+  {
+   "id": "s067",
+   "line": "Our hill had stood up,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -12,
+      0
+     ],
+     "pose": "roar"
+    },
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -30,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     2,
+     -44
+    ],
+    "look": [
+     0,
+     21,
+     -12
+    ],
+    "move": "tilt_up",
+    "amount": 0.25
+   },
+   "sfx": [
+    {
+     "type": "roar",
+     "at": 0.1
+    },
+    {
+     "type": "boom",
+     "at": 0.2
+    },
+    {
+     "type": "swell",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 7
+    },
+    {
+     "kind": "cracks",
+     "at": [
+      0,
+      0,
+      -14
+     ],
+     "radius": 20,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0,
+      0.02
+     ]
+    },
+    {
+     "kind": "motes",
+     "at": [
+      0,
+      0,
+      -22
+     ],
+     "color": [
+      150,
+      220,
+      255
+     ],
+     "radius": 14,
+     "height": 30,
+     "count": 60,
+     "size": 0.35,
+     "speed": 3
+    }
+   ],
+   "effects": [
+    "contrast",
+    "glow"
+   ],
+   "shake": {
+    "at": 0.1,
+    "seconds": 1.2,
+    "strength": 1
+   }
+  },
+  {
+   "id": "s068",
+   "line": "with our garden fence still stuck to its foot.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -12,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "mika",
+     "at": [
+      -1,
+      0,
+      -29,
+      -10
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     4,
+     4,
+     -43
+    ],
+    "look": [
+     3,
+     5.5,
+     -18
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      4,
+      9,
+      -32
+     ],
+     "color": [
+      255,
+      240,
+      220
+     ],
+     "range": 50,
+     "brightness": 4,
+     "size": 0.05
+    }
+   ],
+   "scenery": {
+    "SM_Set/square/FootFence": {
+     "hidden": false
+    }
+   }
+  },
+  {
+   "id": "s069",
+   "line": "It hit the basilisk so hard, every window in town broke.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -18,
+      180
+     ],
+     "pose": "attack"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      36,
+      0
+     ],
+     "pose": "hit"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     44,
+     13,
+     -4
+    ],
+    "look": [
+     0,
+     17,
+     -5
+    ],
+    "move": "push_in",
+    "fov": 64
+   },
+   "sfx": [
+    {
+     "type": "whoosh",
+     "at": 0.3
+    },
+    {
+     "type": "boom",
+     "at": 0.9
+    },
+    {
+     "type": "crash",
+     "at": 1.1
+    },
+    {
+     "type": "roar",
+     "at": 1.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 6
+    },
+    {
+     "kind": "shockwave",
+     "at": [
+      0,
+      0,
+      4
+     ],
+     "radius": 30,
+     "color": [
+      244,
+      220,
+      255
+     ],
+     "during": [
+      0.36,
+      0.9
+     ]
+    },
+    {
+     "kind": "crystals",
+     "at": [
+      0,
+      0,
+      4
+     ],
+     "count": 20,
+     "radius": 12,
+     "height": 6,
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "during": [
+      0.4,
+      0.8
+     ]
+    },
+    {
+     "kind": "debris",
+     "at": [
+      0,
+      10,
+      2
+     ],
+     "radius": 16,
+     "height": 12,
+     "count": 40,
+     "during": [
+      0.36,
+      1.1
+     ],
+     "color": [
+      150,
+      120,
+      200
+     ]
+    }
+   ],
+   "scenery": {
+    "SM_Set/square/FootFence": {
+     "hidden": true
+    }
+   },
+   "mood": "action",
+   "effects": [
+    "contrast"
+   ],
+   "flash": {
+    "at": 0.36,
+    "seconds": 0.3,
+    "color": [
+     230,
+     226,
+     255
+    ]
+   },
+   "shake": {
+    "at": 0.36,
+    "seconds": 1.5,
+    "strength": 2
+   }
+  },
+  {
+   "id": "s070",
+   "line": "But the basilisk had eaten a whole town.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "roar",
+     "scale": {
+      "s": 1.35,
+      "during": [
+       0,
+       0.6
+      ]
+     }
+    },
+    {
+     "who": "giant",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     8,
+     3,
+     -44
+    ],
+    "look": [
+     0,
+     20,
+     6
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "beast",
+      "dist": 36,
+      "angle": -16,
+      "height": -7,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "roar",
+     "at": 0.3
+    },
+    {
+     "type": "rumble",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "range": 60,
+     "brightness": 8
+    },
+    {
+     "kind": "aura",
+     "at": {
+      "who": "beast",
+      "part": "Neck4"
+     },
+     "size": 9,
+     "color": [
+      196,
+      110,
+      255
+     ]
+    }
+   ],
+   "shake": {
+    "at": 0.3,
+    "seconds": 1,
+    "strength": 1
+   }
+  },
+  {
+   "id": "s071",
+   "line": "It breathed, and the giant started turning to glass.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -18,
+      180
+     ],
+     "pose": "hit",
+     "tint": {
+      "color": [
+       196,
+       110,
+       255
+      ],
+      "amount": 0.45,
+      "during": [
+       0.35,
+       1
+      ]
+     }
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "gaze"
+    }
+   ],
+   "camera": {
+    "from": [
+     -44,
+     13,
+     -5
+    ],
+    "look": [
+     0,
+     19,
+     -5
+    ],
+    "move": "push_in",
+    "fov": 86
+   },
+   "sfx": [
+    {
+     "type": "zap",
+     "at": 0.3
+    },
+    {
+     "type": "roar",
+     "at": 0.5
+    },
+    {
+     "type": "crash",
+     "at": 1.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "breath",
+     "from": {
+      "who": "beast",
+      "part": "Jaw",
+      "offset": [
+       0,
+       1.5,
+       3
+      ]
+     },
+     "to": {
+      "who": "giant",
+      "part": "UpperTorso",
+      "offset": [
+       0,
+       0,
+       2
+      ]
+     },
+     "width": 11,
+     "count": 120,
+     "during": [
+      0.1,
+      1.2
+     ],
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "color2": [
+      196,
+      110,
+      255
+     ],
+     "color3": [
+      244,
+      220,
+      255
+     ]
+    },
+    {
+     "kind": "crystals",
+     "at": [
+      0,
+      0,
+      -24
+     ],
+     "count": 26,
+     "radius": 12,
+     "height": 9,
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "during": [
+      0.3,
+      1
+     ]
+    }
+   ],
+   "effects": [
+    "contrast",
+    "glow"
+   ],
+   "shake": {
+    "at": 0.25,
+    "seconds": 1.6,
+    "strength": 0.9
+   }
+  },
+  {
+   "id": "s072",
+   "line": "But the basilisk was glowing,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -38,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      44,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "giant",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 4.6,
+    "angle": 12,
+    "height": 0.1,
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "from": [
+       2,
+       4,
+       -44
+      ],
+      "look": [
+       0,
+       16,
+       6
+      ],
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.6
+    },
+    {
+     "type": "swell",
+     "at": 1.0
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "aura",
+     "at": {
+      "who": "beast",
+      "part": "Body",
+      "offset": [
+       0,
+       2,
+       4
+      ]
+     },
+     "size": 11,
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "count": 60
+    },
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       -4,
+       6
+      ]
+     },
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "range": 60,
+     "brightness": 9
+    }
+   ],
+   "mood": "wonder",
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "id": "s073",
+   "line": "with everything we'd fed it. Weddings. Mothers. Kids.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      -6,
+      0,
+      -30,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "wife",
+     "at": [
+      -2.8,
+      0,
+      -31,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "mother",
+     "at": [
+      1,
+      0,
+      -30,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "wren",
+     "at": [
+      3.6,
+      0,
+      -29,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "tobi",
+     "at": [
+      6.4,
+      0,
+      -31,
+      180
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      44,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     1,
+     5,
+     -42
+    ],
+    "look": [
+     0,
+     15,
+     6
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.36,
+     "camera": {
+      "target": "bell",
+      "dist": 5.5,
+      "angle": 8,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    },
+    {
+     "at": 0.58,
+     "camera": {
+      "target": "mother",
+      "dist": 5,
+      "angle": -6,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    },
+    {
+     "at": 0.8,
+     "camera": {
+      "target": "wren",
+      "dist": 4.4,
+      "angle": 6,
+      "height": 0.3,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "chime_up",
+     "at": 0.4
+    },
+    {
+     "type": "chime_up",
+     "at": 2.2
+    },
+    {
+     "type": "chime_up",
+     "at": 3.2
+    },
+    {
+     "type": "chime_up",
+     "at": 4.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "aura",
+     "at": {
+      "who": "beast",
+      "part": "Body",
+      "offset": [
+       0,
+       2,
+       4
+      ]
+     },
+     "size": 11,
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "count": 60
+    },
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       -4,
+       6
+      ]
+     },
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "range": 60,
+     "brightness": 9
+    },
+    {
+     "kind": "motes",
+     "at": [
+      0,
+      0,
+      -26
+     ],
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "radius": 12,
+     "height": 10,
+     "count": 40,
+     "size": 0.3,
+     "speed": 2
+    }
+   ]
+  },
+  {
+   "id": "s074",
+   "line": "And a monster guards whoever is in the memory.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -34,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      44,
+      0
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "tobi",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 4.2,
+    "angle": -8,
+    "height": 0.1,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "ding",
+     "at": 0.5
+    },
+    {
+     "type": "riser",
+     "at": 0.9
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "motes",
+     "at": [
+      0,
+      0,
+      -25
+     ],
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "radius": 7,
+     "height": 10,
+     "count": 30,
+     "size": 0.2,
+     "speed": 2
+    }
+   ],
+   "mood": "triumph"
+  },
+  {
+   "id": "s075",
+   "line": "Cray! You never gave it one of yours.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      0,
+      0,
+      -30,
+      180
+     ],
+     "face": "angry",
+     "pose": "point"
+    },
+    {
+     "who": "cray",
+     "at": [
+      6,
+      0,
+      -16,
+      20
+     ],
+     "face": "smirk",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      42,
+      0
+     ],
+     "pose": "idle"
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 5,
+    "angle": 14,
+    "height": -0.5,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0.2
+    }
+   ],
+   "speaker": "mika"
+  },
+  {
+   "id": "s076",
+   "line": "He stopped smiling.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      6,
+      0,
+      -16,
+      10
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "cray",
+    "dist": 4.2,
+    "angle": 4,
+    "height": 0,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.3
+    }
+   ],
+   "mood": "none",
+   "effects": []
+  },
+  {
+   "id": "s077",
+   "line": "Then take the little one!",
+   "location": "square",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      6,
+      0,
+      -16,
+      10
+     ],
+     "face": "angry",
+     "pose": "point"
+    }
+   ],
+   "camera": {
+    "target": "cray",
+    "dist": 5,
+    "angle": -12,
+    "height": -0.4,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "sting",
+     "at": 0.1
+    }
+   ],
+   "speaker": "cray",
+   "mood": "tense"
+  },
+  {
+   "id": "s078",
+   "line": "The basilisk turned to Wren.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -20,
+      180
+     ],
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "gaze"
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     1.5,
+     3.4,
+     -29
+    ],
+    "look": [
+     0,
+     14,
+     4
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.1
+    },
+    {
+     "type": "heartbeat",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "range": 50,
+     "brightness": 5
+    }
+   ]
+  },
+  {
+   "id": "s079",
+   "line": "It had eaten the day she was born.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      0,
+      0,
+      -20,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "idle"
+    }
+   ],
+   "camera": {
+    "target": "beast",
+    "dist": 32,
+    "angle": 8,
+    "height": -8,
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "wren",
+      "dist": 4.4,
+      "angle": 6,
+      "height": 0.2,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.2
+    },
+    {
+     "type": "swell",
+     "at": 0.7
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "range": 60,
+     "brightness": 2.5
+    },
+    {
+     "kind": "motes",
+     "at": [
+      0,
+      0,
+      -18
+     ],
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "radius": 12,
+     "height": 14,
+     "count": 60,
+     "size": 0.3,
+     "speed": 2
+    }
+   ],
+   "mood": "wonder",
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "id": "s080",
+   "line": "So it put its head down at her feet, like a dog.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "wren",
+     "at": [
+      -1,
+      0,
+      -9,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "idle",
+     "float": {
+      "h": -22,
+      "during": [
+       0,
+       0.7
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "from": [
+     3,
+     6,
+     -32
+    ],
+    "look": [
+     0,
+     6,
+     4
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 1.2
+    },
+    {
+     "type": "chime_up",
+     "at": 1.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "range": 60,
+     "brightness": 2.5
+    },
+    {
+     "kind": "debris",
+     "at": [
+      0,
+      0,
+      2
+     ],
+     "radius": 14,
+     "height": 2,
+     "count": 10,
+     "during": [
+      0.55,
+      1.1
+     ],
+     "color": [
+      214,
+      200,
+      174
+     ]
+    }
+   ],
+   "mood": "warm"
+  },
+  {
+   "id": "s081",
+   "line": "And then it looked at Cray,",
+   "location": "square",
+   "cast": [
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "gaze",
+     "float": {
+      "h": 0,
+      "during": [
+       0,
+       0.01
+      ]
+     }
+    },
+    {
+     "who": "cray",
+     "at": [
+      0,
+      0,
+      -20,
+      180
+     ],
+     "face": "scared",
+     "pose": "stand"
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     3.4,
+     5,
+     -29
+    ],
+    "look": [
+     0,
+     14,
+     6
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "creak",
+     "at": 0.2
+    },
+    {
+     "type": "drum",
+     "at": 0.8
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "range": 50,
+     "brightness": 5
+    }
+   ],
+   "mood": "dread",
+   "effects": [
+    "contrast"
+   ]
+  },
+  {
+   "id": "s082",
+   "line": "the way you look at a stranger.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      46,
+      0
+     ],
+     "pose": "gaze"
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "beast",
+    "dist": 27,
+    "angle": 14,
+    "height": -4,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "beast",
+      "part": "Neck4",
+      "offset": [
+       0,
+       0,
+       8
+      ]
+     },
+     "color": [
+      150,
+      60,
+      255
+     ],
+     "range": 50,
+     "brightness": 5
+    }
+   ]
+  },
+  {
+   "id": "s083",
+   "line": "He ran. The gate shut behind him.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      800,
+      0,
+      -100,
+      180
+     ],
+     "face": "scared",
+     "pose": "stand",
+     "walk": [
+      800,
+      0,
+      -60
+     ]
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     803,
+     3,
+     -46
+    ],
+    "look": [
+     800,
+     7,
+     -110
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.1
+    },
+    {
+     "type": "crash",
+     "at": 1.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      801,
+      4.5,
+      -62
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3,
+     "size": 0.05
+    }
+   ],
+   "lighting": "golden",
+   "bed": "wind",
+   "effects": [
+    "bright"
+   ]
+  },
+  {
+   "id": "s084",
+   "line": "And it was getting dark.",
+   "location": "wilds",
+   "cast": [
+    {
+     "who": "cray",
+     "at": [
+      800,
+      0,
+      -16,
+      180
+     ],
+     "face": "scared",
+     "pose": "scared"
+    },
+    {
+     "who": "hound",
+     "at": [
+      800,
+      0,
+      22,
+      0
+     ],
+     "pose": "idle",
+     "tint": false
+    },
+    {
+     "who": "hound2",
+     "at": [
+      786,
+      0,
+      24,
+      -30
+     ],
+     "pose": "idle",
+     "tint": false
+    },
+    {
+     "who": "hound3",
+     "at": [
+      814,
+      0,
+      24,
+      30
+     ],
+     "pose": "idle"
+    }
+   ],
+   "camera": {
+    "from": [
+     802,
+     6.5,
+     -31
+    ],
+    "look": [
+     800,
+     5.5,
+     6
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.2
+    },
+    {
+     "type": "roar",
+     "at": 0.7
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      800,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      800,
+      2,
+      -2
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "effects": [
+    "glow",
+    "bright"
+   ],
+   "lighting": "moonlight"
+  },
+  {
+   "id": "s085",
+   "line": "Nobody got their memories back.",
+   "location": "square",
+   "cast": [
+    {
+     "who": "mother",
+     "at": [
+      -1.8,
+      0,
+      -8,
+      -30
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "wren",
+     "at": [
+      1.5,
+      0,
+      -8.6,
+      30
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "beast",
+     "at": [
+      0,
+      0,
+      34,
+      0
+     ],
+     "pose": "idle",
+     "scale": 1.0
+    },
+    {
+     "who": "cray",
+     "hidden": true
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    },
+    {
+     "who": "hound3",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     0,
+     4,
+     -19
+    ],
+    "look": [
+     0,
+     4.4,
+     -6
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "sad",
+     "at": 0.4
+    }
+   ],
+   "mood": "sad",
+   "lighting": "overcast",
+   "effects": [],
+   "bed": "crowd"
+  },
+  {
+   "id": "s086",
+   "line": "But that night, Mr. Bell asked the strange woman in his house to dance.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "bell",
+     "at": [
+      375.6,
+      0,
+      -1,
+      -40
+     ],
+     "face": "happy",
+     "pose": "dance"
+    },
+    {
+     "who": "wife",
+     "at": [
+      380.4,
+      0,
+      -1,
+      40
+     ],
+     "face": "laugh",
+     "pose": "dance",
+     "icon": {
+      "kind": "heart",
+      "at": 0.55
+     }
+    },
+    {
+     "who": "beast",
+     "hidden": true
+    },
+    {
+     "who": "mother",
+     "hidden": true
+    },
+    {
+     "who": "wren",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     378,
+     4.4,
+     -16
+    ],
+    "look": [
+     378,
+     4,
+     -1
+    ],
+    "move": "push_in",
+    "fov": 56
+   },
+   "sfx": [
+    {
+     "type": "chime_up",
+     "at": 0.5
+    },
+    {
+     "type": "sparkle",
+     "at": 2.0
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "motes",
+     "at": [
+      378,
+      0,
+      -4
+     ],
+     "color": [
+      255,
+      226,
+      130
+     ],
+     "radius": 20,
+     "height": 10,
+     "count": 40,
+     "size": 0.16
+    },
+    {
+     "kind": "light",
+     "at": [
+      378,
+      6,
+      -9
+     ],
+     "color": [
+      255,
+      190,
+      110
+     ],
+     "range": 40,
+     "brightness": 2.5,
+     "size": 0.05
+    }
+   ],
+   "mood": "warm",
+   "lighting": "moonlight",
+   "effects": [
+    "bright",
+    "warm"
+   ],
+   "bed": "night"
+  },
+  {
+   "id": "s087",
+   "line": "And the giant walked me home,",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      392,
+      0,
+      -6,
+      -90
+     ],
+     "face": "happy",
+     "pose": "stand",
+     "walk": [
+      404,
+      0,
+      -6
+     ]
+    },
+    {
+     "who": "giant",
+     "at": [
+      362,
+      0,
+      -6,
+      -90
+     ],
+     "pose": "walk",
+     "walk": [
+      380,
+      0,
+      -6
+     ],
+     "tint": {
+      "amount": 0,
+      "during": [
+       0,
+       0.01
+      ]
+     }
+    },
+    {
+     "who": "bell",
+     "hidden": true
+    },
+    {
+     "who": "wife",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     422,
+     5,
+     -12
+    ],
+    "look": [
+     392,
+     14,
+     -6
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "thud",
+     "at": 0.2
+    },
+    {
+     "type": "thud",
+     "at": 1.1
+    },
+    {
+     "type": "thud",
+     "at": 1.9
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 14
+    },
+    {
+     "kind": "light",
+     "at": [
+      404,
+      5,
+      -10
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 30,
+     "brightness": 6,
+     "size": 0.05
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/Hill": {
+     "hidden": true,
+     "shift": [
+      0,
+      -48,
+      0
+     ],
+     "during": [
+      0,
+      0.01
+     ]
+    }
+   },
+   "mood": "wonder",
+   "lighting": "golden",
+   "effects": [],
+   "shake": {
+    "at": 0.1,
+    "seconds": 0.5,
+    "strength": 0.4
+   }
+  },
+  {
+   "id": "s088",
+   "line": "sat down behind our house, and was a hill again.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      400,
+      0,
+      54,
+      0
+     ],
+     "pose": "idle",
+     "float": {
+      "h": -40,
+      "during": [
+       0,
+       0.75
+      ]
+     }
+    },
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -2,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     399,
+     10,
+     -20.5
+    ],
+    "look": [
+     400,
+     16,
+     40
+    ],
+    "move": "static",
+    "fov": 58
+   },
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.2
+    },
+    {
+     "type": "thud",
+     "at": 1.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 14
+    },
+    {
+     "kind": "light",
+     "at": [
+      399,
+      4.5,
+      -12
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      226,
+      130
+     ],
+     "radius": 20,
+     "height": 10,
+     "count": 40,
+     "size": 0.16
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/Hill": {
+     "hidden": false,
+     "shift": [
+      0,
+      0,
+      0
+     ],
+     "during": [
+      0,
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "s089",
+   "line": "But somebody fed it.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -6,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "giant",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 5,
+    "angle": 12,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "drum",
+     "at": 0.2
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/Hill": {
+     "hidden": false
+    }
+   },
+   "mood": "mystery",
+   "lighting": "day",
+   "bed": "birds",
+   "effects": []
+  },
+  {
+   "id": "s090",
+   "line": "And it only ever guarded me.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -6,
+      0
+     ],
+     "face": "worried",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 5,
+    "angle": -12,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "ding",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s091",
+   "line": "So somebody gave it every memory they had, and I was in all of them.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -6,
+      0
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 7,
+    "angle": 8,
+    "height": 0.2,
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "mika",
+      "dist": 4,
+      "angle": -8,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.3
+    },
+    {
+     "type": "riser",
+     "at": 1.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "aura",
+     "at": {
+      "who": "mika",
+      "part": "HumanoidRootPart"
+     },
+     "size": 3,
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "count": 34,
+     "stay": true
+    }
+   ],
+   "mood": "sad",
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "id": "s092",
+   "line": "Eleven years ago, the hounds did come down my street.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "hound",
+     "at": [
+      432,
+      0,
+      -6,
+      90
+     ],
+     "pose": "run",
+     "walk": [
+      412,
+      0,
+      -6
+     ]
+    },
+    {
+     "who": "hound2",
+     "at": [
+      444,
+      0,
+      -2,
+      90
+     ],
+     "pose": "run",
+     "walk": [
+      424,
+      0,
+      -1
+     ]
+    },
+    {
+     "who": "hound3",
+     "at": [
+      446,
+      0,
+      -11,
+      90
+     ],
+     "pose": "run",
+     "walk": [
+      426,
+      0,
+      -11
+     ]
+    },
+    {
+     "who": "mika",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     391,
+     3,
+     -9
+    ],
+    "look": [
+     412,
+     6,
+     -5
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "rumble",
+     "at": 0.1
+    },
+    {
+     "type": "footsteps",
+     "at": 0.3
+    },
+    {
+     "type": "roar",
+     "at": 1.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound3",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      402,
+      2,
+      -8
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/Hill": {
+     "hidden": true
+    }
+   },
+   "mood": "dread",
+   "lighting": "moonlight",
+   "effects": [
+    "glow"
+   ],
+   "bed": "night"
+  },
+  {
+   "id": "s093",
+   "line": "There was a man, and a baby,",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      400,
+      0,
+      -3,
+      0
+     ],
+     "face": "scared",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    },
+    {
+     "who": "hound3",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "baker",
+    "dist": 7,
+    "angle": 14,
+    "height": 0.2,
+    "move": "push_in",
+    "aim_up": -0.6
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.2
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      401,
+      4.5,
+      -9
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/BabyArms": {
+     "hidden": false
+    }
+   }
+  },
+  {
+   "id": "s094",
+   "line": "and one little monster made of stones.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      400,
+      0,
+      -3,
+      0
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "giant",
+     "at": [
+      405.4,
+      0,
+      -3,
+      14
+     ],
+     "pose": "idle",
+     "scale": {
+      "s": 0.2,
+      "during": [
+       0,
+       0.01
+      ]
+     },
+     "float": {
+      "h": 0,
+      "during": [
+       0,
+       0.01
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "from": [
+     403.6,
+     3,
+     -17
+    ],
+    "look": [
+     402.6,
+     2.8,
+     -3
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "target": "giant",
+      "dist": 5.5,
+      "angle": 8,
+      "height": 0.6,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      403,
+      4.5,
+      -13
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       0.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 12,
+     "brightness": 3
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    }
+   ]
+  },
+  {
+   "id": "s095",
+   "line": "So he fed it my first laugh.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      396.8,
+      0,
+      -5,
+      -50
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "giant",
+     "at": [
+      403,
+      0,
+      -4,
+      24
+     ],
+     "pose": "idle",
+     "scale": {
+      "s": 0.35,
+      "during": [
+       0.35,
+       0.8
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "from": [
+     400,
+     4,
+     -20
+    ],
+    "look": [
+     400,
+     4,
+     -4
+    ],
+    "move": "push_in",
+    "fov": 56
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.1
+    },
+    {
+     "type": "chime_up",
+     "at": 0.8
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "baker",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0.3
+      ]
+     },
+     "to": {
+      "who": "giant",
+      "part": "Head",
+      "offset": [
+       0,
+       0,
+       1
+      ]
+     },
+     "count": 2,
+     "size": 0.8,
+     "arc": 3,
+     "during": [
+      0,
+      0.75
+     ]
+    },
+    {
+     "kind": "shockwave",
+     "at": {
+      "who": "giant",
+      "part": "feet"
+     },
+     "radius": 11.0,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.45,
+      1
+     ]
+    },
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 4
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/BabyArms": {
+     "hidden": true
+    }
+   },
+   "mood": "sad"
+  },
+  {
+   "id": "s096",
+   "line": "My first steps.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      396.8,
+      0,
+      -5,
+      -50
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "giant",
+     "at": [
+      404,
+      0,
+      -1,
+      24
+     ],
+     "pose": "idle",
+     "scale": {
+      "s": 0.6,
+      "during": [
+       0.35,
+       0.8
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "from": [
+     400,
+     4,
+     -21
+    ],
+    "look": [
+     400,
+     6.4,
+     -2
+    ],
+    "move": "push_in",
+    "fov": 66
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.1
+    },
+    {
+     "type": "thud",
+     "at": 0.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "baker",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0.3
+      ]
+     },
+     "to": {
+      "who": "giant",
+      "part": "Head",
+      "offset": [
+       0,
+       0,
+       1
+      ]
+     },
+     "count": 3,
+     "size": 0.8,
+     "arc": 3,
+     "during": [
+      0,
+      0.75
+     ]
+    },
+    {
+     "kind": "shockwave",
+     "at": {
+      "who": "giant",
+      "part": "feet"
+     },
+     "radius": 16.0,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.45,
+      1
+     ]
+    },
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 4
+    }
+   ]
+  },
+  {
+   "id": "s097",
+   "line": "My first word.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      396.8,
+      0,
+      -5,
+      -50
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "giant",
+     "at": [
+      405,
+      0,
+      3,
+      24
+     ],
+     "pose": "idle",
+     "scale": {
+      "s": 0.95,
+      "during": [
+       0.35,
+       0.8
+      ]
+     }
+    }
+   ],
+   "camera": {
+    "from": [
+     399,
+     3.4,
+     -21
+    ],
+    "look": [
+     400.6,
+     9,
+     0
+    ],
+    "move": "push_in",
+    "fov": 78
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.1
+    },
+    {
+     "type": "rumble",
+     "at": 0.4
+    },
+    {
+     "type": "thud",
+     "at": 0.6
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "memory",
+     "from": {
+      "who": "baker",
+      "part": "Head",
+      "offset": [
+       0,
+       0.6,
+       0.3
+      ]
+     },
+     "to": {
+      "who": "giant",
+      "part": "Head",
+      "offset": [
+       0,
+       0,
+       1
+      ]
+     },
+     "count": 4,
+     "size": 0.8,
+     "arc": 3,
+     "during": [
+      0,
+      0.75
+     ]
+    },
+    {
+     "kind": "shockwave",
+     "at": {
+      "who": "giant",
+      "part": "feet"
+     },
+     "radius": 23.0,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.45,
+      1
+     ]
+    },
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 4
+    }
+   ]
+  },
+  {
+   "id": "s098",
+   "line": "It still wasn't big enough.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      400,
+      0,
+      -5,
+      -90
+     ],
+     "face": "scared",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "at": [
+      413,
+      0,
+      -5,
+      90
+     ],
+     "pose": "roar"
+    },
+    {
+     "who": "hound2",
+     "at": [
+      422,
+      0,
+      -1,
+      90
+     ],
+     "pose": "idle"
+    },
+    {
+     "who": "giant",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     389,
+     5,
+     -15
+    ],
+    "look": [
+     405,
+     6,
+     -3
+    ],
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "heartbeat",
+     "at": 0.1
+    },
+    {
+     "type": "roar",
+     "at": 0.3
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.5999999999999996,
+     "count": 18
+    },
+    {
+     "kind": "fire",
+     "at": {
+      "who": "hound2",
+      "part": "Chest",
+      "offset": [
+       0,
+       3.4,
+       -1
+      ]
+     },
+     "size": 3.3000000000000003,
+     "count": 18
+    },
+    {
+     "kind": "motes",
+     "at": [
+      400,
+      0,
+      0
+     ],
+     "color": [
+      255,
+      140,
+      50
+     ],
+     "radius": 26,
+     "height": 14,
+     "count": 70,
+     "size": 0.18,
+     "speed": 2
+    },
+    {
+     "kind": "light",
+     "at": [
+      403,
+      2,
+      -9
+     ],
+     "color": [
+      255,
+      130,
+      60
+     ],
+     "range": 45,
+     "brightness": 9,
+     "size": 0.05
+    }
+   ],
+   "mood": "dread",
+   "shake": {
+    "at": 0.25,
+    "seconds": 0.7,
+    "strength": 0.7
+   }
+  },
+  {
+   "id": "s099",
+   "line": "So he gave it my name.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      400,
+      0,
+      -6,
+      0
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "hound",
+     "hidden": true
+    },
+    {
+     "who": "hound2",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "baker",
+    "dist": 4.6,
+    "angle": 8,
+    "height": 0.1,
+    "move": "push_in",
+    "aim_up": 0.5
+   },
+   "sfx": [
+    {
+     "type": "magic",
+     "at": 0.2
+    },
+    {
+     "type": "riser",
+     "at": 0.5
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": [
+      401,
+      4.5,
+      -11
+     ],
+     "color": [
+      255,
+      216,
+      184
+     ],
+     "range": 24,
+     "brightness": 3.5,
+     "size": 0.05
+    },
+    {
+     "kind": "memory",
+     "from": {
+      "who": "baker",
+      "part": "Head",
+      "offset": [
+       0,
+       0.2,
+       0.4
+      ]
+     },
+     "to": {
+      "who": "baker",
+      "part": "Head",
+      "offset": [
+       0,
+       5,
+       -1
+      ]
+     },
+     "size": 1.3,
+     "arc": 0.3,
+     "color": [
+      255,
+      246,
+      214
+     ],
+     "during": [
+      0,
+      1.1
+     ]
+    }
+   ],
+   "mood": "none"
+  },
+  {
+   "id": "s100",
+   "line": "And the giant stood up.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "giant",
+     "at": [
+      403,
+      0,
+      5,
+      10
+     ],
+     "pose": "roar",
+     "scale": {
+      "s": 1.5,
+      "during": [
+       0,
+       0.5
+      ]
+     }
+    },
+    {
+     "who": "baker",
+     "at": [
+      398,
+      0,
+      -14,
+      180
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     398,
+     2.4,
+     -20.5
+    ],
+    "look": [
+     401.5,
+     15,
+     2
+    ],
+    "move": "tilt_up",
+    "amount": 0.15,
+    "fov": 84
+   },
+   "sfx": [
+    {
+     "type": "boom",
+     "at": 0.2
+    },
+    {
+     "type": "roar",
+     "at": 0.4
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "light",
+     "at": {
+      "who": "giant",
+      "part": "Core",
+      "offset": [
+       0,
+       0,
+       2.6
+      ]
+     },
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "range": 40,
+     "brightness": 9
+    },
+    {
+     "kind": "shockwave",
+     "at": [
+      404,
+      0,
+      -2
+     ],
+     "radius": 34,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.1,
+      0.9
+     ]
+    },
+    {
+     "kind": "cracks",
+     "at": [
+      404,
+      0,
+      -5
+     ],
+     "radius": 18,
+     "color": [
+      110,
+      210,
+      255
+     ],
+     "during": [
+      0.05,
+      0.6
+     ]
+    },
+    {
+     "kind": "motes",
+     "at": [
+      402,
+      0,
+      -8
+     ],
+     "color": [
+      150,
+      220,
+      255
+     ],
+     "radius": 14,
+     "height": 30,
+     "count": 70,
+     "size": 0.35,
+     "speed": 3
+    }
+   ],
+   "mood": "triumph",
+   "flash": {
+    "at": 0.1,
+    "seconds": 0.5,
+    "color": [
+     200,
+     232,
+     255
+    ]
+   },
+   "shake": {
+    "at": 0.1,
+    "seconds": 1.3,
+    "strength": 1.6
+   }
+  },
+  {
+   "id": "s101",
+   "line": "In the morning, he was holding a baby,",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      400,
+      0,
+      -3,
+      0
+     ],
+     "face": "neutral",
+     "pose": "stand"
+    },
+    {
+     "who": "giant",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     402,
+     5,
+     -21
+    ],
+    "look": [
+     400,
+     5.4,
+     2
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "baker",
+      "dist": 6.4,
+      "angle": 10,
+      "height": 0.2,
+      "move": "push_in",
+      "aim_up": -0.7
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "wind",
+     "at": 0.3
+    },
+    {
+     "type": "sad",
+     "at": 1.5
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/BabyArms": {
+     "hidden": false
+    },
+    "SM_Set/lane/Hill": {
+     "hidden": false
+    }
+   },
+   "mood": "sad",
+   "lighting": "dawn",
+   "effects": [
+    "mist",
+    "bright"
+   ],
+   "bed": "birds"
+  },
+  {
+   "id": "s102",
+   "line": "and he didn't know whose it was.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      400,
+      0,
+      -3,
+      0
+     ],
+     "face": "worried",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "target": "baker",
+    "dist": 7.5,
+    "angle": -10,
+    "height": 0.1,
+    "move": "push_in",
+    "aim_up": -0.4
+   },
+   "sfx": [
+    {
+     "type": "chime_down",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s103",
+   "line": "So he knocked on the nearest door, and asked if anyone had lost one.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      399,
+      0,
+      -3,
+      180
+     ],
+     "face": "worried",
+     "pose": "stand"
+    },
+    {
+     "who": "gran",
+     "at": [
+      400.6,
+      0.6,
+      8.6,
+      0
+     ],
+     "face": "shocked",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     405,
+     4.6,
+     -15
+    ],
+    "look": [
+     400,
+     4,
+     5
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "gran",
+      "dist": 5,
+      "angle": -14,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "knock",
+     "at": 0.5
+    },
+    {
+     "type": "gasp",
+     "at": 1.9
+    }
+   ],
+   "scenery": {
+    "SM_Set/lane/BabyArms": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "s104",
+   "line": "Then he opened a bakery across the street.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      403,
+      0,
+      -19,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "gran",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "from": [
+     404,
+     5,
+     1
+    ],
+    "look": [
+     401,
+     7.5,
+     -24
+    ],
+    "move": "push_in"
+   },
+   "cuts": [
+    {
+     "at": 0.55,
+     "camera": {
+      "target": "baker",
+      "dist": 5,
+      "angle": 10,
+      "height": 0.1,
+      "move": "push_in"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "bell",
+     "at": 0.5
+    },
+    {
+     "type": "swell",
+     "at": 1.6
+    }
+   ],
+   "mood": "warm",
+   "lighting": "day",
+   "effects": []
+  },
+  {
+   "id": "s105",
+   "line": "My dad didn't leave.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      -5,
+      0
+     ],
+     "face": "sad",
+     "pose": "stand"
+    },
+    {
+     "who": "baker",
+     "hidden": true
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 4.6,
+    "angle": 10,
+    "height": 0.1,
+    "move": "push_in"
+   },
+   "sfx": [
+    {
+     "type": "swell",
+     "at": 0.3
+    }
+   ],
+   "mood": "warm",
+   "lighting": "day"
+  },
+  {
+   "id": "s106",
+   "line": "He's been twenty steps away my whole life.",
+   "location": "lane",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      400,
+      0,
+      1,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand",
+     "walk": [
+      402.4,
+      0,
+      -13
+     ]
+    },
+    {
+     "who": "baker",
+     "at": [
+      403.4,
+      0,
+      -20,
+      180
+     ],
+     "face": "happy",
+     "pose": "wave"
+    }
+   ],
+   "camera": {
+    "from": [
+     399,
+     6.4,
+     8
+    ],
+    "look": [
+     402,
+     4.4,
+     -18
+    ],
+    "move": "static"
+   },
+   "sfx": [
+    {
+     "type": "footsteps",
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s107",
+   "line": "What's your name, kid?",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "baker",
+     "at": [
+      1200,
+      0,
+      4,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "mika",
+     "at": [
+      1200,
+      0,
+      -4.4,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "from": [
+     1202.6,
+     5.2,
+     -9
+    ],
+    "look": [
+     1200,
+     4.6,
+     3.6
+    ],
+    "move": "push_in"
+   },
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    }
+   ],
+   "scenery": {
+    "SM_Set/bakery/Roll": {
+     "hidden": false
+    }
+   },
+   "speaker": "baker",
+   "lighting": "indoor",
+   "effects": [
+    "warm"
+   ],
+   "bed": "fire"
+  },
+  {
+   "id": "s108",
+   "line": "And every morning, I tell him my name.",
+   "location": "bakery",
+   "cast": [
+    {
+     "who": "mika",
+     "at": [
+      1200,
+      0,
+      -4.4,
+      180
+     ],
+     "face": "happy",
+     "pose": "stand"
+    },
+    {
+     "who": "baker",
+     "at": [
+      1200,
+      0,
+      4,
+      0
+     ],
+     "face": "happy",
+     "pose": "stand"
+    }
+   ],
+   "camera": {
+    "target": "mika",
+    "dist": 4.8,
+    "angle": 32,
+    "height": 0.6,
+    "move": "push_in",
+    "amount": 0.15
+   },
+   "cuts": [
+    {
+     "at": 0.53,
+     "camera": {
+      "from": [
+       1197,
+       5,
+       -9.5
+      ],
+      "look": [
+       1200,
+       4.4,
+       1.5
+      ],
+      "move": "pull_out"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "type": "chime_up",
+     "at": 0.9
+    }
+   ],
+   "vfx": [
+    {
+     "kind": "fire",
+     "at": [
+      1193,
+      2.6,
+      5.2
+     ],
+     "size": 2.2
+    },
+    {
+     "kind": "motes",
+     "at": [
+      1200,
+      1,
+      0
+     ],
+     "color": [
+      255,
+      200,
+      84
+     ],
+     "radius": 8,
+     "height": 9,
+     "count": 30,
+     "size": 0.14
+    }
+   ],
+   "hold": 1.0
+  }
+ ]
+}

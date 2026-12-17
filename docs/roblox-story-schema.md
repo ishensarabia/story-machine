@@ -12,11 +12,11 @@ Narration, voice, captions, ambient and sfx work exactly as in the Blender forma
 |---|---|
 | `engine` | `"roblox"` (required) |
 | `title`, `format`, `seed`, `voice`, `rate`, `ambient`, `idea` | as in README (`format`: `narrated_story` or `skit`) |
-| `tight` | `true` = each shot ends right after its last word (no pause). Use it for shorts. |
-| `lighting` | `day` (bright sunny, default look for upbeat stories), `golden` (late afternoon), `indoor` (soft room light), `moonlight` (blue night where faces still read: use it for any night, underwater or cave scene without lamps), `night` (nearly black away from lamps; only for places with lit lamps). A shot can switch it with its own `lighting`; it carries over. |
+| `tight` | `true` = each shot ends right after its last word (no pause). Use it for shorts. `tail` (default 0.15) = seconds kept after that word. |
+| `lighting` | `day` (bright sunny, default look for upbeat stories), `golden` (late afternoon), `indoor` (soft room light), `moonlight` (blue night where faces still read: use it for any night, underwater or cave scene without lamps), `night` (nearly black away from lamps; only for places with lit lamps). A shot can switch it with its own `lighting`; it carries over, but only if the story itself sets no `lighting` (put the default on each set instead). |
 | `music` | leave out (every story gets its own score; see README "Sound") or `"none"` |
-| `sets` | `{name: {"kit": kind}}`: the places, built automatically (kits below). A world story has 3-6. A shot's `location` is a set name. |
-| `characters` | `{key: {"note": "...", "studio": "SM_Name", "avatar": {...}}}`: `note` = who they are and their look; `studio` = the Workspace model name, `SM_` + a capitalised name; `avatar` = how to build them (below). Up to 8, counting unnamed townspeople. |
+| `sets` | `{name: {"kit": kind}}`: the places, built automatically (kits below). As many as the story needs. A shot's `location` is a set name. |
+| `characters` | `{key: {"note": "...", "studio": "SM_Name", "avatar": {...}}}`: `note` = who they are and their look; `studio` = the Workspace model name, `SM_` + a capitalised name; `avatar` = how to build them (below). As many as the story needs. |
 | `scene` | (old, hand-built places) `{location: "description"}` for a set someone builds by hand in Studio. Use `sets` instead whenever a kit fits. |
 | `shots` | list, ids `s01`, `s02`, ... |
 
@@ -158,6 +158,39 @@ time; `at` here is a share of the shot, while sfx `at` is in seconds.
 
 **Make the story's rule visible.** If happiness makes people float, show them floating; if lying makes you shrink,
 shrink them with `scale` + `poof`. The effect on screen is the hook.
+
+## VFX (shot `vfx`)
+A list of effects, each `{"kind": ..., "during": [a, b], "color": [r, g, b], "seed": n, ...}`. `during` is in shares of the
+shot (default all of it; `b` may pass 1 to keep going to the cut). A point (`at`, `from`, `to`) is `[x, y, z]`, a character
+key, a Workspace path, or `{"who": "dragon", "part": "Head", "offset": [right, up, forward]}` (a part / bone name of the
+model, or `"feet"`), so effects follow whoever moves. Effects belong to their shot only; repeat them where they go on.
+
+| kind | fields | use |
+|---|---|---|
+| `memory` | from, to, count, size, arc | glowing orbs with trails that fly from one point to another |
+| `breath` | from, to, width, count, color, color2, color3 | a monster's breath: faceted cone of flame or ice |
+| `lightning` | from, to, count, size | jagged arcs |
+| `shockwave` | at, radius, rings | rings racing over the ground (impact) |
+| `debris` | at, radius, height, count, size | rocks and dust thrown up |
+| `crystals` | at (to), radius, height, count | crystals growing out of the ground; they stay |
+| `cracks` | at, radius, count | glowing cracks in the ground; they stay |
+| `aura` | at, size, count, stay | a glow with rising shards round someone |
+| `motes` | at, radius, height, count, size, speed, fall, shape `"flake"`, dull | air: embers, snow, ash, leaves, fireflies |
+| `fire` | at, size, count, stay | low-poly flames, also on a moving body part |
+| `light` | at, size, range, brightness, flicker, stay | a glowing core that lights what is round it |
+
+A big hit = `flash` + `shake` + `shockwave` + `debris` + `boom` at the same moment. Keep quiet shots free of effects.
+
+## Moving pieces of the set (shot `scenery`)
+Ground slabs and props with a `"name"` can be hidden or moved by a shot:
+`"scenery": {"SM_Set/lane/Hill": {"hidden": true}}` or `{"shift": [x, y, z], "during": [a, b]}`. Carries over to later shots.
+
+## Storybook town pieces (toolbox sets)
+- Buildings with `"timber": true`: half-timbered house (`size`, `floors`, `yaw`, `wall`, `roof`, `trim`, `door`, `shutter`,
+  `stone`, `door_x`, `chimney`, `sign_color`).
+- Prop kinds: `wall` (len, h, gate), `tower` (h, w, roof, banner), `fountain`, `hill` (w, h), `mountain` (w, h, snow), `pine`,
+  `deadtree`, `rocks` (count, s, seed), `stall` (color), `barrel`, `breadshelf` (w), `oven`, `roll` (y), `bundle` (y, a baby in
+  a blanket).
 
 ## Lights
 

@@ -153,6 +153,35 @@ def _check_roblox_cuts(s: dict, where: str, chars: dict, things: dict, errors: l
             errors.append(f"{where}: a cut's camera needs a target, or from and look")
 
 
+# vfx.luau kinds -> the points each needs
+ROBLOX_VFX = {"memory": ("from", "to"), "breath": ("from", "to"), "lightning": ("from", "to"), "shockwave": ("at",),
+              "debris": ("at",), "crystals": ("at",), "cracks": ("at",), "aura": ("at",), "motes": ("at",),
+              "fire": ("at",), "light": ("at",)}
+
+
+def _check_roblox_vfx(s: dict, where: str, chars: dict, things: dict, errors: list) -> None:
+    """Shot "vfx" (vfx.luau) and "scenery" (pieces of the set shown, hidden or moved)."""
+    def point_ok(v) -> bool:
+        if isinstance(v, list):
+            return len(v) == 3 and all(isinstance(x, (int, float)) for x in v)
+        who = v.get("who") if isinstance(v, dict) else v
+        return isinstance(who, str) and (who in chars or who in things or "/" in who)
+    for i, f in enumerate(s.get("vfx") or [], 1):
+        w = f"{where}: vfx {i}"
+        if f.get("kind") not in ROBLOX_VFX:
+            errors.append(f"{w}: kind '{f.get('kind')}' unknown (have {sorted(ROBLOX_VFX)})")
+            continue
+        for p in ROBLOX_VFX[f["kind"]]:
+            if not point_ok(f.get(p)):
+                errors.append(f"{w} ({f['kind']}): '{p}' must be [x, y, z], a character, or a Workspace path")
+        d = f.get("during", [0, 1])
+        if not (isinstance(d, list) and len(d) == 2 and 0 <= d[0] < d[1]):
+            errors.append(f"{w}: during must be [start, end] as shares of the shot")
+    for path, v in (s.get("scenery") or {}).items():
+        if "/" not in path or not isinstance(v, dict) or set(v) - {"hidden", "shift", "during"}:
+            errors.append(f"{where}: scenery '{path}' must be a Workspace path with hidden / shift / during")
+
+
 def _check_toolbox(name: str, v: dict, errors: list) -> None:
     """A toolbox set's models (by store id or by "find" words), ground and spots."""
     def nums(x, n):
@@ -187,6 +216,7 @@ def _check_roblox_shot(story: dict, s: dict, where: str, errors: list, warnings:
         for k, v in shot_props.items():
             if k not in things or not isinstance(v, dict) or set(v) - {"hidden"}:
                 errors.append(f"{where}: props '{k}' must be a story prop with only 'hidden' (have {sorted(things)})")
+    _check_roblox_vfx(s, where, chars, things, errors)
     beasts = roblox_models.creatures(story)
     have = roblox_models.available() if beasts else {}
     places = {**scene, **(story.get("sets") or {})}
@@ -349,10 +379,7 @@ def check(story: dict) -> tuple[list[str], list[str]]:
         if not story.get("scene") and not story.get("sets"):
             warnings.append("roblox story has no 'sets' or 'scene': nothing says where it happens")
         chars = story.get("characters") or {}
-        if len(chars) > 5:
-            warnings.append(f"{len(chars)} characters: viewers lose track past 4-5 (make the rest unnamed roles)")
-        if len(story.get("sets") or {}) > 5:
-            warnings.append(f"{len(story['sets'])} sets: viewers lose track past 5 places")
+        # No cap on characters or sets (user 2026-12-16): a longer story may need more of both.
         shots_ = story.get("shots") or []
         hand = sum(1 for x in shots_ if "from" in (x.get("camera") or {}))
         if len(shots_) >= 20 and hand > 0.35 * len(shots_):

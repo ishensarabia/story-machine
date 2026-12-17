@@ -19,7 +19,7 @@ FPS = 30
 LEAD = 0.12      # silence before the line starts (not on shot 1: the hook starts instantly)
 HOLD = 0.45      # silence after the line before the cut
 MIN_DUR = 1.8
-TIGHT_TAIL = 0.15   # story "tight": s kept after the last word
+TIGHT_TAIL = 0.15   # story "tight": s kept after the last word (story "tail" overrides it)
 
 
 async def _synth(text: str, voice: str, rate: str, mp3: Path) -> None:
@@ -146,7 +146,7 @@ def build_voice(story_dir: Path) -> dict:
         lead = 0.0 if i == 0 else LEAD
         said = audio_dur
         if story.get("tight") and words:        # fast cutting: end right after the last word, not after the silence
-            said = min(audio_dur, words[-1]["end"] + TIGHT_TAIL)
+            said = min(audio_dur, words[-1]["end"] + float(story.get("tail", TIGHT_TAIL)))
         frames = math.ceil(max(0.8 if story.get("tight") else MIN_DUR, lead + said + s.get("hold", 0 if story.get("tight") else HOLD)) * FPS)
         if s.get("stats") or s.get("chart"):    # hold the picture until every number card has been read
             from sm import overlays

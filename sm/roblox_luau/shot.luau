@@ -15,6 +15,8 @@
 --   flash = {at = 0..1, seconds, color = {r,g,b}}, shake = {at = 0..1, seconds, strength}
 -- flash/shake/icon belong to their own shot only (nothing carries over).
 --   cuts = {{at = 0..1, camera = {...}}}: the camera switches during the shot; each framing runs its own move
+--   vfx = {{kind, at/from/to = point, during = {a,b}, ...}} (vfx.luau), scenery = {path = {hidden = bool, shift = {x,y,z},
+--   during = {a,b}}}: show/hide or slide a piece of the set (carries over; shift is measured from where it was built)
 -- Character state (position, facing, float height, size, tint, pose) carries over from shot to shot.
 -- R15 characters are animated with Roblox's own avatar clips (idle, walk, sit, wave, point, cheer, laugh, dance);
 -- R6 characters (old places) are posed joint by joint.
@@ -28,6 +30,8 @@ local StarterGui = game:GetService("StarterGui")
 local Lighting = game:GetService("Lighting")
 local Faces = require(script.Parent:WaitForChild("SM_Faces"))
 local Models = require(script.Parent:WaitForChild("SM_Models")) -- asset-forge props and creatures
+
+local Vfx = require(script.Parent:WaitForChild("SM_Vfx")) -- fire, memories, shockwaves, crystals...
 
 local Shot = {}
 
@@ -794,6 +798,83 @@ local function setHidden(model: Model, hidden: boolean)
 	end
 end
 
+-- a vfx point -> world position, read every frame so effects follow whoever they belong to:
+--   {x, y, z} | "path" | {who = "path", part = "Head", offset = {right, up, forward}}
+local function pointOf(v): Vector3
+	if type(v) == "table" and v[1] then
+		return Vector3.new(v[1], v[2], v[3])
+	end
+	local path = if type(v) == "string" then v else v.who
+	local inst = find(path)
+	assert(inst, "vfx point not found: " .. tostring(path))
+	local cf: CFrame
+	if inst:IsA("Model") then
+		local root = (inst:FindFirstChild("HumanoidRootPart") or inst.PrimaryPart) :: BasePart?
+		local base = if root then root.CFrame else inst:GetPivot()
+		local st = states[inst]
+		if type(v) == "table" and v.part == "feet" and st then
+			cf = CFrame.new(st.feet + Vector3.new(0, st.lift, 0)) * base.Rotation
+		else
+			local p = type(v) == "table" and v.part and inst:FindFirstChild(v.part) :: BasePart?
+			assert(p or type(v) == "string" or not v.part, path .. " has no part " .. tostring(type(v) == "table" and v.part))
+			cf = CFrame.new(if p then (p :: BasePart).Position else base.Position) * base.Rotation
+		end
+	else
+		cf = (inst :: BasePart).CFrame
+	end
+	local o = type(v) == "table" and v.offset
+	if o then
+		local f = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z).Unit
+		return cf.Position + f:Cross(Vector3.yAxis) * o[1] + Vector3.new(0, o[2], 0) + f * o[3]
+	end
+	return cf.Position
+end
+
+-- pieces of the set: {home = built pivot, off = current shift}
+local pieces = {}
+local shifting = {}
+
+local function beginScenery(scenery)
+	table.clear(shifting)
+	for path, spec in scenery or {} do
+		local inst = find(path) :: PVInstance?
+		assert(inst, "scenery not found: " .. path)
+		local s = pieces[inst]
+		if not s then
+			s = { home = inst:GetPivot(), off = Vector3.zero }
+			pieces[inst] = s
+		end
+		if spec.hidden ~= nil then
+			local all = inst:GetDescendants()
+			table.insert(all, inst)
+			for _, d in all do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = if spec.hidden then 1 else 0
+				elseif d:IsA("Light") then
+					d.Enabled = not spec.hidden
+				end
+				if d:IsA("BasePart") then -- a see-through part would still throw its shadow
+					if d:GetAttribute("SM_Shadow") == nil then
+						d:SetAttribute("SM_Shadow", d.CastShadow)
+					end
+					d.CastShadow = d:GetAttribute("SM_Shadow") and not spec.hidden
+				end
+			end
+		end
+		if spec.shift then
+			table.insert(shifting, { inst = inst, s = s, from = s.off,
+				to = Vector3.new(spec.shift[1], spec.shift[2], spec.shift[3]), during = spec.during })
+		end
+	end
+end
+
+local function stepScenery(t: number)
+	for _, e in shifting do
+		e.s.off = e.from:Lerp(e.to, window(e.during, t))
+		e.inst:PivotTo(e.s.home + e.s.off)
+	end
+end
+
 local idleStarted = false
 
 function Shot.apply(plan)
@@ -835,7 +916,9 @@ function Shot.apply(plan)
 		setHidden(workspace:WaitForChild(name) :: Model, h)
 	end
 	applyLights(plan.lights)
+	beginScenery(plan.scenery)
 	beginActs(plan)
+	Vfx.begin(plan.vfx, pointOf)
 end
 
 -- light cues fired during the move: {{at = 0..1, lights = {path = bool}}}, each once
@@ -1010,8 +1093,11 @@ function Shot.still(plan, t: number?)
 	stepActs(0, nil)
 	cuesUpTo(plan, at, {})
 	stepActs(at, nil)
+	stepScenery(at)
+	Vfx.step(at, shotSeconds, at * shotSeconds + 3)
 	task.wait(0.5) -- textures (faces) load, and a new pose's clip settles before the camera aims at the head
 	frame(plan, at, {})
+	Vfx.step(at, shotSeconds, at * shotSeconds + 3)
 	stepIcons(at, nil)
 	task.wait(0.2)
 	return "ok" -- no flash or shake in a still: they would hide the framing being checked
@@ -1020,7 +1106,9 @@ end
 -- a further still of the same shot (another of its cuts), without starting the shot over
 function Shot.peek(plan, t: number)
 	stepActs(t, nil)
+	stepScenery(t)
 	frame(plan, t, {})
+	Vfx.step(t, shotSeconds, t * shotSeconds + 3)
 	stepIcons(t, nil)
 	task.wait(0.2)
 	return "ok"
@@ -1029,6 +1117,8 @@ end
 -- after a still: leave the shot's end state so the next shot's still starts where the video would
 function Shot.finish()
 	stepActs(1, nil)
+	stepScenery(1)
+	Vfx.clear()
 	return "ok"
 end
 
@@ -1041,8 +1131,10 @@ function Shot.run(plan, seconds: number, speed: number?)
 	end
 	Shot.apply(plan)
 	stepActs(0, clock())
+	stepScenery(0)
 	local looks = {}
 	frame(plan, 0, looks)
+	Vfx.step(0, seconds, 3)
 	stepIcons(0, clock())
 	task.wait(0.8) -- recording warm-up + texture load
 	flash(Color3.fromRGB(255, 0, 255), 0.25)
@@ -1054,7 +1146,9 @@ function Shot.run(plan, seconds: number, speed: number?)
 		local t = (now - t0) / seconds
 		cuesUpTo(plan, t, fired)
 		stepActs(math.min(t, 1), now)
+		stepScenery(math.min(t, 1))
 		frame(plan, math.min(t, 1), looks)
+		Vfx.step(math.min(t, 1), seconds, now - t0 + 3) -- same clock as a still, so it shows what was checked
 		if plan.shake then
 			camCF *= shakeCF(plan.shake, now - t0 - plan.shake.at * seconds)
 		end

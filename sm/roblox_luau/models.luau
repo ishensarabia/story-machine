@@ -86,7 +86,7 @@ local function creature(spec, asset: Instance): Model
 	local model = Instance.new("Model")
 	local parts, root = {}, nil
 	for _, b in d.bones do
-		local mp = meshPart(b, b.name, spec.tex)
+		local mp = meshPart(b, b.name, (b.tex and spec.texs and spec.texs[b.tex]) or spec.tex)
 		mp.Anchored = false
 		mp.CFrame = CFrame.new(b.center[1], b.center[2], b.center[3])
 		mp.Parent = model

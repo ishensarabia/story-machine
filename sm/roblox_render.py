@@ -65,6 +65,7 @@ def shot_plan(story: dict, shot: dict) -> dict:
             "shake": _effect(shot.get("shake"), at=0, seconds=0.6, strength=1),
             "lighting": shot.get("lighting") or _entering(story, shot).get("lighting") or story.get("lighting"),
             "effects": shot["effects"] if "effects" in shot else _entering(story, shot).get("effects", story.get("effects")),
+            "vfx": [_vfx(f, {**things, **names}) for f in shot.get("vfx") or []], "scenery": shot.get("scenery") or {},
             "lights": shot.get("lights") or {}, "light_cues": shot.get("light_cues") or []}
 
 
@@ -76,6 +77,17 @@ def _entering(story: dict, shot: dict) -> dict:
     if i and shots[i - 1].get("location") == shot.get("location"):
         return {}
     return (story.get("sets") or {}).get(shot.get("location")) or {}
+
+
+def _vfx(f: dict, names: dict[str, str]) -> dict:
+    """A vfx entry with character keys in its points turned into Studio model names."""
+    def point(v):
+        if isinstance(v, str):
+            return names.get(v, v)
+        if isinstance(v, dict):
+            return {**v, "who": names.get(v.get("who"), v.get("who"))}
+        return v
+    return {k: point(v) if k in ("at", "from", "to") else v for k, v in f.items()}
 
 
 def _effect(v, **defaults) -> dict | None:
@@ -123,7 +135,7 @@ def _long(src: str) -> str:
 
 def _push_modules(s: Studio, sid: str, root: str) -> None:
     code = "local RS = game:GetService('ReplicatedStorage')\n"
-    for name, file in (("SM_Faces", "faces.luau"), ("SM_Models", "models.luau"), ("SM_Shot", "shot.luau")):
+    for name, file in (("SM_Faces", "faces.luau"), ("SM_Models", "models.luau"), ("SM_Vfx", "vfx.luau"), ("SM_Shot", "shot.luau")):
         src = (LUAU / file).read_text(encoding="utf-8")
         code += (f"do local m = RS:FindFirstChild('{name}') or Instance.new('ModuleScript')\n"
                  f"m.Name = '{name}'; m.Source = {_long(src)}; m.Parent = RS end\n")

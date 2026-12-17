@@ -710,14 +710,341 @@ local function road(set, O, r)
 	end
 end
 
+---------------------------------------------------------------------------------------------- storybook town pieces
+local WOOD, STONE = Enum.Material.Wood, Enum.Material.Cobblestone
+
+-- low-poly pyramid from four corner wedges: base w x d, height h, standing at cf
+local function pyramid(set, name, cf, w, h, d, color, mat)
+	for i, q in { { 1, 1, 0 }, { -1, 1, 90 }, { -1, -1, 180 }, { 1, -1, 270 } } do
+		local size = if i % 2 == 1 then Vector3.new(w / 2, h, d / 2) else Vector3.new(d / 2, h, w / 2)
+		-- a CornerWedgePart rises to the corner at its (+X, -Z): turn each so the four peaks meet in the middle
+		part(set, name, size, cf * CFrame.new(q[1] * w / 4, h / 2, q[2] * d / 4) * CFrame.Angles(0, math.rad(({ 90, 0, 270, 180 })[i]), 0),
+			color, mat, "CornerWedgePart")
+	end
+end
+
+local function ellipsoid(set, name, cf, size, color, mat)
+	local p = part(set, name, size, cf, color, mat)
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
+	return p
+end
+
+-- half-timbered house: stone ground floor, jettied plaster floors with dark beams, steep gabled roof, shutters,
+-- flower boxes, a lantern by the door. b = building spec (docs/roblox-story-schema.md) + timber = true
+local function timberHouse(set, O, b)
+	local w, d = (b.size and b.size[1]) or 14, (b.size and b.size[3]) or 11
+	local floors = b.floors or 2
+	local wall, roofc, beam = col(b.wall, { 240, 226, 196 }), col(b.roof, { 168, 74, 52 }), col(b.trim, { 84, 54, 38 })
+	local doorc, shut = col(b.door, { 120, 60, 44 }), col(b.shutter, { 62, 110, 96 })
+	local dx = b.door_x or 0
+	local base = CFrame.new(O + Vector3.new(b.at[1], 0, b.at[2])) * CFrame.Angles(0, math.rad(b.yaw or 0), 0)
+	local function P(name, size, x, y, z, color, mat)
+		return part(set, name, size, base * CFrame.new(x, y, z), color, mat)
+	end
+	local G = 9 -- ground floor height
+	P("Plinth", Vector3.new(w + 0.8, 0.9, d + 0.8), 0, 0.45, 0, rgb(122, 116, 110), Enum.Material.Slate)
+	P("Stone", Vector3.new(w, G, d), 0, G / 2, 0, col(b.stone, { 168, 160, 148 }), STONE)
+	local fz = -d / 2
+	P("DoorFrame", Vector3.new(4.8, 8, 0.5), dx, 4, fz - 0.2, beam, WOOD)
+	P("Door", Vector3.new(3.7, 7.3, 0.5), dx, 3.75, fz - 0.35, doorc, Enum.Material.WoodPlanks)
+	for _, y in { 1.8, 5.8 } do
+		P("Hinge", Vector3.new(2.2, 0.35, 0.12), dx - 0.7, y, fz - 0.66, rgb(46, 46, 50), Enum.Material.Metal)
+	end
+	ball(P("Knob", Vector3.new(0.45, 0.45, 0.45), dx + 1.3, 3.7, fz - 0.75, rgb(222, 186, 84), Enum.Material.Metal))
+	P("Step", Vector3.new(5.6, 0.6, 2), dx, 0.3, fz - 1.4, rgb(150, 144, 136), Enum.Material.Slate)
+	P("LanternArm", Vector3.new(0.25, 0.25, 1.2), dx + 3, 7.2, fz - 0.6, rgb(46, 46, 50), Enum.Material.Metal)
+	local g = P("LampGlow", Vector3.new(0.8, 1.1, 0.8), dx + 3, 6.4, fz - 1.1, rgb(255, 214, 130), Enum.Material.Neon)
+	g:SetAttribute("Glow", rgb(255, 206, 120))
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = rgb(255, 196, 110), 16, 0.9
+	l.Parent = g
+	local function window(x, y, z, flowers_)
+		P("WinFrame", Vector3.new(3.2, 4, 0.4), x, y, z - 0.15, beam, WOOD)
+		local pane = P("Window", Vector3.new(2.6, 3.4, 0.4), x, y, z - 0.25, rgb(255, 226, 160), Enum.Material.Glass)
+		pane.Reflectance = 0.05
+		P("Mullion", Vector3.new(0.2, 3.4, 0.2), x, y, z - 0.45, beam, WOOD)
+		P("Mullion", Vector3.new(2.6, 0.2, 0.2), x, y, z - 0.45, beam, WOOD)
+		for _, sx in { -1, 1 } do
+			P("Shutter", Vector3.new(1.3, 4, 0.3), x + sx * 2.35, y, z - 0.25, shut, Enum.Material.WoodPlanks)
+		end
+		if flowers_ then
+			P("Box", Vector3.new(3.4, 0.8, 1), x, y - 2.4, z - 0.6, beam, WOOD)
+			for i = -2, 2 do
+				ball(P("Bloom", Vector3.new(0.8, 0.8, 0.8), x + i * 0.65, y - 1.8, z - 0.7 - 0.15 * (i % 2),
+					if i % 2 == 0 then rgb(226, 70, 84) else rgb(250, 206, 92), Enum.Material.Grass))
+			end
+		end
+	end
+	for _, sx in { -1, 1 } do
+		local x = sx * (w / 2 - 2.6)
+		if math.abs(x - dx) > 4.6 then
+			window(x, 4.9, fz, false)
+		end
+	end
+	local top, W, D = G, w, d
+	for f = 1, floors - 1 do -- upper floors stick out a little over the one below
+		local fh = 7.6
+		W, D = W + 1.2, D + 1.6
+		local z0 = -D / 2
+		P("Jetty", Vector3.new(W + 0.3, 0.7, D + 0.3), 0, top + 0.35, 0, beam, WOOD)
+		P("Plaster", Vector3.new(W, fh, D), 0, top + 0.7 + fh / 2, 0, wall, Enum.Material.Plaster)
+		local yc = top + 0.7 + fh / 2
+		for _, sz in { -1, 1 } do
+			local z = sz * (D / 2 + 0.06)
+			for _, x in { -W / 2 + 0.35, -W / 6, W / 6, W / 2 - 0.35 } do
+				P("Beam", Vector3.new(0.7, fh, 0.35), x, yc, z, beam, WOOD)
+			end
+			for _, sx in { -1, 1 } do -- diagonal braces in the outer bays
+				part(set, "Brace", Vector3.new(0.55, fh * 1.04, 0.3), base * CFrame.new(sx * W / 3, yc, z) * CFrame.Angles(0, 0, sx * math.rad(27)), beam, WOOD)
+			end
+			P("Rail", Vector3.new(W, 0.6, 0.35), 0, top + 0.7 + fh - 0.3, z, beam, WOOD)
+		end
+		for _, sx in { -1, 1 } do
+			for _, z in { -D / 2 + 0.4, 0, D / 2 - 0.4 } do
+				P("Beam", Vector3.new(0.35, fh, 0.7), sx * (W / 2 + 0.06), yc, z, beam, WOOD)
+			end
+		end
+		window(0, yc + 0.2, z0, f == 1)
+		top += 0.7 + fh
+	end
+	-- steep roof, ridge front to back, so the street sees the pointed gable
+	local rise, half = W * 0.62, W / 2 + 1.2
+	local ang = math.atan2(rise * half / (W / 2), half)
+	local len = half / math.cos(ang)
+	local lift = rise * half / (W / 2)
+	for _, sx in { -1, 1 } do
+		part(set, "Roof", Vector3.new(len + 0.5, 0.8, D + 2.4), base * CFrame.new(sx * half / 2, top + rise - lift / 2 + 0.35, 0)
+			* CFrame.Angles(0, 0, -sx * ang), roofc, Enum.Material.Slate)
+		for _, sz in { -1, 1 } do -- gable ends: two wedges and their barge boards
+			part(set, "Gable", Vector3.new(D - 0.2, rise, W / 2), base * CFrame.new(sx * W / 4, top + rise / 2, 0)
+				* CFrame.Angles(0, sx * math.pi / 2 + math.pi, 0), wall, Enum.Material.Plaster, "WedgePart")
+			part(set, "Barge", Vector3.new(len + 0.4, 0.9, 0.5), base * CFrame.new(sx * half / 2, top + rise - lift / 2, sz * (D / 2 + 1.1))
+				* CFrame.Angles(0, 0, -sx * ang), beam, WOOD)
+		end
+	end
+	P("Post", Vector3.new(0.6, rise * 0.8, 0.3), 0, top + rise * 0.4, -D / 2 - 0.05, beam, WOOD)
+	if b.chimney ~= false then
+		P("Chimney", Vector3.new(2.2, rise + 2, 2.2), W / 4, top + rise * 0.5 + 1.6, D / 4, rgb(150, 92, 74), Enum.Material.Brick)
+		P("ChimneyCap", Vector3.new(2.8, 0.5, 2.8), W / 4, top + rise + 2.7, D / 4, rgb(104, 96, 90), Enum.Material.Slate)
+	end
+	if b.sign_color then -- a hanging shop sign (a plain coloured shape, no text)
+		P("SignArm", Vector3.new(0.3, 0.3, 3.2), dx - 3.4, 8.4, fz - 1.6, rgb(46, 46, 50), Enum.Material.Metal)
+		P("Sign", Vector3.new(0.3, 2.4, 2.4), dx - 3.4, 6.9, fz - 2.1, beam, Enum.Material.WoodPlanks)
+		ellipsoid(set, "SignLoaf", base * CFrame.new(dx - 3.4, 6.9, fz - 2.1), Vector3.new(0.7, 1.1, 1.8), col(b.sign_color), Enum.Material.Sand)
+	end
+end
+
+local STORY = {}
+
+-- crenellated stone wall along x: len, h (height), gate = width of an arched opening in the middle
+function STORY.wall(P, q)
+	local len, h, th = q.len or 60, q.h or 22, 5
+	local c, dark = col(q.color, { 158, 154, 148 }), rgb(120, 116, 112)
+	local gate = q.gate or 0
+	local function run(x0, x1)
+		P("Wall", Vector3.new(x1 - x0, h, th), (x0 + x1) / 2, h / 2, 0, c, STONE)
+		P("WallBase", Vector3.new(x1 - x0, 2.4, th + 1.2), (x0 + x1) / 2, 1.2, 0, dark, Enum.Material.Slate)
+	end
+	if gate > 0 then
+		run(-len / 2, -gate / 2)
+		run(gate / 2, len / 2)
+		local gh = gate * 1.25
+		P("Lintel", Vector3.new(gate, h - gh, th), 0, (h + gh) / 2, 0, c, STONE)
+		for _, sx in { -1, 1 } do
+			P("GatePost", Vector3.new(2.4, gh + 2, th + 1.4), sx * (gate / 2 + 0.6), (gh + 2) / 2, 0, dark, Enum.Material.Slate)
+		end
+		P("GateBeam", Vector3.new(gate + 3.6, 1.8, th + 1.5), 0, gh + 0.9, 0, dark, Enum.Material.Slate)
+	else
+		run(-len / 2, len / 2)
+	end
+	P("Walk", Vector3.new(len, 1, th + 1.6), 0, h + 0.5, 0, dark, Enum.Material.Slate)
+	for x = -len / 2 + 1.6, len / 2 - 1.6, 5 do
+		P("Merlon", Vector3.new(3, 3, 1.4), x, h + 2.5, -th / 2, c, STONE)
+		P("Merlon", Vector3.new(3, 3, 1.4), x, h + 2.5, th / 2, c, STONE)
+	end
+end
+
+-- square tower with a pyramid roof, slit windows and a banner
+function STORY.tower(P, q, set, base)
+	local h, w = q.h or 36, q.w or 12
+	local c = col(q.color, { 166, 160, 152 })
+	P("Tower", Vector3.new(w, h, w), 0, h / 2, 0, c, STONE)
+	P("TowerBase", Vector3.new(w + 1.6, 3, w + 1.6), 0, 1.5, 0, rgb(118, 114, 110), Enum.Material.Slate)
+	P("TowerTop", Vector3.new(w + 2.4, 3, w + 2.4), 0, h + 1.5, 0, rgb(126, 122, 118), Enum.Material.Slate)
+	for _, f in { 0.4, 0.72 } do
+		P("Slit", Vector3.new(1.4, 4.4, 0.3), 0, h * f, -w / 2 - 0.1, rgb(255, 206, 120), Enum.Material.Neon)
+	end
+	pyramid(set, "TowerRoof", base * CFrame.new(0, h + 3, 0), w + 4, w * 1.1, w + 4, col(q.roof, { 70, 96, 132 }), Enum.Material.Slate)
+	P("Banner", Vector3.new(4, 11, 0.2), 0, h - 8, -w / 2 - 0.5, col(q.banner, { 196, 60, 54 }), Enum.Material.Fabric)
+end
+
+function STORY.fountain(P, q)
+	local c = rgb(190, 184, 174)
+	local function drum(name, r, hgt, y, color, mat)
+		local p = P(name, Vector3.new(hgt, r * 2, r * 2), 0, y, 0, color, mat)
+		p.Shape = Enum.PartType.Cylinder
+		p.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+	end
+	drum("Basin", 6, 2, 1, c, Enum.Material.Slate)
+	drum("Water", 5.2, 0.3, 2, rgb(96, 190, 226), Enum.Material.Glass)
+	drum("Column", 1.1, 5, 3.5, c, Enum.Material.Slate)
+	drum("Bowl", 2.8, 0.8, 6, c, Enum.Material.Slate)
+	drum("BowlWater", 2.3, 0.2, 6.45, rgb(96, 190, 226), Enum.Material.Glass)
+end
+
+-- a grassy hill that could be something else: overlapping mounds, boulders, a few pines. w = width, h = height
+function STORY.hill(P, q, set, base)
+	local w, h = q.w or 50, q.h or 26
+	local g1, g2 = col(q.color, { 98, 160, 74 }), rgb(84, 142, 66)
+	ellipsoid(set, "Mound", base * CFrame.new(0, 0, 0), Vector3.new(w, h * 2, w * 0.8), g1, Enum.Material.Grass)
+	ellipsoid(set, "Mound", base * CFrame.new(-w * 0.3, 0, -w * 0.08), Vector3.new(w * 0.55, h * 1.3, w * 0.55), g2, Enum.Material.Grass)
+	ellipsoid(set, "Mound", base * CFrame.new(w * 0.31, 0, -w * 0.05), Vector3.new(w * 0.5, h * 1.45, w * 0.55), g2, Enum.Material.Grass)
+	local r = Random.new(7)
+	for i = 1, 9 do
+		local s = r:NextNumber(0.05, 0.12) * w
+		local x = r:NextNumber(-0.36, 0.36) * w
+		local y = h * math.sqrt(math.max(0, 1 - (x / (w * 0.5)) ^ 2)) * 0.8
+		part(set, "Boulder", Vector3.new(s, s * 0.8, s), base * CFrame.new(x, y * r:NextNumber(0.5, 0.95), -w * 0.4 * math.sqrt(math.max(0, 1 - (y / h) ^ 2)) - 0.5)
+			* CFrame.Angles(i, i * 2, i * 0.7), rgb(128, 128, 126), Enum.Material.Slate)
+	end
+end
+
+function STORY.pine(P, q, set, base)
+	local s = q.s or 1
+	P("Trunk", Vector3.new(1.2, 4, 1.2) * s, 0, 2 * s, 0, rgb(96, 66, 44), WOOD)
+	for i = 0, 3 do
+		pyramid(set, "Needles", base * CFrame.new(0, (2.6 + i * 2.7) * s, 0) * CFrame.Angles(0, i * 0.6, 0), (8 - i * 1.6) * s, 5 * s, (8 - i * 1.6) * s,
+			col(q.color, { 52, 110, 74 }):Lerp(rgb(130, 180, 110), i * 0.1), Enum.Material.Grass)
+	end
+end
+
+-- mountain range piece: a few low-poly peaks with snow caps. w = width, h = height of the tallest
+function STORY.mountain(P, q, set, base)
+	local w, h = q.w or 90, q.h or 60
+	local c = col(q.color, { 120, 130, 156 })
+	for i, m in { { 0, 0, 1 }, { -0.42, 0.1, 0.66 }, { 0.4, 0.06, 0.76 }, { 0.12, -0.16, 0.5 } } do
+		local mw, mh = w * (0.45 + 0.35 * m[3]), h * m[3]
+		local cf = base * CFrame.new(m[1] * w, 0, m[2] * w) * CFrame.Angles(0, i * 0.7, 0)
+		pyramid(set, "Peak", cf, mw, mh, mw * 0.9, c:Lerp(rgb(90, 96, 124), (i % 3) * 0.2), Enum.Material.Slate)
+		if q.snow ~= false then
+			pyramid(set, "Snow", cf * CFrame.new(0, mh * 0.62 + 0.3, 0), mw * 0.4, mh * 0.395, mw * 0.36, rgb(240, 246, 255), Enum.Material.Snow)
+		end
+	end
+end
+
+function STORY.deadtree(P, q, set, base)
+	local s, c = q.s or 1, col(q.color, { 66, 56, 58 })
+	local function limb(cf, len, th, depth, r)
+		part(set, "Limb", Vector3.new(th, len, th), cf * CFrame.new(0, len / 2, 0), c, WOOD)
+		if depth > 0 then
+			for i = 1, 3 do
+				limb(cf * CFrame.new(0, len * (0.55 + 0.15 * i), 0) * CFrame.Angles(0, i * 2.1 + r, 0) * CFrame.Angles(math.rad(28 + i * 8), 0, 0),
+					len * 0.6, th * 0.6, depth - 1, r + i)
+			end
+		end
+	end
+	limb(base * CFrame.Angles(0.06, 0, 0.08), 7 * s, 1.4 * s, 2, (q.yaw or 0))
+end
+
+function STORY.rocks(P, q, set, base)
+	local r, s = Random.new((q.seed or 1) * 13), q.s or 1
+	for i = 1, q.count or 6 do
+		local k = r:NextNumber(0.8, 3) * s
+		part(set, "Rock", Vector3.new(k * 1.2, k, k), base * CFrame.new(r:NextNumber(-5, 5) * s, k * 0.25, r:NextNumber(-3, 3) * s)
+			* CFrame.Angles(r:NextNumber(0, 3), r:NextNumber(0, 3), r:NextNumber(0, 3)), col(q.color, { 118, 114, 112 }), Enum.Material.Slate)
+	end
+end
+
+-- striped market stall with crates of produce
+function STORY.stall(P, q, set, base)
+	local c = col(q.color, { 206, 70, 60 })
+	for _, sx in { -3.6, 3.6 } do
+		for _, sz in { -1.8, 1.8 } do
+			P("Pole", Vector3.new(0.4, 8, 0.4), sx, 4, sz, rgb(120, 84, 56), WOOD)
+		end
+	end
+	P("Counter", Vector3.new(8, 3, 3.4), 0, 1.5, 0, rgb(146, 102, 66), Enum.Material.WoodPlanks)
+	for i = 0, 5 do
+		part(set, "Canopy", Vector3.new(1.5, 0.3, 5.6), base * CFrame.new(-3.75 + i * 1.5, 8.2, 0) * CFrame.Angles(math.rad(-12), 0, 0),
+			if i % 2 == 0 then c else rgb(248, 240, 224), Enum.Material.Fabric)
+	end
+	local r = Random.new(q.seed or 3)
+	for i = -3, 3 do
+		for j = 0, 1 do
+			ball(P("Goods", Vector3.new(1, 1, 1), i * 1.05, 3.4, -0.9 + j * 1.1, ({ rgb(226, 72, 60), rgb(246, 188, 70), rgb(122, 176, 72) })[r:NextInteger(1, 3)]))
+		end
+	end
+end
+
+function STORY.barrel(P, q)
+	local p = P("Barrel", Vector3.new(3.4, 2.6, 2.6), 0, 1.7, 0, rgb(142, 94, 58), Enum.Material.WoodPlanks)
+	p.Shape = Enum.PartType.Cylinder
+	p.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+	for _, y in { 0.8, 2.6 } do
+		local h = P("Hoop", Vector3.new(0.3, 2.75, 2.75), 0, y, 0, rgb(70, 70, 76), Enum.Material.Metal)
+		h.Shape = Enum.PartType.Cylinder
+		h.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+	end
+end
+
+-- shelf of loaves; w = width
+function STORY.breadshelf(P, q, set, base)
+	local w = q.w or 8
+	P("ShelfBack", Vector3.new(w, 9, 0.4), 0, 4.5, 0.8, rgb(116, 78, 52), Enum.Material.WoodPlanks)
+	for y = 1, 7, 2 do
+		P("Shelf", Vector3.new(w, 0.3, 2), 0, y, 0, rgb(146, 102, 66), WOOD)
+		for i = 0, math.floor(w / 1.7) - 1 do
+			ellipsoid(set, "Loaf", base * CFrame.new(-w / 2 + 0.95 + i * 1.7, y + 0.6, -0.1), Vector3.new(1.5, 1, 1.3),
+				if (i + y) % 3 == 0 then rgb(176, 110, 56) else rgb(218, 158, 88), Enum.Material.Sand)
+		end
+	end
+end
+
+-- brick oven with a dark arched mouth (add a "fire" vfx in front of OvenMouth)
+function STORY.oven(P, q)
+	P("Oven", Vector3.new(9, 9, 5), 0, 4.5, 0, rgb(176, 106, 84), Enum.Material.Brick)
+	P("Hood", Vector3.new(6, 8, 4), 0, 13, 0.4, rgb(164, 98, 78), Enum.Material.Brick)
+	P("OvenMouth", Vector3.new(5, 4, 0.4), 0, 4.4, -2.45, rgb(34, 22, 20), Enum.Material.Slate)
+	P("OvenLip", Vector3.new(6.4, 0.7, 1.6), 0, 2.1, -3, rgb(120, 112, 106), Enum.Material.Slate)
+end
+
+-- small things set on counters or in arms: loaf, roll, bundle (a baby in a blanket)
+function STORY.roll(P, q, set, base)
+	local y = q.y or 0
+	ellipsoid(set, "Roll", base * CFrame.new(0, y + 0.35, 0), Vector3.new(1.1, 0.75, 0.9), rgb(226, 164, 88), Enum.Material.Sand)
+	ellipsoid(set, "RollTop", base * CFrame.new(0, y + 0.5, 0), Vector3.new(0.9, 0.55, 0.7), rgb(196, 124, 58), Enum.Material.Sand)
+end
+
+function STORY.bundle(P, q, set, base)
+	local y = q.y or 0
+	local at = base * CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.rad(14))
+	ellipsoid(set, "Blanket", at, Vector3.new(2.2, 1.15, 1.15), rgb(244, 226, 170), Enum.Material.Fabric)
+	ellipsoid(set, "Fold", at * CFrame.new(0.35, 0.1, 0), Vector3.new(1.2, 1.3, 1.25), rgb(250, 236, 196), Enum.Material.Fabric)
+	ball(part(set, "BabyHead", Vector3.new(0.85, 0.85, 0.85), at * CFrame.new(0.95, 0.12, -0.22), col(q.skin, { 160, 105, 75 })))
+	ellipsoid(set, "BabyHair", at * CFrame.new(1.05, 0.34, -0.12), Vector3.new(0.75, 0.6, 0.8), rgb(40, 28, 26), Enum.Material.Fabric)
+	for _, z in { -0.16, 0.16 } do
+		part(set, "BabyEye", Vector3.new(0.18, 0.05, 0.06), at * CFrame.new(0.92, 0.1 + z * 1.1, -0.64) * CFrame.Angles(0, 0, math.pi / 2), rgb(30, 24, 24))
+	end
+end
+
 -- prop = {kind = "tree" | "lamp" | "fence" | "hedge" | "bench", at = {x, z}, yaw, len, s}
 local function prop(set, O, q)
 	local x, z = q.at[1], q.at[2]
+	local home = set
+	if q.name then -- a named prop is one model a shot can hide or move ("scenery": {"SM_Set/<set>/<name>": ...})
+		set = Instance.new("Model")
+		set.Name = q.name
+		set.Parent = home
+	end
 	local base = CFrame.new(O + Vector3.new(x, 0, z)) * CFrame.Angles(0, math.rad(q.yaw or 0), 0)
 	local function P(name, size, lx, ly, lz, color, mat)
 		return part(set, name, size, base * CFrame.new(lx, ly, lz), color, mat)
 	end
-	if q.kind == "tree" then
+	if STORY[q.kind] then
+		STORY[q.kind](P, q, set, base)
+	elseif q.kind == "tree" then
 		tree(set, O, x, z, q.s or 1)
 	elseif q.kind == "lamp" then
 		P("LampPole", Vector3.new(0.5, 12, 0.5), 0, 6, 0, rgb(46, 48, 54), Enum.Material.Metal)
@@ -786,15 +1113,18 @@ function Build.toolbox(spec, name: string, x: number)
 		return Vector3.new(t[1], t[2], t[3])
 	end
 	for _, g in spec.ground or {} do
-		local p = part(set, "Ground", v(g.size), CFrame.new(O + v(g.at)), rgb(g.color[1], g.color[2], g.color[3]),
+		local p = part(set, g.name or "Ground", v(g.size), CFrame.new(O + v(g.at)), rgb(g.color[1], g.color[2], g.color[3]),
 			Enum.Material[g.material or "SmoothPlastic"])
 		p.Transparency = g.transparency or 0
+		if g.yaw or g.tilt then
+			p.CFrame *= CFrame.Angles(0, math.rad(g.yaw or 0), 0) * CFrame.Angles(math.rad(g.tilt or 0), 0, 0)
+		end
 	end
 	for _, r in spec.roads or {} do
 		road(set, O, r)
 	end
 	for _, b in spec.buildings or {} do
-		building(set, O, b)
+		(if b.timber then timberHouse else building)(set, O, b)
 	end
 	for _, q in spec.props or {} do
 		prop(set, O, q)

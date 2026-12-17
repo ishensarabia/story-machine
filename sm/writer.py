@@ -140,7 +140,9 @@ def _script_words(seconds: int | None) -> str:
     if seconds:
         n = int(seconds * ROBLOX_WPS)
         return f"about {n} words ({seconds} seconds)"
-    return "330-430 words (about 100-125 seconds); shorter only if the story is truly finished sooner"
+    top = int(180 * ROBLOX_WPS)
+    return (f"as long as the story needs, usually 450-{top} words. Go on while every sentence still turns, reveals or "
+            f"pays something off, and never pad. Over {top} words it runs past 3 minutes and can't be a YouTube Short")
 
 
 def build_script_prompt(idea: str, seconds: int | None = None, language: str = "en") -> str:
@@ -157,9 +159,11 @@ LENGTH: {_script_words(seconds)}.
 
 WHAT CAN BE FILMED: blocky avatars (any skin colour, hair, clothes; they walk, sit, point, cheer, lie, kneel, float, rise,
 sink, grow, shrink, glow a colour, vanish in smoke), faces (neutral, happy, laugh, worried, sad, scared, shocked,
-angry, smirk), 4-8 people, 3-6 places built from simple ground and ready-made models (buildings, trees, boats,
+angry, smirk), as many people and places as the story needs (usually 4-12 and 4-8), built from simple ground and ready-made models (buildings, trees, boats,
 furniture), day, golden hour, indoor or moonlight. People can't hold things, touch each other closely, transform in detail
-or fight hand to hand. Crowds are 3-5 people. Make the rule something this list can SHOW.
+or fight hand to hand. Crowds are 3-5 people. Sculpted monsters of any size
+(frog, scorpion, yeti, golem, hellhound, serpent, stone giant...) walk, attack and roar; magic is cheap: beams, lightning,
+shockwaves, fire, glowing orbs, crystals and cracks growing out of the ground. Make the rule something this list can SHOW.
 
 {ROBLOX_CRAFT.read_text(encoding="utf-8")}
 {languages.writer_rule(language)}
@@ -237,8 +241,7 @@ How to fix:
 - Bored: cut the stretch, or put a reveal, a reversal, a danger or a spoken line in it. Never pad.
 - Unclear want or stakes: state them in one flat sentence early.
 - Keep the rule's first line, the planted fact and the last line unless they are the problem.
-- Length stays about the same. The result must still meet the guide: at most 4 named people besides the narrator and
-  at most 5 places (merge or drop people rather than adding any).
+- Length may change as the fix needs. The result must still meet the guide (merge or drop people rather than adding any).
 
 THE GUIDE:
 {ROBLOX_CRAFT.read_text(encoding="utf-8")}
@@ -260,10 +263,6 @@ def script_problems(script: dict) -> list[str]:
         return ["'lines' must be a list of {who, text, place, see} with text in every line"]
     out, cast = [], {c.get("key") for c in script.get("cast") or []}
     cast -= {"narrator", "i", "me"}                          # the narrator is not counted
-    if len(cast) > 4:
-        out.append(f"the cast has {len(cast)} named people: at most 4 besides the narrator (everyone else is a role)")
-    if len(script.get("places") or []) > 5:
-        out.append(f"{len(script['places'])} places: at most 5")
     places = {p.get("key") for p in script.get("places") or []}
     if len(_plain(lines[0]["text"])) > 18:
         out.append("the first line must state the rule in under 16 words")

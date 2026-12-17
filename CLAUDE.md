@@ -536,3 +536,21 @@ narrated_story (the old prompt is still used for roblox skits).
 - Balance prop has `"load"` {side, radius, color, at, height, tilt}: a ball drops into a pan and the beam tips.
 - Explain every named source in the narration the first time it appears (Paris Agreement, Copernicus, IPCC, journals):
   one short shot each, with a picture. First story: `stories/climate-why-now`.
+
+## Roblox VFX, big creatures, no cast/place caps (2026-12-16)
+User: "more in depth, remove the character limit, more complex models / vfx" (reference: a 173 s Short, ~720 words, new picture
+every 1-2 s). First use: `stories/in-this-world-monsters-guard-you` (108 shots, 811 words, 179 s, 9 asset-forge creatures).
+- The caps on characters, sets and script length are gone (validate, writer, craft guide). The real limit is YouTube's: a Short
+  must stay under 180 s. Measure with `run.py voice <story>` (timeline total) BEFORE building: Ava at +53% with `"tail": 0.07`
+  gave 4.5 words/s over the whole video; short sentences read much slower than long ones.
+- `sm/roblox_luau/vfx.luau` (shot `vfx`), shot `scenery`, storybook town pieces: docs/roblox-story-schema.md. Effects are
+  functions of shot time, so stills show them. `DIM` (0.3) scales every effect light: at full strength pale ground burns white.
+- Don't set a story-level `lighting`: it overrides the carry-over, so every shot without its own falls back to it. Set it on sets/shots.
+- A tint stays until `{"amount": 0, "during": [0, 0.01]}`; a plain `scale` or `float` tweens over the WHOLE shot: add `during` to snap.
+- Camera moves scale with the from-look distance: `rise` toward a far hill started underground. Use push_in with a small `amount`.
+- Faces at moonlight need a fill: vfx `light` near the camera (warm, range 24, brightness 3.5, size 0.05).
+- Framing big creatures: the head sits far in front of the feet (basilisk ~26 studs x scale), so place it well back; target
+  dist ~17 at scale 0.75, ~32 at 1.35. Two giants fighting: side view, fov 64-86.
+- Stills of a `--shots` subset carry wrong state (tints, hidden pieces, positions). Judge carry-over only on a full run.
+- The main still is taken at half time, so with a cut at <= 0.5 it shows the cut: put cuts at 0.53+ to see both framings.
+- 108 shots: stills ~15 min, final render ~30 min. `make` trims the frames, so fixing one shot afterwards means a full re-render.
