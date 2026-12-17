@@ -12,7 +12,8 @@ SETS = {"street", "room", "void"}
 PROPS = {"lamp", "door", "ladder", "tree", "table", "chair", "bed", "window",
          "gear", "pipe", "arrow", "label", "cutaway", "shape", "house", "light", "model",
          "river", "field", "water"}
-PROP_REQUIRED = {"river": ["points"], "pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"]}
+PROP_REQUIRED = {"river": ["points"], "pipe": ["points"], "arrow": ["from", "to"], "label": ["text"], "model": ["model"],
+                 "links": ["pairs"]}
 POSES = {"stand", "wave", "point", "scared", "arms_out", "walk", "sit", "think"}
 FACES = {"neutral", "smile", "sad", "scared", "angry"}
 ROBLOX_FACES = {"neutral", "worried", "sad", "scared", "shocked", "happy", "laugh", "angry", "smirk", "default"}  # roblox_faces (+ own)
@@ -25,11 +26,11 @@ ROBLOX_ICONS = {"exclaim", "question", "heart", "broken_heart", "anger", "sweat"
 ROBLOX_SHOT_FX = {"flash": {"at": (0, 1), "seconds": (0.05, 2)},
                   "shake": {"at": (0, 1), "seconds": (0.1, 3), "strength": (0.1, 3)}}
 # story "style": "real" (sm/blender/real.py + real_props.py, docs/real-look.md) adds these on top of the above
-REAL_SETS = {"land", "room"}
+REAL_SETS = {"land", "room", "studio"}
 REAL_PROPS = {"cow", "deer", "chicken", "plate", "burger", "beans", "peas", "steak", "lentils", "tofu", "nuts",
               "greens", "orange", "glass", "pills", "fish", "cloud", "gas", "co2", "pointer", "car", "plane", "ship",
-              "balance", "plots", "water_surface"}
-PROP_MOVES = {"drop", "pop", "slide", "grow", "fall", "sink", "out", "bob", "flap", "fly", "spin", "glow", "puff"}   # real.animate
+              "balance", "plots", "water_surface", "links", "ripples"}
+PROP_MOVES = {"drop", "pop", "slide", "grow", "fall", "sink", "out", "bob", "flap", "fly", "walk", "turn", "rotor", "spin", "glow", "puff"}   # real.animate
 REAL_SKIES = {"day", "clear", "golden", "overcast"}                                           # sm/textures.SKIES
 MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "orbit", "rise", "drop", "static"}
 WORDS_PER_SEC = 2.6          # edge-tts Andrew at +0%, roughly
@@ -74,6 +75,12 @@ def _check_overlays(s: dict, where: str, ids: set, errors: list, warnings: list)
             errors.append(f"{w}: vs '{st['vs']}' must be the 'at' of another stat in this shot")
     if len(stats) > 3:
         warnings.append(f"{where}: more than 3 stats in one shot crowd the frame")
+    ti = s.get("title")
+    if ti is not None:
+        if not isinstance(ti, dict) or not isinstance(ti.get("lines"), list) or not ti["lines"]:
+            errors.append(f"{where}: title needs 'lines' [text or {{text, size, color}}, ...]")
+        elif len(ti["lines"]) > 6:
+            warnings.append(f"{where}: more than 6 title lines is too much to read")
     ch = s.get("chart")
     if ch is not None:
         items = ch.get("items") if isinstance(ch, dict) else None

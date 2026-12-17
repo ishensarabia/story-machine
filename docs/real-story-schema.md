@@ -126,3 +126,21 @@ there), thermometer 1 deg C = 1.5 m with a groove for a red shape cylinder r 0.0
 ## Toon look ("style": "toon")
 Same schema as "real"; the scene is re-shaded as a cel-shaded cartoon (flat light bands, blue-violet shadows,
 ink outlines, painted gradient sky). Optional "look": {"toon": {...}} overrides sm/blender/toon.py TOON values.
+
+## Miniature diorama, titles, figurines (toon; first used in `stories/the-invisible-influence`)
+- Set {"type": "studio", "backdrop": hex, "backdrop_top": hex, "base": hex, "rim": hex, "radius": m, "thick": m}: a round base
+  (top at z = 0) in front of a plain backdrop. Good for abstract / psychology topics and for one palette through a whole video.
+  Use camera "fstop": 0. Keep the subject near the middle of the disc; a wide pull_out moves the disc under fixed titles.
+- Shot "title": {"lines": ["Habits.", {"text": "Social norms.", "color": hex, "size": 88, "y": px, "outline": hex, "wait": beats}],
+  "after": true (once the line is spoken) | "on": word | "sec": s, "key": [words in lime], "size", "y": px of the first line,
+  "read": s on screen, "stay": true (no fade)}: big animated typography, word by word. The shot holds until it has been read.
+- Story "key_color": hex = colour of the caption key words instead of yellow. A stat takes "color": hex.
+- Moves: "walk" (figurine hops along "path": [[t, dx, dy], ...] offsets from pos; "step" s, "hop" m, "rock" deg), "turn" ("deg"),
+  "rotor" (spins a model's own "rotor" object: turbine), "out" with "still": true (already gone on the still: for swapping
+  one model for another at a word). Use pop, not grow, for things present from frame 1 (grow leaves flat specks).
+- Props: "links" {"pairs": [[[x,y,z],[x,y,z]], ...], "arc", "radius", "at", "gap", "dur", "color"} glowing threads that draw themselves;
+  "ripples" {"radius", "count", "at", "gap", "dur", "width", "color"} rings spreading on the floor.
+- person poses: variant tens digit 1 = walking, 2 = looking up, 3 = reaching; 40/50/60 = ivory figurine standing / walking / looking
+  up, 41/51/61 = lime. Library: earth, shelf (0 packaged, 1 fresh, 2 eye-level row), clothes_rack, burger_counter, doorway, truck, bus,
+  turbine, trash, brownstone, basket, meal (0 plant, 1 meat). Give "height" = the height in meta.json (meal 1: 0.097).
+- Keep the spin of "earth" under ~0.03 turns/s or the shot ends on the empty Pacific.

@@ -1,1 +1,1 @@
-{"height": 1.75, "kind": "character", "generic": true, "describe": "stylised standing person, front faces -Y; story model \"variant\" 0-5 picks skin, hair, outfit"}
+{"height": 1.75, "kind": "character", "generic": true, "describe": "stylised standing person, front faces -Y; story model \"variant\": units digit 0-5 picks skin, hair, outfit; tens digit = pose (10s walking, 20s looking up, 30s reaching); 40/50/60 = plain ivory figurine standing / walking / looking up, 41/51/61 the same in lime"}

@@ -193,3 +193,41 @@ def flower(kind="daisy", base=(0, 0, 0), h=0.62, lean=(0, 0), face=(0, -0.62, 0.
         ell(f"dot{i}", (cr * q * math.cos(a), cr * q * math.sin(a), z), (cr * 0.085,) * 3, dot, u=2, v=2)
     move_since(mark, to(face, top) @ Matrix.Scale(size, 4))
     return top
+
+
+def plate(name, outline, thick, mat, bevel=0.0):
+    """Flat cut-out: an (x, z) outline extruded `thick` along Y, centred on y = 0 (signs, clothes, emblems)."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x, -thick / 2, z)) for x, z in outline]
+    b = [bm.verts.new((x, thick / 2, z)) for x, z in outline]
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    for i in range(len(a)):
+        j = (i + 1) % len(a)
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return k._finish(name, bm, mat, bevel)
+
+
+def separate(name, origin):
+    """Join every part made so far into its own object (a "rotor" / "wings" the moves can animate), origin at
+    `origin`. Build it FIRST; after k.join_all call the returned function to put it back in place."""
+    import bpy
+    parts = list(k.PARTS)
+    k.PARTS.clear()
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in parts:
+        o.data.transform(Matrix.Translation(-Vector(origin)))
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    for o in parts:
+        bpy.context.view_layer.objects.active = o
+        for m in list(o.modifiers):
+            bpy.ops.object.modifier_apply(modifier=m.name)
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.name = name
+
+    def put():
+        ob.location = Vector(origin) + k.OFFSET
+    return put

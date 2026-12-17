@@ -265,7 +265,12 @@ def _keyword_set(story: dict) -> set | None:
     return NUMBER_WORDS | {_clean(k).lower() for s in story.get("shots", []) for k in s.get("keywords", [])}
 
 
-def write_captions(tl: dict, path: Path, style: str = "words", keys: set | None = None) -> None:
+def write_captions(tl: dict, path: Path, style: str = "words", keys: set | None = None,
+                   key_color: str | None = None) -> None:
+    key_tag = KEY_COLOUR
+    if key_color:                        # story "key_color": "#rrggbb" instead of yellow
+        c = key_color.lstrip("#")
+        key_tag = r"{\c&H" + (c[4:6] + c[2:4] + c[0:2]).upper() + "&}"
     # W = one-word pop captions, S = subtitle phrases (wrapped smartly onto up to two lines)
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n"
             f"WrapStyle: {0 if style == 'subtitles' else 2}\n\n"
@@ -303,7 +308,7 @@ def write_captions(tl: dict, path: Path, style: str = "words", keys: set | None 
             word = _clean(w["word"])
             text = r"{\fscx82\fscy82\t(0,70,\fscx100\fscy100)}" + word
             if keys is not None and (word.lower() in keys or any(c.isdigit() for c in word)):
-                text = KEY_COLOUR + text
+                text = key_tag + text
             lines.append(f"Dialogue: 0,{ts(w['start'])},{ts(end)},W,,0,0,0,,{text}")
     path.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
 
@@ -408,7 +413,7 @@ def assemble(story_dir: Path, quality: str) -> Path:
     # 3) captions + final mux
     from sm import engines
     write_captions(tl, work / "captions.ass", story.get("captions") or engines.of_story(story).captions,
-                   _keyword_set(story))
+                   _keyword_set(story), story.get("key_color"))
     from sm import overlays
     if overlays.has_overlays(story):            # number cards / bar charts (layers 11+, above the captions' 0)
         ass = (work / "captions.ass").read_text(encoding="utf-8")

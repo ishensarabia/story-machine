@@ -775,7 +775,83 @@ def water_surface(spec, parent=None):
     return g, p.copy()
 
 
-PROPS = {"cow": cow, "deer": deer, "chicken": chicken, "plate": plate, "burger": burger, "beans": beans, "peas": peas,
+def _glow_mat(color, strength=1.0):
+    """Plain light-coloured line (pure Emission, so the toon pass leaves it alone)."""
+    key = ("glowline", color, strength)
+    if key not in kit._MATS:
+        m = bpy.data.materials.new("glowline")
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        em, out = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeOutputMaterial")
+        em.inputs["Color"].default_value = (*kit.hex_rgb(color), 1)
+        em.inputs["Strength"].default_value = strength
+        nt.links.new(em.outputs[0], out.inputs["Surface"])
+        kit._MATS[key] = m
+    return kit._MATS[key]
+
+
+def _curve(name, pts, r, mat, parent, cyclic=False):
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", r, 2
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, q in zip(sp.points, pts):
+        p.co = (*q, 1)
+    sp.use_cyclic_u = cyclic
+    cu.materials.append(mat)
+    ob = kit._link(bpy.data.objects.new(name, cu))
+    ob.parent = parent
+    ob.visible_shadow = False
+    return ob
+
+
+def links(spec):
+    """Glowing threads between points: pairs [[[x,y,z],[x,y,z]], ...] relative to pos, "arc" (height of the bow, m),
+    "radius", "color"; they draw themselves from "at" s, one every "gap" s, each over "dur" s."""
+    g, p, s = _root(spec, "links")
+    mat = _glow_mat(spec.get("color", "#c9dc7a"), spec.get("strength", 1.0))
+    arc, at, gap, dur = spec.get("arc", 0.3), spec.get("at", 0.0), spec.get("gap", 0.08), spec.get("dur", 0.6)
+    for i, (a, b) in enumerate(spec["pairs"]):
+        a, b = Vector(a), Vector(b)
+        pts = [a.lerp(b, t / 20) + Vector((0, 0, math.sin(math.pi * t / 20) * arc)) for t in range(21)]
+        ob = _curve("link", pts, spec.get("radius", 0.012), mat, g)
+        if not kit.STILL:
+            f0 = int((at + i * gap) * kit.FPS) + 1
+            for f, v in ((max(1, f0), 0.0), (f0 + max(2, int(dur * kit.FPS)), 1.0)):
+                ob.data.bevel_factor_end = v
+                ob.data.keyframe_insert("bevel_factor_end", frame=f)
+    return g, p.copy()
+
+
+def ripples(spec):
+    """Rings spreading over the floor from pos: "radius" (final, m), "count", "at", "gap", "dur" (s each), "color",
+    "width" (line thickness m). "keep": true leaves them standing at evenly spaced radii."""
+    g, p, s = _root(spec, "ripples")
+    mat = _glow_mat(spec.get("color", "#c9dc7a"), spec.get("strength", 1.0))
+    R_, n, w = spec.get("radius", 3.0), spec.get("count", 4), spec.get("width", 0.02)
+    at, gap, dur = spec.get("at", 0.0), spec.get("gap", 0.45), spec.get("dur", 1.8)
+    for i in range(n):
+        ob = _curve("ripple", [(math.cos(math.tau * k / 72), math.sin(math.tau * k / 72), 0) for k in range(72)],
+                    w, mat, g, cyclic=True)
+        end = R_ * (n - i) / n if spec.get("keep") else R_
+        if kit.STILL:
+            r = R_ * (i + 1) / n
+            ob.scale, ob.data.bevel_depth = (r, r, r), w / r
+            continue
+        f0 = int((at + i * gap) * kit.FPS) + 1
+        for k in range(13):
+            u = k / 12
+            r = max(1e-3, end * (1 - (1 - u) ** 2))
+            f = f0 + u * dur * kit.FPS
+            ob.scale = (r, r, r)
+            ob.keyframe_insert("scale", frame=f)
+            ob.data.bevel_depth = 0.0 if k == 0 else w / r * (1.0 if spec.get("keep") else max(0.0, 1 - u ** 3))
+            ob.data.keyframe_insert("bevel_depth", frame=f)
+    return g, p.copy()
+
+
+PROPS = {"links": links, "ripples": ripples, "cow": cow, "deer": deer, "chicken": chicken, "plate": plate, "burger": burger, "beans": beans, "peas": peas,
          "steak": steak, "lentils": lentils, "tofu": tofu, "nuts": nuts, "greens": greens, "orange": orange,
          "glass": glass, "pills": pills, "fish": fish,
          "cloud": cloud, "gas": gas, "co2": co2_block, "pointer": pointer, "car": car, "plane": plane, "ship": ship,

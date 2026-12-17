@@ -15,7 +15,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 import kit
 
@@ -514,6 +514,28 @@ def room(spec, story, targets):
     targets["table"] = Vector((0, 0, th + 0.15))
 
 
+def studio(spec, story, targets):
+    """Miniature diorama: a round base floating in front of a plain painted backdrop (no horizon, no ground).
+    backdrop (hex, centre/horizon), backdrop_top (hex), base (hex colour of the disc, false = none), radius (m),
+    rim (hex, a second thin disc under it), light (sun energy), light_rot [deg xyz], sky_strength (ambient: higher = paler shadows). The base's top is z = 0."""
+    world(spec.get("sky", "overcast"), spec.get("sky_strength", 0.03))      # weak sky + own sun = crisp toon shadows
+    ld = bpy.data.lights.new("key", "SUN")
+    ld.energy, ld.angle = spec.get("light", 3.0), math.radians(2)
+    key = kit._link(bpy.data.objects.new("key", ld))
+    key.rotation_euler = [math.radians(a) for a in spec.get("light_rot", [42, 0, -38])]
+    back = spec.get("backdrop", "#1d3a2b")
+    kit.LOOK = {**kit.LOOK, "toon": {**(kit.LOOK.get("toon") or {}), "sky_horizon": back,
+                                     "sky_top": spec.get("backdrop_top", back)}}
+    if spec.get("base", "#f3ecd9"):
+        r = spec.get("radius", 3.0)
+        th = spec.get("thick", 0.16)
+        m = paint(spec.get("base", "#f3ecd9"), 0.9, vary=0.0, bump=0.0)
+        tube(r, r, th, (0, 0, -th), m, segs=96, name="floor_base")
+        if spec.get("rim"):
+            tube(r * 1.05, r * 1.05, th, (0, 0, -2 * th - 0.002), paint(spec["rim"], 0.9, vary=0.0, bump=0.0), segs=96,
+                 name="floor_rim")
+
+
 # ---------------------------------------------------------------- moves (animation verbs)
 def _base_pivot(root):
     """Wrap root in an empty at the bottom centre of what it shows (fall/grow/drop act about the base)."""
@@ -607,6 +629,8 @@ def animate(root, spec):
     away from a camera in front), sink (into the ground), out (shrinks away), bob (up/down loop: amount, period),
     flap (beats the model's separate "wings" object, e.g. the bee's: rate beats/s), fly (a flight path: path
     [[t, dx, dy, dz], ...] offsets from pos over time, smoothed, plus a small hover; replaces slide/bob),
+    walk (figurine walk along path [[t, dx, dy], ...] offsets from pos: hop, rock deg, step s), turn (deg around Z),
+    rotor (spins the model's separate "rotor" object: speed turns/s, phase rad),
     spin (turns/s around Z: speed), glow (orange highlight: color, strength, dur), puff (dust at its base).
     Stills show the end state of entrances and skip motion, but glow shows."""
     moves = spec.get("moves") or []
@@ -624,6 +648,12 @@ def animate(root, spec):
         dur = max(2, int(mv.get("dur", DEFAULT_DUR.get(do, 0.5)) * F))
         if kit.STILL and do == "fly":                       # stills: where the flight is at "still" s (default: its end)
             piv.location = base + _path_at(mv["path"], mv.get("still", 1e9))
+        if kit.STILL and do == "walk":
+            piv.location = base + _path_at([[*p, 0.0] if len(p) == 3 else p for p in mv["path"]], mv.get("still", 1e9))
+        if kit.STILL and do == "out" and mv.get("still"):     # "still": true = already gone on the still
+            piv.scale = (1e-3,) * 3
+        if kit.STILL and do == "turn" and mv.get("still", True):
+            piv.rotation_euler.z += math.radians(mv.get("deg", 180))
         if kit.STILL and do != "glow":
             continue
         hidden_before = f0 > 1 and do in ("drop", "slide")
@@ -688,6 +718,37 @@ def animate(root, spec):
                 hov = Vector((0.6 * math.sin(t * 4.1), 0.4 * math.sin(t * 5.3 + 1), math.sin(t * 7.0))) * amp
                 _key(piv, "location", f, base + _path_at(mv["path"], t) + hov)
             _interp(piv, "location", "LINEAR")
+        elif do == "walk":                                  # figurine walk: little hops + a side-to-side rock
+            path = [[*p, 0.0] if len(p) == 3 else p for p in mv["path"]]
+            step = max(4, round(mv.get("step", 0.34) * F))
+            hop, rock = mv.get("hop", 0.05), math.radians(mv.get("rock", 4))
+            for f in range(1, kit.FRAMES + 2):
+                t, a = (f - 1) / F, None
+                for p, q in zip(path, path[1:]):
+                    if p[0] <= t < q[0]:
+                        a = Vector(p[1:]).lerp(Vector(q[1:]), (t - p[0]) / max(1e-6, q[0] - p[0]))
+                        moving = (Vector(q[1:]) - Vector(p[1:])).length > 0.01
+                if a is None:
+                    a, moving = Vector(path[0][1:] if t < path[0][0] else path[-1][1:]), False
+                ph = math.pi * ((f - 1) % (2 * step)) / step
+                _key(piv, "location", f, base + a + Vector((0, 0, abs(math.sin(ph)) * hop if moving else 0)))
+                _key(piv, "rotation_euler", f, math.sin(ph) * rock if moving else 0.0, index=1)
+            _interp(piv, "location", "LINEAR")
+        elif do == "turn":
+            r0 = piv.rotation_euler.z
+            _key(piv, "rotation_euler", f0, r0, index=2)
+            _key(piv, "rotation_euler", f0 + dur, r0 + math.radians(mv.get("deg", 180)), index=2)
+        elif do == "rotor":                                 # a model's separate "rotor" object turns about its Y axis
+            parts_ = [o for o in root.children_recursive if o.name.lower().startswith("rotor")]
+            if not parts_:
+                raise ValueError("rotor: this model has no separate 'rotor' object")
+            for o in parts_:
+                q = o.matrix_basis.to_quaternion()
+                o.rotation_mode = "QUATERNION"
+                for f in range(1, kit.FRAMES + 2, 2):
+                    a = math.tau * mv.get("speed", 0.3) * (f - 1) / F + mv.get("phase", 0.0)
+                    _key(o, "rotation_quaternion", f, q @ Quaternion((0, 1, 0), a))
+                _interp(o, "rotation_quaternion", "LINEAR")
         elif do == "spin":
             _key(piv, "rotation_euler", 1, 0.0, index=2)
             _key(piv, "rotation_euler", kit.FRAMES + 1, math.tau * mv.get("speed", 0.25) * kit.FRAMES / F, index=2)
@@ -697,8 +758,8 @@ def animate(root, spec):
         elif do == "puff":
             puff(base, f0, size=mv.get("size", 0.3))
         else:
-            raise ValueError(f"unknown move '{do}' (drop pop slide grow fall sink out bob flap fly spin glow puff)")
+            raise ValueError(f"unknown move '{do}' (drop pop slide grow fall sink out bob flap fly walk turn rotor spin glow puff)")
 
 
-SETS = {"land": land, "room": room}
+SETS = {"land": land, "room": room, "studio": studio}
 PROPS = {"tree": tree}

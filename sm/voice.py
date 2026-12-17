@@ -148,10 +148,11 @@ def build_voice(story_dir: Path) -> dict:
         if story.get("tight") and words:        # fast cutting: end right after the last word, not after the silence
             said = min(audio_dur, words[-1]["end"] + float(story.get("tail", TIGHT_TAIL)))
         frames = math.ceil(max(0.8 if story.get("tight") else MIN_DUR, lead + said + s.get("hold", 0 if story.get("tight") else HOLD)) * FPS)
-        if s.get("stats") or s.get("chart"):    # hold the picture until every number card has been read
+        if s.get("stats") or s.get("chart") or s.get("title"):    # hold the picture until every number card has been read
             from sm import overlays
             probe = {"start": t, "dur": frames / FPS,
-                     "words": [{"word": w["word"], "start": t + lead + w["start"]} for w in words]}
+                     "words": [{"word": w["word"], "start": t + lead + w["start"], "end": t + lead + w["end"]}
+                               for w in words]}
             frames = max(frames, math.ceil(overlays.min_shot_dur(s, probe) * FPS))
         dur = frames / FPS
         shots.append({"id": s["id"], "start": round(t, 4), "dur": dur, "frames": frames, "lead": lead,

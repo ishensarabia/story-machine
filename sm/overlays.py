@@ -8,6 +8,9 @@ Shot fields (docs/real-story-schema.md "Numbers on screen"):
   "chart": {"title": "kg CO2 per kg of food", "items": [{"label": "Beef", "value": 60, "highlight": true}, ...],
             "on": "beef", "place": "top" | "middle"}
       a bar-chart card whose bars grow in one after another while the values count up.
+  "title": {"lines": ["Habits.", {"text": "Social norms.", "color": "#c9dc7a", "size": 70}], "on": "word" | "after": true
+            | "sec": 1.2, "key": ["norms"], "place": "top" | "middle", "size": 92}
+      big animated typography: the words rise in one after another ("after" = once the line has been spoken).
 Blender writes where each "at" prop is on screen (build/<q>/<shot>/anchors.json, every 2nd frame; stills:
 build/stills/<shot>.anchors.json); without it a card sits in the top third of the frame.
 """
@@ -46,6 +49,24 @@ def read_time(spec: dict, chart: bool = False) -> float:
     return 1.5 + (1.0 if spec.get("means") or spec.get("vs") else 0.0)
 
 
+def _title_lines(spec: dict) -> list[dict]:
+    return [ln if isinstance(ln, dict) else {"text": ln} for ln in spec.get("lines", [])]
+
+
+def title_start(spec: dict, tl_shot: dict | None) -> float:
+    """When a title comes in: "sec", after the last spoken word ("after"), or on its word / 25% like the cards."""
+    if spec.get("sec") is not None:
+        return float(spec["sec"])
+    if spec.get("after") and tl_shot and tl_shot.get("words"):
+        return tl_shot["words"][-1]["end"] - tl_shot["start"] + 0.05
+    return start_time(spec, tl_shot)
+
+
+def title_read_time(spec: dict) -> float:
+    n = sum(len(ln["text"].split()) for ln in _title_lines(spec))
+    return float(spec.get("read") or max(1.5, 0.9 + 0.24 * n))
+
+
 def min_shot_dur(shot: dict, tl_shot: dict) -> float:
     """Shortest shot (s) that keeps every stat/chart of it on screen for its read_time."""
     need = 0.0
@@ -53,11 +74,13 @@ def min_shot_dur(shot: dict, tl_shot: dict) -> float:
         need = max(need, start_time(sp, tl_shot) + read_time(sp))
     if shot.get("chart"):
         need = max(need, start_time(shot["chart"], tl_shot) + read_time(shot["chart"], chart=True))
+    if shot.get("title"):
+        need = max(need, title_start(shot["title"], tl_shot) + title_read_time(shot["title"]))
     return need
 
 
 def has_overlays(story: dict) -> bool:
-    return any(s.get("stats") or s.get("chart") for s in story.get("shots", []))
+    return any(s.get("stats") or s.get("chart") or s.get("title") for s in story.get("shots", []))
 
 
 # ---------------------------------------------------------------- small helpers
@@ -224,7 +247,15 @@ def _stat_text(spec: dict, c: float) -> tuple[str, str]:
 TONES = {"bad": "&H3C5AFF&", "good": "&H84DC3D&"}      # #FF5A3C red-orange / #3DDC84 green (ASS is BGR)
 
 
+def _hex(c: str) -> str:
+    """#RRGGBB -> ASS &HBBGGRR&"""
+    c = c.lstrip("#")
+    return f"&H{c[4:6]}{c[2:4]}{c[0:2]}&".upper()
+
+
 def _accent(spec: dict) -> str:
+    if spec.get("color"):
+        return _hex(spec["color"])
     return TONES.get(spec.get("tone"), ORANGE)
 
 
@@ -540,6 +571,45 @@ def chart_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[in
     return ev
 
 
+# ---------------------------------------------------------------- big animated titles
+IVORY, LIME = "#f6f0df", "#c9dc7a"
+ASS_W = 0.864                       # libass sizes a font by its cell height: drawn width / PIL width at the same size
+
+
+def title_events(spec: dict, t0: float, t: float, t_end: float) -> list[tuple[int, str, str]]:
+    if t < t0:
+        return []
+    out = 1.0 if spec.get("stay") else _clamp((t_end - t) / 0.2, 0, 1)
+    keys = {_clean(k) for k in spec.get("key", [])}
+    ev, i = [], 0
+    rows = []
+    for ln in _title_lines(spec):
+        size = ln.get("size", spec.get("size", 92))
+        size *= min(1.0, 960 / max(1.0, _width(ln["text"], size) * ASS_W))
+        rows.append((ln, size))
+    y = {"top": 250, "middle": 620}.get(spec.get("place", "top"), 250) if not isinstance(spec.get("y"), (int, float)) \
+        else spec["y"]
+    for ln, size in rows:
+        words = ln["text"].split()
+        gap = (_width("n n", size) - 2 * _width("n", size)) * ASS_W
+        x = W / 2 - (sum(_width(w, size) * ASS_W for w in words) + gap * (len(words) - 1)) / 2
+        y = ln["y"] if "y" in ln else y + size * 0.62      # "y": this line's own height on the 1920 px frame
+        i += ln.get("wait", 0)                             # "wait": extra beats before this line
+        for w in words:
+            ww = _width(w, size) * ASS_W
+            p = _clamp((t - t0 - i * spec.get("beat", 0.11)) / 0.28, 0, 1)
+            i += 1
+            if p > 0:
+                e = _out_cubic(p)
+                col = _hex(ln.get("color") or (LIME if _clean(w) in keys else IVORY))
+                a = _alpha(p * out)
+                ev.append((6, "N", f"{{\\an5\\pos({x + ww / 2:.1f},{y + (1 - e) * 34:.1f})\\fs{size:.0f}\\1c{col}\\1a{a}"
+                                   f"\\3c{_hex(ln.get('outline', '#1c1f23'))}\\3a{_alpha(p * out, 0x30)}\\bord{max(3, size * 0.055):.1f}\\blur1.2}}{w}"))
+            x += ww + gap
+        y += size * 0.62
+    return ev
+
+
 # ---------------------------------------------------------------- one moment / whole video
 def shot_events(shot: dict, tl_shot: dict | None, anchors: dict | None, t: float, dur: float, fps: float):
     """All overlay events of one shot at t seconds into it."""
@@ -551,6 +621,8 @@ def shot_events(shot: dict, tl_shot: dict | None, anchors: dict | None, t: float
         ev += stat_events(c, t, dur)
     if shot.get("chart"):
         ev += chart_events(shot["chart"], start_time(shot["chart"], tl_shot), t, dur)
+    if shot.get("title"):
+        ev += title_events(shot["title"], title_start(shot["title"], tl_shot), t, dur)
     return ev
 
 
@@ -565,7 +637,7 @@ def ass_events(story: dict, tl: dict, frames_root: Path) -> list[str]:
     fps, lines = tl["fps"], []
     for ts in tl["shots"]:
         shot = shots.get(ts["id"], {})
-        if not (shot.get("stats") or shot.get("chart")):
+        if not (shot.get("stats") or shot.get("chart") or shot.get("title")):
             continue
         ap = frames_root / ts["id"] / "anchors.json"
         anchors = json.loads(ap.read_text(encoding="utf-8")) if ap.exists() else None
@@ -586,7 +658,7 @@ def burn_stills(story_dir: Path, stills_dir: Path, only: set | None = None) -> N
     tls = {s["id"]: s for s in tl["shots"]}
     for shot in story.get("shots", []):
         sid = shot["id"]
-        if (only and sid not in only) or not (shot.get("stats") or shot.get("chart")):
+        if (only and sid not in only) or not (shot.get("stats") or shot.get("chart") or shot.get("title")):
             continue
         img = stills_dir / f"{sid}.jpg"
         if not img.exists():
